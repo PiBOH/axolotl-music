@@ -19,10 +19,17 @@ If a task looks like it needs code from another player, do not use it: implement
 the behaviour from public APIs and documentation, or stop and say the task needs
 an original implementation.
 
-This repository is **Axolotl Music DE** and nothing else: the desktop edition for
-Windows, Linux and macOS. There is no mobile or Android app here, there is no
-APK, and no branch carries one. An Android edition may be built in the future as
-its own project; it is not this one.
+The desktop edition, `main`, is **Axolotl Music DE** and nothing else: every file
+there is original work under the rule above.
+
+The Android edition is the one authorized exception, and it lives only on branch
+`axolotl-music-apk`: it is a **clone of Metrolist** (`android/`), imported as it
+is upstream and used with the authorization of Metrolist's original developer.
+That import is therefore not this project's original work and is not held to the
+rule above; this project's own contribution to it is the device-sync feature and
+the version rule in § Versioning. `main` never contains `android/`, and no other
+branch may import another player: a second exception is a decision for the owner,
+not for an agent.
 
 ## 1. Project overview
 
@@ -81,9 +88,19 @@ introduce Android or platform desktop dependencies there, or you break the build
 - `gh-pages` — the website only. Its root **is** the site. A push there deploys
   through `pages-deploy.yml`, which also lives on `gh-pages` so the push carries
   its own workflow. The copy on `main` feeds `schedule` and `workflow_dispatch`.
-- `axolotl-music-apk` — the Android app. It is a clone of Metrolist (its
-  original developer authorized it) plus this project's device-sync feature, and
-  it carries no desktop code; `main` never holds an Android build.
+- `axolotl-music-apk` — the Android app: Metrolist imported as it is under
+  `android/`, plus this project's device sync. It is a branch off `main`, so the
+  desktop tree is still present and still builds with the root `./gradlew`;
+  `android/` is an **independent Gradle build** with Metrolist's own wrapper and
+  settings file, so the two never share one. Build the APK with
+  `cd android && ./gradlew :androidApp:assembleDebug --no-configuration-cache`
+  (JDK 25.0.5.1 or newer — upstream rejects 25.0.5 — plus SDK platform
+  android-37.1, NDK 30.0.16248370 and CMake 4.1.2; the flag is required because
+  KSP cannot cache its Room argument under a checkout path with spaces).
+  `android/AXOLOTL.md` records the import, the two upstream files adapted to
+  such a path and the measured result.
+  Imported from `https://github.com/mostafaalagamy/Metrolist`, branch `main`,
+  commit `647341ac5144952750b0e6e4810423da732112ba` (29 Nov 2026).
 - **No scratch branches, ever**: do the work on `main` and verify it through the
   normal pipeline.
 - The official repository is **`PiBOH/axolotl-music`**. Every link in code, docs,
@@ -111,9 +128,10 @@ introduce Android or platform desktop dependencies there, or you break the build
 
 ### Versioning
 
-`version.txt` is the single source of truth. It holds six values, one per line,
-and nothing else is parsed from it: 1. release prefix version, 2. prefix version
-code, 3. prefix channel, 4. DE version, 5. DE version code, 6. DE channel.
+`version.txt` is the single source of truth. It holds six values on `main`, one
+per line: 1. release prefix version, 2. prefix version code, 3. prefix channel,
+4. DE version, 5. DE version code, 6. DE channel. Branch `axolotl-music-apk`
+carries a **seventh** value, the APK build digit, after the six above.
 `version.txt` comments start with `#` and are ignored.
 
 The **desktop edition** is `2.0.0-beta<N>`: line 4 stays `2.0.0`, line 6 carries
@@ -122,10 +140,12 @@ The human-readable release string is `<prefix>_DE-<de>-<channel>` — for exampl
 `6.0.8.11_DE-2.0.0-beta1` — and it is the `v` commit prefix. A docs-only change
 bumps nothing.
 
-The **APK edition** does not use that version. It keeps Metrolist's own version
-and owns only a fourth digit, `x.y.z.<our build>`: the first three numbers are
-Metrolist's and are never rewritten, the fourth moves by one per update we ship.
-That value lives in `version.txt` as well, never in the DE lines.
+The **APK edition** does not use that version. It keeps Metrolist's own version,
+read from `android/gradle.properties` (`appVersion = x.y.z`), and owns only a
+fourth digit: `x.y.z.<line 7>`. The first three numbers are Metrolist's and are
+never rewritten; line 7 of `version.txt` moves by one per update we ship.
+`androidApp/build.gradle.kts` builds `versionName = "<appVersion>.<line 7>"` and
+`versionCode = 155000 + <line 7>`, so the code and the name always agree.
 
 ### CHANGELOG and TODO
 
@@ -266,6 +286,10 @@ verbatim.
   and `--store-state`, `--verify-update-checksum`, `--session-vault-check`,
   `--youtube-accounts-check`, `--webview-self-test`, `--cards-render-check`,
   `--benchmark-first-frame`.
+- On branch `axolotl-music-apk`, `cd android && ./gradlew :androidApp:assembleDebug`
+  must end with exit 0 and write `android/androidApp/build/outputs/apk/debug/`;
+  check the built APK's version with `aapt2 dump badging` (or the build log) —
+  `versionName` must be Metrolist's `x.y.z` plus the digit from `version.txt`.
 - `scripts/verify-release.ps1` verifies a built installer end to end: version
   resource, SHA-256, image payload, packaged WebView, install, startup, uninstall
   and restore. `-SkipInstaller` checks the image and the WebView only.

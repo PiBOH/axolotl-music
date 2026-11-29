@@ -13,6 +13,16 @@ The full text of every license listed here is bundled in `licenses/texts/`.
 | PixelPlayer Contributors | Theo Vilardo & open-source contributors · `https://github.com/PixelPlayerHQ/PixelPlayer` | MIT License |
 | PixelPlayerOSS (Upstream Android) | Theo Vilardo · maintained by lostf1sh · `https://github.com/PixelPlayerHQ/PixelPlayerOSS` | GPL-3.0 |
 
+## Metrolist (Android branch)
+
+The Android app on branch `axolotl-music-apk` is a clone of Metrolist, imported
+under `android/` and used with the authorization of its original developer. It is
+distributed under the GPL-3.0 Metrolist already carries.
+
+| Component | Source / Repository | License |
+| --- | --- | --- |
+| Metrolist (`android/`) | mostafaalagamy & contributors · `https://github.com/mostafaalagamy/Metrolist` | GPL-3.0 |
+
 Bundled fonts:
 
 | Asset | Source | License |

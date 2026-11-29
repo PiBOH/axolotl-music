@@ -7,12 +7,14 @@
 - [DE] **`System` holds the performance monitor and the developer options.** `Performance monitor` opens the animations, JVM heap and startup/playback timing controls; `Developer options` keeps the 1.55 developer page.
 - [DE] **`CHANGELOG.dev.md` is back.** It is the record: one entry per release with the whole story, no word limit, `[DE]` bullets and, from now on, `[APK]` bullets for the Metrolist-based app. `CHANGELOG.md` is generated from it by `scripts/split_changelog.py`, one head line per change.
 - [DE] **`contributorsde.json` people are listed in `Licenses & attribution`.** The Contributors tab and the All list now carry the project's own contributors next to the third-party notices, so every credit has one home.
+- [APK] **The Android edition starts from Metrolist.** Branch `axolotl-music-apk` carries Metrolist imported as it is under `android/` — upstream `main` at `647341ac5144952750b0e6e4810423da732112ba` — with its own Gradle wrapper and settings file, so the desktop tree on the same branch still builds with the root `./gradlew`. The import is used with the authorization of Metrolist's original developer and is credited in `licenses/THIRD_PARTY_NOTICES.md`; `android/AXOLOTL.md` records the provenance and the layout. The device-sync port is the next block of work, not part of this import.
 
 ### 🔧 Changed
 
 - [DE] **The desktop edition is versioned `2.0.0-betaN`.** `version.txt` line 4 is `2.0.0`, line 5 is `465`, line 6 is `beta1`; the APK keeps the Metrolist version with a fourth digit of its own.
 - [DE] **The dead read-only rows of the archived pages are gone.** The editable fields that only echoed a hardcoded string — `Version`, `Runtime`, `App` and `Build` — are removed, and the rows that remain read `BuildConfig` instead of a version the app never had.
 - [DE] **The documentation states the rules the code follows.** `AGENTS.md` now carries the attribution rule (every credit goes inside `About > Licenses & attribution`), the settings structure, the two changelog files and their generation, the version scheme of both editions and the APK branch policy.
+- [APK] **The APK version is Metrolist's own plus our fourth digit.** `androidApp` reads Metrolist's `appVersion` (`14.0.1`) and appends value line 7 of `version.txt`: `versionName = 14.0.1.1` and `versionCode = 155000 + line 7` (`155001`). Only line 7 moves between our updates; the first three numbers stay upstream's.
 
 ### 🐛 Fixed
 

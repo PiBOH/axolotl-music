@@ -48,12 +48,14 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 
 ## Android (branch `axolotl-music-apk`)
 
-- [ ] Clone Metrolist onto `axolotl-music-apk`, with the original developer's
-      authorization kept in the README.
+- [x] Clone Metrolist onto `axolotl-music-apk` under `android/`, with the
+      original developer's authorization recorded in `android/AXOLOTL.md` and the
+      credit in `licenses/THIRD_PARTY_NOTICES.md`.
+- [x] Version the APK as Metrolist's `x.y.z` plus our fourth digit, read from
+      line 7 of `version.txt`; `versionCode = 155000 + line 7`.
+- [x] `cd android && ./gradlew :androidApp:assembleDebug` builds a debug APK.
 - [ ] Port the device-sync client (the `:sync` engine) to the clone and add the
       pairing screen, so a phone pairs with the desktop edition.
-- [ ] Version the APK as Metrolist's `x.y.z` plus our fourth digit, recorded in
-      `version.txt`.
 
 ## Verification
 

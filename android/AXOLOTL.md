@@ -1,0 +1,88 @@
+# Axolotl Music APK — provenance and layout
+
+This branch, `axolotl-music-apk`, is the Android edition of Axolotl Music.
+It is not the desktop edition: `main` and its tree are untouched here.
+
+## Where the code comes from
+
+The Android application is **Metrolist**, imported as it is upstream:
+
+- repository: `https://github.com/mostafaalagamy/Metrolist`
+- branch `main`, commit `647341ac5144952750b0e6e4810423da732112ba` (29 Nov 2026)
+- submodules populated in place, at their pinned commits:
+  `metroproto` (`c65557e90e90c23e62101e69bbdc98af9f6c7ce5`) and
+  `opusDecoder/src/main/jni/libopus` (`a8b2545eec71e0f53ecead2d583e7b6baa42684d`)
+- imported verbatim under `android/`; only what this file lists differs
+- used with the authorization of Metrolist's original developer
+- license: GPL-3.0, as shipped in `android/LICENSE`; the credit required by
+  AGENTS.md lives in
+  `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`
+
+Upstream files keep their own names and contents, including `android/README.md`,
+`android/LICENSE` and `android/AGENTS.md`. When upstream and this file disagree,
+this file wins for the branch and the upstream one stays as documentation of the
+imported project. The two submodules are committed as plain directories: this
+branch has no `.gitmodules`, so a clone gets the sources directly.
+
+## Layout
+
+`android/` is an **independent Gradle build**: its own `settings.gradle.kts`,
+its own `gradlew` and its own module set (`:shared`, `:androidApp`,
+`:desktopApp`, `:listenTogetherProto`, `:opusDecoder`, `:metroproto`). The
+repository root keeps the desktop build, so the two never share a settings file:
+
+- desktop: `./gradlew :desktop:assemble` from the repository root
+- Android: `cd android && ./gradlew :androidApp:assembleDebug`
+
+## Version
+
+The APK version is Metrolist's own `x.y.z` plus a fourth digit of ours:
+
+- `x.y.z`: `appVersion` in `android/gradle.properties`, upstream's value
+  (`14.0.1` at this import). Never rewritten by us.
+- fourth digit: value line 7 of the repository's `version.txt` (`1` today),
+  read by `android/androidApp/build.gradle.kts`.
+- result: `versionName = 14.0.1.1`, `versionCode = 155000 + line 7` = `155001`.
+
+Bump line 7 only, and only when the APK changes.
+
+## What Axolotl Music adds
+
+- the version wiring above;
+- two adaptations so the build survives a checkout path that contains spaces
+  (this repository lives under `.../8 - GitHub PiBOH/...`):
+  - `shared/build.gradle.kts` drops the `room.schemaLocation` KSP argument when
+    the path has whitespace, because KSP rejects an argument containing it; the
+    schema export is skipped there instead of failing the build;
+  - `opusDecoder/src/main/jni/CMakeLists.txt` omits the
+    `-ffile-prefix-map=<checkout>` flag in that case, because clang receives it
+    unquoted from Ninja and cannot parse it;
+  - the build has to run with `--no-configuration-cache`, because the KSP task's
+    Room argument cannot be serialized under a path with spaces.
+- next block of work: the device-sync feature — pairing, presence and playback
+  snapshots against `sync-server`, sharing the `:sync` protocol the desktop
+  edition already speaks.
+
+Nothing else: no desktop code, no Vivi-derived code, no second player.
+
+## Build
+
+Metrolist's root `build.gradle.kts` requires **JDK 25.0.5.1 or newer** and checks
+it at configuration time; the Android SDK needs platform `android-37.1`,
+build-tools, NDK `30.0.16248370` and CMake `4.1.2` (declared in
+`android/gradle/libs.versions.toml`).
+
+```bash
+export JAVA_HOME="/path/to/jdk-25.0.5.1"      # 25.0.5+8 is rejected by upstream
+export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
+cd android
+./gradlew :androidApp:assembleDebug --no-configuration-cache
+# → android/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+```
+
+Verified on 29 Nov 2026: `BUILD SUCCESSFUL in 11m 19s`, exit 0, and
+`aapt2 dump badging` on the result reports
+`versionCode='155001' versionName='14.0.1.1'`.
+
+Signing for a release build uses the `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`,
+`KEY_ALIAS` and `KEY_PASSWORD` environment variables of the upstream build.
