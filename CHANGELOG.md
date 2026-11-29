@@ -2,6 +2,28 @@
 
 All notable changes to Axolotl Music DE. Newest first.
 
+## [1.57.4] - 2026-11-29
+
+### Changed
+
+- **Axolotl Music DE is licensed GPL-3.0-only.** `LICENSE` now carries the full
+  GNU GPL v3 text, and every project-level reference names the same SPDX
+  identifier: `README.md`, `rules.md`, `AGENTS.md`, the bundled
+  `licenses/THIRD_PARTY_NOTICES.md`, the RPM `License` field, the AUR PKGBUILD
+  and SRCINFO, both Node servers and the headers of `:sync`. This settles the
+  provenance of the desktop code that derives from the upstream GPL-3.0 project:
+  the whole program is distributed under that license. The MIT notice of the
+  portions first published under MIT stays intact in
+  `licenses/AXOLOTL_CONTRIBUTORS.txt`, as both licenses require.
+- The Contributors screen gained a **THIRD PARTY** group for people credited from
+  another repository, in `contributorsde.json` and in the screen's read order.
+
+### Fixed
+
+The Licenses screen reads the MIT contributor notice from
+`licenses/AXOLOTL_CONTRIBUTORS.txt`; it pointed at a file that no longer exists
+and fell back to the wrong text.
+
 ## [1.57.3] - 2026-11-29
 
 ### Changed

@@ -80,7 +80,8 @@ private const val CONTRIBUTORS_RAW_URL =
 private val ContributorGroupOrder = listOf(
     "developer" to "DEVELOPERS",
     "supporter" to "SUPPORTERS",
-    "contributor" to "CONTRIBUTORS"
+    "contributor" to "CONTRIBUTORS",
+    "thirdparty" to "THIRD PARTY"
 )
 
 private val ContributorGroupKeys = ContributorGroupOrder.map { it.first }.toSet()

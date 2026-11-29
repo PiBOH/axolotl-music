@@ -1,8 +1,8 @@
 6.0.8.11
 149
 beta
-1.57.3
-463
+1.57.4
+464
 beta10
 # version.txt - the release metadata, read by the workflows and by
 # desktop/build.gradle.kts. Six value lines, then these notes:

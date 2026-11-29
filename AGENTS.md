@@ -31,8 +31,8 @@ macOS: a local library plus YouTube Music, Jellyfin, Navidrome and Subsonic
 sources, synced lyrics, a JSON library store, device sync and an installer per
 platform.
 
-- **License**: BSD 3-Clause (`LICENSE`). Reuse of this code follows that license;
-  see `rules.md`.
+- **License**: GNU GPL v3.0 only (`GPL-3.0-only`, `LICENSE`). Reuse of this code
+  follows that license; see `rules.md`.
 - **Language/build**: Kotlin 2.x, Java 21 toolchain, Gradle Kotlin DSL.
 - **Desktop UI**: Compose Multiplatform with Material 3 (expressive), a palette
   generated from the current artwork.
@@ -56,8 +56,8 @@ platform.
 | `listen-together-server` | Node.js (not a Gradle module) | Listen Together rooms (create, approve, relay, reconnect) |
 
 Both Node services are ours, deployed on Render from `render.yaml` (services
-`axolotl-device-sync` and `axolotl-listen-together`), and both are licensed BSD
-3-Clause. `listen-together-server/README.md` documents the room protocol; the
+`axolotl-device-sync` and `axolotl-listen-together`), and both are licensed
+`GPL-3.0-only`. `listen-together-server/README.md` documents the room protocol; the
 app's default addresses are the `wss://<service>.onrender.com` host names, and
 Settings can override them.
 
@@ -132,6 +132,17 @@ bump them for a docs-only change.
 Before any code commit: `version.txt` bumped, `CHANGELOG.md` entry written,
 `TODO.md` updated, the affected module compiled, and the change pushed with the
 `v` prefix when it reaches program code.
+
+### Documentation language
+
+Everything that lands in the repository is written in **English**: `README.md`,
+`INSTALL-GUIDE.md`, `development_guide.md`, `ERRORS.md`, `CHANGELOG.md`,
+`TODO.md`, `AGENTS.md`, `rules.md`, the generated package descriptions, code
+comments, KDoc/KDoc-style block comments and the `_guide` text of data files such
+as `contributorsde.json`. The owner writes to the agent in Italian and the agent
+may answer in Italian, but no prose in the repository is in another language.
+The only exceptions are a person's own name and a license text, which is copied
+verbatim.
 
 ### Desktop UI rules
 

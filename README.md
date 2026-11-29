@@ -143,12 +143,16 @@ uninstall and restore.
 
 ## License
 
-**BSD 3-Clause** — see [LICENSE](LICENSE) and [rules.md](rules.md). The name and
-the logo stay with the project: a fork may not present itself as Axolotl Music
-DE.
+**GNU GPL v3.0 only** (`GPL-3.0-only`) — see [LICENSE](LICENSE) and
+[rules.md](rules.md). A fork must stay free software under the same license and
+make its source available; the name and the logo stay with the project, so a
+fork may not present itself as Axolotl Music DE.
 
-Third-party components keep their own licenses; the notices ship with the app
-and are listed in
+Parts of the code were first published under the MIT License. Their notice is
+kept whole in
+[`desktop/src/main/resources/licenses/AXOLOTL_CONTRIBUTORS.txt`](desktop/src/main/resources/licenses/AXOLOTL_CONTRIBUTORS.txt),
+as both licenses require. Third-party components keep their own licenses; the
+notices ship with the app and are listed in
 [`desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`](desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md).
 
 This project is original work. Do not add code, assets, strings or design taken

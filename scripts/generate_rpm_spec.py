@@ -14,7 +14,7 @@ hand-written spec instead, for two reasons:
      behavior as the Windows, .deb and AUR uninstallers;
   2. the layout matches the AUR PKGBUILD (scripts/generate_aur_pkgbuild.py)
      path-for-path, so a Fedora user and an Arch user get the same install, and
-     the metadata says `PiBOH` / `GPL-3.0-or-later` / `Applications/Multimedia`
+     the metadata says `PiBOH` / `GPL-3.0-only` / `Applications/Multimedia`
      instead of jpackage's generic values.
 
 The cleanup body is NOT duplicated here: it is read from
@@ -94,7 +94,7 @@ Name:           {pkg}
 Version:        {version}
 Release:        1%{{?dist}}
 Summary:        Axolotl Music - a Material 3 desktop music player for YouTube Music
-License:        BSD-3-Clause
+License:        GPL-3.0-only
 URL:            https://github.com/PiBOH/axolotl-music
 Vendor:         PiBOH
 Group:          Applications/Multimedia

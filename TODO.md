@@ -7,19 +7,26 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Keep only the desktop edition and the pure-JVM modules it compiles against.
 - [x] Point the workflows, the links and the docs at `main`.
 - [x] Drop the Android build from `Auto Release` and the APK download paths.
-- [x] License the project BSD 3-Clause and update `rules.md`.
+- [x] License the project GPL-3.0-only and update `rules.md`, the notices, the
+      packaging metadata and the Node servers.
 - [x] Rewrite README, CHANGELOG, the install guide and the agent guide.
 - [x] Strip the last upstream-derived names from the desktop sources, the metadata
       and the ignores.
 - [ ] Publish the first release of the recreated repository and check the
       installers on all three systems.
+- [ ] Fill the THIRD PARTY group in `contributorsde.json` with the people
+      credited from other repositories.
 - [ ] Rebuild the website on `gh-pages` for the desktop edition.
 
 ## Licensing
 
-- [ ] Settle the GPL-3.0 provenance of the desktop blocks that derive from
-      PixelPlayerOSS. The owner chooses one: written permission from the authors,
-      an independent rewrite of those blocks, or distributing under GPL-3.0.
+- [x] Distribute the project under `GPL-3.0-only`; the owner chose this over a
+      permission or a rewrite, so the desktop blocks that derive from the
+      upstream GPL-3.0 project are covered by the license of the whole program.
+      The MIT notice of the portions first published under MIT stays intact in
+      `licenses/AXOLOTL_CONTRIBUTORS.txt`.
+- [ ] Keep `licenses/THIRD_PARTY_NOTICES.md` current whenever a dependency, a
+      font or a bundled binary changes.
 
 ## Desktop
 

@@ -1,30 +1,50 @@
 # Rules for reusing this code
 
-Axolotl Music DE is licensed under the **BSD 3-Clause License**; the full text is
-in [LICENSE](LICENSE).
+Axolotl Music DE is free software under the **GNU General Public License, version
+3 only** (`GPL-3.0-only`); the full text is in [LICENSE](LICENSE).
+
+Copyright (C) 2026 Axolotl Music DE (Pietro Bonaldo).
 
 In short, you may use, copy, modify and redistribute this code, in source or
 binary form, provided that:
 
-1. **You keep the notice.** Redistributions of source code must retain the
-   copyright notice, this list of conditions and the disclaimer. Redistributions
-   in binary form must reproduce them in the documentation or other materials
-   that come with the distribution.
-2. **You do not use the name to endorse.** Neither the name of the copyright
-   holder nor the names of the contributors may be used to endorse or promote
-   products derived from this software without specific prior written
-   permission.
-3. **You keep the disclaimer.** The software is provided "as is", without
-   warranty of any kind, express or implied.
+1. **You keep it free.** Every copy you distribute, and every work derived from
+   it, stays under the GPL-3.0 with the same freedoms for whoever receives it.
+   You may not add terms that take those freedoms away: no extra restriction, no
+   "non-commercial only" clause, no locked-down hardware.
+2. **You give the source.** Whoever receives the program, as a binary or inside a
+   device, must also receive, or be offered, the complete corresponding source of
+   the version they run.
+3. **You keep the notices.** Copyright notices and the license text travel with
+   every copy, and a modified version says that it was modified and when.
+4. **No warranty.** The software comes "as is"; the authors are not liable for it.
+   Sections 15 and 16 of the license say it in full.
 
 ## What this means in practice
 
-- You may publish a modified player built on this code, closed or open source,
-  as long as the notice and the disclaimer travel with it.
-- You may not advertise it as "Axolotl Music" or present it as the official
+- A fork is welcome, but it must publish its own source under the GPL-3.0: a
+  closed fork, or one relicensed to something permissive, is not allowed.
+- Shipping the app in a store, an installer or a distribution package means
+  making the source of that exact build available. Nothing else is required:
+  no royalty, no permission to ask for, no registration.
+- A plugin or a script that talks to the app over a documented protocol is not a
+  derivative work of it; code copied into the app or linked into it is.
+- You may not advertise a fork as "Axolotl Music" or present it as the official
   build, and you may not use the project's name or logo to suggest that the
-  authors endorse your fork.
+  authors endorse it. That is trademark, not copyright, and it survives the
+  license.
 - The name and the logo of Axolotl Music DE remain the project's own.
+
+## Third-party code inside this repository
+
+Parts of the code were first published under the MIT License. MIT is compatible
+with the GPL-3.0, so those parts are distributed here under the GPL-3.0 while
+their MIT notice and attribution stay untouched in
+[`licenses/AXOLOTL_CONTRIBUTORS.txt`](desktop/src/main/resources/licenses/AXOLOTL_CONTRIBUTORS.txt):
+keeping that notice is a condition of the MIT license and of the GPL-3.0, not an
+option. The bundled libraries, the fonts and the audio engine keep their own
+licenses, listed in
+[`licenses/THIRD_PARTY_NOTICES.md`](desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md).
 
 ## What this repository does not contain
 
