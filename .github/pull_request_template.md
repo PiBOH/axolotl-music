@@ -8,7 +8,7 @@
 ## 📸 Screenshots / Recordings
 ## 🛠️ Checklist
 - [ ] My code follows the project's style guidelines.
-- [ ] I have tested my changes on an Android device/emulator.
+- [ ] I have tested my changes by running the desktop app (`./gradlew :desktop:run`).
 - [ ] I have verified that no new warnings/errors are introduced.
 - [ ] I have updated the documentation (if necessary).
 

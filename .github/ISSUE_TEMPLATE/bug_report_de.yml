@@ -9,7 +9,6 @@ body:
         ### 🛠️ Bug Report — Axolotl Music (Desktop Edition)
         Thank you for reporting! Please fill out the form below.
         > This template is for the **desktop** app (Windows / Linux / macOS).
-        > For the Android app, use the **🐛 Bug Report (Mobile)** template.
 
   - type: checkboxes
     id: checklist
@@ -141,9 +140,9 @@ body:
   - type: input
     id: device-sync
     attributes:
-      label: 📱 Connected to the Android app?
-      description: Was the mobile app paired/connected via device sync when the bug happened?
-      placeholder: e.g. Yes, paired via LAN / No, standalone
+      label: 📱 Paired with another device?
+      description: Was device sync paired with another machine when the bug happened?
+      placeholder: e.g. Yes, paired over the relay / No, standalone
     validations:
       required: false
 

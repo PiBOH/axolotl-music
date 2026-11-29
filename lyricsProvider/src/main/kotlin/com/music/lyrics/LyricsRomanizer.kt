@@ -21,7 +21,7 @@ package com.music.lyrics
  */
 object LyricsRomanizer {
 
-    /** Which traditions the caller wants romanized (one flag per APK toggle). */
+    /** Which traditions the caller wants romanized (one flag per script toggle). */
     data class Options(
         val japanese: Boolean = true,
         val korean: Boolean = true,

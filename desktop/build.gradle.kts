@@ -258,7 +258,7 @@ compose.desktop {
                 appRelease = rpmRelease
                 menuGroup = "AudioVideo;Player;Audio;"
                 appCategory = "AudioVideo"
-                rpmLicenseType = "GPL-3.0"
+                rpmLicenseType = "BSD-3-Clause"
             }
 
             windows {

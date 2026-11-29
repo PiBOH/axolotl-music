@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-PixelPlayer Desktop is licensed under the GNU General Public License v3.0 (GPL-3.0) and includes third-party open-source components.
+Axolotl Music DE is licensed under the BSD 3-Clause License (see `LICENSE`) and includes third-party open-source components, each under its own license as listed below.
 
 Portions of this software were originally contributed to the public PixelPlayer repository under the MIT License. Those contributions remain licensed under the MIT License, and their notice is preserved as required. Portions of the logic and architecture are derived from PixelPlayerOSS.
 

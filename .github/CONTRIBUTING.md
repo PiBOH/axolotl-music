@@ -17,13 +17,11 @@ We follow the **Red-Green-Refactor** cycle described in our [TDD Blueprint](../d
 
 ## 📐 Coding Standards & Governance
 
-Please refer to [Governance](../docs/governance.md) for detailed style guides.
-
 * **Architecture**: Clean Architecture + MVVM (Unidirectional Data Flow).
-* **Components**: Single File Components (SFC) for Jetpack Compose.
-* **Style**: Google Android Style Guide (enforced via `ktlint` and `detekt`).
-* **Language**: Kotlin 2.3 (No Java).
-* **Warnings**: Treat warnings as errors.
+* **Components**: one public `@Composable` per file, named for what it draws.
+* **Style**: the Kotlin style of the file you edit (enforced via `ktlint` and `detekt`).
+* **Language**: Kotlin 2.x (no Java in new code).
+* **Warnings**: treat warnings as errors.
 
 ## 🚀 Pull Request Process
 

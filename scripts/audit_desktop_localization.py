@@ -151,7 +151,7 @@ def read(path):
 def parse_tables():
     """{lang: {key: value}} from the generated per-language files.
 
-    One `Localization_<lang>.kt` per language (the layout the APK uses with its
+    One `Localization_<lang>.kt` per language (the layout the mobile build uses with its
     `values-<lang>/strings.xml`), each exporting one `internal fun strings_<lang>()`.
     """
     funcs = {}

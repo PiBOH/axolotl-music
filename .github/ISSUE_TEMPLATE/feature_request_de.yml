@@ -9,7 +9,6 @@ body:
         ### 💡 Feature Proposal — Axolotl Music (Desktop Edition)
         Help us make Axolotl Music even more awesome.
         > This template is for the **desktop** app (Windows / Linux / macOS).
-        > For the Android app, use the **🚀 Feature Request (Mobile)** template.
 
   - type: dropdown
     id: category

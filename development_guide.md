@@ -1,24 +1,56 @@
-# Axolotl Music Dev Guide
-This file outlines the process of setting up a local dev environment for Axolotl Music.
+# Axolotl Music DE — dev guide
+
+How to set up a working copy of the desktop edition.
 
 ## Prerequisites
-- Java JDK 21
-- Android Studio (or VSCode with Kotlin extensions)
-- Go 1.20+
-- protoc
-- protoc-gen-go
-- Android NDK
 
-## Basic setup
+- **JDK 21 or newer** (`java -version`); the Gradle toolchain targets 21.
+- Windows, Linux or macOS on a desktop.
+- On Windows, `libmpv-2.dll` is downloaded by `:desktop:setupMpvWindows` during
+  the build, so no manual step is needed.
+- Optional: Node 18+ if you work on `sync-server/` or `listen-together-server/`.
+
+## Clone and build
+
 ```bash
 git clone https://github.com/PiBOH/axolotl-music
 cd axolotl-music
-git submodule update --init --recursive
-cd app
-bash generate_proto.sh
-cd ..
-bash app/src/main/cpp/vibrafp/third_party/build-fftw-android.sh --ndk ~/Android/Sdk/ndk/27.0.12077973 --out app/src/main/cpp/vibrafp/third_party/fftw-android
-[ ! -f "app/persistent-debug.keystore" ] && keytool -genkeypair -v -keystore app/persistent-debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" || echo "Keystore already exists."
-./gradlew :app:assembleuniversalFossDebug
-ls app/build/outputs/apk/universalFoss/debug/app-universal-foss-debug.apk
+./gradlew :desktop:run
 ```
+
+Useful tasks:
+
+```bash
+./gradlew :desktop:compileKotlin       # typecheck a change
+./gradlew :desktop:test                # store and view-model tests
+./gradlew :desktop:createDistributable # app image under build/compose/binaries
+```
+
+## Working on the app
+
+- The window, the shortcuts and the startup flags live in
+  `desktop/src/main/kotlin/Main.kt`.
+- Screens are in `desktop/src/main/kotlin/com/piboh/axolotl/desktop/presentation/`.
+- The JSON store is `data/store/LocalLibraryStore.kt`; the options file is
+  `data/preferences/` plus `SettingsFile`.
+- Read `AGENTS.md` before changing code: it carries the conventions (commit
+  style, `version.txt`, tooltips, icons, performance) and the rule that this
+  repository is original work only.
+
+## Headless checks
+
+```bash
+./gradlew :desktop:run --args="--benchmark-first-frame"     # prints TIME_TO_FIRST_FRAME and exits
+./gradlew :desktop:run --args="--verify-store-write"        # real write through the app's graph
+./gradlew :desktop:run --args="--cards-render-check"        # renders the settings cards
+```
+
+## The two servers
+
+```bash
+cd sync-server && npm install && npm start            # device pairing + mailbox
+cd listen-together-server && npm install && npm start # Listen Together rooms
+node scripts/check-listen-together.js ws://127.0.0.1:8080
+```
+
+Both are deployed from `render.yaml`.

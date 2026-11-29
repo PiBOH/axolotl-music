@@ -29,7 +29,7 @@ text = open(LOC, encoding="utf-8").read()
 # and the literals overflowed it ("ClassTooLargeException: Class too
 # large: LocalizationKt"), so the generator emits them as top-level
 # `internal fun strings_<lang>()` — one `Localization_<lang>.kt` per language,
-# the layout the APK uses with its `values-<lang>/strings.xml` — and
+# the layout a mobile build uses with its `values-<lang>/strings.xml` — and
 # Localization.kt keeps only the language -> function map. This script used to
 # look for `private fun strings_N()` in Localization.kt, and then for numbered
 # `strings_N()` in LocalizationTables1..N.kt; it reads the per-language files

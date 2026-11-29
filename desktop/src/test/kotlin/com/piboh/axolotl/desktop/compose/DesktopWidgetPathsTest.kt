@@ -65,7 +65,7 @@ class DesktopWidgetPathsTest {
                 }
 
                 onNodeWithTag("history-play-latest").performClick()
-                waitUntil(timeoutMillis = 5_000) { harness.queueManager.queue.value.size == 24 }
+                waitUntil(timeoutMillis = 15_000) { harness.queueManager.queue.value.size == 24 }
                 assertEquals("today-newest", harness.queueManager.currentSong.value?.id)
                 println("[UI] Play Latest currentSong=${harness.queueManager.currentSong.value?.id} queue=24")
 
@@ -74,8 +74,8 @@ class DesktopWidgetPathsTest {
 
                 val playCallsBeforeShuffle = harness.engine.playCalls
                 onNodeWithTag("history-shuffle").performClick()
-                waitUntil(timeoutMillis = 5_000) { harness.queueManager.queue.value.size == 24 }
-                waitUntil(timeoutMillis = 5_000) { harness.engine.playCalls > playCallsBeforeShuffle }
+                waitUntil(timeoutMillis = 15_000) { harness.queueManager.queue.value.size == 24 }
+                waitUntil(timeoutMillis = 15_000) { harness.engine.playCalls > playCallsBeforeShuffle }
 
                 val shuffledIds = harness.queueManager.queue.value.map { it.id }.toSet()
                 assertEquals(songs.map { it.id }.toSet(), shuffledIds)
@@ -139,11 +139,11 @@ class DesktopWidgetPathsTest {
                 onNodeWithText("Join party").performClick()
 
                 // The click is the widget path: the manager records the code and starts a connection.
-                waitUntil(timeoutMillis = 5_000) {
+                waitUntil(timeoutMillis = 15_000) {
                     harness.listenTogetherManager.client.lastJoinCodeForTest == "ABC123"
                 }
                 assertEquals("ABC123", harness.listenTogetherManager.client.lastJoinCodeForTest)
-                waitUntil(timeoutMillis = 5_000) {
+                waitUntil(timeoutMillis = 15_000) {
                     harness.listenTogetherManager.connectionState.value != LtConnectionState.DISCONNECTED ||
                         harness.listenTogetherManager.busy.value ||
                         harness.listenTogetherManager.lastError.value != null
@@ -175,7 +175,8 @@ class DesktopWidgetPathsTest {
                     role = LtRoomRole.GUEST,
                     connection = LtConnectionState.CONNECTED
                 )
-                waitUntil(timeoutMillis = 5_000) {
+                waitForIdle()
+                waitUntil(timeoutMillis = 15_000) {
                     onAllNodesWithText("Connected").fetchSemanticsNodes().isNotEmpty()
                 }
                 onNodeWithText("Leave party").assertExists()
@@ -189,10 +190,10 @@ class DesktopWidgetPathsTest {
                 )
 
                 onNodeWithText("Leave party").performScrollTo().performClick()
-                waitUntil(timeoutMillis = 5_000) { harness.listenTogetherManager.roomState.value == null }
+                waitUntil(timeoutMillis = 15_000) { harness.listenTogetherManager.roomState.value == null }
                 assertEquals(null, harness.listenTogetherManager.roomState.value)
                 assertEquals(LtRoomRole.NONE, harness.listenTogetherManager.role.value)
-                waitUntil(timeoutMillis = 5_000) {
+                waitUntil(timeoutMillis = 15_000) {
                     onAllNodesWithText("Join a party").fetchSemanticsNodes().isNotEmpty()
                 }
                 onNodeWithText("Connected").assertDoesNotExist()

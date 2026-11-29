@@ -94,7 +94,7 @@ Name:           {pkg}
 Version:        {version}
 Release:        1%{{?dist}}
 Summary:        Axolotl Music - a Material 3 desktop music player for YouTube Music
-License:        GPL-3.0-or-later
+License:        BSD-3-Clause
 URL:            https://github.com/PiBOH/axolotl-music
 Vendor:         PiBOH
 Group:          Applications/Multimedia
