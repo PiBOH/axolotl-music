@@ -70,7 +70,7 @@ import com.piboh.axolotl.desktop.presentation.navigation.toDefaultTarget
 import com.piboh.axolotl.desktop.presentation.screens.MainAppScaffold
 import com.piboh.axolotl.desktop.presentation.screens.setup.SetupScreen
 import com.piboh.axolotl.desktop.presentation.viewmodel.PlayerViewModel
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 import com.piboh.axolotl.desktop.ui.theme.dynamic.DynamicColorProcessor
 import com.piboh.axolotl.desktop.ui.theme.dynamic.SystemAccentColorProvider
 import com.piboh.axolotl.desktop.utils.applyNativeWindowAppearance
@@ -716,7 +716,7 @@ fun main(args: Array<String> = emptyArray()) {
         }
 
         // Back reaches `triggerBack` through the window's own key and mouse-button handlers
-        // (the two DisposableEffects above). The navigation-event channel PixelPlayerDesktop
+        // (the two DisposableEffects above). The navigation-event channel Axolotl Music DE
         // adds on top of them needs the host-default composition locals that arrived with
         // Compose Multiplatform 1.10, and this module runs on the repo's 1.8.2 line, where
         // `LocalNavigationEventDispatcherOwner.current` throws instead of returning null.
@@ -738,7 +738,7 @@ fun main(args: Array<String> = emptyArray()) {
             if (fpsLogPath != null) {
                 FrameRateProbe(fpsLogPath)
             }
-            PixelPlayerTheme(
+            AxolotlTheme(
                 darkTheme = isDarkTheme,
                 colorSchemeOverride = systemColorScheme
             ) {
@@ -862,7 +862,7 @@ fun main(args: Array<String> = emptyArray()) {
                 onDispose {}
             }
 
-            PixelPlayerTheme(
+            AxolotlTheme(
                 darkTheme = isDarkTheme,
                 colorSchemeOverride = systemColorScheme
             ) {

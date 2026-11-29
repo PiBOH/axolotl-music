@@ -32,7 +32,7 @@ import com.piboh.axolotl.desktop.presentation.screens.settings.LibraryHealthCard
 import com.piboh.axolotl.desktop.presentation.screens.settings.SyncStatusCard
 import com.piboh.axolotl.desktop.presentation.screens.settings.YouTubePlaylistsCard
 import com.piboh.axolotl.desktop.presentation.viewmodel.PlayerViewModel
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 import java.io.File
 import kotlin.system.exitProcess
 import kotlinx.coroutines.Dispatchers
@@ -78,7 +78,7 @@ object CardsRenderCheck {
             content: @Composable () -> Unit
         ) {
             val rendered = render(name, width, height, settleMs) {
-                PixelPlayerTheme(darkTheme = true) {
+                AxolotlTheme(darkTheme = true) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         Column(
                             modifier = Modifier
@@ -107,7 +107,7 @@ object CardsRenderCheck {
         card("13-diagnostics.png", 760, 320) { DiagnosticsCard() }
         card("14-health.png", 760, 320) { LibraryHealthCard(checker = health) }
         if (!render("19-settings-playback.png", 1000, 3200, settleMs = 3000) {
-                PixelPlayerTheme(darkTheme = true) {
+                AxolotlTheme(darkTheme = true) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         SettingsCategoryDetail(
                             section = SettingsSection.PLAYBACK,
@@ -131,7 +131,7 @@ object CardsRenderCheck {
         }
 
         if (!render("21-settings-library.png", 1000, 3200, settleMs = 2500) {
-                PixelPlayerTheme(darkTheme = true) {
+                AxolotlTheme(darkTheme = true) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         SettingsCategoryDetail(
                             section = SettingsSection.LIBRARY,
@@ -155,7 +155,7 @@ object CardsRenderCheck {
         }
 
         if (!render("18-listen-together.png", 1220, 780, settleMs = 2500) {
-                PixelPlayerTheme(darkTheme = true) {
+                AxolotlTheme(darkTheme = true) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         ListenTogetherScreen(viewModel = player, manager = listenTogether)
                     }

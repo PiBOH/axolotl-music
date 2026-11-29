@@ -2,6 +2,26 @@
 
 All notable changes to Axolotl Music DE. Newest first.
 
+## [1.57.3] - 2026-11-29
+
+### Changed
+
+- **The desktop sources no longer carry the upstream project's names.** The
+  theme is `AxolotlTheme` with `Axolotl*` colour constants, the settings hub that
+  hosts the current pages is a plain "Current settings" entry, the MPRIS bus name
+  is `org.mpris.MediaPlayer2.axolotlmusic`, the shutdown, teardown and
+  media-key threads are named for this app, the ProGuard keep rules name
+  `com.piboh.axolotl.desktop`, and the M3U playlist id marker is
+  `#AXOLOTL-PLAYLIST-ID:`. The MIT contributors notice ships as
+  `licenses/AXOLOTL_CONTRIBUTORS.txt`.
+
+### Fixed
+
+- `LICENSE` names Axolotl Music DE as the copyright holder, matching the README
+  and the package metadata.
+- `.gitignore` drops the Android-only entries (Navigation editor and captures,
+  the debug keystore, the `app/` build outputs and the FFTW native build dirs).
+
 ## [1.57.2] - 2026-11-29
 
 ### Changed

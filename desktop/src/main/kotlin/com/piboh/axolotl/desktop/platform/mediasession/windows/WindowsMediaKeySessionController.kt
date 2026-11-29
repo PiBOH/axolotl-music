@@ -35,7 +35,7 @@ class WindowsMediaKeySessionController(
 
     init {
         val startupLatch = CountDownLatch(1)
-        hookThread = thread(name = "PixelPlayer-WindowsMediaKeys", isDaemon = true) {
+        hookThread = thread(name = "Axolotl-WindowsMediaKeys", isDaemon = true) {
             hookThreadId = Kernel32.INSTANCE.GetCurrentThreadId()
             val hMod = Kernel32.INSTANCE.GetModuleHandle(null)
 

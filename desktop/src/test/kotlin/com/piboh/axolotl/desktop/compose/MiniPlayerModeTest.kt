@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 import com.piboh.axolotl.desktop.presentation.miniPlayerWindows
 import com.piboh.axolotl.desktop.presentation.screens.MainAppScaffold
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 
 /**
  * The mini player swap, exercised through the widgets instead of read off
@@ -50,7 +50,7 @@ class MiniPlayerModeTest {
 
             runComposeUiTest {
                 setContent {
-                    PixelPlayerTheme {
+                    AxolotlTheme {
                         MainAppScaffold(viewModel = harness.viewModel)
                     }
                 }

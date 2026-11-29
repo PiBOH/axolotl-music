@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.runComposeUiTest
 import com.piboh.axolotl.desktop.presentation.screens.HomeScreen
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -20,7 +20,7 @@ class HomeWrappedCardTest {
         val showWrapped = mutableStateOf(true)
         runComposeUiTest {
             setContent {
-                PixelPlayerTheme {
+                AxolotlTheme {
                     HomeScreen(
                         songs = listOf(
                             DesktopUiHarness.song(

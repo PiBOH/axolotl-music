@@ -205,7 +205,7 @@ private fun RecentlyPlayedPill(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val isDark = com.piboh.axolotl.desktop.ui.theme.LocalPixelPlayerDarkTheme.current
+    val isDark = com.piboh.axolotl.desktop.ui.theme.LocalAppDarkTheme.current
     val colors = MaterialTheme.colorScheme
 
     var albumColorScheme by remember(

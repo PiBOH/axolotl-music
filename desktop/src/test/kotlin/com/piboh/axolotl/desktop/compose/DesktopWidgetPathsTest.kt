@@ -23,7 +23,7 @@ import com.piboh.axolotl.desktop.data.listentogether.LtRoomState
 import com.piboh.axolotl.desktop.data.listentogether.LtUserInfo
 import com.piboh.axolotl.desktop.presentation.screens.ListenTogetherScreen
 import com.piboh.axolotl.desktop.presentation.screens.RecentlyPlayedScreen
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 
 @OptIn(ExperimentalTestApi::class)
 class DesktopWidgetPathsTest {
@@ -35,7 +35,7 @@ class DesktopWidgetPathsTest {
             val songs = DesktopUiHarness.historySongs()
             runComposeUiTest {
                 setContent {
-                    PixelPlayerTheme {
+                    AxolotlTheme {
                         RecentlyPlayedScreen(
                             recentlyPlayedSongs = songs,
                             currentSong = null,
@@ -97,7 +97,7 @@ class DesktopWidgetPathsTest {
             val songs = DesktopUiHarness.historySongs()
             runComposeUiTest {
                 setContent {
-                    PixelPlayerTheme {
+                    AxolotlTheme {
                         RecentlyPlayedScreen(
                             recentlyPlayedSongs = songs,
                             currentSong = null,
@@ -126,7 +126,7 @@ class DesktopWidgetPathsTest {
         try {
             runComposeUiTest {
                 setContent {
-                    PixelPlayerTheme {
+                    AxolotlTheme {
                         ListenTogetherScreen(
                             viewModel = harness.viewModel,
                             manager = harness.listenTogetherManager

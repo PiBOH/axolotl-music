@@ -9,9 +9,17 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Drop the Android build from `Auto Release` and the APK download paths.
 - [x] License the project BSD 3-Clause and update `rules.md`.
 - [x] Rewrite README, CHANGELOG, the install guide and the agent guide.
+- [x] Strip the last upstream-derived names from the desktop sources, the metadata
+      and the ignores.
 - [ ] Publish the first release of the recreated repository and check the
       installers on all three systems.
 - [ ] Rebuild the website on `gh-pages` for the desktop edition.
+
+## Licensing
+
+- [ ] Settle the GPL-3.0 provenance of the desktop blocks that derive from
+      PixelPlayerOSS. The owner chooses one: written permission from the authors,
+      an independent rewrite of those blocks, or distributing under GPL-3.0.
 
 ## Desktop
 

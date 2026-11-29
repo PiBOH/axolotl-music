@@ -189,7 +189,7 @@ private fun getLicenseText(item: LicenseNotice, fallbackOflText: String): String
     val license = item.licenseName.lowercase()
     val path = when {
         item.category == LicenseCategory.CONTRIBUTORS && "mit" in license ->
-            "licenses/PIXELPLAYER_CONTRIBUTORS.txt"
+            "licenses/CURRENT_CONTRIBUTORS.txt"
         "lgpl-3" in license -> "licenses/texts/LGPL-3.0.txt"
         "lgpl" in license -> "licenses/texts/LGPL-2.1.txt"
         "gpl" in license -> "licenses/texts/GPL-3.0.txt"

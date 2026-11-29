@@ -67,7 +67,7 @@ import com.piboh.axolotl.desktop.generated.resources.ic_rounded_skip_next
 import com.piboh.axolotl.desktop.generated.resources.ic_rounded_skip_previous
 import com.piboh.axolotl.desktop.presentation.components.subcomps.AppTooltip
 import com.piboh.axolotl.desktop.presentation.viewmodel.PlayerViewModel
-import com.piboh.axolotl.desktop.ui.theme.LocalPixelPlayerDarkTheme
+import com.piboh.axolotl.desktop.ui.theme.LocalAppDarkTheme
 import com.piboh.axolotl.desktop.ui.theme.dynamic.DynamicColorProcessor
 
 private fun formatDuration(millis: Long): String {
@@ -172,7 +172,7 @@ fun MiniPlayerWindowView(
     val isDynamicColor by viewModel.isDynamicColorEnabled.collectAsState()
     val paletteStyle by viewModel.albumArtPaletteStyle.collectAsState()
     val colorAccuracy by viewModel.albumArtColorAccuracy.collectAsState()
-    val isDarkTheme = LocalPixelPlayerDarkTheme.current
+    val isDarkTheme = LocalAppDarkTheme.current
 
     val songColorScheme by produceState<ColorScheme?>(
         initialValue = if (isDynamicColor && currentSong?.albumArtUriString != null) {

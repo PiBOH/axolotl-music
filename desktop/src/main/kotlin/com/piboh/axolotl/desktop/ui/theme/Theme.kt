@@ -10,36 +10,36 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-val LocalPixelPlayerDarkTheme = staticCompositionLocalOf { false }
+val LocalAppDarkTheme = staticCompositionLocalOf { false }
 
 val DarkColorScheme = darkColorScheme(
-    primary = PixelPlayerPurplePrimary,
-    secondary = PixelPlayerPink,
-    tertiary = PixelPlayerOrange,
-    background = PixelPlayerPurpleDark,
-    surface = PixelPlayerSurface,
+    primary = AxolotlPurplePrimary,
+    secondary = AxolotlPink,
+    tertiary = AxolotlOrange,
+    background = AxolotlPurpleDark,
+    surface = AxolotlSurface,
     surfaceVariant = Color(0xFF382A54),
     onPrimary = Color(0xFF2A0054),
     onSecondary = Color(0xFF4A0025),
     onTertiary = Color(0xFF4E1600),
-    onBackground = PixelPlayerWhite,
-    onSurface = PixelPlayerLightPurple,
+    onBackground = AxolotlWhite,
+    onSurface = AxolotlLightPurple,
     onSurfaceVariant = Color(0xFFCBC4D8),
     error = Color(0xFFFF5252),
-    onError = PixelPlayerWhite
+    onError = AxolotlWhite
 )
 
 val LightColorScheme = lightColorScheme(
     primary = LightPrimary,
-    onPrimary = PixelPlayerWhite,
+    onPrimary = AxolotlWhite,
     primaryContainer = LightPrimaryContainer,
     onPrimaryContainer = LightOnPrimaryContainer,
-    secondary = PixelPlayerPink,
-    onSecondary = PixelPlayerWhite,
-    secondaryContainer = PixelPlayerPink.copy(alpha = 0.15f),
-    onSecondaryContainer = PixelPlayerPink.copy(alpha = 0.85f),
-    tertiary = PixelPlayerOrange,
-    onTertiary = PixelPlayerBlack,
+    secondary = AxolotlPink,
+    onSecondary = AxolotlWhite,
+    secondaryContainer = AxolotlPink.copy(alpha = 0.15f),
+    onSecondaryContainer = AxolotlPink.copy(alpha = 0.85f),
+    tertiary = AxolotlOrange,
+    onTertiary = AxolotlBlack,
     background = LightBackground,
     onBackground = LightOnSurface,
     surface = LightSurface,
@@ -50,18 +50,18 @@ val LightColorScheme = lightColorScheme(
     outlineVariant = LightOutline.copy(alpha = 0.6f),
     surfaceTint = LightPrimary,
     error = Color(0xFFD32F2F),
-    onError = PixelPlayerWhite
+    onError = AxolotlWhite
 )
 
 @Composable
-fun PixelPlayerTheme(
+fun AxolotlTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     colorSchemeOverride: ColorScheme? = null,
     content: @Composable () -> Unit
 ) {
     val finalColorScheme = colorSchemeOverride ?: if (darkTheme) DarkColorScheme else LightColorScheme
 
-    CompositionLocalProvider(LocalPixelPlayerDarkTheme provides darkTheme) {
+    CompositionLocalProvider(LocalAppDarkTheme provides darkTheme) {
         MaterialTheme(
             colorScheme = finalColorScheme,
             typography = Typography,

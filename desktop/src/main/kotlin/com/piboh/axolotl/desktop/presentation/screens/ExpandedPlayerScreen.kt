@@ -101,7 +101,7 @@ import com.piboh.axolotl.desktop.presentation.screens.player.DesktopLandscapeHer
 import com.piboh.axolotl.desktop.presentation.screens.player.LyricsView
 import com.piboh.axolotl.desktop.presentation.screens.settings.EqualizerDialog
 import com.piboh.axolotl.desktop.presentation.viewmodel.PlayerViewModel
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 import com.piboh.axolotl.desktop.ui.theme.dynamic.DynamicColorProcessor
 import com.piboh.axolotl.desktop.utils.DirectoryPicker
 import com.piboh.axolotl.desktop.utils.MultiLangRomanizer
@@ -210,7 +210,7 @@ fun ExpandedPlayerScreen(
     }
 
     val activePlayerColorScheme = songColorScheme ?: MaterialTheme.colorScheme
-    PixelPlayerTheme(
+    AxolotlTheme(
         darkTheme = isDarkTheme,
         colorSchemeOverride = activePlayerColorScheme
     ) {

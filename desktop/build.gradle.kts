@@ -266,7 +266,7 @@ compose.desktop {
                 packageVersion = numericPackageVersion
                 exePackageVersion = numericPackageVersion
                 menuGroup = "Axolotl Music"
-                // Distinct from PixelPlayer's UUID so both products can coexist.
+                // Per-product upgrade UUID: keeps this app's installs identified on their own.
                 upgradeUuid = "5f1c8f52-6d3a-4a60-9a1e-3f0d6b7c9e21"
             }
 

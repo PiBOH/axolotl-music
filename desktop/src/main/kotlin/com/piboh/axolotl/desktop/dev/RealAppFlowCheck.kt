@@ -15,7 +15,7 @@ import com.piboh.axolotl.desktop.presentation.screens.ExpandedPlayerScreen
 import com.piboh.axolotl.desktop.presentation.screens.ExpandedTab
 import com.piboh.axolotl.desktop.presentation.screens.MainAppScaffold
 import com.piboh.axolotl.desktop.presentation.viewmodel.PlayerViewModel
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -211,7 +211,7 @@ object RealAppFlowCheck {
      */
     private fun renderScreens(viewModel: PlayerViewModel) {
         render("app-search-screen.png") {
-            PixelPlayerTheme(darkTheme = true) {
+            AxolotlTheme(darkTheme = true) {
                 MainAppScaffold(
                     viewModel = viewModel,
                     navigator = DesktopNavigator(DesktopNavTarget.YouTubeMusic),
@@ -220,7 +220,7 @@ object RealAppFlowCheck {
             }
         }
         render("app-lyrics-screen.png") {
-            PixelPlayerTheme(darkTheme = true) {
+            AxolotlTheme(darkTheme = true) {
                 ExpandedPlayerScreen(
                     viewModel = viewModel,
                     initialTab = ExpandedTab.LYRICS,

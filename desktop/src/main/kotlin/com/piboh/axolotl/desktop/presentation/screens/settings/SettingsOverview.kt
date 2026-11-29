@@ -19,10 +19,10 @@ import com.piboh.axolotl.desktop.generated.resources.ic_rounded_chevron_right
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The 1.55 settings home: grouped sections instead of the PixelPlayerDesktop
+ * The 1.55 settings home: grouped sections instead of the Axolotl Music DE
  * tile grid. Every entry opens its restored 1.55 page; the options shared with
- * PixelPlayer read and write the same UserSettings, and the current 1.56
- * surface is untouched behind the PixelPlayer entry.
+ * the current settings hub read and write the same UserSettings, and the current 1.56
+ * surface is untouched behind the current settings entry.
  */
 // Allocated once: the hub re-composes on every navigation, the groups do not
 // change between them.

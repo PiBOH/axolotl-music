@@ -1,4 +1,4 @@
-# ProGuard Configuration for PixelPlayer Desktop
+# ProGuard Configuration for Axolotl Music DE Desktop
 # Goal: Shrink unused classes (especially material-icons-extended) safely without breaking reflection or JNI.
 
 -dontobfuscate
@@ -15,8 +15,8 @@
 -keep class kotlinx.coroutines.** { *; }
 
 # libmpv & JNA (Native Audio Engine)
--keep class com.kayoi.pixelplayerdesktop.data.player.mpv.** { *; }
--keep interface com.kayoi.pixelplayerdesktop.data.player.mpv.** { *; }
+-keep class com.piboh.axolotl.desktop.data.player.mpv.** { *; }
+-keep interface com.piboh.axolotl.desktop.data.player.mpv.** { *; }
 -keep class com.sun.jna.** { *; }
 -keep interface com.sun.jna.** { *; }
 -keepclassmembers class * extends com.sun.jna.Structure { <fields>; }
@@ -50,7 +50,7 @@
 -keep class com.materialkolor.** { *; }
 -keep class io.github.vinceglb.filekit.** { *; }
 
-# PixelPlayer Models & Data State
--keep class com.kayoi.pixelplayerdesktop.data.model.** { *; }
--keep class com.kayoi.pixelplayerdesktop.data.preferences.** { *; }
--keep class com.kayoi.pixelplayerdesktop.presentation.viewmodel.** { *; }
+# App models and data state
+-keep class com.piboh.axolotl.desktop.data.model.** { *; }
+-keep class com.piboh.axolotl.desktop.data.preferences.** { *; }
+-keep class com.piboh.axolotl.desktop.presentation.viewmodel.** { *; }

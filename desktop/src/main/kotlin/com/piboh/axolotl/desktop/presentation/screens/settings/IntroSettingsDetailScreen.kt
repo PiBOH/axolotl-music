@@ -59,7 +59,7 @@ private val introBackgrounds = listOf(
  * The Intro page from the 1.55 Appearance settings: the startup switch, the
  * style and background dropdowns, and a full-screen preview of the real
  * animation. The three keys live in the shared UserSettings, so switching them
- * from here and from the PixelPlayer surface is the same write.
+ * from here and from the current settings surface is the same write.
  */
 @Composable
 fun IntroSettingsDetailScreen(

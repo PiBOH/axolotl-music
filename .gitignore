@@ -19,12 +19,6 @@ proguard/
 # Log Files
 *.log
 
-# Android Studio Navigation editor temp files
-.navigation/
-
-# Android Studio captures folder
-captures/
-
 # IntelliJ
 *.iml
 .idea
@@ -34,24 +28,11 @@ captures/
 .idea/assetWizardSettings.xml
 .idea/dictionaries
 .idea/libraries
-# Android Studio 3 in .gitignore file.
-.idea/caches
-.idea/modules.xml
-# Comment next line if keeping position of elements in Navigation Editor is relevant for you
-.idea/navEditor.xml
 
 # Keystore files
 # Uncomment the following lines if you do not want to check your keystore files in.
 #*.jks
 #*.keystore
-app/persistent-debug.keystore
-scripts/debug-keystore.b64
-# ^^^ think twice before removing this gitignore, it became so FUCKING
-# annoying to unstage this file every time i want to commit stuff
-
-# External native build folder generated in Android Studio 2.2 and later
-.externalNativeBuild
-.cxx/
 
 # Freeline
 freeline.py
@@ -76,10 +57,8 @@ lint/tmp/
 # lint/reports/
 
 .DS_Store
-/app/release/output-metadata.json
 
 .kotlin
-app/release
 output-metadata.json
 
 # VS Code
@@ -94,11 +73,6 @@ core.*
 # Native helper dylibs compiled by the CI workflows (see build-desktop-macos.yml)
 desktop/src/main/resources/native/
 .env
-app/src/main/java/com/axolotlmusic/music/listentogether/proto/*
-
-# FFTW third-party library build artifacts
-app/src/main/cpp/vibrafp/third_party/fftw-android/
-app/src/main/cpp/vibrafp/third_party/.build-fftw/
 
 # Local scratch / reference files (e.g. sample backups) kept out of the repo
 .ignore/

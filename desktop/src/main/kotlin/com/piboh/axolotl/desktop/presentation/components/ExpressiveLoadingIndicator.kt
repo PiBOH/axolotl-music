@@ -148,7 +148,7 @@ fun ExpressiveCircularProgressIndicator(
 ) {
     // The repo pins Compose Multiplatform 1.8.2, whose Material 3 progress indicator has
     // no `gapSize` parameter (it arrived with the later expressive M3 line). The wrapper
-    // keeps the parameter so call sites stay identical to PixelPlayerDesktop's.
+    // keeps the parameter so call sites stay identical to Axolotl Music DE's.
     CircularProgressIndicator(
         modifier = modifier,
         color = color,

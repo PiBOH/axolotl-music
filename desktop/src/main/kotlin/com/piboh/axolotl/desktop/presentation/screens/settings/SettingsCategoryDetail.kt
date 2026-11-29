@@ -142,8 +142,8 @@ fun SettingsCategoryDetail(
             ) {
                 when (section) {
             // The 1.55-only pages have their own screens; they never reach the
-            // PixelPlayerDesktop category detail.
-            SettingsSection.INTRO, SettingsSection.PIXELPLAYER -> Unit
+            // Axolotl Music DE category detail.
+            SettingsSection.INTRO, SettingsSection.CURRENT -> Unit
             SettingsSection.LIBRARY -> {
                 item {
                     val musicDirectories by viewModel.musicDirectories.collectAsState()

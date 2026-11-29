@@ -73,7 +73,7 @@ import com.piboh.axolotl.desktop.presentation.screens.settings.SettingsSection
 import com.piboh.axolotl.desktop.presentation.viewmodel.PlayerViewModel
 import com.piboh.axolotl.desktop.presentation.viewmodel.YouTubeSessionStatus
 import com.piboh.axolotl.desktop.presentation.screens.settings.DeviceSyncRuntime
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 import com.piboh.axolotl.desktop.ui.theme.dynamic.DynamicColorProcessor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -784,7 +784,7 @@ fun MainAppScaffold(
 
                 if (currentSong != null) {
                     val activePlayerColorScheme = songColorScheme ?: MaterialTheme.colorScheme
-                    PixelPlayerTheme(
+                    AxolotlTheme(
                         darkTheme = isDarkTheme,
                         colorSchemeOverride = activePlayerColorScheme
                     ) {

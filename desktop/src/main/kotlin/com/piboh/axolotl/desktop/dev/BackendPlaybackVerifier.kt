@@ -21,7 +21,7 @@ import com.piboh.axolotl.desktop.domain.player.PlaybackState
 import com.piboh.axolotl.desktop.presentation.screens.YouTubeMusicScreen
 import com.piboh.axolotl.desktop.presentation.viewmodel.YouTubeMusicStateHolder
 import com.piboh.axolotl.desktop.presentation.viewmodel.YouTubeMusicUiState
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -234,7 +234,7 @@ object BackendPlaybackVerifier {
     @Composable
     private fun VerifiedPage(holder: YouTubeMusicStateHolder, state: YouTubeMusicUiState, onCompose: () -> Unit) {
         onCompose()
-        PixelPlayerTheme(darkTheme = true) {
+        AxolotlTheme(darkTheme = true) {
             YouTubeMusicScreen(
                 stateHolder = holder,
                 currentSong = state.songs.firstOrNull(),
@@ -253,7 +253,7 @@ object BackendPlaybackVerifier {
      */
     @Composable
     private fun VerifiedLyrics(lyrics: Lyrics?, positionMs: Long) {
-        PixelPlayerTheme(darkTheme = true) {
+        AxolotlTheme(darkTheme = true) {
             Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
                 LyricsView(
                     lyrics = lyrics,

@@ -24,7 +24,7 @@ object AppShutdownCoordinator {
         if (shutdownHookThread != null) return
         val hook = Thread({
             performTeardown(timeoutMs = timeoutMs)
-        }, "PixelPlayer-ShutdownHook")
+        }, "Axolotl-ShutdownHook")
         shutdownHookThread = hook
         runCatching {
             Runtime.getRuntime().addShutdownHook(hook)
@@ -92,7 +92,7 @@ object AppShutdownCoordinator {
         timeoutMs: Long = 2500L,
         onExit: () -> Unit
     ) {
-        thread(name = "PixelPlayer-TeardownCoordinator", isDaemon = true) {
+        thread(name = "Axolotl-TeardownCoordinator", isDaemon = true) {
             performTeardown(audioEngine = audioEngine, timeoutMs = timeoutMs)
             onExit()
         }

@@ -29,7 +29,7 @@ import com.piboh.axolotl.desktop.presentation.screens.ListenTogetherScreen
 import com.piboh.axolotl.desktop.domain.player.SleepTimerSession
 import com.piboh.axolotl.desktop.presentation.viewmodel.PlaybackStateHolder
 import com.piboh.axolotl.desktop.presentation.viewmodel.PlayerViewModel
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.net.URI
@@ -350,7 +350,7 @@ object ImportedFeaturesCheck {
         println("[lyrics] player loaded=$lyricsLoaded status row=\"$statusRow\"")
         if (lyricsLoaded) {
             render("lyrics-player.png", 1220, 820) {
-                PixelPlayerTheme(darkTheme = true) {
+                AxolotlTheme(darkTheme = true) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         ExpandedPlayerScreen(viewModel = player, onClose = {})
                     }
@@ -422,7 +422,7 @@ object ImportedFeaturesCheck {
             )
             if (joined) {
                 render("listen-together.png", 1220, 820) {
-                    PixelPlayerTheme(darkTheme = true) {
+                    AxolotlTheme(darkTheme = true) {
                         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                             ListenTogetherScreen(viewModel = player, manager = listenTogether, onBack = {})
                         }

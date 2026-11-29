@@ -104,7 +104,7 @@ enum class SettingsSection(
         icon = Res.drawable.ic_rounded_info
     ),
     // 1.55-only pages. They are filtered out of the 1.56 hub, which keeps the
-    // PixelPlayerDesktop surface exactly as it was.
+    // Axolotl Music DE surface exactly as it was.
     INTRO(
         id = "intro",
         title = "Intro",
@@ -112,7 +112,7 @@ enum class SettingsSection(
         icon = Res.drawable.ic_rounded_auto_awesome
     ),
     // The imported 1.55 tree. Every one of these entries opens a 1.55 page; the
-    // 1.56 sections above stay reachable only inside PixelPlayer.
+    // 1.56 sections above stay reachable only inside the current settings hub.
     V155_UPDATES(
         id = "v155_updates",
         title = "Updates",
@@ -288,10 +288,10 @@ enum class SettingsSection(
         icon = Res.drawable.ic_rounded_graphic_eq
     ),
     // The 1.56 settings hub, moved into a submenu of the imported 1.55 home.
-    PIXELPLAYER(
-        id = "pixelplayer",
-        title = "PixelPlayer",
-        subtitle = "The 1.56 PixelPlayerDesktop settings, unchanged",
+    CURRENT(
+        id = "current",
+        title = "Current settings",
+        subtitle = "The 1.56 Axolotl Music DE settings, unchanged",
         icon = Res.drawable.ic_rounded_tune
     )
 }
@@ -310,7 +310,7 @@ fun getCategoryColors(category: SettingsSection, isDark: Boolean): Pair<Color, C
             SettingsSection.SYSTEM -> Color(0xFF3D4A43) to Color(0xFFD6E8DB)
             SettingsSection.ABOUT -> Color(0xFF3F474D) to Color(0xFFDEE3EB)
             SettingsSection.INTRO -> Color(0xFF4A3B63) to Color(0xFFE7D8FF)
-            SettingsSection.PIXELPLAYER -> Color(0xFF243B53) to Color(0xFFD4E4F7)
+            SettingsSection.CURRENT -> Color(0xFF243B53) to Color(0xFFD4E4F7)
             else -> Color(0xFF3F474D) to Color(0xFFDEE3EB)
         }
     } else {
@@ -326,7 +326,7 @@ fun getCategoryColors(category: SettingsSection, isDark: Boolean): Pair<Color, C
             SettingsSection.SYSTEM -> Color(0xFFD9EADB) to Color(0xFF2E4635)
             SettingsSection.ABOUT -> Color(0xFFEFF1F7) to Color(0xFF44474F)
             SettingsSection.INTRO -> Color(0xFFE9DDFF) to Color(0xFF4B2D7A)
-            SettingsSection.PIXELPLAYER -> Color(0xFFDCE8F5) to Color(0xFF26476B)
+            SettingsSection.CURRENT -> Color(0xFFDCE8F5) to Color(0xFF26476B)
             else -> Color(0xFFEFF1F7) to Color(0xFF44474F)
         }
     }

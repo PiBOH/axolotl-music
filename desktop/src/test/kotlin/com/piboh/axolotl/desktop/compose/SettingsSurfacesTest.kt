@@ -38,7 +38,7 @@ import com.piboh.axolotl.desktop.presentation.viewmodel.YouTubeSessionStatus
 import com.piboh.axolotl.desktop.data.model.StatsTimeRange
 import com.piboh.axolotl.desktop.data.backup.FullBackup
 import com.piboh.axolotl.desktop.presentation.screens.settings.DefaultLegacy155Actions
-import com.piboh.axolotl.desktop.ui.theme.PixelPlayerTheme
+import com.piboh.axolotl.desktop.ui.theme.AxolotlTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -57,7 +57,7 @@ class SettingsSurfacesTest {
         actions: Legacy155Actions? = null,
     ) {
         setContent {
-            PixelPlayerTheme {
+            AxolotlTheme {
                 SettingsScreen(
                     viewModel = harness.viewModel,
                     isDarkTheme = false,
@@ -90,7 +90,7 @@ class SettingsSurfacesTest {
                 openSettings(harness, sectionState)
 
                 // The whole beta4 root is visible in one list, with Device Sync
-                // added. PixelPlayer is not a row any more.
+                // added. The current settings hub is not a row any more.
                 listOf(
                     "Music Management",
                     "Appearance",
@@ -102,7 +102,7 @@ class SettingsSurfacesTest {
                     "Backup & Restore",
                     "About",
                 ).forEach { title -> onNodeWithText(title).performScrollTo().assertExists() }
-                onNodeWithText("PixelPlayer").assertDoesNotExist()
+                onNodeWithText("Current settings").assertDoesNotExist()
 
                 // A custom page is opened from its native category, not from
                 // the root, and its back action returns to that category.
@@ -378,7 +378,7 @@ class SettingsSurfacesTest {
         )
         runComposeUiTest {
             setContent {
-                PixelPlayerTheme {
+                AxolotlTheme {
                     Legacy155AccountPage(state = state, actions = actions)
                 }
             }
@@ -411,7 +411,7 @@ class SettingsSurfacesTest {
         )
         runComposeUiTest {
             setContent {
-                PixelPlayerTheme {
+                AxolotlTheme {
                     Legacy155SpotifyPage(state = state, actions = actions)
                 }
             }

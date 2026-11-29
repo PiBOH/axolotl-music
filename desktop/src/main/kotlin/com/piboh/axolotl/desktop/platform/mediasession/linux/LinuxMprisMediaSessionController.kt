@@ -23,7 +23,7 @@ class LinuxMprisMediaSessionController(
 ) : MediaSessionController {
 
     companion object {
-        const val DEFAULT_BUS_NAME = "org.mpris.MediaPlayer2.pixelplayer"
+        const val DEFAULT_BUS_NAME = "org.mpris.MediaPlayer2.axolotlmusic"
         const val OBJECT_PATH = "/org/mpris/MediaPlayer2"
         const val INTERFACE_ROOT = "org.mpris.MediaPlayer2"
         const val INTERFACE_PLAYER = "org.mpris.MediaPlayer2.Player"

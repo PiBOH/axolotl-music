@@ -55,7 +55,7 @@ class M3uManager {
     }
 
     companion object {
-        private const val PLAYLIST_ID_MARKER = "#PIXELPLAYER-PLAYLIST-ID:"
+        private const val PLAYLIST_ID_MARKER = "#AXOLOTL-PLAYLIST-ID:"
         private const val EXTINF_PREFIX = "#EXTINF:"
 
         fun parseContent(

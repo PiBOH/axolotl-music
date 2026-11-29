@@ -57,7 +57,7 @@ import org.koin.core.context.GlobalContext
 
 /** The 1.55 home, in its original four groups and order. */
 val Legacy155HomeGroups: List<Pair<String, List<SettingsSection>>> = listOf(
-    "PIXELPLAYER" to listOf(SettingsSection.PIXELPLAYER),
+    "CURRENT" to listOf(SettingsSection.CURRENT),
     "GENERAL" to listOf(
         SettingsSection.V155_UPDATES,
         SettingsSection.V155_ACCOUNT,
@@ -90,7 +90,7 @@ val Legacy155HomeGroups: List<Pair<String, List<SettingsSection>>> = listOf(
 
 /** Every home row, in the order the home paints it. */
 val Legacy155HomeEntries: List<SettingsSection>
-    get() = Legacy155HomeGroups.flatMap { it.second }.filter { it != SettingsSection.PIXELPLAYER }
+    get() = Legacy155HomeGroups.flatMap { it.second }.filter { it != SettingsSection.CURRENT }
 
 enum class LegacyKind { SWITCH, DROPDOWN, TEXT, SLIDER, ACTION }
 
