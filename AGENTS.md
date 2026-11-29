@@ -1,0 +1,244 @@
+# AGENTS.md
+
+Instructions for AI coding agents working in this repository.
+
+## HARD RULE — original work only
+
+**No file in this repository may copy, port, translate, decompile or otherwise
+reuse any part of another music player** — its source code, resources, strings,
+assets, UI, database schema, artwork or naming. Not now, and not in any future
+change.
+
+This is a copyright matter, not a style preference. A previous mobile edition of
+this project was removed for exactly this reason and is not coming back: do not
+restore it from an old copy, a stash, a fork, a backup folder or a search result,
+do not "port", "cherry-pick" or "sync with upstream", and do not recreate the
+retired branches.
+
+If a task looks like it needs code from another player, do not use it: implement
+the behaviour from public APIs and documentation, or stop and say the task needs
+an original implementation.
+
+This repository is **Axolotl Music DE** and nothing else: the desktop edition for
+Windows, Linux and macOS. There is no mobile or Android app here, there is no
+APK, and no branch carries one. An Android edition may be built in the future as
+its own project; it is not this one.
+
+## 1. Project overview
+
+Axolotl Music DE is a Compose Multiplatform music player for Windows, Linux and
+macOS: a local library plus YouTube Music, Jellyfin, Navidrome and Subsonic
+sources, synced lyrics, a JSON library store, device sync and an installer per
+platform.
+
+- **License**: BSD 3-Clause (`LICENSE`). Reuse of this code follows that license;
+  see `rules.md`.
+- **Language/build**: Kotlin 2.x, Java 21 toolchain, Gradle Kotlin DSL.
+- **Desktop UI**: Compose Multiplatform with Material 3 (expressive), a palette
+  generated from the current artwork.
+- **Audio engine**: libmpv through JNA (`data/player/mpv/`), streams resolved by
+  `:innertube` and handed over with the headers mpv needs.
+- **Storage**: one JSON store (`~/.axolotlmusic/device-sync.json`) plus
+  `settings.json`; no database engine, no driver, no ORM.
+
+## 2. Architecture and module structure
+
+`settings.gradle.kts` declares `rootProject.name = "axolotl-music"` and these modules:
+
+| Module | Type | Role |
+|---|---|---|
+| `desktop` | Kotlin JVM + Compose Multiplatform | The application (Windows / Linux / macOS) |
+| `innertube` | Kotlin JVM | YouTube Music inner-API client |
+| `lyricsProvider` | Kotlin JVM | Lyrics providers + shared lyric model |
+| `spotify` | Kotlin JVM | Spotify auth + playlist import |
+| `sync` | Kotlin JVM | Device-sync model + WebSocket client |
+| `sync-server` | Node.js (not a Gradle module) | WebSocket relay for device pairing + mailbox |
+| `listen-together-server` | Node.js (not a Gradle module) | Listen Together rooms (create, approve, relay, reconnect) |
+
+Both Node services are ours, deployed on Render from `render.yaml` (services
+`axolotl-device-sync` and `axolotl-listen-together`), and both are licensed BSD
+3-Clause. `listen-together-server/README.md` documents the room protocol; the
+app's default addresses are the `wss://<service>.onrender.com` host names, and
+Settings can override them.
+
+Key paths:
+
+- `desktop/src/main/kotlin/com/piboh/axolotl/desktop/` — the application
+  (`data/`, `domain/`, `presentation/`, `platform/`, `ui/theme/`, `di/`).
+- `desktop/src/main/composeResources/drawable/` — the 154 vector icons.
+- `desktop/src/main/resources/icons/` — `icon.ico`, `icon.icns`, `icon.png`.
+- `installer/windows/` — the Inno Setup script.
+- `.github/workflows/` — CI (per-OS desktop builds + auto-release).
+
+`innertube`, `lyricsProvider`, `spotify` and `sync` are **pure JVM**: do not
+introduce Android or platform desktop dependencies there, or you break the build.
+
+## 3. Code conventions and development guidelines
+
+### Branches — one development branch
+
+- `main` (default) — program code, docs, `version.txt`, workflows, releases.
+- `gh-pages` — the website only. Its root **is** the site. A push there deploys
+  through `pages-deploy.yml`, which also lives on `gh-pages` so the push carries
+  its own workflow. The copy on `main` feeds `schedule` and `workflow_dispatch`.
+- **No scratch branches, ever**: do the work on `main` and verify it through the
+  normal pipeline.
+- The official repository is **`PiBOH/axolotl-music`**. Every link in code, docs,
+  the installer and CI points there: `https://github.com/PiBOH/axolotl-music`,
+  `.../blob/main/<file>`, `.../releases`, `.../issues`.
+
+### Commits
+
+- Conventional Commits (`feat:`, `fix:`, `ci:`, `refactor:`, `docs:`, `chore:`,
+  `perf:`) with an optional scope, e.g. `feat(sync): …`.
+- Keep the subject near 50 characters and put the rest — what changed and why —
+  in the body after a blank line.
+- **No co-author trailer and no "generated with" line.** Never add
+  `Co-Authored-By:`, whoever the tool is.
+- Commit and push after every change (the project's standing rule).
+- A change to program code, workflows, `installer/`, `version.txt`, icons or the
+  shared JVM modules is released with a commit message starting with `v` plus the
+  full version from `version.txt`: `v<prefix>_DE-<de>[-<channel>]: <short
+  description>`. Documentation-only changes (README, AGENTS.md, CHANGELOG.md,
+  TODO.md) do not take the `v` prefix. The website lives on `gh-pages` and does
+  not either.
+- **Website changes are silent**: a site commit is pushed on `gh-pages` and
+  nothing else in the repository mentions it — no changelog entry, no TODO item,
+  no release note.
+
+### Versioning
+
+`version.txt` is the single source of truth and holds six values, one per line,
+and nothing else is parsed from it:
+
+1. release prefix version, 2. prefix version code, 3. prefix channel,
+4. DE version, 5. DE version code, 6. DE channel.
+
+The human-readable release string is `<prefix>_DE-<de>` plus `-<channel>` for a
+non-stable release. `version.txt` comments start with `#` and are ignored. Bump
+the DE version (line 4) and the code (line 5) on every released change; never
+bump them for a docs-only change.
+
+### CHANGELOG and TODO
+
+- `CHANGELOG.md` is the short, dated history: one bullet per user-visible change,
+  newest first, under `## [<version>] - YYYY-MM-DD`.
+- `TODO.md` is kept current on every change to the program: `[x]` done, `[~]` in
+  progress, and new items when something is left to do.
+- An `AGENTS.md`-only change never goes in the CHANGELOG.
+
+### Pre-commit checklist
+
+Before any code commit: `version.txt` bumped, `CHANGELOG.md` entry written,
+`TODO.md` updated, the affected module compiled, and the change pushed with the
+`v` prefix when it reaches program code.
+
+### Desktop UI rules
+
+- **Material 3, expressive.** Colour is a scheme role (`primary`,
+  `onSurfaceVariant`, `surfaceContainerHigh`, `outlineVariant`), never a literal at
+  the call site: raw colours live in `ui/theme/Color.kt` alone. A corner comes
+  from `MaterialTheme.shapes`; a bare `14.dp` is a defect. A text style derives
+  from `MaterialTheme.typography`.
+- **Tooltips on every button.** An icon or button is wrapped in
+  `AppTooltip(text) { … }` with the short English name of the action; it draws
+  nothing for a blank string, so a placeholder is not a tooltip.
+- **A truncated text says the whole of itself on hover**, through `AppTooltip` as
+  well. An ellipsis with nothing behind it is a defect.
+- **Scrollbars**: the window has exactly one of its own, `ExpressiveScrollBar`,
+  used by the long lists it was built for. Do not add a bar to a short list.
+- **Distinct icons for distinct actions**: queue `queue_music`, playlist
+  `playlist_play`, add-to-playlist `playlist_add`, right panel `vertical_split`,
+  library `library_music`, menu `more_vert`, settings `settings`. Icons are vector
+  drawables named `ic_<style>_<material_symbol_name>.xml` in
+  `desktop/src/main/composeResources/drawable/`, taken from Material Symbols by
+  name; there is no `Icons.Default.*` call in this module. An Apple Music surface
+  uses the Apple glyphs.
+- **Button emphasis**: the main action is a filled `Button`; a peer action with
+  no primary next to it is a tonal one; the second action beside a filled one, a
+  dismiss and a standalone destructive action are `TextButton`. Never an
+  `OutlinedButton` unless the owner asks for one.
+- **Motion** is written at the call site in the band the neighbouring screen
+  uses: panels and overlays `AnimatedVisibility` at 180-350 ms, a hover/press a
+  spring (`FastOutSlowInEasing` at 160 ms in `AppTooltip`), and no infinite
+  animation that does not stop with playback and a minimized window.
+- Dialogs are `AlertDialog`; one with a field calls `TrackDialogInput()` so the
+  window shortcuts do not fire while it is focused.
+- The module has no string resources: user-facing text is an English literal at
+  the call site, sentence case.
+
+### Performance
+
+- 120 FPS or it is not finished: the renderer is forced (`-Dskiko.renderApi`,
+  Direct3D on Windows, Metal on macOS, OpenGL elsewhere) and vsync stays on.
+- A resize is a layout, not a repaint storm: `Main.kt` debounces `WM_SIZE` by
+  180 ms. `--fps-log=<file>` records the frames actually produced, and a
+  performance claim is made with that log, not by feel.
+- UI models are `@Immutable`/`@Stable`; the playhead, seek bar and synced lyrics
+  read their value inside the leaf that draws them (`graphicsLayer`, `Canvas`,
+  `derivedStateOf`); every `LazyColumn`/`LazyRow` carries a `key` and a
+  `contentType`; JSON, network calls and colour extraction run off the main
+  thread; no `Modifier.blur` on anything that redraws with the playhead.
+
+### Storage and privacy
+
+- One JSON store: `LocalLibraryState` in `data/store/`, written under the
+  `localLibrary` key of `~/.axolotlmusic/device-sync.json`. A write is a synced
+  temporary file plus a rename, the previous file is kept as `.bak`, and an
+  unparseable file is moved aside and the backup tried before starting empty.
+  Never add a database dependency, driver, ORM or a database-backed cache.
+- `settings.json` mirrors options only, keyed with the app's camelCase field
+  names, and is watched so a hand edit is applied immediately. A new option is
+  classified as an option (mirrored) or data (excluded): credentials, API keys,
+  histories, queue/library/playlists, pairing bookkeeping and window geometry are
+  data and never go in that file.
+- The YouTube session is sealed at rest (`SessionVault`: DPAPI on Windows,
+  AES-256-GCM under the keychain/Secret Service elsewhere). `YtLog` and the debug
+  log pass every line through `SecretRedactor`. Neither a full backup nor a
+  section export contains the session.
+
+### Verification
+
+- `./gradlew :desktop:compileKotlin` after a desktop change;
+  `./gradlew :desktop:test` for the store and view-model tests.
+- `./gradlew :desktop:run` or the packaged app in
+  `build/compose/binaries/main/app/AxolotlMusic/` when the change reaches the
+  shell or playback.
+- Headless harnesses that exit non-zero on failure: `--verify-backend-playback`
+  (catalogue, stream, libmpv playback, lyrics, both screens composed),
+  `--verify-app-flow` (the same through the running app), `--verify-store-write`
+  and `--store-state`, `--verify-update-checksum`, `--session-vault-check`,
+  `--youtube-accounts-check`, `--webview-self-test`, `--cards-render-check`,
+  `--benchmark-first-frame`.
+- `scripts/verify-release.ps1` verifies a built installer end to end: version
+  resource, SHA-256, image payload, packaged WebView, install, startup, uninstall
+  and restore. `-SkipInstaller` checks the image and the WebView only.
+- Never claim a screen looks right without looking at it, and never claim a
+  speed-up without a measurement.
+
+## 4. Golden rule: "if it works, don't touch it"
+
+Do not refactor, rename, reformat or "clean up" code that the task does not
+require. Match the conventions of the file you edit and leave untouched code
+alone.
+
+## 5. Localization
+
+The desktop module has no Android string resources and no localization keys:
+user-facing text is English at the call site. `scripts/` carries the generators
+and audits used when translations were produced; they are optional tooling, not
+part of the build, and a change to them must not change the app.
+
+## 6. GitHub Issues
+
+The tracker lives in `PiBOH/axolotl-music`; every `#N` in the changelog, the docs
+and the code refers to that numbering. Issue bodies are written in English for a
+template that asks for one, and the reply to a reporter never quotes their
+message verbatim.
+
+## 7. Ask before assuming
+
+When the task is ambiguous, the change is destructive or the intent is not
+recoverable from the repository, ask the owner instead of guessing. A change to
+`LICENSE`, a version scheme, or a released asset is a decision for the owner, not
+for an agent.

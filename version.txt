@@ -1,0 +1,12 @@
+6.0.8.11
+149
+beta
+1.57.0
+460
+beta10
+# version.txt - the release metadata, read by the workflows and by
+# desktop/build.gradle.kts. Six value lines, then these notes:
+#   line 1 = release prefix version    line 2 = prefix version code   line 3 = prefix channel
+#   line 4 = DE (desktop) version      line 5 = DE version code    line 6 = DE channel
+# Lines starting with "#" are ignored everywhere (the readers strip them), so
+# notes may be added here without renumbering the six value lines.

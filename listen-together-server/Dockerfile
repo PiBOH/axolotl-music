@@ -1,0 +1,17 @@
+# Axolotl Music DE - Listen Together relay
+#
+# Any host that terminates TLS in front of this process works (Render, Fly,
+# a VPS behind Caddy). Clients connect with wss://<host>.
+FROM node:20-slim
+
+WORKDIR /app
+
+COPY package.json ./
+RUN npm install --omit=dev
+
+COPY server.js ./
+
+ENV PORT=8080
+EXPOSE 8080
+
+CMD ["node", "server.js"]

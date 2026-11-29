@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Generate OS-specific app icons for the Axolotl Music desktop edition.
+
+Reads the official source logo (converted to PNG for platform packaging) and produces:
+  - logo_axolotl.ico  (Windows)
+  - logo_axolotl.icns (macOS)
+  - logo_axolotl.png  (Linux — used as-is, kept here as the source too)
+
+Requires Pillow:  pip install pillow
+"""
+
+import io
+import os
+import struct
+
+from PIL import Image, ImageDraw, ImageOps
+
+SRC = os.path.join(os.path.dirname(__file__), "..", "desktop", "icons", "logo_axolotl.png")  # circular crop of logo_axolotl_official.jpg
+OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "desktop", "icons")
+
+
+def square(img: Image.Image) -> Image.Image:
+    """Center the image on a transparent square canvas (avoids distortion)."""
+    w, h = img.size
+    side = max(w, h)
+    canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    canvas.paste(img, ((side - w) // 2, (side - h) // 2), img)
+    return canvas
+
+
+def circularize(img: Image.Image) -> Image.Image:
+    """Clip the square artwork to a circle (the official DE icon shape).
+
+    Applied to any square source that is not already round, so a plain
+    square logo still produces the round official icon.
+    """
+    side = min(img.size)
+    img = ImageOps.fit(img, (side, side), Image.Resampling.LANCZOS)
+    if img.mode != "RGBA":
+        img = img.convert("RGBA")
+    alpha = img.getchannel("A")
+    # Already round (corners transparent)? Then keep the existing mask.
+    corners = [alpha.getpixel(p) for p in [(0, 0), (side - 1, 0), (0, side - 1), (side - 1, side - 1)]]
+    if all(v < 8 for v in corners):
+        return img
+    # Anti-aliased mask drawn at 4x then downscaled
+    mask = Image.new("L", (side * 4, side * 4), 0)
+    d = ImageDraw.Draw(mask)
+    d.ellipse((0, 0, side * 4 - 1, side * 4 - 1), fill=255)
+    mask = mask.resize((side, side), Image.Resampling.LANCZOS)
+    img.putalpha(mask)
+    return img
+
+
+def build_ico(img: Image.Image, path: str) -> None:
+    sizes = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
+    img.save(path, format="ICO", sizes=sizes)
+
+
+def build_bmp(img: Image.Image, path: str, size: tuple[int, int], bg=(255, 255, 255)) -> None:
+    """Place the logo centered on a solid-color canvas (Inno Setup wizard images
+    use BMP without alpha, so a white background blends into the modern wizard)."""
+    thumb = img.copy()
+    thumb.thumbnail((size[0] - 8, size[1] - 8), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", size, bg)
+    thumb_rgba = thumb.convert("RGBA")
+    canvas.paste(thumb_rgba, ((size[0] - thumb.width) // 2, (size[1] - thumb.height) // 2), thumb_rgba)
+    canvas.save(path, format="BMP")
+
+
+def build_icns(img: Image.Image, path: str) -> None:
+    # Modern ICNS: PNG data stored in standard slot types. macOS 10.15+ reads
+    # PNG-based icns fine, so we do not need legacy JPEG2000/PNG fallbacks.
+    entries = [
+        ("ic07", 128),
+        ("ic08", 256),
+        ("ic09", 512),
+        ("ic10", 1024),
+        ("ic11", 32),
+        ("ic12", 64),
+        ("ic13", 256),
+        ("ic14", 512),
+    ]
+    chunks = b""
+    for slot, size in entries:
+        buf = io.BytesIO()
+        img.resize((size, size), Image.Resampling.LANCZOS).save(buf, format="PNG")
+        data = buf.getvalue()
+        chunks += slot.encode("ascii") + struct.pack(">I", len(data) + 8) + data
+
+    with open(path, "wb") as f:
+        f.write(b"icns" + struct.pack(">I", 8 + len(chunks)) + chunks)
+
+
+def main() -> None:
+    os.makedirs(OUT_DIR, exist_ok=True)
+    img = circularize(square(Image.open(SRC).convert("RGBA")))
+
+    build_ico(img, os.path.join(OUT_DIR, "logo_axolotl.ico"))
+    build_icns(img, os.path.join(OUT_DIR, "logo_axolotl.icns"))
+    # The wizard follows Windows' light/dark setting (`WizardStyle=modern
+    # dynamic`), and these BMPs are opaque, so dark mode needs its own pair on
+    # the deep Axolotl violet panel — otherwise the white square behind the mark
+    # is a bright box on an otherwise dark wizard.
+    DARK = (30, 20, 56)
+    build_bmp(img, os.path.join(OUT_DIR, "logo_axolotl_wizard.bmp"), (164, 314))
+    build_bmp(img, os.path.join(OUT_DIR, "logo_axolotl_wizard_dark.bmp"), (164, 314), bg=DARK)
+    # Inno Setup's modern wizard header wants exactly 55x55 (the size its own
+    # WizModernSmallImage.bmp uses). 55x58 — what this used to write — is
+    # stretched by Inno Setup 7 but rejected by some 6.x compilers.
+    build_bmp(img, os.path.join(OUT_DIR, "logo_axolotl_small.bmp"), (55, 55))
+    build_bmp(img, os.path.join(OUT_DIR, "logo_axolotl_small_dark.bmp"), (55, 55), bg=DARK)
+    print(
+        f"Wrote {OUT_DIR}/logo_axolotl.ico, logo_axolotl.icns, logo_axolotl_wizard.bmp, "
+        "logo_axolotl_small.bmp and their two *_dark.bmp counterparts"
+    )
+
+
+if __name__ == "__main__":
+    main()

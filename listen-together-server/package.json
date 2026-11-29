@@ -1,0 +1,17 @@
+{
+  "name": "axolotl-listen-together-server",
+  "version": "1.0.0",
+  "description": "Listen Together room relay for Axolotl Music DE",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "BSD-3-Clause"
+}

@@ -1,0 +1,34 @@
+# Render Blueprint — one-click deploy of the Axolotl Music servers.
+#
+# From the Render dashboard: New -> Blueprint -> select this repo (branch
+# `main`). Render reads this file and creates the two web services below:
+#   axolotl-device-sync      — device pairing + mailbox (sync-server)
+#   axolotl-listen-together  — Listen Together rooms (listen-together-server)
+# After the first deploy the addresses are `wss://<service-name>.onrender.com`,
+# which are the defaults the desktop edition ships with.
+services:
+  - type: web
+    name: axolotl-device-sync
+    runtime: node
+    rootDir: sync-server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8080
+
+  - type: web
+    name: axolotl-listen-together
+    runtime: node
+    rootDir: listen-together-server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8080

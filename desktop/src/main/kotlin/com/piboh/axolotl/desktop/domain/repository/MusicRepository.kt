@@ -1,0 +1,133 @@
+package com.piboh.axolotl.desktop.domain.repository
+
+import java.io.File
+import kotlinx.coroutines.flow.Flow
+import com.piboh.axolotl.desktop.data.metadata.AudioMetadataDetails
+import com.piboh.axolotl.desktop.data.metadata.BatchMetadataResult
+import com.piboh.axolotl.desktop.data.metadata.BatchSongMetadataUpdate
+import com.piboh.axolotl.desktop.data.metadata.EditableSongMetadata
+import com.piboh.axolotl.desktop.data.metadata.MetadataEditResult
+import com.piboh.axolotl.desktop.data.model.Album
+import com.piboh.axolotl.desktop.data.model.Artist
+import com.piboh.axolotl.desktop.data.model.Genre
+import com.piboh.axolotl.desktop.data.model.PlaybackEvent
+import com.piboh.axolotl.desktop.data.model.Playlist
+import com.piboh.axolotl.desktop.data.model.SearchFilterType
+import com.piboh.axolotl.desktop.data.model.SearchResultItem
+import com.piboh.axolotl.desktop.data.model.Song
+import com.piboh.axolotl.desktop.data.model.SortOption
+import com.piboh.axolotl.desktop.data.network.musicbrainz.OnlineReleaseMetadata
+import com.piboh.axolotl.desktop.data.network.musicbrainz.OnlineTrackMetadata
+import com.piboh.axolotl.desktop.data.playlist.M3uParseResult
+import com.piboh.axolotl.desktop.utils.DEFAULT_ARTIST_DELIMITERS
+import com.piboh.axolotl.desktop.utils.DEFAULT_WORD_DELIMITERS
+
+interface MusicRepository {
+    fun getAllSongsFlow(sortOption: SortOption = SortOption.SongTitleAZ, minDurationMs: Long = 0L): Flow<List<Song>>
+    suspend fun getAllSongs(sortOption: SortOption = SortOption.SongTitleAZ, minDurationMs: Long = 0L): List<Song>
+    suspend fun hasSongs(): Boolean
+    suspend fun getSongById(id: String): Song?
+    suspend fun getSongsByIds(ids: List<String>): List<Song>
+    /** The metadata cache of catalogue tracks referenced by playlists. */
+    fun getCatalogueSongsFlow(): Flow<List<Song>>
+    suspend fun rememberCatalogueSongs(songs: List<Song>)
+    suspend fun getSongByPath(path: String): Song?
+    suspend fun deleteSong(song: Song)
+    suspend fun deleteSongsInDirectory(directoryPath: String)
+    suspend fun clearLibrary()
+
+    /** The duplicate groups the owner hid, keyed by `DuplicateFinder.groupKey`. */
+    fun getIgnoredDuplicateGroupsFlow(): Flow<Set<String>>
+    suspend fun ignoreDuplicateGroup(key: String)
+    suspend fun restoreIgnoredDuplicateGroups()
+
+    /** Remembers the last playing track and its position for the next start. */
+    suspend fun savePlaybackResumePoint(song: Song, positionMs: Long)
+    suspend fun getPlaybackResumePoint(): Pair<Song, Long>?
+
+    fun getAllAlbumsFlow(sortOption: SortOption = SortOption.AlbumTitleAZ, minTracks: Int = 1, minDurationMs: Long = 0L): Flow<List<Album>>
+    suspend fun getAllAlbums(sortOption: SortOption = SortOption.AlbumTitleAZ, minTracks: Int = 1, minDurationMs: Long = 0L): List<Album>
+    suspend fun getAlbumById(id: Long, minDurationMs: Long = 0L): Album?
+    suspend fun getSongsByAlbum(albumId: Long, minDurationMs: Long = 0L): List<Song>
+
+    fun getAllArtistsFlow(sortOption: SortOption = SortOption.ArtistNameAZ, minDurationMs: Long = 0L): Flow<List<Artist>>
+    suspend fun getAllArtists(sortOption: SortOption = SortOption.ArtistNameAZ, minDurationMs: Long = 0L): List<Artist>
+    suspend fun getArtistById(id: Long, minDurationMs: Long = 0L): Artist?
+    suspend fun getSongsByArtist(artistId: Long, minDurationMs: Long = 0L): List<Song>
+    suspend fun setCustomArtistImage(artistId: Long, sourceFile: File): String?
+    suspend fun clearCustomArtistImage(artistId: Long)
+
+    fun getAllGenresFlow(): Flow<List<Genre>>
+    suspend fun getSongsByGenre(genreName: String): List<Song>
+
+    fun getAllPlaylistsFlow(sortOption: SortOption = SortOption.PlaylistNameAZ): Flow<List<Playlist>>
+    suspend fun getAllPlaylists(sortOption: SortOption = SortOption.PlaylistNameAZ): List<Playlist>
+    suspend fun getPlaylistById(id: String): Playlist?
+    suspend fun upsertPlaylists(playlists: List<Playlist>)
+    suspend fun createPlaylist(
+        name: String,
+        songIds: List<String> = emptyList(),
+        coverImageUri: String? = null,
+        coverColorArgb: Int? = null,
+        coverIconName: String? = null,
+        coverShapeType: String? = null
+    ): Playlist
+    suspend fun savePlaylistCoverImage(sourceFile: File): String?
+    suspend fun updatePlaylist(playlist: Playlist)
+    suspend fun deletePlaylist(id: String)
+    suspend fun addSongToPlaylist(playlistId: String, songId: String)
+    suspend fun addSongsToPlaylist(playlistId: String, songIds: List<String>)
+    suspend fun removeSongFromPlaylist(playlistId: String, songId: String)
+    suspend fun reorderPlaylistSongs(playlistId: String, songIds: List<String>)
+    suspend fun importPlaylistFromM3u(file: File): Result<Pair<Playlist, M3uParseResult>>
+    suspend fun exportPlaylistToM3u(playlistId: String, targetFile: File): Result<Unit>
+
+    fun getFavoriteSongsFlow(): Flow<List<Song>>
+    /** Epoch millis when each liked song was liked, for device-sync LWW. */
+    suspend fun getFavoriteDates(): Map<String, Long>
+    suspend fun isFavorite(songId: String): Boolean
+    suspend fun toggleFavorite(songId: String): Boolean
+    suspend fun setFavorite(songId: String, isFavorite: Boolean, likedAt: Long = 0L)
+
+    fun getRecentlyPlayedSongsFlow(limit: Int = 500): Flow<List<Song>>
+    suspend fun recordSongPlayed(songId: String, durationMs: Long = 0L)
+    suspend fun recordSongPlayed(song: Song, durationMs: Long = 0L)
+    suspend fun getPlayedSongs(): List<Song>
+    suspend fun savePlaybackQueue(queue: List<Song>, index: Int)
+    suspend fun getPlaybackQueue(): Pair<List<Song>, Int>?
+    fun getPlaybackEventsFlow(limit: Int = 500): Flow<List<PlaybackEvent>>
+    suspend fun getPlaybackEvents(limit: Int = 500): List<PlaybackEvent>
+    suspend fun getPlaybackEventsBetween(start: Long, end: Long): List<PlaybackEvent>
+
+    suspend fun search(
+        query: String,
+        filter: SearchFilterType = SearchFilterType.ALL,
+        minDurationMs: Long = 0L,
+        minTracks: Int = 1
+    ): List<SearchResultItem>
+
+    suspend fun updateSongMetadata(
+        song: Song,
+        metadata: EditableSongMetadata,
+        artistDelimiters: List<String> = DEFAULT_ARTIST_DELIMITERS,
+        wordDelimiters: List<String> = DEFAULT_WORD_DELIMITERS,
+        extractArtistFromTitle: Boolean = true
+    ): MetadataEditResult
+
+    suspend fun updateSongLyrics(song: Song, lyricsText: String): MetadataEditResult
+
+    suspend fun readSongMetadataDetails(file: File): Result<AudioMetadataDetails>
+    suspend fun batchUpdateMetadata(
+        songs: List<Song>,
+        update: BatchSongMetadataUpdate,
+        artistDelimiters: List<String> = DEFAULT_ARTIST_DELIMITERS,
+        wordDelimiters: List<String> = DEFAULT_WORD_DELIMITERS,
+        extractArtistFromTitle: Boolean = true,
+        onProgress: (completed: Int, total: Int) -> Unit = { _, _ -> }
+    ): BatchMetadataResult
+
+    suspend fun searchOnlineMetadata(title: String, artist: String): List<OnlineTrackMetadata>
+    suspend fun searchOnlineMetadataByQuery(query: String): List<OnlineTrackMetadata>
+    suspend fun searchOnlineReleases(query: String): List<OnlineReleaseMetadata>
+    suspend fun fetchOnlineCoverArt(releaseId: String): Result<ByteArray?>
+}
