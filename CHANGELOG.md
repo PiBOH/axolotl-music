@@ -2,6 +2,26 @@
 
 All notable changes to Axolotl Music DE. Newest first.
 
+## [1.57.2] - 2026-11-29
+
+### Changed
+
+- **`LyricsRomanizer` is an independent implementation.** It keeps the public
+  surface the lyrics code calls (the per-script `Options`, the detection
+  helpers, `romanizeJapanese`, `romanizeKorean`, `romanizeCyrillic`) and the
+  standard readings each table is built from, but the code and the tables are
+  written for this module: longest-match walks, Hangul syllable arithmetic, the
+  Russian -его/-ого endings, the Ukrainian ю/я rule and the inherent vowel of
+  Devanagari and Gurmukhi. All 26 lyrics-provider tests pass.
+- **README rewritten** for the desktop edition: what the app does, the
+  requirements, how to run and package it, the first-run steps, the module map,
+  the two servers, the checks, and the license.
+
+### Fixed
+
+- `README.md` no longer describes an Android edition, and the project counts
+  only the desktop build.
+
 ## [1.57.1] - 2026-11-29
 
 ### Fixed
