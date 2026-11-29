@@ -77,14 +77,16 @@ introduce Android or platform desktop dependencies there, or you break the build
 
 ### Branches — one development branch
 
-- `main` (default) — program code, docs, `version.txt`, workflows, releases.
+- `axolotl-music-de` (default) — program code, docs, `version.txt`, workflows,
+  releases.
 - `gh-pages` — the website only. Its root **is** the site. A push there deploys
   through `pages-deploy.yml`, which also lives on `gh-pages` so the push carries
-  its own workflow. The copy on `main` feeds `schedule` and `workflow_dispatch`.
+  its own workflow. The copy on `axolotl-music-de` feeds `schedule` and
+  `workflow_dispatch`.
 - `axolotl-music-apk` — the Android app. It is a clone of Metrolist (its
   original developer authorized it) plus this project's device-sync feature, and
-  it carries no desktop code; `main` never holds an Android build.
-- **No scratch branches, ever**: do the work on `main` and verify it through the
+  it carries no desktop code; `axolotl-music-de` never holds an Android build.
+- **No scratch branches, ever**: do the work on `axolotl-music-de` and verify it through the
   normal pipeline.
 - The official repository is **`PiBOH/axolotl-music`**. Every link in code, docs,
   the installer and CI points there: `https://github.com/PiBOH/axolotl-music`,

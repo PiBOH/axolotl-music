@@ -48,19 +48,37 @@ jobs:
       contents: write
       actions: write
     steps:
+      # The site branch carries the files this job writes, and it is being
+      # rebuilt (see TODO.md): while it is absent there is nothing to refresh,
+      # so the run reports that and stays green instead of failing the checkout.
+      - name: Does the site branch exist?
+        id: site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/branches/gh-pages" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::gh-pages does not exist yet; nothing to refresh"
+          fi
+
       - name: Checkout the DE branch (generator script)
+        if: steps.site.outputs.exists == 'true'
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: axolotl-music-de
           path: build
 
       - name: Checkout the site branch
+        if: steps.site.outputs.exists == 'true'
         uses: actions/checkout@v4
         with:
           ref: gh-pages
           path: site
 
       - name: Fetch every release (authenticated)
+        if: steps.site.outputs.exists == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -73,12 +91,14 @@ jobs:
           node -e 'const a=require(process.env.RUNNER_TEMP+"/releases.json");console.log("pages:",Array.isArray(a[0])?a.length:1)' || true
 
       - name: Build the manifest
+        if: steps.site.outputs.exists == 'true'
         run: |
           node build/scripts/build_release_manifest.js \
             "$RUNNER_TEMP/releases.json" "$RUNNER_TEMP/repo.json" \
             site/releases.json site/changelog.json
 
       - name: Commit when it changed
+        if: steps.site.outputs.exists == 'true'
         working-directory: site
         run: |
           set -euo pipefail
@@ -93,6 +113,7 @@ jobs:
           git push
 
       - name: Publish the refreshed data
+        if: steps.site.outputs.exists == 'true'
         # A push made with the job token does not start other workflows, so ask
         # for a deployment explicitly. The repository has to be named: this job
         # checks out into `build/` and `site/`, so its working directory holds no
@@ -104,4 +125,4 @@ jobs:
         # ever borrowed here because of that 401-looking silence.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run pages-deploy.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "deploy dispatch skipped"
+        run: gh workflow run pages-deploy.yml --repo "$GITHUB_REPOSITORY" --ref axolotl-music-de || echo "deploy dispatch skipped"

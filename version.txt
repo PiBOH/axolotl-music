@@ -2,8 +2,8 @@
 149
 beta
 2.0.0
-465
-beta1
+466
+beta2
 # version.txt - the release metadata, read by the workflows and by
 # desktop/build.gradle.kts. Six value lines, then these notes:
 #   line 1 = release prefix version    line 2 = prefix version code   line 3 = prefix channel

@@ -1,3 +1,14 @@
+## [6.0.8.11_DE-2.0.0-beta2] - 2026-11-29
+
+### 🔧 Changed
+
+- [DE] **The CI triggers follow the branches the repository actually has.**
+- [BOT] **The bot dispatch reaches the repository that exists.**
+
+### 🐛 Fixed
+
+- [DE] **A push no longer turns `Release Manifest` and `Deploy Website` red while the site branch is missing.**
+
 ## [6.0.8.11_DE-2.0.0-beta1] - 2026-11-29
 
 ### ✨ Added

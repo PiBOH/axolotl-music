@@ -1,3 +1,14 @@
+## [6.0.8.11_DE-2.0.0-beta2] - 2026-11-29
+
+### 🔧 Changed
+
+- [DE] **The CI triggers follow the branches the repository actually has.** The default branch is `axolotl-music-de`, not `main`: `Auto Release (Desktop)` and `Deploy Website` now push from it, and `Release Manifest` checks it out as its generator source. `AGENTS.md` names the same branches.
+- [BOT] **The bot dispatch reaches the repository that exists.** `Call the Axolotl bot` asked `PiBOH/axolotlmusicde_bot` for `upload-release.yml`; that repository is `PiBOH/axolotlmusic_bot`, and the dispatch now goes there.
+
+### 🐛 Fixed
+
+- [DE] **A push no longer turns `Release Manifest` and `Deploy Website` red while the site branch is missing.** Both jobs check whether `gh-pages` exists first: when it does not, they report it and finish green, instead of failing on the checkout of a branch that has not been rebuilt yet (`TODO.md` carries that rebuild).
+
 ## [6.0.8.11_DE-2.0.0-beta1] - 2026-11-29
 
 ### ✨ Added
