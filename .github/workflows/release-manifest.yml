@@ -26,6 +26,9 @@ on:
   schedule:
     - cron: '0 * * * *'  # every hour
   push:
+    # Only the default branch: a release tag carries the same version.txt, and
+    # the run it started there could only fail on the missing site branch.
+    branches: [ axolotl-music-de ]
     paths:
       - version.txt
       - .github/workflows/release-manifest.yml
