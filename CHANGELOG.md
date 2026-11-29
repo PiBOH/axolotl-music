@@ -7,6 +7,8 @@
 - [DE] **`System` holds the performance monitor and the developer options.**
 - [DE] **`CHANGELOG.dev.md` is back.**
 - [DE] **`contributorsde.json` people are listed in `Licenses & attribution`.**
+- [APK] **The APK is the project's own package.**
+- [APK] **Two signed variants ship from one application.**
 - [APK] **The Android edition starts from Metrolist.**
 
 ### 🔧 Changed
@@ -14,6 +16,8 @@
 - [DE] **The desktop edition is versioned `2.0.0-betaN`.**
 - [DE] **The dead read-only rows of the archived pages are gone.**
 - [DE] **The documentation states the rules the code follows.**
+- [APK] **The APK releases are signed with their own key.**
+- [BOT] **The bot posts the APKs like any other release asset.**
 - [APK] **The APK version is Metrolist's own plus our fourth digit.**
 
 ### 🐛 Fixed

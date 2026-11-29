@@ -54,6 +54,14 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Version the APK as Metrolist's `x.y.z` plus our fourth digit, read from
       line 7 of `version.txt`; `versionCode = 155000 + line 7`.
 - [x] `cd android && ./gradlew :androidApp:assembleDebug` builds a debug APK.
+- [x] Package the APK as `com.piboh.axolotl` with the `Axolotl Music` label.
+- [x] Build the two signed variants, `gms` (Play Services car descriptor) and
+      `foss` (without it), from the `gms`/`foss` flavors.
+- [x] Sign with the project's own release keystore, exported to the four
+      signing secrets.
+- [x] Publish `AxolotlMusic-14.0.1.1-gms.apk` and `-foss.apk` in a GitHub
+      release, and teach `axolotlmusic_bot` to post them.
+- [ ] Add a CI workflow that builds and publishes the two APKs on demand.
 - [ ] Port the device-sync client (the `:sync` engine) to the clone and add the
       pairing screen, so a phone pairs with the desktop edition.
 

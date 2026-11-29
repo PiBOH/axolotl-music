@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FOSS variant: the Android Auto descriptor points at Google Play Services, which
+  a device without them cannot use, so it is removed from this build. Everything
+  else is the same application as the `gms` variant.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            tools:node="remove" />
+    </application>
+
+</manifest>

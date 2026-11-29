@@ -48,6 +48,16 @@ Bump line 7 only, and only when the APK changes.
 
 ## What Axolotl Music adds
 
+- the project's own identity: `applicationId = com.piboh.axolotl` (the same
+  developer namespace as the desktop edition's `com.piboh.axolotl.desktop`;
+  the Kotlin namespace stays `com.metrolist.android`) and the launcher label
+  `Axolotl Music`;
+- the two shipping variants, `gms` and `foss`, of the same application: `gms`
+  keeps the Google Play Services car descriptor, `foss` removes it through
+  `androidApp/src/foss/AndroidManifest.xml`;
+- the release signing, read from the environment (`KEYSTORE_PATH`,
+  `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) — the keystore itself is
+  never committed;
 - the version wiring above;
 - two adaptations so the build survives a checkout path that contains spaces
   (this repository lives under `.../8 - GitHub PiBOH/...`):
@@ -76,8 +86,14 @@ build-tools, NDK `30.0.16248370` and CMake `4.1.2` (declared in
 export JAVA_HOME="/path/to/jdk-25.0.5.1"      # 25.0.5+8 is rejected by upstream
 export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 cd android
-./gradlew :androidApp:assembleDebug --no-configuration-cache
-# → android/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+
+# Debug build of one variant
+./gradlew :androidApp:assembleGmsDebug --no-configuration-cache
+
+# Signed release, both variants (the keystore comes from the environment)
+export KEYSTORE_PATH=/path/to/release.keystore KEYSTORE_PASSWORD=… KEY_ALIAS=… KEY_PASSWORD=…
+./gradlew :androidApp:assembleGmsRelease :androidApp:assembleFossRelease --no-configuration-cache
+# → android/androidApp/build/outputs/apk/{gms,foss}/release/
 ```
 
 Verified on 29 Nov 2026: `BUILD SUCCESSFUL in 11m 19s`, exit 0, and

@@ -239,7 +239,9 @@ val bundledLanguageTags =
         .also { require(it.isNotEmpty()) { "No bundled language resources were found" } }
 
 sentry {
-    includeProguardMapping.set(true)
+    // Without a token the mapping has nowhere to go, and the upload task fails
+    // the release build even though everything else succeeded; skip it there.
+    includeProguardMapping.set(sentryAuthToken.isPresent)
     includeSourceContext.set(sentryAuthToken.isPresent)
     autoUploadSourceContext.set(sentryAuthToken.isPresent)
     autoUploadProguardMapping.set(sentryAuthToken.isPresent)
@@ -275,7 +277,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        applicationId = "com.piboh.axolotl"
         minSdk = 24
         targetSdk = 37
         versionCode = 155 * 1000 + axolotlApkBuild
@@ -287,6 +289,21 @@ android {
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
+    }
+
+    // Two shipping variants of the same application, as the releases require:
+    // `gms` keeps the Android Auto (Google Play Services) car descriptor, `foss`
+    // drops it because a device without Play Services has no use for it. Both
+    // carry the same applicationId: a user installs one or the other, never both.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("gms") {
+            dimension = "distribution"
+            versionNameSuffix = ""
+        }
+        create("foss") {
+            dimension = "distribution"
+        }
     }
 
     val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
@@ -316,7 +333,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "Metrolist"
+            manifestPlaceholders["appLabel"] = "Axolotl Music"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -339,7 +356,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
+            manifestPlaceholders["appLabel"] = "Axolotl Music Debug"
         }
     }
 

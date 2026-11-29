@@ -98,7 +98,12 @@ introduce Android or platform desktop dependencies there, or you break the build
   android-37.1, NDK 30.0.16248370 and CMake 4.1.2; the flag is required because
   KSP cannot cache its Room argument under a checkout path with spaces).
   `android/AXOLOTL.md` records the import, the two upstream files adapted to
-  such a path and the measured result.
+  such a path and the measured result. The application is `com.piboh.axolotl`,
+  labelled `Axolotl Music`, and ships as two signed flavors — `gms` (keeps the
+  Play Services car descriptor) and `foss` (removes it) — built with
+  `:androidApp:assembleGmsRelease :androidApp:assembleFossRelease`; the signing
+  key comes from `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and
+  `KEY_PASSWORD`, and the keystore itself is never committed.
   Imported from `https://github.com/mostafaalagamy/Metrolist`, branch `main`,
   commit `647341ac5144952750b0e6e4810423da732112ba` (29 Nov 2026).
 - **No scratch branches, ever**: do the work on `main` and verify it through the
