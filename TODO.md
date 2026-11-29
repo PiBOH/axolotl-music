@@ -30,6 +30,13 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 
 ## Desktop
 
+- [x] Restore `CHANGELOG.dev.md` and `CHANGELOG.md` as the two-file record and
+      generate the short one with `scripts/split_changelog.py`.
+- [x] Move Updates to the settings root, hide System behind seven logo taps in
+      About, and keep the performance monitor and the developer options in it.
+- [x] List the `contributorsde.json` people in `About > Licenses & attribution`.
+- [x] Version the desktop edition as `2.0.0-betaN`.
+
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.
 - [ ] Deploy `listen-together-server` as `axolotl-listen-together` on Render and
@@ -38,6 +45,15 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [ ] Verify the device-sync relay on its Render service after the redeploy.
 - [ ] Check the settings cards renderer (`--cards-render-check`) against the new
       options file.
+
+## Android (branch `axolotl-music-apk`)
+
+- [ ] Clone Metrolist onto `axolotl-music-apk`, with the original developer's
+      authorization kept in the README.
+- [ ] Port the device-sync client (the `:sync` engine) to the clone and add the
+      pairing screen, so a phone pairs with the desktop edition.
+- [ ] Version the APK as Metrolist's `x.y.z` plus our fourth digit, recorded in
+      `version.txt`.
 
 ## Verification
 

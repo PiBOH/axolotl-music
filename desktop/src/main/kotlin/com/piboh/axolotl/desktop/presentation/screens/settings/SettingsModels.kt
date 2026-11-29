@@ -94,7 +94,7 @@ enum class SettingsSection(
     SYSTEM(
         id = "system",
         title = "System",
-        subtitle = "Updates, developer options and diagnostics",
+        subtitle = "Performance monitor and developer options",
         icon = Res.drawable.ic_rounded_settings
     ),
     ABOUT(
@@ -116,7 +116,7 @@ enum class SettingsSection(
     V155_UPDATES(
         id = "v155_updates",
         title = "Updates",
-        subtitle = "Channel, interval and update source",
+        subtitle = "Check for a new version, read the changelog and download the installer",
         icon = Res.drawable.ic_rounded_refresh
     ),
     V155_ACCOUNT(

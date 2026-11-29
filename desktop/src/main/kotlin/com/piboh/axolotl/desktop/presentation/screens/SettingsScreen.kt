@@ -10,6 +10,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,6 +67,10 @@ fun SettingsScreen(
 ) {
     var healthFocus by remember { mutableStateOf<LibraryHealthGroup?>(null) }
 
+    // System is a hidden category: it is a root row and a search hit only once
+    // the About logo has unlocked it.
+    val developerUnlocked by viewModel.developerOptionsUnlocked.collectAsState()
+
     // The card selects the group it opens; leaving Library Health clears the
     // selection so a later visit from search starts on the group list.
     LaunchedEffect(activeSection, activeSubDetail) {
@@ -78,8 +83,9 @@ fun SettingsScreen(
         !activeSection.isLegacy155 &&
         activeSection != SettingsSection.INTRO
     if (searchQuery.isNotBlank() && isNativeSettingsSurface) {
-        val searchResults = remember(searchQuery) {
+        val searchResults = remember(searchQuery, developerUnlocked) {
             SettingsSearchCatalog.search(searchQuery)
+                .filter { developerUnlocked || !it.developerOnly }
         }
         SettingsSearchResults(
             query = searchQuery,
@@ -123,6 +129,7 @@ fun SettingsScreen(
         when {
             section == null -> {
                 SettingsOverviewMenu(
+                    showSystem = developerUnlocked,
                     onSelectSection = {
                         onNavigate(it, LibrarySubDetail.NONE)
                     }
@@ -146,13 +153,12 @@ fun SettingsScreen(
                     section = section,
                     viewModel = viewModel,
                     onBack = {
-                        val parent = if (
-                            section == SettingsSection.V155_UPDATES ||
-                            section == SettingsSection.V155_DEVELOPER
-                        ) {
-                            SettingsSection.SYSTEM
-                        } else {
-                            null
+                        // Updates is a root page now; the two pages of the
+                        // hidden System category return to it.
+                        val parent = when (section) {
+                            SettingsSection.V155_DEVELOPER,
+                            SettingsSection.V155_SYSTEM -> SettingsSection.SYSTEM
+                            else -> null
                         }
                         onNavigate(parent, LibrarySubDetail.NONE)
                     },

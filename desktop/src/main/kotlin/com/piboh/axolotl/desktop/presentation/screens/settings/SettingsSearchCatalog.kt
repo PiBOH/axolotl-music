@@ -38,7 +38,9 @@ data class SettingSearchItem(
     val section: SettingsSection,
     val subDetail: LibrarySubDetail = LibrarySubDetail.NONE,
     val keywords: List<String> = emptyList(),
-    val icon: DrawableResource? = null
+    val icon: DrawableResource? = null,
+    /** Only listed once the About logo has unlocked the hidden System category. */
+    val developerOnly: Boolean = false
 )
 
 object SettingsSearchCatalog {
@@ -324,13 +326,14 @@ object SettingsSearchCatalog {
             icon = Res.drawable.ic_rounded_account_circle
         ),
 
-        // --- SYSTEM ---
+        // --- SYSTEM (hidden until the About logo unlocks it) ---
         SettingSearchItem(
             title = "System",
-            description = "Updates, developer options and system diagnostics",
+            description = "Performance monitor and developer options",
             section = SettingsSection.SYSTEM,
-            keywords = listOf("system", "updates", "developer", "diagnostics", "advanced"),
-            icon = Res.drawable.ic_rounded_settings
+            keywords = listOf("system", "performance", "developer", "diagnostics", "advanced"),
+            icon = Res.drawable.ic_rounded_settings,
+            developerOnly = true
         ),
         SettingSearchItem(
             title = "Updates & Changelog",

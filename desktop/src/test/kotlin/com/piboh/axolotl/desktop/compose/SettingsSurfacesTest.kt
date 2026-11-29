@@ -218,9 +218,9 @@ class SettingsSurfacesTest {
                 val sectionState = mutableStateOf<SettingsSection?>(null)
                 openSettings(harness, sectionState)
 
-                onNodeWithText("System").performScrollTo().performClick()
-                waitForText("Updates")
-                onNodeWithText("Developer options").assertDoesNotExist()
+                // Updates is a root category; System is not listed at all yet.
+                onNodeWithText("Updates").performScrollTo()
+                onNodeWithText("System").assertDoesNotExist()
 
                 sectionState.value = null
                 waitForText("About")
@@ -234,8 +234,12 @@ class SettingsSurfacesTest {
                     harness.viewModel.developerOptionsUnlocked.value
                 }
 
-                sectionState.value = SettingsSection.SYSTEM
-                waitForText("Developer options")
+                // The unlock adds the hidden category to the root; the page
+                // carries the performance monitor and the developer options.
+                sectionState.value = null
+                waitForText("System")
+                onNodeWithText("System").performScrollTo().performClick()
+                waitForText("Performance monitor")
                 onNodeWithText("Developer options").performScrollTo().performClick()
                 waitForText("Enable developer options")
                 println("[UI] Settings surfaces: System hub, Developer Options locked then unlocked by 7 logo taps")

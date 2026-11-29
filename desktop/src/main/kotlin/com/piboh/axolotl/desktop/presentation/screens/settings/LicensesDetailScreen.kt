@@ -3,6 +3,9 @@ package com.piboh.axolotl.desktop.presentation.screens.settings
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -113,6 +116,46 @@ data class LicenseNotice(
     val category: LicenseCategory
 )
 
+/**
+ * One person from `contributorsde.json`. This repository's own contributors are
+ * listed beside the third-party notices, so every attribution has one home.
+ */
+@Serializable
+private data class ContributorCredit(
+    val username: String = "",
+    val description: String = "",
+    val name: String? = null,
+    val group: String? = null
+)
+
+@Serializable
+private data class ContributorCreditsFile(val contributors: List<ContributorCredit> = emptyList())
+
+private val contributorCreditsJson = Json { ignoreUnknownKeys = true }
+
+/** The contributors bundled in the jar, read as notices of the Contributors tab. */
+private fun loadContributorCredits(): List<LicenseNotice> = runCatching {
+    val text = readResourceText("contributorsde.json")
+    if (text.isBlank()) {
+        emptyList()
+    } else {
+        contributorCreditsJson.decodeFromString<ContributorCreditsFile>(text).contributors
+            .filter { it.username.isNotBlank() }
+            .distinctBy { it.username.lowercase() }
+            .map { credit ->
+                LicenseNotice(
+                    id = "contributor_${credit.username.lowercase()}",
+                    name = credit.name?.takeIf { it.isNotBlank() } ?: "@${credit.username}",
+                    source = "github.com/${credit.username}" +
+                        credit.description.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
+                    licenseName = "Contributor",
+                    section = "Contributors",
+                    category = LicenseCategory.CONTRIBUTORS
+                )
+            }
+    }
+}.getOrDefault(emptyList())
+
 private val TableSeparatorRegex = Regex("^:?-{3,}:?$")
 
 private fun parseThirdPartyNotices(markdown: String): List<LicenseNotice> {
@@ -188,7 +231,7 @@ private fun getItemIcon(item: LicenseNotice): DrawableResource {
 private fun getLicenseText(item: LicenseNotice, fallbackOflText: String): String {
     val license = item.licenseName.lowercase()
     val path = when {
-        item.category == LicenseCategory.CONTRIBUTORS && "mit" in license ->
+        item.category == LicenseCategory.CONTRIBUTORS ->
             "licenses/AXOLOTL_CONTRIBUTORS.txt"
         "lgpl-3" in license -> "licenses/texts/LGPL-3.0.txt"
         "lgpl" in license -> "licenses/texts/LGPL-2.1.txt"
@@ -230,7 +273,7 @@ fun LicensesDetailScreen(
         val rawOfl = readResourceText("licenses/OFL.txt")
         noticesText = rawNotices
         oflText = rawOfl
-        notices = parseThirdPartyNotices(rawNotices)
+        notices = loadContributorCredits() + parseThirdPartyNotices(rawNotices)
     }
 
     val filteredItems = remember(notices, selectedCategory, searchQuery) {

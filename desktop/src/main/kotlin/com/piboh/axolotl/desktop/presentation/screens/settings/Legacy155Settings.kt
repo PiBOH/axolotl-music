@@ -1,5 +1,6 @@
 package com.piboh.axolotl.desktop.presentation.screens.settings
 
+import com.piboh.axolotl.desktop.BuildConfig
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -486,7 +487,7 @@ fun legacyPageFor(section: SettingsSection): LegacyPageSpec = when (section) {
         ),
         group(
             "STATUS",
-            txt("currentVersion", "Current version", "1.56.0-beta5", "Read-only status."),
+            txt("currentVersion", "Current version", BuildConfig.APP_VERSION_NAME, "Read-only status."),
             txt("updateLastCheck", "Last check", "At the next start", "Read-only status."),
         ),
     )
@@ -841,14 +842,7 @@ fun legacyPageFor(section: SettingsSection): LegacyPageSpec = when (section) {
         ),
     )
     SettingsSection.V155_SYSTEM -> page(
-        "System", "Performance, developer tools and intro",
-        group(
-            "SYSTEM",
-            go("developer", "Developer options", "Heap, overlays, profiles and logs", SettingsSection.V155_DEVELOPER),
-            go("intro", "Intro", "The splash shown before the shell", SettingsSection.INTRO),
-            txt("appVersion", "Version", "1.56.0-beta5", "Read-only status."),
-            txt("javaVersion", "Runtime", "Java 21", "Read-only status."),
-        ),
+        "Performance monitor", "Animations, heap and startup and playback timing",
         group(
             "PERFORMANCE",
             sw("animationsEnabled", "Animations", "Play the interface animations.", true),
@@ -862,9 +856,7 @@ fun legacyPageFor(section: SettingsSection): LegacyPageSpec = when (section) {
         "About", "Version, contributors and licenses",
         group(
             "ABOUT",
-            txt("appName", "App", "Axolotl Music", "Read-only status."),
-            txt("appVersion", "Version", "1.56.0-beta5", "Read-only status."),
-            txt("appBuild", "Build", "454", "Read-only status."),
+            txt("appVersion", "Version", BuildConfig.APP_VERSION_NAME, "Read-only status."),
             txt("officialSite", "Website", "https://piboh.github.io/axolotl-music/", "Read-only status."),
             txt("repository", "Repository", "https://github.com/PiBOH/axolotl-music", "Read-only status."),
         ),

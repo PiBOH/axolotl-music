@@ -81,6 +81,9 @@ introduce Android or platform desktop dependencies there, or you break the build
 - `gh-pages` — the website only. Its root **is** the site. A push there deploys
   through `pages-deploy.yml`, which also lives on `gh-pages` so the push carries
   its own workflow. The copy on `main` feeds `schedule` and `workflow_dispatch`.
+- `axolotl-music-apk` — the Android app. It is a clone of Metrolist (its
+  original developer authorized it) plus this project's device-sync feature, and
+  it carries no desktop code; `main` never holds an Android build.
 - **No scratch branches, ever**: do the work on `main` and verify it through the
   normal pipeline.
 - The official repository is **`PiBOH/axolotl-music`**. Every link in code, docs,
@@ -108,24 +111,66 @@ introduce Android or platform desktop dependencies there, or you break the build
 
 ### Versioning
 
-`version.txt` is the single source of truth and holds six values, one per line,
-and nothing else is parsed from it:
+`version.txt` is the single source of truth. It holds six values, one per line,
+and nothing else is parsed from it: 1. release prefix version, 2. prefix version
+code, 3. prefix channel, 4. DE version, 5. DE version code, 6. DE channel.
+`version.txt` comments start with `#` and are ignored.
 
-1. release prefix version, 2. prefix version code, 3. prefix channel,
-4. DE version, 5. DE version code, 6. DE channel.
+The **desktop edition** is `2.0.0-beta<N>`: line 4 stays `2.0.0`, line 6 carries
+`beta<N>`, and every released change bumps `N` by one and the code on line 5.
+The human-readable release string is `<prefix>_DE-<de>-<channel>` — for example
+`6.0.8.11_DE-2.0.0-beta1` — and it is the `v` commit prefix. A docs-only change
+bumps nothing.
 
-The human-readable release string is `<prefix>_DE-<de>` plus `-<channel>` for a
-non-stable release. `version.txt` comments start with `#` and are ignored. Bump
-the DE version (line 4) and the code (line 5) on every released change; never
-bump them for a docs-only change.
+The **APK edition** does not use that version. It keeps Metrolist's own version
+and owns only a fourth digit, `x.y.z.<our build>`: the first three numbers are
+Metrolist's and are never rewritten, the fourth moves by one per update we ship.
+That value lives in `version.txt` as well, never in the DE lines.
 
 ### CHANGELOG and TODO
 
-- `CHANGELOG.md` is the short, dated history: one bullet per user-visible change,
-  newest first, under `## [<version>] - YYYY-MM-DD`.
+Two files, one record:
+
+- `CHANGELOG.dev.md` is the record. One dated entry per release, newest first,
+  under `## [<release string>] - YYYY-MM-DD`, with the whole story of the change
+  and no word limit. Sub-headings are `### ✨ Added`, `### 🔧 Changed` and
+  `### 🐛 Fixed`; each bullet starts with its tag: `[DE]` for the desktop
+  edition, `[APK]` for the Metrolist-based app, `[BOT]` and `[SITE]` for the
+  tooling.
+- `CHANGELOG.md` is **generated** from it: `python scripts/split_changelog.py`.
+  Never edit it by hand; regenerate it in the same commit as the entry it comes
+  from, so the two never drift.
 - `TODO.md` is kept current on every change to the program: `[x]` done, `[~]` in
   progress, and new items when something is left to do.
 - An `AGENTS.md`-only change never goes in the CHANGELOG.
+
+### Attributions — one home, mandatory
+
+**Every credit in the app lives inside `Settings > About > Licenses &
+attribution`** (`LicensesDetailScreen`) and nowhere else: a third-party library,
+a font, a bundled binary, a data set, an upstream project, a code contributor and
+a person the mobile side credits are one of
+
+- a row in `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`, with its
+  name, source and license name; or
+- an entry in `contributorsde.json`, with `group` one of `developer`,
+  `supporter`, `contributor` or `thirdparty`.
+
+That screen is the default home of every citation: a new dependency, asset or
+credit without its row there is an unfinished change, not a smaller one. About
+keeps the maintainers card and the link to it, and no other screen invents its
+own credits list.
+
+### Settings structure
+
+- The settings root ends with **Updates**, not System: the Updates row opens the
+  real update page (installed and latest version, release notes, download,
+  install) and its back arrow returns to the root.
+- **System is a hidden category.** It is not in the root and not in the search
+  until the app logo in `About` has been clicked seven times
+  (`developerOptionsUnlocked` in `settings.json`).
+- System holds exactly two rows: the **performance monitor** (animations, JVM
+  heap, startup and playback timing) and the **developer options**.
 
 ### Pre-commit checklist
 

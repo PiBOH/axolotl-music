@@ -1,12 +1,17 @@
 6.0.8.11
 149
 beta
-1.57.4
-464
-beta10
+2.0.0
+465
+beta1
 # version.txt - the release metadata, read by the workflows and by
 # desktop/build.gradle.kts. Six value lines, then these notes:
 #   line 1 = release prefix version    line 2 = prefix version code   line 3 = prefix channel
 #   line 4 = DE (desktop) version      line 5 = DE version code    line 6 = DE channel
+# The desktop edition is 2.0.0-beta<N>: lines 4-6 carry it, only the channel
+# number moves per release, and lines 1-3 stay where they are.
+# The APK edition (branch axolotl-music-apk) keeps Metrolist's own version and
+# owns only a fourth digit, x.y.z.<our build>: the first three numbers are
+# Metrolist's and are never rewritten, the fourth moves on every update we ship.
 # Lines starting with "#" are ignored everywhere (the readers strip them), so
 # notes may be added here without renumbering the six value lines.

@@ -42,25 +42,28 @@ fun SettingsOverviewMenu(
     title: String = "Settings",
     subtitle: String? = null,
     onBack: (() -> Unit)? = null,
+    showSystem: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val isDark = colors.surface.luminance() < 0.5f
-    // The 1.56-beta4 root, in its original order, plus Device Sync. The
-    // 1.55-only pages are not rows here: each one is reached from the native
-    // category it belongs to, so the two settings trees never duplicate a
-    // reported option.
-    val sections = listOf(
-        SettingsSection.LIBRARY,
-        SettingsSection.APPEARANCE,
-        SettingsSection.PLAYBACK,
-        SettingsSection.DEVICE_SYNC,
-        SettingsSection.EQUALIZER,
-        SettingsSection.ACCOUNTS,
-        SettingsSection.SHORTCUTS,
-        SettingsSection.BACKUP,
-        SettingsSection.SYSTEM,
-        SettingsSection.ABOUT,
-    )
+    // The root keeps the beta4 categories but ends with Updates, not System:
+    // System is a hidden category, listed only once the About logo has unlocked
+    // it. The 1.55-only pages are not rows here: each one is reached from the
+    // native category it belongs to, so the two settings trees never duplicate
+    // a reported option.
+    val sections = buildList {
+        add(SettingsSection.LIBRARY)
+        add(SettingsSection.APPEARANCE)
+        add(SettingsSection.PLAYBACK)
+        add(SettingsSection.DEVICE_SYNC)
+        add(SettingsSection.EQUALIZER)
+        add(SettingsSection.ACCOUNTS)
+        add(SettingsSection.SHORTCUTS)
+        add(SettingsSection.BACKUP)
+        add(SettingsSection.V155_UPDATES)
+        add(SettingsSection.ABOUT)
+        if (showSystem) add(SettingsSection.SYSTEM)
+    }
     val totalItems = sections.size
 
     LazyColumn(
