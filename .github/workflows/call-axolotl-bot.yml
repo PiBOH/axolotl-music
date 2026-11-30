@@ -47,10 +47,10 @@ on:
         required: false
         type: string
         default: ''
-  schedule:
-    # Every 15 minutes, which GitHub stretches to roughly hourly under load.
-    # See the note above for why.
-    - cron: '*/15 * * * *'
+  # The 15-minute schedule is gone: the bot repository runs its own hourly
+  # poll (`upload-release.yml`, cron 17 * * * *), so this dispatch is only the
+  # manual path. It needs `BOT_DISPATCH_TOKEN`; without it every run failed on
+  # an empty GH_TOKEN, and nothing was gained because that poll covers it.
 
 permissions:
   contents: read
