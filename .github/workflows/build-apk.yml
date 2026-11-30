@@ -1,0 +1,126 @@
+name: Build Android APKs
+
+# The two APKs the desktop release carries are built here, from the Android
+# branch, and nowhere else. `auto-release.yml` calls this workflow as a job, so
+# a release can only be published when both APKs were built, signed and named
+# after the version in `version.txt`; the same workflow can be dispatched on its
+# own to iterate on the Android build without publishing anything.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: APK (GMS + FOSS)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the Android branch
+        uses: actions/checkout@v4
+        with:
+          ref: axolotl-music-apk
+          path: apk
+
+      # `android/build.gradle.kts` refuses to configure on anything below
+      # 25.0.5.1, so the JVM is a build requirement, not a preference.
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Check the JVM
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -version
+          javac -version
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@v3
+
+      # sdkmanager is what `opusDecoder` calls when the NDK or CMake is
+      # missing, so cmdline-tools must exist before Gradle runs.
+      - name: Accept the SDK licences
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses > /dev/null
+
+      - name: Read the APK version
+        id: version
+        shell: bash
+        working-directory: apk
+        run: |
+          set -euo pipefail
+          NAME="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
+          CODE="$(sed -n '2p' version.txt | tr -d '\r\n' | xargs)"
+          if [[ ! "$NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "version.txt line 1 is not an x.y.z.w version: '$NAME'" >&2
+            exit 1
+          fi
+          if [[ ! "$CODE" =~ ^[0-9]+$ ]]; then
+            echo "version.txt line 2 is not a version code: '$CODE'" >&2
+            exit 1
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
+      - name: Build GMS and FOSS
+        shell: bash
+        working-directory: apk/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${KEYSTORE_BASE64:-}" ]]; then
+            echo "KEYSTORE_BASE64 is not set: a release APK must be signed." >&2
+            exit 1
+          fi
+          # The Gradle script reads the keystore from KEYSTORE_PATH; the
+          # material itself never lives in the repository.
+          KEYSTORE_PATH="$RUNNER_TEMP/axolotl-release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          export KEYSTORE_PATH
+          test -s "$KEYSTORE_PATH" || { echo "the decoded keystore is empty" >&2; exit 1; }
+          ./gradlew :androidApp:assembleGmsRelease :androidApp:assembleFossRelease \
+            --console=plain --no-configuration-cache --stacktrace
+
+      - name: Check the built APKs
+        shell: bash
+        working-directory: apk
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          AAPT2="${BUILD_TOOLS}aapt2"
+          APKSIGNER="${BUILD_TOOLS}apksigner"
+          mkdir -p ../apk-out
+          for flavor in gms foss; do
+            src="androidApp/build/outputs/apk/$flavor/release/androidApp-$flavor-release.apk"
+            test -f "$src" || { echo "missing $src" >&2; exit 1; }
+            out="../apk-out/AxolotlMusic-$NAME-$flavor.apk"
+            cp "$src" "$out"
+            badge="$("$AAPT2" dump badging "$out" 2>/dev/null | head -1)"
+            echo "$flavor: $badge"
+            grep -q "name='com.piboh.axolotl'" <<< "$badge" || { echo "$flavor: wrong package" >&2; exit 1; }
+            grep -q "versionName='$NAME'" <<< "$badge" || { echo "$flavor: versionName is not $NAME" >&2; exit 1; }
+            grep -q "versionCode='$CODE'" <<< "$badge" || { echo "$flavor: versionCode is not $CODE" >&2; exit 1; }
+            "$APKSIGNER" verify --print-certs "$out" | head -3
+          done
+          ls -l ../apk-out
+
+      - name: Upload the APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apk-out/*.apk
+          if-no-files-found: error
+          retention-days: 7

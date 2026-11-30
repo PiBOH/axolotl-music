@@ -39,11 +39,21 @@ jobs:
     uses: ./.github/workflows/build-desktop-macos.yml
     secrets: inherit
 
+  # The Android edition ships in the same release as the desktop installers, so
+  # its build is a release job like the others: if the APKs do not build, the
+  # release is not published and the run stays red.
+  build-apk:
+    name: Android APK
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'v'))
+    uses: ./.github/workflows/build-apk.yml
+    secrets: inherit
+
   release:
     name: Publish GitHub Release
-    needs: [ build-windows, build-linux, build-macos ]
-    # The release carries the desktop installers only.
-    if: ${{ always() && needs.build-windows.result == 'success' && needs.build-linux.result == 'success' && needs.build-macos.result == 'success' }}
+    needs: [ build-windows, build-linux, build-macos, build-apk ]
+    # Every edition the release carries must have built: desktop installers and
+    # the two APKs.
+    if: ${{ always() && needs.build-windows.result == 'success' && needs.build-linux.result == 'success' && needs.build-macos.result == 'success' && needs.build-apk.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -217,6 +227,18 @@ jobs:
           rm -rf "$AUR_DIR"
           # The install guide ships with every release.
           cp INSTALL-GUIDE.md artifacts/
+          # The two APKs come from the Android branch build. A release without
+          # them is a broken release, so their names are checked here as well as
+          # in that build: the assets carry the version on line 1 of version.txt.
+          APK_VERSION="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
+          for flavor in gms foss; do
+            apk="artifacts/AxolotlMusic-$APK_VERSION-$flavor.apk"
+            if [ ! -f "$apk" ]; then
+              echo "missing $apk: the release cannot ship without both APKs" >&2
+              ls -la artifacts >&2
+              exit 1
+            fi
+          done
           # One checksum file for the whole release: the desktop updater falls
           # back to the line that names its asset when GitHub's asset digest is
           # absent. No per-installer `.sha256` files are written any more.
