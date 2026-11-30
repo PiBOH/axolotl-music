@@ -185,7 +185,8 @@ hand-written**, and these rules are part of the project, not advice:
   Versions and channels from `version.txt` (lines 1-3 the APK, 4-6 the desktop
   edition), release notes from `CHANGELOG.dev.md` and `CHANGELOG.md`, features
   from the `README.md` feature table, install steps from `INSTALL-GUIDE.md`,
-  credits from `contributorsde.json` and `licenses/THIRD_PARTY_NOTICES.md`, and
+  credits from `contributorsde.json` and
+  `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`, and
   the download list from the latest published release through the Releases API.
   A version number typed into an HTML file, a hardcoded asset list or a size
   copied by hand is a defect: fix the generator, not the page.

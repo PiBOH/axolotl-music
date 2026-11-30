@@ -730,6 +730,8 @@ def page_licenses(repo) -> str:
     license_text = ""
     if (ROOT / "LICENSE").exists():
         license_text = "\n".join(read_text(ROOT / "LICENSE").splitlines()[:18])
+    notices_path = ROOT / "desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md"
+    notices = render_markdown(read_text(notices_path)) if notices_path.exists() else ""
     return f"""
 <section class="section first">
   <header class="section-head">
@@ -743,9 +745,12 @@ def page_licenses(repo) -> str:
     <h2>License</h2>
     <pre><code>{html.escape(license_text)}</code></pre>
     <p><a href="{repo_url}/blob/axolotl-music-de/LICENSE" rel="noopener">Read the full GPL-3.0 text</a> ·
-    <a href="{repo_url}/blob/axolotl-music-de/licenses/THIRD_PARTY_NOTICES.md" rel="noopener">Third-party notices</a> ·
     <a href="{repo_url}/blob/axolotl-music-de/contributorsde.json" rel="noopener">Contributors (JSON)</a></p>
   </div>
+  <details class="card prose">
+    <summary><b>Third-party notices</b> — every library, font and bundled binary, with its license</summary>
+    {notices or '<p>Notices live in <code>desktop/src/main/resources/licenses/</code>.</p>'}
+  </details>
 </section>
 """
 
