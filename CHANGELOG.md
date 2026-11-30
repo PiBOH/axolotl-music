@@ -1,3 +1,13 @@
+## [14.0.1.2_DE-2.0.0-beta5] - 2026-11-30
+
+### ✨ Added
+
+- [APK] **GMS and FOSS are built at the same time.**
+
+### 🐛 Fixed
+
+- [DE] **The publish job creates the release it just built.**
+
 ## [14.0.1.2_DE-2.0.0-beta4] - 2026-11-30
 
 ### ✨ Added

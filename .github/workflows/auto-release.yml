@@ -261,7 +261,10 @@ jobs:
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: ${{ steps.version.outputs.name }}
-          target_commitish: ${{ github.sha }}
+          # No `target_commitish`: the Releases API answers 403 to a raw commit
+          # SHA from the workflow token (measured 30 Nov: the same request
+          # without it returns 201), and the default branch is the branch the
+          # release was built from anyway.
           prerelease: ${{ steps.version.outputs.prerelease }}
           files: artifacts/*
           fail_on_unmatched_files: true

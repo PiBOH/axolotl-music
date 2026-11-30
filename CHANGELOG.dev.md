@@ -1,3 +1,13 @@
+## [14.0.1.2_DE-2.0.0-beta5] - 2026-11-30
+
+### ✨ Added
+
+- [APK] **GMS and FOSS are built at the same time.** `build-apk.yml` is now a matrix over the two flavors: two runners check out `axolotl-music-apk`, each builds, signs and verifies its own variant, and the release waits for the slower of the two instead of for their sum. `fail-fast: false` keeps the other flavor's log readable when one breaks. **Measured on 30 Nov with run 46492497770:** `APK (gms)` and `APK (foss)` both `success`, the two jobs running with the same start time, uploading `AxolotlMusic-14.0.1.2-gms.apk` and `-foss.apk`.
+
+### 🐛 Fixed
+
+- [DE] **The publish job creates the release it just built.** The beta4 run built everything — Windows, Linux, macOS, the Android APK — and then died on `403 Resource not accessible by integration` from the Releases API. The cause is `softprops/action-gh-release`'s `target_commitish` carrying a raw commit SHA: the identical request without that field answers `201` in the same repository with the same token, while with it answers `403` (both measured on 30 Nov with dispatched probes that deleted what they created). The field is gone; GitHub creates the tag on the default branch, which is the branch the release is built from.
+
 ## [14.0.1.2_DE-2.0.0-beta4] - 2026-11-30
 
 ### ✨ Added
