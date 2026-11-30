@@ -4,6 +4,9 @@
 
 - [DE] **`version.txt` names the Android edition first.**
 - [APK] **The APK is built from those same lines.**
+- [DE] **The Windows setup always creates the Start Menu shortcut and offers the desktop one as a task, not a requirement.**
+- [DE] **The Windows setup is compressed, and the saving is measured against the same payload.**
+- [DE] **The lyrics path was verified on the packaged build, not just compiled.**
 
 ## [6.0.8.11_DE-2.0.0-beta2] - 2026-11-29
 

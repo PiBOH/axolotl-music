@@ -140,6 +140,12 @@ code in the built APK are always the file's.
   release: one release is one download page.
 - `SHA256SUMS` covers every asset, the APKs included. It is generated with the
   release, never edited by hand afterwards.
+- **The Windows setup has one way in that is not a question and one that is.**
+  `[Icons]` writes `{group}\Axolotl Music` unconditionally, for all users, and the
+  desktop entry only through the `desktopicon` task, which stays `Flags: unchecked`,
+  so a silent install never puts a shortcut on the desktop the user did not ask
+  for. The setup compiles with `Compression=lzma2/max` and `SolidCompression=yes`.
+  Changing either pair is a release blocker.
 - `PiBOH/axolotlmusic_bot` posts whatever a release carries, so a new asset
   needs no bot change.
 
@@ -291,6 +297,9 @@ verbatim.
   and `--store-state`, `--verify-update-checksum`, `--session-vault-check`,
   `--youtube-accounts-check`, `--webview-self-test`, `--cards-render-check`,
   `--benchmark-first-frame`.
+- A lyrics change is verified on the packaged app: `--verify-backend-playback` (a real
+  remote fetch, the synced line count and the active line at a known playhead) plus
+  `:lyricsProvider:test`. Compiling is not evidence that lyrics still work.
 - `scripts/verify-release.ps1` verifies a built installer end to end: version
   resource, SHA-256, image payload, packaged WebView, install, startup, uninstall
   and restore. `-SkipInstaller` checks the image and the WebView only.
