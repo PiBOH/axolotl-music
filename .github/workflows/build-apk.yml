@@ -38,16 +38,28 @@ jobs:
           java -version
           javac -version
 
-      - name: Set up the Android SDK
-        uses: android-actions/setup-android@v3
-
-      # sdkmanager is what `opusDecoder` calls when the NDK or CMake is
-      # missing, so cmdline-tools must exist before Gradle runs.
-      - name: Accept the SDK licences
+      # The runner image already carries the Android SDK and its command-line
+      # tools. `android-actions/setup-android` is deliberately not used: it runs
+      # `sdkmanager tools`, a package the current repository no longer has, and
+      # fails before anything is built. `opusDecoder` calls the same sdkmanager
+      # to install the NDK and CMake when they are missing, so the SDK folder is
+      # made writable by the build user first and the licences accepted once.
+      - name: Prepare the Android SDK
         shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses > /dev/null
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          test -d "$SDK_ROOT" || { echo "no Android SDK at $SDK_ROOT" >&2; exit 1; }
+          if [ ! -w "$SDK_ROOT" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$SDK_ROOT"
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          CMDLINE_BIN="$(ls -d "$SDK_ROOT"/cmdline-tools/*/bin 2>/dev/null | sort -V | tail -1)"
+          test -n "$CMDLINE_BIN" || { echo "no cmdline-tools under $SDK_ROOT" >&2; exit 1; }
+          echo "CMDLINE_BIN=$CMDLINE_BIN" >> "$GITHUB_ENV"
+          "$CMDLINE_BIN/sdkmanager" --version
+          yes | "$CMDLINE_BIN/sdkmanager" --licenses > /dev/null
 
       - name: Read the APK version
         id: version
