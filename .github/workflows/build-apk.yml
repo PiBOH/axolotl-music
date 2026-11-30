@@ -14,8 +14,16 @@ permissions:
 
 jobs:
   apk:
-    name: APK (GMS + FOSS)
+    name: APK (${{ matrix.flavor }})
     runs-on: ubuntu-latest
+    # GMS and FOSS are two variants of the same application and are built at the
+    # same time, on two runners, so a release waits for the slower of the two
+    # rather than for their sum. `fail-fast: false` keeps the other flavor's log
+    # available when one of them breaks.
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [gms, foss]
     steps:
       - name: Check out the Android branch
         uses: actions/checkout@v4
@@ -95,10 +103,11 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
 
-      - name: Build GMS and FOSS
+      - name: Build ${{ matrix.flavor }}
         shell: bash
         working-directory: apk/android
         env:
+          FLAVOR_CAPITALIZED: ${{ matrix.flavor == 'gms' && 'Gms' || 'Foss' }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -117,14 +126,15 @@ jobs:
           test -s "$KEYSTORE_PATH" || { echo "the decoded keystore is empty" >&2; exit 1; }
           # The wrapper is committed without the executable bit on this branch.
           chmod +x gradlew
-          ./gradlew :androidApp:assembleGmsRelease :androidApp:assembleFossRelease \
+          ./gradlew ":androidApp:assemble${FLAVOR_CAPITALIZED}Release" \
             --console=plain --no-configuration-cache --stacktrace
 
-      - name: Check the built APKs
+      - name: Check the built APK
         shell: bash
         # Gradle's root is `android/`, so its outputs are under it.
         working-directory: apk/android
         env:
+          FLAVOR: ${{ matrix.flavor }}
           NAME: ${{ steps.version.outputs.name }}
           CODE: ${{ steps.version.outputs.code }}
         run: |
@@ -134,24 +144,22 @@ jobs:
           APKSIGNER="${BUILD_TOOLS}apksigner"
           OUT_DIR="$GITHUB_WORKSPACE/apk-out"
           mkdir -p "$OUT_DIR"
-          for flavor in gms foss; do
-            src="androidApp/build/outputs/apk/$flavor/release/androidApp-$flavor-release.apk"
-            test -f "$src" || { echo "missing $src" >&2; exit 1; }
-            out="$OUT_DIR/AxolotlMusic-$NAME-$flavor.apk"
-            cp "$src" "$out"
-            badge="$("$AAPT2" dump badging "$out" 2>/dev/null | head -1)"
-            echo "$flavor: $badge"
-            grep -q "name='com.piboh.axolotl'" <<< "$badge" || { echo "$flavor: wrong package" >&2; exit 1; }
-            grep -q "versionName='$NAME'" <<< "$badge" || { echo "$flavor: versionName is not $NAME" >&2; exit 1; }
-            grep -q "versionCode='$CODE'" <<< "$badge" || { echo "$flavor: versionCode is not $CODE" >&2; exit 1; }
-            "$APKSIGNER" verify --print-certs "$out" | head -3
-          done
-          ls -l "$OUT_DIR"
+          src="androidApp/build/outputs/apk/$FLAVOR/release/androidApp-$FLAVOR-release.apk"
+          test -f "$src" || { echo "missing $src" >&2; exit 1; }
+          out="$OUT_DIR/AxolotlMusic-$NAME-$FLAVOR.apk"
+          cp "$src" "$out"
+          badge="$("$AAPT2" dump badging "$out" 2>/dev/null | head -1)"
+          echo "$FLAVOR: $badge"
+          grep -q "name='com.piboh.axolotl'" <<< "$badge" || { echo "$FLAVOR: wrong package" >&2; exit 1; }
+          grep -q "versionName='$NAME'" <<< "$badge" || { echo "$FLAVOR: versionName is not $NAME" >&2; exit 1; }
+          grep -q "versionCode='$CODE'" <<< "$badge" || { echo "$FLAVOR: versionCode is not $CODE" >&2; exit 1; }
+          "$APKSIGNER" verify --print-certs "$out" | head -3
+          ls -l "$out"
 
-      - name: Upload the APKs
+      - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
-          name: apk
+          name: apk-${{ matrix.flavor }}
           path: apk-out/*.apk
           if-no-files-found: error
           retention-days: 7
