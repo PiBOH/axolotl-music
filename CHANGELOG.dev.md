@@ -1,3 +1,10 @@
+## [14.0.1.2_DE-2.0.0-beta3] - 2026-11-30
+
+### 🔧 Changed
+
+- [DE] **`version.txt` names the Android edition first.** Value lines 1-3 are the APK's version, version code and channel (`14.0.1.2`, `155002`, `dev`); the desktop edition keeps lines 4-6. The release string is therefore `<line 1>_DE-<line 4>-<line 6>`, and this release is `14.0.1.2_DE-2.0.0-beta3`.
+- [APK] **The APK is built from those same lines.** `androidApp` reads line 1 as `versionName` and line 2 as `versionCode` instead of composing them from `appVersion` and a seventh line, so the published APK and the file the workflows read always agree. The three numbers that belong to Metrolist stay untouched; only the fourth moves.
+
 ## [6.0.8.11_DE-2.0.0-beta2] - 2026-11-29
 
 ### 🔧 Changed

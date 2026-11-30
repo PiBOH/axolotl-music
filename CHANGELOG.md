@@ -1,3 +1,10 @@
+## [14.0.1.2_DE-2.0.0-beta3] - 2026-11-30
+
+### 🔧 Changed
+
+- [DE] **`version.txt` names the Android edition first.**
+- [APK] **The APK is built from those same lines.**
+
 ## [6.0.8.11_DE-2.0.0-beta2] - 2026-11-29
 
 ### 🔧 Changed
