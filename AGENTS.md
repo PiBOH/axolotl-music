@@ -129,6 +129,27 @@ and owns only a fourth digit, `x.y.z.<our build>`: the first three numbers are
 Metrolist's and are never rewritten, the fourth moves by one per update we ship.
 That value lives in `version.txt` as well, never in the DE lines.
 
+### Releases
+
+- **One release per tag carries every edition.** It holds the desktop
+  installers (`.exe`, `.msi`, `.deb`, `.rpm`, `.AppImage`, `.dmg`, `.pkg`, the
+  AUR archive), the install guide, and — from the Android branch —
+  `AxolotlMusic-<x.y.z.w>-gms.apk` and `-foss.apk`. There is no separate APK
+  release: one release is one download page.
+- `SHA256SUMS` covers every asset, the APKs included. It is generated with the
+  release, never edited by hand afterwards.
+- `PiBOH/axolotlmusic_bot` posts whatever a release carries, so a new asset
+  needs no bot change.
+
+### README
+
+The root `README.md` follows the layout of `PiBOH/Arena-AI`: a centred logo and
+name, badges (release, downloads, license, last commit, platform and stack), an
+About paragraph, a two-column feature table, Install, Build from source,
+Versioning and automatic releases, Project structure, Privacy, License and a
+support footer. Facts in it come from `version.txt` and the workflows, never
+from memory.
+
 ### CHANGELOG and TODO
 
 Two files, one record:
