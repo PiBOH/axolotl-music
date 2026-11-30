@@ -56,13 +56,18 @@ data class GitHubRelease(
     @SerialName("target_commitish") val targetCommit: String? = null,
     val assets: List<GitHubReleaseAsset> = emptyList(),
 ) {
-    val version: String get() = tagName.removePrefix("v")
+    /**
+     * Our releases share their tag with the desktop edition
+     * (`6.0.8.11_DE-2.0.0-beta2`), so the version the APK must compare itself
+     * with is the one written in the asset name (`AxolotlMusic-14.0.1.1-gms.apk`).
+     */
+    val version: String get() = APK_ASSET_VERSION.find(assets) ?: tagName.removePrefix("v")
     val isNightly: Boolean get() = tagName == NIGHTLY_TAG && !draft
 
     /** Nightlies share one tag, so their package digest tells them apart. */
     val updateKey: String get() = if (isNightly) "$NIGHTLY_TAG:${apk?.digest}" else version
     val isPublishedStable: Boolean
-        get() = !draft && !prerelease && ReleaseVersion.parse(tagName)?.prerelease?.isEmpty() == true
+        get() = !draft && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
     val apk: GitHubReleaseAsset?
         get() {
             val candidates =
@@ -71,11 +76,14 @@ data class GitHubRelease(
                         asset.name.endsWith(".apk", ignoreCase = true) &&
                         BLOCKED_APK_MARKERS.none { marker -> asset.name.contains(marker, ignoreCase = true) }
                 }
-            val preferredNames =
-                PREFERRED_APK_NAMES + listOf("metrolist-android-$version.apk", "metrolist-android-$version-universal.apk")
-            return preferredNames.firstNotNullOfOrNull { preferred ->
-                candidates.singleOrNull { it.name.equals(preferred, ignoreCase = true) }
-            }
+            // One release carries both variants; install the one that matches
+            // this build's flavor, and fall back to whatever APK it has.
+            val flavor = BuildConfig.FLAVOR.lowercase()
+            return candidates.firstOrNull { it.name.contains("-$flavor", ignoreCase = true) }
+                ?: PREFERRED_APK_NAMES.firstNotNullOfOrNull { preferred ->
+                    candidates.singleOrNull { it.name.equals(preferred, ignoreCase = true) }
+                }
+                ?: candidates.firstOrNull()
         }
 }
 
@@ -123,8 +131,8 @@ enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
 
 object AppUpdateManager {
     const val CHANNEL_ID = "updates"
-    private const val RELEASES_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases?per_page=50"
-    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases/tags/$NIGHTLY_TAG"
+    private const val RELEASES_URL = "https://api.github.com/repos/PiBOH/axolotl-music/releases?per_page=50"
+    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/PiBOH/axolotl-music/releases/tags/$NIGHTLY_TAG"
     private const val NOTIFICATION_ID = 1400
     private const val MAX_APK_BYTES = 512L * 1024 * 1024
     private const val MIN_FREE_SPACE_BYTES = 16L * 1024 * 1024
@@ -235,7 +243,7 @@ object AppUpdateManager {
                         }
                     val publicReleases =
                         allReleases
-                            .filter { release -> !release.draft && ReleaseVersion.parse(release.tagName) != null }
+                            .filter { release -> !release.draft && ReleaseVersion.parse(release.version) != null }
                             .sortedWith { left, right -> compareVersions(right.version, left.version) }
                     mutableReleases.value = publicReleases
                     if (!crashRecovery) Settings.shared.cachedUpdateReleasesJson = json.encodeToString(publicReleases)
@@ -710,7 +718,15 @@ object AppUpdateManager {
 }
 
 private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
-private const val CACHE_SOURCE = "github-releases-metrolist-v1"
+private const val CACHE_SOURCE = "github-releases-axolotl-v1"
+
+/** Reads the edition's version out of an APK asset name, e.g. `AxolotlMusic-14.0.1.1-gms.apk`. */
+private object APK_ASSET_VERSION {
+    private val pattern = Regex("(?i)axolotlmusic-(\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)(?:-[a-z]+)?\\.apk")
+
+    fun find(assets: List<GitHubReleaseAsset>): String? =
+        assets.firstNotNullOfOrNull { asset -> pattern.find(asset.name)?.groupValues?.get(1) }
+}
 private val PREFERRED_APK_NAMES =
     listOf(
         "Metrolist.apk",

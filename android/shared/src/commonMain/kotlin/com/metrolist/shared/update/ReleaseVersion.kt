@@ -5,11 +5,15 @@ data class ReleaseVersion(
     val minor: Int,
     val patch: Int,
     val prerelease: List<String>,
+    // The fourth number of an x.y.z.w version (the Android edition's own build
+    // digit). A three-number version reads as build 0, so nothing else changes.
+    val build: Int = 0,
 ) : Comparable<ReleaseVersion> {
     override fun compareTo(other: ReleaseVersion): Int {
         major.compareTo(other.major).takeIf { it != 0 }?.let { return it }
         minor.compareTo(other.minor).takeIf { it != 0 }?.let { return it }
         patch.compareTo(other.patch).takeIf { it != 0 }?.let { return it }
+        build.compareTo(other.build).takeIf { it != 0 }?.let { return it }
         if (prerelease.isEmpty() && other.prerelease.isNotEmpty()) return 1
         if (prerelease.isNotEmpty() && other.prerelease.isEmpty()) return -1
         repeat(maxOf(prerelease.size, other.prerelease.size)) { index ->
@@ -30,7 +34,7 @@ data class ReleaseVersion(
     }
 
     companion object {
-        private val pattern = Regex("^v?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-([0-9A-Za-z.-]+))?(?:\\+[0-9A-Za-z.-]+)?$")
+        private val pattern = Regex("^v?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:\\.(0|[1-9]\\d*))?(?:-([0-9A-Za-z.-]+))?(?:\\+[0-9A-Za-z.-]+)?$")
 
         fun parse(value: String): ReleaseVersion? {
             val match = pattern.matchEntire(value) ?: return null
@@ -38,8 +42,9 @@ data class ReleaseVersion(
                 major = match.groupValues[1].toIntOrNull() ?: return null,
                 minor = match.groupValues[2].toIntOrNull() ?: return null,
                 patch = match.groupValues[3].toIntOrNull() ?: return null,
+                build = match.groupValues[4].takeIf(String::isNotEmpty)?.toIntOrNull() ?: 0,
                 prerelease =
-                    match.groupValues[4]
+                    match.groupValues[5]
                         .takeIf(String::isNotEmpty)
                         ?.replace(Regex("(?i)^(alpha|beta|rc)([0-9]+)(?=\\.|$)"), "$1.$2")
                         ?.split('.')

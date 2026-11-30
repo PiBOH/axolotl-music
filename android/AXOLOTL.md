@@ -55,6 +55,12 @@ Bump line 7 only, and only when the APK changes.
 - the two shipping variants, `gms` and `foss`, of the same application: `gms`
   keeps the Google Play Services car descriptor, `foss` removes it through
   `androidApp/src/foss/AndroidManifest.xml`;
+- the update check: `AppUpdateManager` reads `PiBOH/axolotl-music` instead of
+  Metrolist's repository, picks the flavor of the installed build, and takes the
+  version from the APK asset name because our releases carry the desktop tag;
+  `ReleaseVersion` gained the fourth number for that (`14.0.1.2`), and a
+  three-number version still compares as before. Donate and Lead Developer keep
+  their original Metrolist links;
 - the release signing, read from the environment (`KEYSTORE_PATH`,
   `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) — the keystore itself is
   never committed;
