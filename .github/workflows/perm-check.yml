@@ -1,0 +1,18 @@
+name: Permission probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -x
+          curl -s -D - -o /dev/null -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/PiBOH/axolotl-music | grep -i -E "^x-(oauth-scopes|accepted-github-permissions)" || true
+          gh api repos/PiBOH/axolotl-music --jq '.permissions'
+          gh api repos/PiBOH/axolotl-music/actions/permissions/workflow
