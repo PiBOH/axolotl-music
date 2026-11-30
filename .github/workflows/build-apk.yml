@@ -115,6 +115,8 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
           export KEYSTORE_PATH
           test -s "$KEYSTORE_PATH" || { echo "the decoded keystore is empty" >&2; exit 1; }
+          # The wrapper is committed without the executable bit on this branch.
+          chmod +x gradlew
           ./gradlew :androidApp:assembleGmsRelease :androidApp:assembleFossRelease \
             --console=plain --no-configuration-cache --stacktrace
 
