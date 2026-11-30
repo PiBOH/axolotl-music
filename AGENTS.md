@@ -138,6 +138,13 @@ code in the built APK are always the file's.
   AUR archive), the install guide, and — from the Android branch —
   `AxolotlMusic-<x.y.z.w>-gms.apk` and `-foss.apk`. There is no separate APK
   release: one release is one download page.
+- **A release without both APKs is a red release.** `Auto Release` calls
+  `build-apk.yml` as a release job: it checks out `axolotl-music-apk`, builds and
+  signs the `gms` and `foss` variants and fails unless both carry
+  `com.piboh.axolotl` with the `versionName` and `versionCode` of `version.txt`
+  lines 1-2. The publish job needs that job, and it re-checks both asset names
+  before it writes `SHA256SUMS`. Never attach an APK to a release by hand: an
+  asset someone uploaded is not a release the pipeline produced.
 - `SHA256SUMS` covers every asset, the APKs included. It is generated with the
   release, never edited by hand afterwards.
 - **The Windows setup has one way in that is not a question and one that is.**

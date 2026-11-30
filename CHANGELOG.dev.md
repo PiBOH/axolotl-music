@@ -1,3 +1,14 @@
+## [14.0.1.2_DE-2.0.0-beta4] - 2026-11-30
+
+### ✨ Added
+
+- [APK] **The release builds its own APKs.** `build-apk.yml` checks out `axolotl-music-apk`, installs the JVM the Android build demands, decodes the keystore from `KEYSTORE_BASE64`, builds `:androidApp:assembleGmsRelease` and `:androidApp:assembleFossRelease`, and refuses to upload them unless `aapt2 dump badging` reports package `com.piboh.axolotl` with the `versionName` and `versionCode` of `version.txt` lines 1-2 and `apksigner verify` accepts the signature. The JVM is pinned on purpose: `android/build.gradle.kts` refuses anything below Java 25.0.5.1 (CVE-2026-114938) and the runner image's 25.0.5+2 compares below it, so the workflow downloads Adoptium's `jdk-25.0.5.1+2` instead of using the image's copy. **Measured on 30 Nov with run 46485664252:** `openjdk version "25.0.5.1"`, `BUILD SUCCESSFUL in 19m 2s`, `gms` 16 468 144 B and `foss` 16 468 112 B, both `versionCode='155002' versionName='14.0.1.2'` on `com.piboh.axolotl`.
+- [DE] **A release cannot be published without both APKs.** `Auto Release (Desktop)` calls that workflow as the `build-apk` job, requires it in the publish job's `needs` and in its success condition, and re-checks `AxolotlMusic-<line 1>-gms.apk` and `-foss.apk` in the collected artifacts before it writes `SHA256SUMS`: the checksum file covers the APKs like every other asset, and a failed Android build leaves the run red with no release at all.
+
+### 🐛 Fixed
+
+- [DE] **The Android job survives the runner's own toolchain.** `android-actions/setup-android` is gone: it runs `sdkmanager tools`, a package the current SDK repository no longer carries, and the job died before building anything. The workflow uses the image's SDK, makes the folder writable for the NDK and CMake installs the build performs itself, accepts the licences once while ignoring the `SIGPIPE` that `yes` reports when `sdkmanager` stops reading, and marks the Gradle wrapper executable because the Android branch commits it without that bit.
+
 ## [14.0.1.2_DE-2.0.0-beta3] - 2026-11-30
 
 ### 🔧 Changed

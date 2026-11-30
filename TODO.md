@@ -7,6 +7,8 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Keep only the desktop edition and the pure-JVM modules it compiles against.
 - [x] Point the workflows, the links and the docs at `main`.
 - [x] Drop the Android build from `Auto Release` and the APK download paths.
+- [x] Build both APKs in `Auto Release` from `axolotl-music-apk` and ship them in
+      the desktop release; a release without them stays red.
 - [x] License the project GPL-3.0-only and update `rules.md`, the notices, the
       packaging metadata and the Node servers.
 - [x] Rewrite README, CHANGELOG, the install guide and the agent guide.

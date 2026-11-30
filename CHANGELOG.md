@@ -1,3 +1,14 @@
+## [14.0.1.2_DE-2.0.0-beta4] - 2026-11-30
+
+### ✨ Added
+
+- [APK] **The release builds its own APKs.**
+- [DE] **A release cannot be published without both APKs.**
+
+### 🐛 Fixed
+
+- [DE] **The Android job survives the runner's own toolchain.**
+
 ## [14.0.1.2_DE-2.0.0-beta3] - 2026-11-30
 
 ### 🔧 Changed
