@@ -18,7 +18,7 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       installers on all three systems.
 - [ ] Fill the THIRD PARTY group in `contributorsde.json` with the people
       credited from other repositories.
-- [ ] Rebuild the website on `gh-pages` for the desktop edition.
+- [x] Rebuild the website as a generated site (`site/build.py`) published by `pages-deploy.yml`.
 
 ## Licensing
 

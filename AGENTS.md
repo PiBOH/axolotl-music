@@ -19,10 +19,26 @@ If a task looks like it needs code from another player, do not use it: implement
 the behaviour from public APIs and documentation, or stop and say the task needs
 an original implementation.
 
-This repository is **Axolotl Music DE** and nothing else: the desktop edition for
-Windows, Linux and macOS. There is no mobile or Android app here, there is no
-APK, and no branch carries one. An Android edition may be built in the future as
-its own project; it is not this one.
+**Where this rule applies.** There are two editions in this repository and the
+rule covers both:
+
+- `axolotl-music-de` (default) is **Axolotl Music DE**, the desktop edition for
+  Windows, Linux and macOS. Every file on it is original work.
+- `axolotl-music-apk` carries the **Android edition**, `Axolotl Music`,
+  `com.piboh.axolotl`. It is a declared, authorized fork of **Metrolist** — the
+  original developer authorized it and its license permits the fork — so it is
+  the one place where another player's code is present on purpose, with
+  Metrolist's notices and credit kept intact (`contributorsde.json`, group
+  `thirdparty`, and the About screen). Nothing else on that branch is copied
+  from another player, and no other project is cloned without the same explicit
+  permission.
+- Both editions are published in the **same release**: the desktop installers
+  and `AxolotlMusic-<x.y.z.w>-gms.apk` / `-foss.apk`. The Android app exists,
+  the APKs are real release assets, and `build-apk.yml` builds and signs them —
+  this document said the opposite at some point and it was wrong.
+- The desktop branch never gains an Android build and the APK branch never
+  gains desktop code; sharing happens only through `version.txt`, the release
+  workflow and the docs.
 
 ## 1. Project overview
 
@@ -79,10 +95,10 @@ introduce Android or platform desktop dependencies there, or you break the build
 
 - `axolotl-music-de` (default) — program code, docs, `version.txt`, workflows,
   releases.
-- `gh-pages` — the website only. Its root **is** the site. A push there deploys
-  through `pages-deploy.yml`, which also lives on `gh-pages` so the push carries
-  its own workflow. The copy on `axolotl-music-de` feeds `schedule` and
-  `workflow_dispatch`.
+- **There is no `gh-pages` branch.** The website is generated from
+  `axolotl-music-de` by `site/build.py` and published by `pages-deploy.yml` as a
+  Pages artifact; see *Website* below. Do not recreate the branch, do not commit
+  built HTML, and do not add a second copy of the site anywhere.
 - `axolotl-music-apk` — the Android app. It is a clone of Metrolist (its
   original developer authorized it) plus this project's device-sync feature, and
   it carries no desktop code; `axolotl-music-de` never holds an Android build.
@@ -105,11 +121,11 @@ introduce Android or platform desktop dependencies there, or you break the build
   shared JVM modules is released with a commit message starting with `v` plus the
   full version from `version.txt`: `v<prefix>_DE-<de>[-<channel>]: <short
   description>`. Documentation-only changes (README, AGENTS.md, CHANGELOG.md,
-  TODO.md) do not take the `v` prefix. The website lives on `gh-pages` and does
-  not either.
-- **Website changes are silent**: a site commit is pushed on `gh-pages` and
-  nothing else in the repository mentions it — no changelog entry, no TODO item,
-  no release note.
+  TODO.md, `site/`) do not take the `v` prefix.
+- **Website changes are silent**: a commit that only touches `site/`,
+  `.github/workflows/pages-deploy.yml` or the copy the generator reads is not
+  mentioned anywhere else — no changelog entry, no TODO item, no release note.
+  The site redeploys by itself.
 
 ### Versioning
 
@@ -155,6 +171,42 @@ code in the built APK are always the file's.
   Changing either pair is a release blocker.
 - `PiBOH/axolotlmusic_bot` posts whatever a release carries, so a new asset
   needs no bot change.
+
+### Website — generated from the repository, mandatory
+
+The site at <https://piboh.github.io/axolotl-music/> is **built, never
+hand-written**, and these rules are part of the project, not advice:
+
+- `site/build.py` is the only authoring surface: `site/assets/` holds the
+  stylesheet and the script, everything else is generated into `_site/`, which
+  is ignored by git. Never edit a file under `_site/` — it is deleted and
+  rewritten on every build — and never commit a built page.
+- **Every fact on the site comes from the repository or from the release.**
+  Versions and channels from `version.txt` (lines 1-3 the APK, 4-6 the desktop
+  edition), release notes from `CHANGELOG.dev.md` and `CHANGELOG.md`, features
+  from the `README.md` feature table, install steps from `INSTALL-GUIDE.md`,
+  credits from `contributorsde.json` and `licenses/THIRD_PARTY_NOTICES.md`, and
+  the download list from the latest published release through the Releases API.
+  A version number typed into an HTML file, a hardcoded asset list or a size
+  copied by hand is a defect: fix the generator, not the page.
+- **The build is part of the pipeline and stays green.** `pages-deploy.yml`
+  builds the site from `axolotl-music-de` on every change to a file the site
+  reads, after every successful release, and on demand; it then checks the
+  output (desktop version and channel, APK version, all pages, every changelog
+  entry) before publishing. A red run is fixed, never skipped: no `continue-on-error`,
+  no `if: always()` on the deploy, no removing a check to make it pass.
+- Layout follows the sections the site already has: home, features, download,
+  changelog, install, licenses. Adding a page means adding it to `NAV` and to the
+  build check in the same change so the deployed site is verified, not assumed.
+- The site is **read-only towards the release**: it links to assets, it never
+  uploads, re-tags or edits one, and it never attaches an asset to a release.
+- The logo and the favicon are copied at build time from
+  `desktop/icons/logo_axolotl.png` and `logo_axolotl.ico`. The site work never
+  edits, renames or regenerates anything in `desktop/icons/`.
+- Pages must serve from **GitHub Actions** (`build_type=workflow`); the artifact
+  is what gets published. If the deploy fails with "Get Pages site failed", the
+  Pages source or the `pages: write` / `id-token: write` permissions are wrong —
+  fix the setting, do not add a branch or a hand-uploaded copy.
 
 ### README
 

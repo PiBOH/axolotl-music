@@ -1,33 +1,36 @@
 name: Deploy Website (GitHub Pages)
 
-# The website lives on the `gh-pages` branch, at its root: that branch IS the
-# site source (pages, styles, images, fonts, plus the two data files
-# releases.json / changelog.json that `Release Manifest` refreshes every hour).
-# This workflow only publishes it with `actions/deploy-pages`; it no longer
-# reads `.websitede` from the DE branch, which no longer exists.
+# The site is generated, not stored: `site/build.py` reads `version.txt`, the two
+# changelogs, `README.md`, `INSTALL-GUIDE.md`, `contributorsde.json` and the
+# latest published release, and writes `_site/`. This workflow builds that
+# folder and publishes it as a Pages artifact, so the repository holds the
+# source of the site and GitHub only holds the rendered result.
 #
-# A second copy of this file lives on `gh-pages`, and the two are NOT byte
-# identical — only their trigger differs on purpose:
-#   * this copy (default branch) feeds `schedule` and `workflow_dispatch`,
-#     because GitHub always runs those from the default branch;
-#   * the gh-pages copy feeds `push`, because a push can only run the workflows
-#     that exist at the pushed ref (and a push made by the `Release Manifest`
-#     job with the default token never starts a workflow at all, hence the
-#     schedule below).
-# Keep the two copies in sync whenever the steps change.
+# It runs when a file the site reads changes, when a release finishes (the
+# download page must describe the release that was just published) and on
+# demand. There is no `gh-pages` branch any more: the previous setup kept a
+# second copy of the site on a branch and needed `Release Manifest` to refresh
+# two JSON files in it, which is why the site could drift from the repository.
 
 on:
-  workflow_dispatch:
-  schedule:
-    # Five minutes after the hourly manifest refresh, so a data update that
-    # could not trigger a run by itself (the job token starts no workflow)
-    # still reaches the site. An edit pushed to `gh-pages` deploys at once
-    # instead, and the manifest asks for a deploy explicitly as well.
-    - cron: '5 * * * *'
   push:
     branches: [ axolotl-music-de ]
     paths:
+      - 'site/**'
+      - 'version.txt'
+      - 'CHANGELOG.md'
+      - 'CHANGELOG.dev.md'
+      - 'INSTALL-GUIDE.md'
+      - 'README.md'
+      - 'contributorsde.json'
+      - 'LICENSE'
+      - 'desktop/icons/logo_axolotl.png'
+      - 'desktop/icons/logo_axolotl.ico'
       - '.github/workflows/pages-deploy.yml'
+  workflow_run:
+    workflows: ["Auto Release (Desktop)"]
+    types: [completed]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,71 +43,71 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The site branch is the only source the deploy reads, and it is being rebuilt
-  # (see TODO.md): until it exists again a run has nothing to publish, so say so
-  # and exit green instead of failing on a checkout of a branch that is not there.
-  check-site:
-    name: Check the site branch
+  build:
+    name: Build the site
+    # A release run that failed never published assets, so its follow-up build
+    # would describe a release that does not exist.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    outputs:
-      exists: ${{ steps.branch.outputs.exists }}
     steps:
-      - name: Does gh-pages exist?
-        id: branch
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # A `workflow_run` run checks out the default branch by default; the
+          # release this one follows was built from the run's own commit.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh api "repos/$GITHUB_REPOSITORY/branches/gh-pages" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::gh-pages does not exist yet; no site to publish"
-          fi
+          set -euo pipefail
+          python3 site/build.py --out _site
+
+      # The site is only useful if it carries the version the repository is on
+      # and the changelog it was built from; both are checked before publishing.
+      - name: Check the built site
+        run: |
+          set -euo pipefail
+          DE_VERSION="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
+          DE_CHANNEL="$(sed -n '6p' version.txt | tr -d '\r\n' | xargs)"
+          APK_VERSION="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
+          grep -q "$DE_VERSION-$DE_CHANNEL" _site/index.html || {
+            echo "index.html does not name $DE_VERSION-$DE_CHANNEL" >&2; exit 1; }
+          grep -q "$APK_VERSION" _site/download.html || {
+            echo "download.html does not name $APK_VERSION" >&2; exit 1; }
+          for page in index download features changelog install licenses; do
+            test -s "_site/$page.html" || { echo "_site/$page.html is missing" >&2; exit 1; }
+          done
+          CHANGELOG_ENTRIES="$(grep -c '^## \[' CHANGELOG.dev.md)"
+          SITE_ENTRIES="$(cat _site/changelog*.html | grep -o 'class="release"' | wc -l)"
+          echo "changelog: $CHANGELOG_ENTRIES entries in the repository, $SITE_ENTRIES on the site"
+          test "$SITE_ENTRIES" -ge "$CHANGELOG_ENTRIES" || { echo "changelog entries missing" >&2; exit 1; }
+          test -s _site/data/release.json || { echo "release.json missing" >&2; exit 1; }
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
 
   deploy:
-    name: Publish the gh-pages branch
-    needs: check-site
-    if: needs.check-site.outputs.exists == 'true'
+    name: Publish
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout the site branch
-        uses: actions/checkout@v4
-        with:
-          ref: gh-pages
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Refresh the screenshot manifest
-        # The gallery lays out whatever images/screenshots.json lists. Pages
-        # serves no directory listing, and the GitHub contents API is the same
-        # 60-per-hour budget releases.json exists to avoid, so the list is built
-        # here from the files actually in images/screenshots/ — dropping a shot
-        # in that folder is still the only step needed to publish it. Written
-        # into the artifact, not the branch: the committed copy stays the
-        # fallback for a deploy that does not run (a hand copy of the site).
-        run: |
-          python3 - <<'PY'
-          import datetime, json, os
-
-          root = 'images/screenshots'
-          exts = ('.webp', '.png', '.jpg', '.jpeg', '.gif')
-          images = sorted(n for n in os.listdir(root) if n.lower().endswith(exts))
-          stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
-          with open('images/screenshots.json', 'w', encoding='utf-8') as fh:
-              json.dump({'generatedAt': stamp, 'images': images}, fh)
-              fh.write('\n')
-          print('screenshots.json:', len(images), 'image(s)')
-          PY
-
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
