@@ -20,7 +20,7 @@
 - [APK] **The APK ships inside the desktop release.**
 - [APK] **The APK releases are signed with their own key.**
 - [BOT] **The bot posts the APKs like any other release asset.**
-- [APK] **The APK version is Metrolist's own plus our fourth digit.**
+- [APK] **The APK version is Metrolist's own plus our fourth digit, and `version.txt` says so.**
 
 ### 🐛 Fixed
 

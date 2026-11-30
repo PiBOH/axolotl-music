@@ -145,12 +145,12 @@ The human-readable release string is `<prefix>_DE-<de>-<channel>` — for exampl
 `6.0.8.11_DE-2.0.0-beta1` — and it is the `v` commit prefix. A docs-only change
 bumps nothing.
 
-The **APK edition** does not use that version. It keeps Metrolist's own version,
-read from `android/gradle.properties` (`appVersion = x.y.z`), and owns only a
-fourth digit: `x.y.z.<line 7>`. The first three numbers are Metrolist's and are
-never rewritten; line 7 of `version.txt` moves by one per update we ship.
-`androidApp/build.gradle.kts` builds `versionName = "<appVersion>.<line 7>"` and
-`versionCode = 155000 + <line 7>`, so the code and the name always agree.
+The **APK edition** does not use that version. Value lines 1-3 of `version.txt`
+carry it: line 1 the full `x.y.z.w`, line 2 its version code, line 3 its channel
+(`dev`). The first three numbers are Metrolist's and are never rewritten; only
+the fourth moves per update we ship, and line 2 with it.
+`androidApp/build.gradle.kts` reads both lines straight in, so the name and the
+code in the built APK are always the file's.
 
 ### CHANGELOG and TODO
 

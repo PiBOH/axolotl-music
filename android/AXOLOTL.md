@@ -40,11 +40,13 @@ The APK version is Metrolist's own `x.y.z` plus a fourth digit of ours:
 
 - `x.y.z`: `appVersion` in `android/gradle.properties`, upstream's value
   (`14.0.1` at this import). Never rewritten by us.
-- fourth digit: value line 7 of the repository's `version.txt` (`1` today),
+- the whole version and the code: value lines 1 and 2 of the repository's
+  `version.txt` (`14.0.1.2` and `155002` today),
   read by `android/androidApp/build.gradle.kts`.
-- result: `versionName = 14.0.1.1`, `versionCode = 155000 + line 7` = `155001`.
+- line 3 is the APK channel (`dev`), and only the fourth number of line 1 moves
+  between our updates, with line 2 following it.
 
-Bump line 7 only, and only when the APK changes.
+Bump the fourth number on line 1, and line 2 with it, when the APK changes.
 
 ## What Axolotl Music adds
 

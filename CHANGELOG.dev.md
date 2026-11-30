@@ -20,7 +20,7 @@
 - [APK] **The APK ships inside the desktop release.** The two signed APKs are attached to the same GitHub release as the Windows, Linux and macOS installers, so one release is one download page for both editions.
 - [APK] **The APK releases are signed with their own key.** The release keystore was generated for this project and exported to GitHub as `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`; `androidApp` already reads the four from the environment and keeps the keystore file out of the repository.
 - [BOT] **The bot posts the APKs like any other release asset.** `PiBOH/axolotlmusic_bot` labels `-gms.apk` and `-foss.apk` under “Android (APK) — GMS” and “Android (APK) — FOSS”; the dead `include_custom_apk` toggle and its `apk-latest` raw URLs are removed.
-- [APK] **The APK version is Metrolist's own plus our fourth digit.** `androidApp` reads Metrolist's `appVersion` (`14.0.1`) and appends value line 7 of `version.txt`: `versionName = 14.0.1.1` and `versionCode = 155000 + line 7` (`155001`). Only line 7 moves between our updates; the first three numbers stay upstream's.
+- [APK] **The APK version is Metrolist's own plus our fourth digit, and `version.txt` says so.** Value lines 1-3 of `version.txt` now carry the Android edition: line 1 the full `x.y.z.w` (`14.0.1.2`), line 2 the version code (`155002`), line 3 the channel (`dev`). `androidApp` reads both lines, so the name and the code in the built APK are always the file's, and only the fourth number moves between our updates; the first three stay Metrolist's.
 
 ### 🐛 Fixed
 

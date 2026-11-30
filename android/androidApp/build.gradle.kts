@@ -194,19 +194,27 @@ java {
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
 val appVersion = providers.gradleProperty("appVersion").get()
 
-// Axolotl Music: the APK keeps Metrolist's own x.y.z and owns only a fourth
-// digit, read from the repository's version.txt (value line 7). The first three
-// numbers are upstream's and are never rewritten here.
-val axolotlApkBuild: Int = run {
-    val versionFile = rootProject.file("../version.txt")
-    val values =
-        versionFile.readLines().map(String::trim).filter { it.isNotEmpty() && !it.startsWith("#") }
-    val digit =
-        values.getOrNull(6)?.toIntOrNull()
-            ?: error("version.txt must carry the APK build digit on value line 7: ${versionFile.absolutePath}")
-    require(digit in 1..999) { "The APK build digit must be 1..999, was $digit" }
-    digit
-}
+// Axolotl Music: value lines 1-3 of the repository's version.txt carry the APK
+// itself — the full x.y.z.w version (Metrolist's x.y.z plus our own fourth
+// digit), its version code and its channel. The first three numbers are
+// upstream's and are never rewritten here.
+data class ApkVersion(val name: String, val code: Int)
+
+val axolotlApk: ApkVersion =
+    run {
+        val versionFile = rootProject.file("../version.txt")
+        val values = versionFile.readLines().map(String::trim).filter { it.isNotEmpty() && !it.startsWith("#") }
+        val name =
+            values.getOrNull(0)
+                ?: error("version.txt must carry the APK version on value line 1: ${versionFile.absolutePath}")
+        val code =
+            values.getOrNull(1)?.toIntOrNull()
+                ?: error("version.txt must carry the APK version code on value line 2: ${versionFile.absolutePath}")
+        require(Regex("""\d+\.\d+\.\d+\.\d+""").matches(name)) {
+            "The APK version must be x.y.z.w, was $name"
+        }
+        ApkVersion(name = name, code = code)
+    }
 val bundledLanguageParser =
     DocumentBuilderFactory
         .newInstance()
@@ -280,8 +288,8 @@ android {
         applicationId = "com.piboh.axolotl"
         minSdk = 24
         targetSdk = 37
-        versionCode = 155 * 1000 + axolotlApkBuild
-        versionName = "$appVersion.$axolotlApkBuild"
+        versionCode = axolotlApk.code
+        versionName = axolotlApk.name
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

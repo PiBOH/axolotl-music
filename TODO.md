@@ -52,7 +52,7 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       original developer's authorization recorded in `android/AXOLOTL.md` and the
       credit in `licenses/THIRD_PARTY_NOTICES.md`.
 - [x] Version the APK as Metrolist's `x.y.z` plus our fourth digit, read from
-      line 7 of `version.txt`; `versionCode = 155000 + line 7`.
+      value lines 1-3 of `version.txt` (version, code, channel).
 - [x] `cd android && ./gradlew :androidApp:assembleDebug` builds a debug APK.
 - [x] Package the APK as `com.piboh.axolotl` with the `Axolotl Music` label.
 - [x] Build the two signed variants, `gms` (Play Services car descriptor) and
