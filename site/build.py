@@ -404,14 +404,14 @@ def layout(*, title: str, description: str, page: str, body: str, meta: dict, re
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/logo.png">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="index.html">
-      <img src="/assets/logo.png" alt="" width="32" height="32">
+      <img src="assets/logo.png" alt="" width="32" height="32">
       <span>Axolotl Music</span>
     </a>
     <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Open the menu">
@@ -441,7 +441,7 @@ def layout(*, title: str, description: str, page: str, body: str, meta: dict, re
   <p class="footer-note">Unofficial project. Not affiliated with YouTube, Google or any service it can connect to.
   Built from this repository's own <code>version.txt</code>, changelogs and the latest release.</p>
 </footer>
-<script src="/assets/app.js" defer></script>
+<script src="assets/app.js" defer></script>
 </body>
 </html>
 """
@@ -454,7 +454,9 @@ def page_home(meta, latest, sections, features, repo) -> str:
         items = "".join(f"<li>{inline(b)}</li>" for b in feature["bullets"][:3])
         cards += f'<article class="card"><h3>{inline(feature["title"])}</h3><ul>{items}</ul></article>'
     downloads = ""
-    for platform, assets in latest["groups"]:
+    # The release also carries notices, logs and the sums file: the front page
+    # shows the platforms only, the download page lists everything.
+    for platform, assets in (g for g in latest["groups"] if g[0] != "Other"):
         primary = assets[0]
         downloads += f"""<a class="download-card" href="{html.escape(primary["url"])}" rel="noopener">
       <span class="download-platform">{html.escape(platform)}</span>
@@ -467,7 +469,7 @@ def page_home(meta, latest, sections, features, repo) -> str:
 <section class="hero">
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-inner">
-    <img class="hero-logo" src="/assets/logo.png" alt="Axolotl Music" width="128" height="128">
+    <img class="hero-logo" src="assets/logo.png" alt="Axolotl Music" width="128" height="128">
     <p class="eyebrow">Desktop edition · Android edition</p>
     <h1>One library.<br>Every device in step.</h1>
     <p class="lede">A desktop music player that keeps your library and your devices in step: local files,
