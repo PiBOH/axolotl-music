@@ -26,6 +26,9 @@ on:
   schedule:
     - cron: '0 * * * *'  # every hour
   push:
+    # Only the default branch: this branch bumps line 7 of version.txt for every
+    # APK build, and the manifest has nothing to refresh from there.
+    branches: [ axolotl-music-de ]
     paths:
       - version.txt
       - .github/workflows/release-manifest.yml
