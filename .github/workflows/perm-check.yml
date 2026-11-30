@@ -1,0 +1,37 @@
+name: Permission probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exact payload as the publish job sends it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          body=$(python3 - <<'PY'
+import json
+print(json.dumps({
+  "tag_name": "14.0.1.2_DE-2.0.0-beta4",
+  "target_commitish": "de51b3a5acdcb1c6df9154b26a1b055691db38fb",
+  "name": "probe",
+  "body": "probe",
+  "prerelease": True,
+}))
+PY
+)
+          code=$(curl -s -o /tmp/body -w "%{http_code}" -X POST \
+            -H "Authorization: token $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
+            https://api.github.com/repos/PiBOH/axolotl-music/releases \
+            -d "$body")
+          echo "exact_status=$code"
+          head -c 300 /tmp/body; echo
+          if [ "$code" = "201" ]; then
+            id=$(python3 -c "import json;print(json.load(open('/tmp/body'))['id'])")
+            echo "delete_status=$(curl -s -o /dev/null -w '%{http_code}' -X DELETE -H "Authorization: token $GH_TOKEN" https://api.github.com/repos/PiBOH/axolotl-music/releases/$id)"
+          fi
