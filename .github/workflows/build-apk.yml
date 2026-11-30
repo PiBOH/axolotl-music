@@ -122,7 +122,8 @@ jobs:
 
       - name: Check the built APKs
         shell: bash
-        working-directory: apk
+        # Gradle's root is `android/`, so its outputs are under it.
+        working-directory: apk/android
         env:
           NAME: ${{ steps.version.outputs.name }}
           CODE: ${{ steps.version.outputs.code }}
@@ -135,7 +136,7 @@ jobs:
           for flavor in gms foss; do
             src="androidApp/build/outputs/apk/$flavor/release/androidApp-$flavor-release.apk"
             test -f "$src" || { echo "missing $src" >&2; exit 1; }
-            out="../apk-out/AxolotlMusic-$NAME-$flavor.apk"
+            out="../../apk-out/AxolotlMusic-$NAME-$flavor.apk"
             cp "$src" "$out"
             badge="$("$AAPT2" dump badging "$out" 2>/dev/null | head -1)"
             echo "$flavor: $badge"
@@ -144,7 +145,7 @@ jobs:
             grep -q "versionCode='$CODE'" <<< "$badge" || { echo "$flavor: versionCode is not $CODE" >&2; exit 1; }
             "$APKSIGNER" verify --print-certs "$out" | head -3
           done
-          ls -l ../apk-out
+          ls -l ../../apk-out
 
       - name: Upload the APKs
         uses: actions/upload-artifact@v4
