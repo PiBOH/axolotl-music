@@ -37,10 +37,13 @@ permissions:
   pages: write
   id-token: write
 
-# Only one Pages deployment at a time; a newer run cancels an older one.
+# One Pages deployment at a time, keyed by the commit being built. A push and
+# the `workflow_run` it triggers describe the same commit and share a group, so
+# the second one waits instead of cancelling the deployment of the first (with a
+# single `pages` group the skipped release follow-up killed the push build).
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
 
 jobs:
   build:
