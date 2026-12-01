@@ -16,7 +16,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -53,8 +55,25 @@ class DeviceSyncController(
     )
     val state: StateFlow<State> = _state.asStateFlow()
 
+    /**
+     * One emission per snapshot the peer sent, in arrival order. The settings
+     * page only renders [State.lastSnapshot]; the player listens here, so a
+     * snapshot is applied once even when the page was opened later.
+     */
+    private val _incomingSnapshots = MutableSharedFlow<DeviceSyncSnapshot>(extraBufferCapacity = 8)
+    val incomingSnapshots: SharedFlow<DeviceSyncSnapshot> = _incomingSnapshots
+
     val deviceName: String get() = client.deviceName
     val relayUrl: String get() = client.serverUrl
+
+    /** This device's clock offset from the relay, learned from its pings. */
+    val serverOffsetMs: Long get() = client.serverOffsetMs
+
+    fun serverNowMs(): Long = Clock.System.now().toEpochMilliseconds() + serverOffsetMs
+
+    /** When this device last pushed to the peer; an older snapshot is stale. */
+    var lastLocalPushAtMs: Long = 0L
+        private set
 
     private var eventsJob: Job? = null
 
@@ -89,8 +108,10 @@ class DeviceSyncController(
                             )
                         }
                     }
-                    is DeviceSyncEvent.SnapshotReceived ->
+                    is DeviceSyncEvent.SnapshotReceived -> {
                         _state.update { it.copy(lastSnapshot = event.snapshot, message = null) }
+                        _incomingSnapshots.tryEmit(event.snapshot)
+                    }
                     is DeviceSyncEvent.Presence -> {
                         val ownId = settings.deviceSyncDeviceId
                         val peerId = settings.deviceSyncPeerDeviceId
@@ -139,6 +160,7 @@ class DeviceSyncController(
 
     fun sendPlayback(playback: DeviceSyncPlayback?) {
         ensureConnected()
+        lastLocalPushAtMs = Clock.System.now().toEpochMilliseconds()
         client.pushSnapshot(
             DeviceSyncSnapshot(
                 deviceId = settings.deviceSyncDeviceId,

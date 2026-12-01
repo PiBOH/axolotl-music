@@ -73,8 +73,13 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Port the device-sync client to `android/shared` (`devicesync/`) and add the
       `Device Sync` page in *Integrations*: pairing code, join, push/pull of the
       playback and unpair, against `wss://axolotl-device-sync.onrender.com`.
-- [ ] Apply an incoming peer snapshot to the phone (queue and position), instead
-      of only showing what the other device is playing.
+- [x] Apply an incoming peer snapshot to the phone: `DeviceSyncApplyPolicy`
+      (last-write-wins, effective position, seek threshold) and
+      `AndroidDeviceSyncRuntime`, which installs it at the app shell.
+- [ ] Push the phone's playback automatically while it plays (paused, no echo),
+      so the desktop follows without pressing *Send my playback*.
+- [ ] Carry the peer's volume, repeat mode and shuffle with the snapshot
+      instead of leaving the phone's own.
 
 ## Verification
 

@@ -205,6 +205,18 @@ code in the built APK are always the file's.
   matched against the stored `peerDeviceId`, never against the `pairId`, and a
   presence about this phone's own `deviceId` is ignored instead of turning the
   peer off.
+- **A received snapshot moves the phone.** `AndroidDeviceSyncRuntime`
+  (`androidApp/.../devicesync/`) is installed once by the app shell, so a
+  snapshot is applied wherever the user is, not only while the settings page is
+  open. `DeviceSyncApplyPolicy` (in `shared`, so the rules have a unit test)
+  holds the desktop's: last-write-wins on `updatedAt` (a snapshot older than the
+  last applied or older than this phone's own last push is dropped), the
+  position is `positionMs` plus the time since `positionAtMs` only while the peer
+  is playing and not resolving, an exact seek for `userSeek` or a drift over
+  1.2 s, and no play/pause while either side is still loading the audio.
+  Queue, index and position change; the phone's volume, repeat and shuffle stay
+  its own. The phone still pushes on the *Send my playback* button only, so two
+  devices cannot echo a snapshot back and forth.
 - Pairing bookkeeping is data, not an option: `deviceSyncDeviceId`,
   `deviceSyncPairId`, `deviceSyncPeerDeviceId` and `deviceSyncPeerName` stay out
   of `settings.json`;
