@@ -254,14 +254,32 @@ own credits list.
 
 ### Settings structure
 
-- The settings root ends with **Updates**, not System: the Updates row opens the
-  real update page (installed and latest version, release notes, download,
-  install) and its back arrow returns to the root.
+- **The settings root follows the Android settings information architecture**,
+  written here from scratch: labelled blocks (Your library, Personalization,
+  Connected services, Data & updates, About, then the hidden System block), one
+  row per category with a round icon, a title, a one-line summary and a chevron,
+  and a detail page per category grouped the same way.
+- **This grouping is the one documented exception to the HARD RULE of this
+  file**, and it is narrow: what is borrowed is the *information architecture* —
+  which settings sit together, in what order, at what depth. Nothing else is.
+  No layout file, drawing, icon, string, colour or line of code from another
+  player enters this repository, and no other player's settings screen is
+  opened, cloned, ported or used as a source while working on it. The reference
+  is Android's own settings conventions and Material 3 list rows. If a task
+  looks like it needs more than the grouping, it needs an original design and
+  the owner is asked first.
+- The root ends with **Updates**, not System: the Updates row opens the real
+  update page (installed and latest version, release notes, download, install)
+  and its back arrow returns to the root.
 - **System is a hidden category.** It is not in the root and not in the search
   until the app logo in `About` has been clicked seven times
-  (`developerOptionsUnlocked` in `settings.json`).
+  (`developerOptionsUnlocked` in `settings.json`). Once unlocked it is the last
+  block of the root.
 - System holds exactly two rows: the **performance monitor** (animations, JVM
   heap, startup and playback timing) and the **developer options**.
+- A dead control is not a smaller change than a wrong one: an option that is
+  not wired to `UserSettings`, to a real action or to a real page is removed,
+  not left greyed out or hidden behind a placeholder label.
 
 ### Pre-commit checklist
 

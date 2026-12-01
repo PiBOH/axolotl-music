@@ -1,3 +1,9 @@
+## [14.0.1.2_DE-2.0.0-beta6] - 2026-12-01
+
+### 🔧 Changed
+
+- [DE] **The settings root is grouped the way the Android settings app is.** The categories were one flat list of eleven 88 dp rows; they are now six labelled blocks — *Your library* (Music Management, Playback, Equalizer), *Personalization* (Appearance, Keyboard Shortcuts), *Connected services* (Accounts, Device Sync), *Data & updates* (Backup & Restore, Updates), *About*, and the hidden *System* block once the About logo has unlocked it — with 72 dp rows, a 44 dp icon and the rounded card owned by the group instead of by the list, so the first and last row of each block keep their corners. Each block is one scrolled surface, so a row at the bottom is reachable without a lazy pass. The grouping is the one documented exception to the originality rule in `AGENTS.md`: what is borrowed is the order and the depth of the categories, and every line of the screen is written in this repository. **Verified on 1 Dec:** `:desktop:compileKotlin` passes and the eleven tests of `SettingsSurfacesTest` pass, including every root category, the hidden System block before and after seven logo taps, and Updates as a root row.
+
 ## [14.0.1.2_DE-2.0.0-beta5] - 2026-11-30
 
 ### ✨ Added

@@ -1,3 +1,9 @@
+## [14.0.1.2_DE-2.0.0-beta6] - 2026-12-01
+
+### 🔧 Changed
+
+- [DE] **The settings root is grouped the way the Android settings app is.**
+
 ## [14.0.1.2_DE-2.0.0-beta5] - 2026-11-30
 
 ### ✨ Added
