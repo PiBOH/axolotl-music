@@ -50,12 +50,19 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 
 ## Android (branch `axolotl-music-apk`)
 
-- [ ] Clone Metrolist onto `axolotl-music-apk`, with the original developer's
+- [x] Clone Metrolist onto `axolotl-music-apk`, with the original developer's
       authorization kept in the README.
-- [ ] Port the device-sync client (the `:sync` engine) to the clone and add the
+- [x] Port the device-sync client (the `:sync` engine) to the clone and add the
       pairing screen, so a phone pairs with the desktop edition.
-- [ ] Version the APK as Metrolist's `x.y.z` plus our fourth digit, recorded in
-      `version.txt`.
+- [x] Version the APK as Metrolist's `x.y.z` plus our fourth digit, recorded in
+      `version.txt`, with both flavors built together and signed with the
+      release keystore.
+- [x] The Android settings root is grouped (Interface, Playback, Privacy &
+      security, Storage & data, App & about) instead of one flat list.
+- [ ] Replace the launcher icon set with the Axolotl Music artwork (owner is
+      drawing it; the neutral Metrolist glyph is still the default icon).
+- [ ] Repair the device-sync relay on Render from `render.yaml` and pair a phone
+      against it.
 
 ## Verification
 

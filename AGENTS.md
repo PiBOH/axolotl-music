@@ -36,6 +36,11 @@ rule covers both:
   and `AxolotlMusic-<x.y.z.w>-gms.apk` / `-foss.apk`. The Android app exists,
   the APKs are real release assets, and `build-apk.yml` builds and signs them —
   this document said the opposite at some point and it was wrong.
+- The Android app's launcher icon is the **Axolotl Music** logo, in every
+  variant it ships. The adaptive icon, its background, foreground and monochrome
+  layers and the alternate-icon set belong to this project's own artwork: a
+  Metrolist glyph left in `mipmap-*`/`drawable*` is a defect, not a detail, and
+  `desktop/icons/` is never edited from the APK branch.
 - The desktop branch never gains an Android build and the APK branch never
   gains desktop code; sharing happens only through `version.txt`, the release
   workflow and the docs.
@@ -172,6 +177,34 @@ code in the built APK are always the file's.
 - `PiBOH/axolotlmusic_bot` posts whatever a release carries, so a new asset
   needs no bot change.
 
+### Android edition — build, version, icon
+
+- **One package, one label.** `applicationId` is `com.piboh.axolotl` and the
+  label is `Axolotl Music` for both flavors (`gms` and `foss`); the debug build
+  is the only one with a suffix and a `Debug` label. The desktop edition's group
+  is `com.piboh.axolotl.desktop`, so the two never collide on a machine.
+- **The APK reads `version.txt` lines 1-3.** Line 1 is the full `x.y.z.w` and
+  becomes `versionName`, line 2 is `versionCode`, line 3 the channel. The first
+  three digits are Metrolist's and are never rewritten; the fourth digit and the
+  version code move together, by one, on every APK we ship — starting from
+  Metrolist's own code plus one.
+- **Both flavors are built at the same time.** `build-apk.yml` is a matrix over
+  `gms` and `foss` with `fail-fast: false`; each job signs with the committed
+  secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`,
+  the same keystore the desktop release uses) and refuses to upload unless
+  `aapt2 dump badging` reports `com.piboh.axolotl` with the name and code of
+  `version.txt` and `apksigner verify` accepts the signature. No keystore is
+  generated, committed or pasted anywhere else.
+- **Settings are grouped.** The APK's settings root keeps the same labelled-group
+  architecture as the desktop root (Interface, Playback, Privacy & security,
+  Storage & data, App & about) instead of one flat list; the grouping and the
+  order are this project's contribution, written in `android/shared`, while the
+  screens Metrolist already carries stay its code under its licence and its
+  notices. The update check points at `PiBOH/axolotl-music`; *Donate* and
+  *Lead Developer* keep their Metrolist links and Metrolist's credit.
+- The launcher icon, background, foreground and monochrome layers draw the
+  Axolotl Music logo in every variant; see the HARD RULE above.
+
 ### Website — generated from the repository, mandatory
 
 The site at <https://piboh.github.io/axolotl-music/> is **built, never
@@ -208,6 +241,17 @@ hand-written**, and these rules are part of the project, not advice:
   is what gets published. If the deploy fails with "Get Pages site failed", the
   Pages source or the `pages: write` / `id-token: write` permissions are wrong —
   fix the setting, do not add a branch or a hand-uploaded copy.
+
+### Relay and Render
+
+- Both Node services are Blueprints described by `render.yaml`
+  (`axolotl-device-sync`, `axolotl-listen-together`), on the **free plan**. A
+  service is changed by committing that file, not by hand in the dashboard, and
+  no service is ever moved to a paid plan or recreated under another name.
+- The app's default addresses are the `wss://<service>.onrender.com` hostnames.
+  A relay that has to be repaired is repaired on Render from `render.yaml` and
+  then verified with a real connection from the app; a dashboard deploy that
+  was not followed by that check is not a fix.
 
 ### README
 
@@ -251,6 +295,13 @@ That screen is the default home of every citation: a new dependency, asset or
 credit without its row there is an unfinished change, not a smaller one. About
 keeps the maintainers card and the link to it, and no other screen invents its
 own credits list.
+
+**A citation is filed there by default.** When a change needs to credit a
+library, a font, a binary, a data set, an upstream project or a person, the
+agent adds it to `THIRD_PARTY_NOTICES.md` or `contributorsde.json` in the same
+change, without being asked and without opening a new credits screen, a README
+section or an About paragraph for it. A citation that exists only in a commit
+message, a release note or the chat is a citation that does not exist.
 
 ### Settings structure
 
