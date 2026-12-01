@@ -1,21 +1,29 @@
 # Render Blueprint — one-click deploy of the Axolotl Music servers.
 #
 # From the Render dashboard: New -> Blueprint -> select this repo (branch
-# `axolotl-music-de`, the default branch; a service still pinned to the old
-# `main` cannot deploy after the rename). Render reads this file and creates the
-# two web services below:
+# `axolotl-music-de`, the default branch; a blueprint instance still pinned to
+# `vivi-music-old-de`/`vivi-music-de` cannot read the repository after the
+# rename and answers "Error Fetching Branch"). Render reads this file and
+# creates the two web services below:
 #   axolotl-device-sync      — device pairing + mailbox (sync-server)
 #   axolotl-listen-together  — Listen Together rooms (listen-together-server)
 # After the first deploy the addresses are `wss://<service-name>.onrender.com`,
 # which are the defaults the desktop edition ships with.
+#
+# Each service builds Docker with its own context. `<dir>/Dockerfile` copies
+# `server.js` from the build root, so the context has to be that same directory:
+# with the context left at the repository root the build fails in about 15 s
+# with `failed to calculate checksum of ref ... "/server.js": not found`, which
+# is the failure the relay carried for two months. Keep the two paths of a
+# service pointing at the same directory.
 services:
   - type: web
     name: axolotl-device-sync
-    runtime: node
-    rootDir: sync-server
+    runtime: docker
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
+    region: frankfurt
+    dockerfilePath: ./sync-server/Dockerfile
+    dockerContext: ./sync-server
     autoDeploy: true
     healthCheckPath: /health
     envVars:
@@ -24,11 +32,11 @@ services:
 
   - type: web
     name: axolotl-listen-together
-    runtime: node
-    rootDir: listen-together-server
+    runtime: docker
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
+    region: frankfurt
+    dockerfilePath: ./listen-together-server/Dockerfile
+    dockerContext: ./listen-together-server
     autoDeploy: true
     healthCheckPath: /health
     envVars:

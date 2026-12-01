@@ -256,6 +256,17 @@ hand-written**, and these rules are part of the project, not advice:
   A relay that has to be repaired is repaired on Render from `render.yaml` and
   then verified with a real connection from the app; a dashboard deploy that
   was not followed by that check is not a fix.
+- **A Docker service's build context is part of the service.** Each server
+  directory carries its own `Dockerfile`, which copies `server.js` from the
+  build root, so `dockerfilePath` and `dockerContext` always name the same
+  directory. A context left at the repository root compiles nothing and fails
+  in about fifteen seconds with `failed to calculate checksum of ref ...
+  "/server.js": not found`; that exact failure kept the relay down, and it is a
+  settings bug, not a Render outage and not a missing secret.
+- A blueprint instance is not the service. The instance records the repository
+  and branch it syncs from, and a rename leaves it pointing at a name Render can
+  no longer read ("Error Fetching Branch") while the services it created keep
+  working; the service's own Settings are the truth when the two disagree.
 
 ### README
 
