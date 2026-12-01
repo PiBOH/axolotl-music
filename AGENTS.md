@@ -199,8 +199,15 @@ code in the built APK are always the file's.
 - **One client per process**, reached through `AndroidDeviceSync.controller`; the
   settings page renders `DeviceSyncController.State` and never opens its own
   socket, so leaving the page does not drop the pairing.
+- **Presence is per device, the pairing is per pair.** `pair_joined` carries
+  both a `pairId` (the pairing) and a `peerDeviceId` (the other device), and a
+  `presence` message is about one device id: the peer's online/offline state is
+  matched against the stored `peerDeviceId`, never against the `pairId`, and a
+  presence about this phone's own `deviceId` is ignored instead of turning the
+  peer off.
 - Pairing bookkeeping is data, not an option: `deviceSyncDeviceId`,
-  `deviceSyncPairId` and `deviceSyncPeerName` stay out of `settings.json`;
+  `deviceSyncPairId`, `deviceSyncPeerDeviceId` and `deviceSyncPeerName` stay out
+  of `settings.json`;
   `deviceSyncEnabled` is the only mirrored option.
 - **The relay sleeps on the free plan.** The first handshake may take up to 75 s
   while Render wakes the service, the client retries with backoff and pings every

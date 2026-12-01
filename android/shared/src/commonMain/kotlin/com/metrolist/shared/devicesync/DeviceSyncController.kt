@@ -32,6 +32,8 @@ class DeviceSyncController(
         val connection: DeviceSyncConnectionState = DeviceSyncConnectionState.DISCONNECTED,
         val pairCode: String? = null,
         val pairId: String = "",
+        /** The peer's own device id: `pairId` identifies the pairing, not a device. */
+        val peerDeviceId: String = "",
         val peerName: String = "",
         val peerOnline: Boolean = false,
         val lastSnapshot: DeviceSyncSnapshot? = null,
@@ -45,6 +47,7 @@ class DeviceSyncController(
         State(
             enabled = settings.deviceSyncEnabled,
             pairId = settings.deviceSyncPairId,
+            peerDeviceId = settings.deviceSyncPeerDeviceId,
             peerName = settings.deviceSyncPeerName,
         ),
     )
@@ -73,11 +76,13 @@ class DeviceSyncController(
                         _state.update { it.copy(pairCode = event.code, message = null) }
                     is DeviceSyncEvent.Paired -> {
                         settings.deviceSyncPairId = event.pairId
+                        settings.deviceSyncPeerDeviceId = event.peerDeviceId
                         settings.deviceSyncPeerName = event.peerDeviceName
                         _state.update {
                             it.copy(
                                 pairCode = null,
                                 pairId = event.pairId,
+                                peerDeviceId = event.peerDeviceId,
                                 peerName = event.peerDeviceName,
                                 peerOnline = event.peerOnline,
                                 message = null,
@@ -86,9 +91,22 @@ class DeviceSyncController(
                     }
                     is DeviceSyncEvent.SnapshotReceived ->
                         _state.update { it.copy(lastSnapshot = event.snapshot, message = null) }
-                    is DeviceSyncEvent.Presence ->
-                        if (event.deviceId == settings.deviceSyncPairId) Unit
-                        else _state.update { it.copy(peerOnline = event.online) }
+                    is DeviceSyncEvent.Presence -> {
+                        val ownId = settings.deviceSyncDeviceId
+                        val peerId = settings.deviceSyncPeerDeviceId
+                        // This phone's own presence is not the peer's, and a
+                        // pairing on an older build has no peer id yet: accept
+                        // any other device only when the peer is unknown.
+                        val aboutPeer =
+                            event.deviceId.isNotEmpty() &&
+                                event.deviceId != ownId &&
+                                (peerId.isEmpty() || event.deviceId == peerId)
+                        if (aboutPeer) {
+                            _state.update {
+                                it.copy(peerOnline = event.online, peerName = it.peerName.ifBlank { event.deviceName })
+                            }
+                        }
+                    }
                     DeviceSyncEvent.NoSnapshot ->
                         _state.update { it.copy(message = "the other device has nothing to send yet") }
                     is DeviceSyncEvent.Error -> _state.update { it.copy(message = event.message) }
@@ -138,13 +156,21 @@ class DeviceSyncController(
 
     fun unpair() {
         settings.deviceSyncPairId = ""
+        settings.deviceSyncPeerDeviceId = ""
         settings.deviceSyncPeerName = ""
         if (_state.value.enabled) {
             ensureConnected()
             client.unpair()
         }
         _state.update {
-            it.copy(pairId = "", peerName = "", peerOnline = false, pairCode = null, lastSnapshot = null)
+            it.copy(
+                pairId = "",
+                peerDeviceId = "",
+                peerName = "",
+                peerOnline = false,
+                pairCode = null,
+                lastSnapshot = null,
+            )
         }
     }
 

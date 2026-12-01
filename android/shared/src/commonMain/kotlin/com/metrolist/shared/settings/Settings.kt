@@ -735,6 +735,7 @@ class Settings(
     var deviceSyncEnabled by preference(false)
     var deviceSyncDeviceId by preference("")
     var deviceSyncPairId by preference("")
+    var deviceSyncPeerDeviceId by preference("")
     var deviceSyncPeerName by preference("")
 
     var deviceConnectEnabled by preference(false)
@@ -1446,6 +1447,7 @@ class Settings(
                     IosCustomFontRevisionKey,
                     "deviceSyncDeviceId",
                     "deviceSyncPairId",
+                    "deviceSyncPeerDeviceId",
                     "deviceSyncPeerName",
                     "deviceConnectEnabled",
                     DeviceConnectExperimentalEnabledKey,
