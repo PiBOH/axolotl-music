@@ -731,6 +731,12 @@ class Settings(
     var listenTogetherSyncHostVolume by preference(true)
     var listenTogetherBlockedUsers by preference("")
 
+    /** Device Sync: the relay pairing with the desktop edition. */
+    var deviceSyncEnabled by preference(false)
+    var deviceSyncDeviceId by preference("")
+    var deviceSyncPairId by preference("")
+    var deviceSyncPeerName by preference("")
+
     var deviceConnectEnabled by preference(false)
     var deviceConnectDeviceId by preference("")
     var deviceConnectDeviceName by preference("")
@@ -1438,6 +1444,9 @@ class Settings(
                     CollectionCoversKey,
                     IosCustomFontNameKey,
                     IosCustomFontRevisionKey,
+                    "deviceSyncDeviceId",
+                    "deviceSyncPairId",
+                    "deviceSyncPeerName",
                     "deviceConnectEnabled",
                     DeviceConnectExperimentalEnabledKey,
                     "deviceConnectDeviceId",

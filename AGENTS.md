@@ -183,6 +183,32 @@ code in the built APK are always the file's.
   `android/androidApp/src/main/res/`; `desktop/icons/` is never edited from this
   branch, and no generator output is committed outside that directory.
 
+### Device Sync — the relay client
+
+- **Two different features, two different names.** *Device Connect* is
+  Metrolist's local-network pairing (`shared/src/*/…/deviceconnect`: LAN sockets,
+  no server, its own settings). *Device Sync* is this project's relay pairing with
+  the desktop edition (`shared/src/*/…/devicesync`, default
+  `wss://axolotl-device-sync.onrender.com`). They share no code, state or
+  setting, and a change to one never edits the other.
+- **The wire format belongs to the relay.** `DeviceSyncMessageTypes` and the field
+  names in `DeviceSyncEnvelope`/`DeviceSyncSnapshot` are the ones in
+  `sync-server/` and in the desktop client (`sync/src/main/kotlin/com/piboh/axolotl/sync/`):
+  renaming a field here makes the desktop stop reading it. Both ends ignore
+  unknown fields, so a newer desktop may add one without breaking the phone.
+- **One client per process**, reached through `AndroidDeviceSync.controller`; the
+  settings page renders `DeviceSyncController.State` and never opens its own
+  socket, so leaving the page does not drop the pairing.
+- Pairing bookkeeping is data, not an option: `deviceSyncDeviceId`,
+  `deviceSyncPairId` and `deviceSyncPeerName` stay out of `settings.json`;
+  `deviceSyncEnabled` is the only mirrored option.
+- **The relay sleeps on the free plan.** The first handshake may take up to 75 s
+  while Render wakes the service, the client retries with backoff and pings every
+  25 s; a slow first connection is expected, not an error to report to the user.
+- A change here is verified by compiling `:androidApp:compileFossDebugKotlin` and
+  by pairing against the live relay; a protocol change that was only compiled is
+  not a verified change.
+
 ### CHANGELOG and TODO
 
 Two files, one record:

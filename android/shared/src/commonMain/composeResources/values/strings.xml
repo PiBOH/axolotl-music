@@ -1045,6 +1045,33 @@
     <string name="app_icon_day">Axolotl Day</string>
     <string name="app_icon_aurora">Axolotl Aurora</string>
     <string name="app_icon_mono">Axolotl Mono</string>
+
+    <!-- Translators: Device Sync pairs this app with Axolotl Music on the desktop through a relay. It is not the local-network Device Connect feature. -->
+    <string name="device_sync_title">Device Sync</string>
+    <string name="device_sync_summary">Pair this device with Axolotl Music on the desktop through the relay</string>
+    <string name="device_sync_enable">Enable Device Sync</string>
+    <string name="device_sync_relay_group">Relay</string>
+    <string name="device_sync_pair_group">Pairing</string>
+    <string name="device_sync_peer_group">Paired device</string>
+    <string name="device_sync_get_code">Get a pairing code</string>
+    <string name="device_sync_join_label">Pairing code</string>
+    <string name="device_sync_join_placeholder">6 digits</string>
+    <string name="device_sync_join_action">Pair with this code</string>
+    <string name="device_sync_code">Code: %1$s</string>
+    <string name="device_sync_code_hint">Type this code on the other device.</string>
+    <string name="device_sync_status_connected">Connected to the relay</string>
+    <string name="device_sync_status_connecting">Connecting…</string>
+    <string name="device_sync_status_disconnected">Not connected</string>
+    <string name="device_sync_status_offline">Relay unreachable</string>
+    <string name="device_sync_peer_line">Paired with %1$s</string>
+    <string name="device_sync_peer_online">The other device is online</string>
+    <string name="device_sync_peer_offline">The other device is offline</string>
+    <string name="device_sync_push">Send my playback</string>
+    <string name="device_sync_pull">Get the other device\'s playback</string>
+    <string name="device_sync_unpair">Unpair</string>
+    <string name="device_sync_unpair_confirm">Forget this pairing on the relay?</string>
+    <string name="device_sync_last">Last from %1$s: %2$s</string>
+    <string name="device_sync_no_snapshot">No playback received yet</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->

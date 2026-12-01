@@ -70,8 +70,11 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       and drop the Metrolist artwork from `res/`.
 - [ ] Draw the same family for the iOS alternate-icon catalog, or stop shipping
       the Metrolist one there.
-- [ ] Port the device-sync client (the `:sync` engine) to the clone and add the
-      pairing screen, so a phone pairs with the desktop edition.
+- [x] Port the device-sync client to `android/shared` (`devicesync/`) and add the
+      `Device Sync` page in *Integrations*: pairing code, join, push/pull of the
+      playback and unpair, against `wss://axolotl-device-sync.onrender.com`.
+- [ ] Apply an incoming peer snapshot to the phone (queue and position), instead
+      of only showing what the other device is playing.
 
 ## Verification
 

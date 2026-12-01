@@ -19,8 +19,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.metrolist.android.LocalMiniPlayerBottomInset
+import com.metrolist.android.devicesync.rememberDeviceSyncSettingsHost
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.screens.rememberDeviceConnectSettingsHost
+import com.metrolist.shared.devicesync.DeviceSyncPlayback
+import com.metrolist.shared.devicesync.DeviceSyncTrack
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.openDiscordUrl
 import com.metrolist.shared.generated.resources.Res
@@ -88,6 +91,32 @@ fun IntegrationsScreen(
                         }
                 },
                 deviceConnect = rememberDeviceConnectSettingsHost(),
+                deviceSync =
+                    rememberDeviceSyncSettingsHost {
+                        val song = currentSong
+                        if (song == null) {
+                            null
+                        } else {
+                            DeviceSyncPlayback(
+                                trackId = song.id,
+                                trackTitle = song.title,
+                                positionMs = playerConnection?.currentPositionMs() ?: 0L,
+                                positionAtMs = System.currentTimeMillis(),
+                                isPlaying = isPlaying,
+                                queue =
+                                    listOf(
+                                        DeviceSyncTrack(
+                                            id = song.id,
+                                            title = song.title,
+                                            artist = song.artists.firstOrNull()?.name.orEmpty(),
+                                            thumbnail = song.thumbnail,
+                                            durationMs = duration,
+                                        ),
+                                    ),
+                                queueIndex = 0,
+                            )
+                        }
+                    },
                 onOpenListenTogether = onNavigateToListenTogether,
                 onOpenUrl = { url -> runCatching { context.openDiscordUrl(url) } },
                 onCopyText = { label, text -> context.copyToClipboard(label, text, copiedMessage) },
