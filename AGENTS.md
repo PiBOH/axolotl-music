@@ -364,6 +364,34 @@ message, a release note or the chat is a citation that does not exist.
   not wired to `UserSettings`, to a real action or to a real page is removed,
   not left greyed out or hidden behind a placeholder label.
 
+### Android settings — structure and credits
+
+- **One registry, one screen.** The root screen and every page come from
+  `shared/src/commonMain/…/ui/settings/` on `axolotl-music-apk` (`MetrolistSettingsRegistry.kt`
+  builds the pages, `SettingsRegistrySchema.kt` holds `SettingsPageId`, the search
+  and the ordering, `SharedSettingsScreen.kt` draws it), so the phone and the
+  other mobile targets render the same settings. Android-only pages (storage,
+  backup, updates, Android Auto, devtools, benchmark, integrations) are hosts in
+  `androidApp/src/main/kotlin/com/metrolist/android/ui/screens/settings/`.
+- The root is grouped by what the option is for, not by module: *Interface*
+  (appearance, content), *Playback* (player, lyrics), *Privacy & security*,
+  *Storage & data*, *Application & about* (updates, Android Auto, supported
+  links, about, devtools). A new page joins a group; it never becomes a new
+  section in the root.
+- **About carries Axolotl's own links first.** `aboutCommunityLinks` in
+  `shared/…/ui/screens/AboutContent.kt` lists the developer (PiBOH), the site, the
+  source and the community; these are the only links in the About body.
+- **Metrolist is a credit, not the app.** Its authors, its community links and
+  the license live behind the clickable row **"Where Axolotl is built on"**
+  (`about_built_on`), which opens a sheet built from `AboutContributors` and
+  `aboutMetrolistCommunityLinks`. Donations stay pointed at Metrolist's
+  developers, and the sheet is the only place the old brand appears besides the
+  donation links.
+- **The brand is one string.** `app_name` in
+  `shared/src/commonMain/composeResources/values/strings.xml` is `Axolotl Music`;
+  About, share sheets and onboarding read it, so a new surface never hard-codes a
+  name. `settings_about_title` is `About Axolotl Music`.
+
 ### Pre-commit checklist
 
 Before any code commit: `version.txt` bumped, `CHANGELOG.md` entry written,
