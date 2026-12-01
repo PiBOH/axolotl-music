@@ -174,8 +174,12 @@ code in the built APK are always the file's.
   so a silent install never puts a shortcut on the desktop the user did not ask
   for. The setup compiles with `Compression=lzma2/max` and `SolidCompression=yes`.
   Changing either pair is a release blocker.
-- `PiBOH/axolotlmusic_bot` posts whatever a release carries, so a new asset
-  needs no bot change.
+- **`PiBOH/axolotlmusic_bot` posts from its own poll, not from here.** It runs
+  `upload-release.yml` on its own hourly cron and posts whatever release it
+  finds, so a new asset needs no bot change. This repository keeps no dispatch
+  workflow for it, needs no `BOT_DISPATCH_TOKEN` and never starts the bot from a
+  release: a red run asking for a cross-repository token is a rule violation,
+  not a missing secret.
 
 ### Android edition — build, version, icon
 

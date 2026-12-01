@@ -282,9 +282,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # The Telegram bot is deliberately NOT started from here any more. The owner
-  # triggers it by hand when they want a release posted, so a published release
-  # must never launch the bot on its own. The bot's own hourly poll in
-  # `call-axolotl-bot.yml` (a schedule in THIS repository, no cross-repository
-  # token needed for the poll path itself) remains the automatic fallback.
+  # The Telegram bot is deliberately NOT started from here. `PiBOH/axolotlmusic_bot`
+  # polls this repository with its own cron (`upload-release.yml`, `17 * * * *`)
+  # and posts whatever release it finds, so a release never launches the bot and
+  # no cross-repository token is kept in this repository.
 
