@@ -35,6 +35,8 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -76,6 +78,9 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.about_play_favorite_song
+import com.metrolist.shared.generated.resources.about_built_on
+import com.metrolist.shared.generated.resources.about_built_on_license
+import com.metrolist.shared.generated.resources.about_built_on_summary
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.build_type_debug
@@ -85,8 +90,11 @@ import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.stands_with_palestine
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.PlayerMenuAction
+import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.MetrolistIconsBrand
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
@@ -122,6 +130,7 @@ fun AboutScreen(
     val playLabel = stringResource(Res.string.play)
     val uriHandler = LocalUriHandler.current
     var selectedContributor by remember { mutableStateOf<AboutContributor?>(null) }
+    var showBuiltOn by remember { mutableStateOf(false) }
     val openCommunityLink =
         onOpenCommunityLink ?: { link: AboutCommunityLink ->
             runCatching { uriHandler.openUri(link.url) }
@@ -215,46 +224,7 @@ fun AboutScreen(
                 onOpenLink = openCommunityLink,
             )
 
-            CollaboratorsList(
-                contributors = listOf(AboutContributors.lead),
-                text = text,
-                title = text.creatorSection,
-                avatarSize = 64.dp,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
-
-            CollaboratorsList(
-                contributors = AboutContributors.leads,
-                text = text,
-                title = text.leadsSection,
-                avatarSize = 64.dp,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
-
-            CollaboratorsList(
-                contributors = AboutContributors.collaborators,
-                text = text,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
-
-            Text(
-                text = text.licenseDescription,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                color = colorScheme.onSurfaceVariant,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable(role = Role.Button, onClickLabel = text.license) { openCommunityLink(aboutLicenseLink) }
-                        .padding(16.dp),
-            )
+            BuiltOnEntry(onClick = { showBuiltOn = true })
 
             Text(
                 text = stringResource(Res.string.stands_with_palestine),
@@ -263,6 +233,88 @@ fun AboutScreen(
                 textAlign = TextAlign.Center,
                 color = colorScheme.onSurfaceVariant,
             )
+        }
+    }
+
+    if (showBuiltOn) {
+        ModalBottomSheet(
+            onDismissRequest = { showBuiltOn = false },
+            containerColor = colorScheme.surfaceContainerLow,
+            dragHandle = { BottomSheetDefaults.DragHandle() },
+        ) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScrollWithDrag(rememberScrollState())
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(
+                    text = stringResource(Res.string.about_built_on),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+                CollaboratorsList(
+                    contributors = listOf(AboutContributors.lead),
+                    text = text,
+                    title = text.creatorSection,
+                    avatarSize = 64.dp,
+                    colorScheme = colorScheme,
+                    onContributorClick = { selectedContributor = it },
+                    onContributorLongClick = onContributorLongClick,
+                )
+                CollaboratorsList(
+                    contributors = AboutContributors.leads,
+                    text = text,
+                    title = text.leadsSection,
+                    avatarSize = 64.dp,
+                    colorScheme = colorScheme,
+                    onContributorClick = { selectedContributor = it },
+                    onContributorLongClick = onContributorLongClick,
+                )
+                CollaboratorsList(
+                    contributors = AboutContributors.collaborators,
+                    text = text,
+                    colorScheme = colorScheme,
+                    onContributorClick = { selectedContributor = it },
+                    onContributorLongClick = onContributorLongClick,
+                )
+                PlayerMenuPrimaryActions(
+                    actions =
+                        aboutMetrolistCommunityLinks.map { link ->
+                            PlayerMenuAction(
+                                icon =
+                                    if (link.kind == AboutCommunityLinkKind.DISCORD) {
+                                        MetrolistIconsBrand.Discord
+                                    } else {
+                                        MetrolistIconsBrand.Telegram
+                                    },
+                                title = text.communityLabel(link.kind),
+                                onClick = { openCommunityLink(link) },
+                            )
+                        },
+                )
+                Text(
+                    text = stringResource(Res.string.about_built_on_license),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = text.licenseDescription,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = colorScheme.onSurfaceVariant,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .clickable(role = Role.Button, onClickLabel = text.license) {
+                                openCommunityLink(aboutLicenseLink)
+                            }.padding(16.dp),
+                )
+            }
         }
     }
 
@@ -288,6 +340,47 @@ internal fun contributorShape(contributor: AboutContributor): Shape =
         AboutAvatarShape.SUNNY -> MaterialShapes.Cookie9Sided.toPolygonShape()
         AboutAvatarShape.GEM -> MaterialShapes.Cookie12Sided.toPolygonShape()
     }
+
+@Composable
+private fun BuiltOnEntry(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = MetrolistIcons.Outlined.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(Res.string.about_built_on),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = stringResource(Res.string.about_built_on_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = MetrolistIcons.Outlined.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
 
 @Composable
 private fun AppHeaderCard(

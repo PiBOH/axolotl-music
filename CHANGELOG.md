@@ -22,6 +22,7 @@
 - [APK] **The APK releases are signed with their own key.**
 - [BOT] **The bot posts the APKs like any other release asset.**
 - [APK] **Device Sync reaches the phone.**
+- [APK] **About speaks as Axolotl Music.**
 - [APK] **The snapshot now moves the phone.**
 - [APK] **The icon picker carries five variants of our own.**
 - [APK] **The APK version is Metrolist's own plus our fourth digit, and `version.txt` says so.**

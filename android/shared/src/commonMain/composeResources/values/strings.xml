@@ -8,7 +8,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
-    <string name="app_name" translatable="false">Metrolist</string>
+    <string name="app_name" translatable="false">Axolotl Music</string>
     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
@@ -737,6 +737,15 @@
     <string name="credits_desktop_lead">Lead desktop developer</string>
     <!-- Translators: Label for credits creator in the About screen. -->
     <string name="credits_creator">Creator of Metrolist</string>
+
+    <!-- Translators: About screen. The first links are Axolotl Music's own; Metrolist's credits live behind the "Where Axolotl is built on" row. -->
+    <string name="about_developer">Developer: PiBOH</string>
+    <string name="about_official_site">Official site</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_community">Community</string>
+    <string name="about_built_on">Where Axolotl is built on</string>
+    <string name="about_built_on_summary">Metrolist, its authors and the projects this app is built on</string>
+    <string name="about_built_on_license">Axolotl Music is a fork of Metrolist and keeps its GPL-3.0 license. Donations stay with Metrolist\'s developers.</string>
     <!-- Translators: Heading for Rich Presence in the Discord integration. -->
     <string name="discord_rpc_title" translatable="false">Discord Rich Presence</string>
     <!-- Translators: Label for credits android developer in the About screen. -->
@@ -900,7 +909,7 @@
     <!-- Translators: Supporting text beneath the available option in the settings. -->
     <string name="settings_updates_available_description">A new Metrolist update is available</string>
     <!-- Translators: Heading for about in the settings. -->
-    <string name="settings_about_title">About Metrolist</string>
+    <string name="settings_about_title">About Axolotl Music</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <string name="devtools_title" translatable="false">Devtools</string>
     <!-- Translators: Label for devtools enabled in the About screen. -->
@@ -3889,7 +3898,7 @@
     <!-- Translators: Progress or status message for report issue in the desktop application menu. -->
     <string name="menu_report_issue">Report an issue…</string>
     <!-- Translators: Label for about metrolist in the desktop application menu. -->
-    <string name="menu_about_metrolist">About Metrolist</string>
+    <string name="menu_about_metrolist">About Axolotl Music</string>
     <!-- Translators: Label for song in the desktop application menu. -->
     <string name="menu_song">Song</string>
     <!-- Translators: Imperative action label for stop in the desktop application menu. -->

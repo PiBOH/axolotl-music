@@ -70,6 +70,8 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       and drop the Metrolist artwork from `res/`.
 - [ ] Draw the same family for the iOS alternate-icon catalog, or stop shipping
       the Metrolist one there.
+- [x] Android About: Axolotl's own links first (developer, site, source, community),
+      Metrolist's credits and donations behind *Where Axolotl is built on*.
 - [x] Port the device-sync client to `android/shared` (`devicesync/`) and add the
       `Device Sync` page in *Integrations*: pairing code, join, push/pull of the
       playback and unpair, against `wss://axolotl-device-sync.onrender.com`.

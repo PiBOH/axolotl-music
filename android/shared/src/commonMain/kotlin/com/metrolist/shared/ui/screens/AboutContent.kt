@@ -35,6 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.about
+import com.metrolist.shared.generated.resources.about_community
+import com.metrolist.shared.generated.resources.about_developer
+import com.metrolist.shared.generated.resources.about_official_site
 import com.metrolist.shared.generated.resources.brand_discord
 import com.metrolist.shared.generated.resources.brand_github
 import com.metrolist.shared.generated.resources.brand_telegram
@@ -88,6 +91,9 @@ fun rememberAboutScreenText(): AboutScreenText =
         discord = sharedStringResource(Res.string.brand_discord),
         telegram = sharedStringResource(Res.string.brand_telegram),
         github = sharedStringResource(Res.string.brand_github),
+        developer = sharedStringResource(Res.string.about_developer),
+        website = sharedStringResource(Res.string.about_official_site),
+        community = sharedStringResource(Res.string.about_community),
         license = sharedStringResource(Res.string.credits_license_name),
         licenseDescription = sharedStringResource(Res.string.credits_license_desc),
     )
@@ -230,9 +236,12 @@ object AboutContributors {
 }
 
 enum class AboutCommunityLinkKind {
+    DEVELOPER,
+    WEBSITE,
+    REPOSITORY,
+    COMMUNITY,
     DISCORD,
     TELEGRAM,
-    REPOSITORY,
     LICENSE,
 }
 
@@ -241,11 +250,20 @@ data class AboutCommunityLink(
     val url: String,
 )
 
+/** The app's own links, shown first on About: developer, site, source, community. */
 val aboutCommunityLinks: List<AboutCommunityLink> =
+    listOf(
+        AboutCommunityLink(AboutCommunityLinkKind.DEVELOPER, "https://github.com/PiBOH"),
+        AboutCommunityLink(AboutCommunityLinkKind.WEBSITE, "https://piboh.github.io/axolotl-music/"),
+        AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, "https://github.com/PiBOH/axolotl-music"),
+        AboutCommunityLink(AboutCommunityLinkKind.COMMUNITY, "https://github.com/PiBOH/axolotl-music/discussions"),
+    )
+
+/** Metrolist's own links: its community, kept because its authors are the credits. */
+val aboutMetrolistCommunityLinks: List<AboutCommunityLink> =
     listOf(
         AboutCommunityLink(AboutCommunityLinkKind.DISCORD, "https://discord.com/invite/zrdbeRG2Mt"),
         AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, "https://t.me/metrolistapp"),
-        AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, "https://github.com/MetrolistGroup/Metrolist"),
     )
 
 val aboutLicenseLink: AboutCommunityLink =
@@ -273,6 +291,9 @@ data class AboutScreenText(
     val github: String,
     val license: String,
     val licenseDescription: String,
+    val developer: String,
+    val website: String,
+    val community: String,
 ) {
     fun roleLabel(role: AboutContributorRole): String =
         when (role) {
@@ -292,9 +313,12 @@ data class AboutScreenText(
 
     fun communityLabel(kind: AboutCommunityLinkKind): String =
         when (kind) {
+            AboutCommunityLinkKind.DEVELOPER -> developer
+            AboutCommunityLinkKind.WEBSITE -> website
+            AboutCommunityLinkKind.REPOSITORY -> github
+            AboutCommunityLinkKind.COMMUNITY -> community
             AboutCommunityLinkKind.DISCORD -> discord
             AboutCommunityLinkKind.TELEGRAM -> telegram
-            AboutCommunityLinkKind.REPOSITORY -> github
             AboutCommunityLinkKind.LICENSE -> license
         }
 }
@@ -310,9 +334,12 @@ internal fun CommunitySection(
                 PlayerMenuAction(
                     icon =
                         when (link.kind) {
+                            AboutCommunityLinkKind.DEVELOPER -> MetrolistIcons.Outlined.Person
+                            AboutCommunityLinkKind.WEBSITE -> MetrolistIcons.Outlined.Language
+                            AboutCommunityLinkKind.REPOSITORY -> MetrolistIconsBrand.Github
+                            AboutCommunityLinkKind.COMMUNITY -> MetrolistIcons.Outlined.Forum
                             AboutCommunityLinkKind.DISCORD -> MetrolistIconsBrand.Discord
                             AboutCommunityLinkKind.TELEGRAM -> MetrolistIconsBrand.Telegram
-                            AboutCommunityLinkKind.REPOSITORY -> MetrolistIconsBrand.Github
                             AboutCommunityLinkKind.LICENSE -> MetrolistIcons.Outlined.Info
                         },
                     title = text.communityLabel(link.kind),
