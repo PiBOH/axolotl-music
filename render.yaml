@@ -1,9 +1,11 @@
 # Render Blueprint — one-click deploy of the Axolotl Music servers.
 #
 # From the Render dashboard: New -> Blueprint -> select this repo (branch
-# `axolotl-music-de`, the default branch; a blueprint instance still pinned to
-# `vivi-music-old-de`/`vivi-music-de` cannot read the repository after the
-# rename and answers "Error Fetching Branch"). Render reads this file and
+# `axolotl-music-de`, the default branch). The live instance is `axolotl-servers`
+# (`exs-dc7e9rt9fdbs73a9rcs0`), auto-sync on, this file at the repository root.
+# The older instance `exs-dac9mp15efls73dju1s0` was pinned to
+# `vivi-music-old-de`/`vivi-music-de`, could not read the renamed repository
+# ("Error Fetching Branch") and was disconnected. Render reads this file and
 # creates the two web services below:
 #   axolotl-device-sync      — device pairing + mailbox (sync-server)
 #   axolotl-listen-together  — Listen Together rooms (listen-together-server)

@@ -267,6 +267,23 @@ hand-written**, and these rules are part of the project, not advice:
   and branch it syncs from, and a rename leaves it pointing at a name Render can
   no longer read ("Error Fetching Branch") while the services it created keep
   working; the service's own Settings are the truth when the two disagree.
+- **The live instance is `axolotl-servers` (`exs-dc7e9rt9fdbs73a9rcs0`)**: repo
+  `PiBOH/axolotl-music`, branch `axolotl-music-de`, blueprint path `render.yaml`,
+  auto sync on. Its services show `Blueprint managed`. The previous instance
+  (`exs-dac9mp15efls73dju1s0`) was disconnected, never deleted, after the rename:
+  an instance's repository cannot be changed, and disconnecting keeps its
+  resources and their hostnames alive.
+- A new instance created from this repo **adopts** services whose names match the
+  manifest (`Associate existing services`), so repointing the relay never needs
+  the running service to be deleted: `axolotl-device-sync` kept its hostname and
+  answered `/health` with 200 throughout the repair. Deleting a service is still
+  forbidden — it frees the name and breaks every paired client.
+- A relay counts as repaired only when all three checks pass: the Blueprint sync
+  ends with its success card (the failure state is the red `event-card-icon`), the
+  service reads `Live` on the newest commit it deployed (`TRIGGER Blueprint`), and
+  `GET /health` answers `200 ok`. A WebSocket probe must send a `deviceId`:
+  `{"type":"ping","deviceId":"<id>"}` gets `{"type":"pong"}` back, while the
+  same ping without it is dropped silently and looks like a dead relay.
 
 ### README
 
