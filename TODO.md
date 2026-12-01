@@ -61,7 +61,15 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       signing secrets.
 - [x] Publish `AxolotlMusic-14.0.1.1-gms.apk` and `-foss.apk` in a GitHub
       release, and teach `axolotlmusic_bot` to post them.
-- [ ] Add a CI workflow that builds and publishes the two APKs on demand.
+- [x] Build both flavors on demand from CI: `build-apk.yml` on
+      `axolotl-music-de` checks this branch out, builds and signs `gms` and
+      `foss` together and is called as a job of the release, so an APK-less
+      release cannot be published.
+- [x] Draw the launcher icon family (`Axolotl`, `Night`, `Day`, `Aurora`,
+      `Mono`) with `android/scripts/generate_app_icons.py` from the project logo,
+      and drop the Metrolist artwork from `res/`.
+- [ ] Draw the same family for the iOS alternate-icon catalog, or stop shipping
+      the Metrolist one there.
 - [ ] Port the device-sync client (the `:sync` engine) to the clone and add the
       pairing screen, so a phone pairs with the desktop edition.
 

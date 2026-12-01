@@ -9,6 +9,7 @@
 - [DE] **`contributorsde.json` people are listed in `Licenses & attribution`.**
 - [APK] **The APK is the project's own package.**
 - [APK] **Two signed variants ship from one application.**
+- [APK] **The launcher icon is the Axolotl Music mark, in every variant.**
 - [APK] **The Android edition starts from Metrolist.**
 
 ### 🔧 Changed
@@ -20,6 +21,7 @@
 - [APK] **The APK ships inside the desktop release.**
 - [APK] **The APK releases are signed with their own key.**
 - [BOT] **The bot posts the APKs like any other release asset.**
+- [APK] **The icon picker carries five variants of our own.**
 - [APK] **The APK version is Metrolist's own plus our fourth digit, and `version.txt` says so.**
 
 ### 🐛 Fixed

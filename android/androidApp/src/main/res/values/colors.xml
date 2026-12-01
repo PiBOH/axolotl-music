@@ -3,8 +3,14 @@
     <color name="startup_background">@android:color/background_light</color>
     <color name="teal_200">#FF03DAC5</color>
     <color name="teal_700">#FF018786</color>
-    <color name="ic_launcher_background">#FF000000</color>
+    <color name="ic_launcher_background">#FF5368FE</color>
     <color name="ic_launcher_glyph">#FFFFFFFF</color>
+    <!-- Backgrounds of the launcher icon family; the mark itself is
+         `drawable-*/ic_launcher_mark.png`, generated from the project logo. -->
+    <color name="app_icon_night">#FF0B0B10</color>
+    <color name="app_icon_day">#FFFFFFFF</color>
+    <color name="app_icon_mono">#FFE7E9EE</color>
+    <color name="app_icon_ink">#FF10121A</color>
 
     <color name="widget_text_primary">@color/widget_on_surface</color>
     <color name="widget_text_secondary">@color/widget_on_surface_variant</color>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same mark as `ic_launcher_mark`, painted in the ink colour for the
+    light backgrounds; the raster keeps its alpha, so only the mark is tinted. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/ic_launcher_mark"
+    android:tint="@color/app_icon_ink" />

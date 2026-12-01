@@ -152,6 +152,37 @@ the fourth moves per update we ship, and line 2 with it.
 `androidApp/build.gradle.kts` reads both lines straight in, so the name and the
 code in the built APK are always the file's.
 
+### Android edition — build, version, icon
+
+- **One package, one label.** `applicationId` is `com.piboh.axolotl` and the
+  label is `Axolotl Music` for both flavors (`gms`, `foss`); the desktop edition's
+  group is `com.piboh.axolotl.desktop`, so the two never collide on a machine.
+- **The APK reads `version.txt` lines 1-3.** Line 1 is the full `x.y.z.w` and
+  becomes `versionName`, line 2 is `versionCode`, line 3 the channel. The first
+  three digits are Metrolist's and are never rewritten; the fourth digit and the
+  version code move together, by one, on every APK we ship.
+- **Both flavors are built at the same time** from the same code, signed with the
+  keystore already in the repository secrets, and none of them is published
+  unless `aapt2 dump badging` reports `com.piboh.axolotl` with the name and code
+  of `version.txt`.
+- **The launcher icon family is this project's own artwork**: the mark of
+  `desktop/icons/logo_axolotl.png` over the backgrounds the picker offers
+  (`Axolotl`, `Axolotl Night`, `Axolotl Day`, `Axolotl Aurora`, `Axolotl Mono`).
+  Metrolist artwork in `res/mipmap-*` or `res/drawable*` is a defect, not a
+  detail: those directories carry our mark and nothing else.
+- **The family is generated, not hand-drawn**: `android/scripts/generate_app_icons.py`
+  lifts the mark out of the logo once and writes the layers — the raster mark per
+  density (`drawable-{mdpi..xxxhdpi}/ic_launcher_mark.png`, 64 dp inside the
+  108 dp canvas so every launcher mask keeps a margin), the gradient and solid
+  backgrounds, and both the `mipmap-anydpi-v26` adaptive icons and the
+  `mipmap-anydpi` layer-lists for older launchers. A new variant is added in one
+  change: the generator's `VARIANTS`, the `AppIcon` enum in `IconUtils.kt`, the
+  `activity-alias` in `AndroidManifest.xml` and its label in
+  `shared/src/commonMain/composeResources/values/strings.xml`.
+- The script only reads `desktop/icons/` and only writes inside
+  `android/androidApp/src/main/res/`; `desktop/icons/` is never edited from this
+  branch, and no generator output is committed outside that directory.
+
 ### CHANGELOG and TODO
 
 Two files, one record:
