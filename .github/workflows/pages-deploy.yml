@@ -80,9 +80,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
       - name: Upload the build
         uses: actions/upload-pages-artifact@v3
         with:
