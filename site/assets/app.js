@@ -43,4 +43,40 @@
       status.textContent = `Site data built ${stamp.toLocaleString()} from ${data.source}.`;
     })
     .catch(() => {});
+
+  // Theme: the OS preference is the default; the button overrides and remembers.
+  const root = document.documentElement;
+  const storedTheme = localStorage.getItem("axolotl-theme");
+  if (storedTheme === "light" || storedTheme === "dark") root.dataset.theme = storedTheme;
+  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const current =
+        root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      const next = current === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      localStorage.setItem("axolotl-theme", next);
+    });
+  });
+
+  // Showcase: one panel at a time, arrow keys move between the tabs.
+  document.querySelectorAll(".showcase").forEach((showcase) => {
+    const tabs = [...showcase.querySelectorAll("[data-showcase-tab]")];
+    const panels = [...showcase.querySelectorAll("[data-showcase-panel]")];
+    const select = (index) => {
+      tabs.forEach((tab, position) => tab.setAttribute("aria-selected", String(position === index)));
+      panels.forEach((panel, position) => {
+        panel.hidden = position !== index;
+      });
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => select(index));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        const next = (index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+        tabs[next].focus();
+        select(next);
+      });
+    });
+  });
 })();

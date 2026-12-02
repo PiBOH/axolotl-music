@@ -100,10 +100,13 @@ introduce Android or platform desktop dependencies there, or you break the build
 
 - `axolotl-music-de` (default) — program code, docs, `version.txt`, workflows,
   releases.
-- **There is no `gh-pages` branch.** The website is generated from
-  `axolotl-music-de` by `site/build.py` and published by `pages-deploy.yml` as a
-  Pages artifact; see *Website* below. Do not recreate the branch, do not commit
-  built HTML, and do not add a second copy of the site anywhere.
+- **`gh-pages` is the published build, never an edited copy.** The website is
+  generated from `axolotl-music-de` by `site/build.py`, and `pages-deploy.yml`
+  publishes that one build twice: it force-pushes the built `_site` tree to
+  `gh-pages` (the inspectable record, and what a branch-configured Pages would
+  serve) and deploys the same tree as the Pages artifact. Never edit a file on
+  `gh-pages` and never commit a built page on any other branch; change
+  `site/build.py` and let the workflow rebuild it.
 - `axolotl-music-apk` — the Android app. It is a clone of Metrolist (its
   original developer authorized it) plus this project's device-sync feature, and
   it carries no desktop code; `axolotl-music-de` never holds an Android build.
@@ -287,18 +290,46 @@ hand-written**, and these rules are part of the project, not advice:
   output (desktop version and channel, APK version, all pages, every changelog
   entry) before publishing. A red run is fixed, never skipped: no `continue-on-error`,
   no `if: always()` on the deploy, no removing a check to make it pass.
-- Layout follows the sections the site already has: home, features, download,
-  changelog, install, licenses. Adding a page means adding it to `NAV` and to the
-  build check in the same change so the deployed site is verified, not assumed.
+- Layout follows the sections the site already has: home (hero, stats, the
+  showcase tabs, four feature cards, the downloads for Windows, macOS, Linux and
+  Android, and *What changed*), features, download (every asset with its size
+  and SHA-256), changelog with one page per month, install, licenses, **terms**
+  and the 404 page. Adding a page means adding it to `NAV`, to the pages dict and
+  to the build check in the same change, so the deployed site is verified, not
+  assumed.
+- **The showcase is interactive without a framework.** One tab per README block,
+  `role="tab"`/`role="tabpanel"`, switched by the stylesheet and a dozen lines in
+  `app.js`, with the arrow keys moving between tabs. It renders the repository's
+  own feature list; nothing about it is a screenshot or a placeholder.
+- **Both themes, from the same variables.** Dark is the stylesheet's default, a
+  `prefers-color-scheme: light` block serves a light system with no script at all,
+  and the *Theme* button in the top bar overrides and remembers the choice in
+  `localStorage`. A colour written outside the variable block is a defect: it
+  works in one theme and breaks in the other.
+- **The footer carries the project's identity, not only the repository.**
+  Developer PiBOH, GitHub, Releases, Community (discussions), the website itself,
+  *Support Metrolist* (the donation link, which stays Metrolist's), Licenses and
+  Terms. The site never uses another player's name as its own.
+- **`terms.html` is a real page**, generated like the rest: the licence of the
+  software, where the downloads come from and how to verify them, the
+  third-party services the app can connect to, what the site stores (only the
+  chosen theme), and where to report a problem. It is linked from the footer of
+  every page and from the top bar.
 - The site is **read-only towards the release**: it links to assets, it never
   uploads, re-tags or edits one, and it never attaches an asset to a release.
 - The logo and the favicon are copied at build time from
   `desktop/icons/logo_axolotl.png` and `logo_axolotl.ico`. The site work never
   edits, renames or regenerates anything in `desktop/icons/`.
-- Pages must serve from **GitHub Actions** (`build_type=workflow`); the artifact
-  is what gets published. If the deploy fails with "Get Pages site failed", the
-  Pages source or the `pages: write` / `id-token: write` permissions are wrong —
-  fix the setting, do not add a branch or a hand-uploaded copy.
+- Pages serves from **GitHub Actions** (`build_type=workflow`); the artifact is
+  what the live site is, and `gh-pages` carries the identical tree. If the deploy
+  fails with "Get Pages site failed", the Pages source or the `pages: write` /
+  `id-token: write` permissions are wrong — fix the setting, do not hand-upload a
+  copy.
+- **The build checks its own output.** `python3 site/build.py --out _site` exits
+  1 when a page is missing, a page lost its stylesheet link, a link is `href="#"`,
+  the home page does not reach `terms.html`, or a version from `version.txt` is
+  absent. The check runs inside the build, so the workflow gets it for free and
+  the run fails instead of publishing a page that cannot be used.
 
 ### Relay and Render
 

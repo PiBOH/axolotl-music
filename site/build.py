@@ -384,6 +384,7 @@ NAV = [
     ("changelog.html", "Changelog"),
     ("install.html", "Install"),
     ("licenses.html", "Licenses"),
+    ("terms.html", "Terms"),
 ]
 
 
@@ -394,7 +395,7 @@ def layout(*, title: str, description: str, page: str, body: str, meta: dict, re
         for href, label in NAV
     )
     return f"""<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -417,6 +418,8 @@ def layout(*, title: str, description: str, page: str, body: str, meta: dict, re
     <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Open the menu">
     <label for="nav-toggle" class="nav-button" aria-hidden="true"><span></span><span></span><span></span></label>
     <nav class="nav">{nav}</nav>
+    <button class="button ghost small theme-toggle" type="button" data-theme-toggle
+            aria-label="Switch between the light and the dark theme">Theme</button>
     <a class="button ghost small" href="{repo_url}" rel="noopener">Source</a>
   </div>
 </header>
@@ -432,10 +435,14 @@ def layout(*, title: str, description: str, page: str, body: str, meta: dict, re
       GPL-3.0-only</p>
     </div>
     <div class="footer-links">
+      <a href="https://github.com/PiBOH" rel="noopener">Developer PiBOH</a>
       <a href="{repo_url}" rel="noopener">GitHub</a>
       <a href="{repo_url}/releases" rel="noopener">Releases</a>
-      <a href="{repo_url}/issues" rel="noopener">Issues</a>
+      <a href="{repo_url}/discussions" rel="noopener">Community</a>
+      <a href="https://piboh.github.io/axolotl-music/" rel="noopener">Website</a>
+      <a href="https://buymeacoffee.com/mostafaalagamy" rel="noopener">Support Metrolist</a>
       <a href="licenses.html">Licenses</a>
+      <a href="terms.html">Terms</a>
     </div>
   </div>
   <p class="footer-note">Unofficial project. Not affiliated with YouTube, Google or any service it can connect to.
@@ -463,6 +470,34 @@ def page_home(meta, latest, sections, features, repo) -> str:
       <span class="download-label">{html.escape(primary["label"])}</span>
       <span class="download-size">{human_size(primary["size"])}</span>
     </a>"""
+    # The showcase is interactive without a framework: one tab per README block,
+    # switched by the stylesheet and a dozen lines of script.
+    tabs = ""
+    panels = ""
+    for index, feature in enumerate(features[:5]):
+        tabs += (
+            f'<button role="tab" type="button" class="showcase-tab" data-showcase-tab="{index}"'
+            f' aria-selected="{"true" if index == 0 else "false"}">{inline(feature["title"])}</button>'
+        )
+        bullets = "".join(f"<li>{inline(b)}</li>" for b in feature["bullets"][:4])
+        panels += (
+            f'<div role="tabpanel" class="showcase-panel" data-showcase-panel="{index}"'
+            f'{"" if index == 0 else " hidden"}>'
+            f'<h3>{inline(feature["title"])}</h3><ul>{bullets}</ul></div>'
+        )
+    showcase = f"""
+<section class="section">
+  <header class="section-head">
+    <h2>Showcase</h2>
+    <p>One tab per block of the README, rendered from the repository itself.</p>
+  </header>
+  <div class="showcase">
+    <div class="showcase-tabs" role="tablist" aria-label="Showcase">{tabs}</div>
+    <div class="showcase-panels">{panels}</div>
+  </div>
+</section>
+"""
+
     notes = sections[0] if sections else None
     notes_html = render_markdown(notes["body"])[:4000] if notes else "<p>No changelog yet.</p>"
     return f"""
@@ -503,6 +538,7 @@ def page_home(meta, latest, sections, features, repo) -> str:
   </header>
   <div class="grid four">{cards}</div>
 </section>
+{showcase}
 
 <section class="section">
   <header class="section-head">
@@ -755,6 +791,66 @@ def page_licenses(repo) -> str:
 """
 
 
+def page_terms(meta, repo) -> str:
+    repo_url = REPO_URL.format(repo=repo)
+    return f"""
+<section class="section first">
+  <header class="section-head">
+    <p class="eyebrow">Terms &amp; Conditions</p>
+    <h1>Terms &amp; Conditions</h1>
+    <p>Short, because the project is small: these are the terms this website and the
+    downloads it links to are offered under.</p>
+  </header>
+  <div class="card prose">
+    <h2>1. This site</h2>
+    <p>The website at <code>piboh.github.io/axolotl-music</code> is generated from the
+    project's own repository by <code>site/build.py</code> and published by a GitHub
+    Actions workflow. It is documentation for Axolotl Music, offered free of charge,
+    with no account, no advertising and no telemetry. Any figure on it (versions,
+    files, sizes, checksums) comes from <code>version.txt</code>, the changelogs and the
+    latest GitHub release at build time; the release page is the authority when the
+    two disagree.</p>
+
+    <h2>2. The software</h2>
+    <p>Axolotl Music is free software distributed under <code>GPL-3.0-only</code>. Your
+    rights and obligations come from that license, not from this page: you may use,
+    study, change and redistribute the program under its terms, and it is provided
+    <strong>without warranty</strong>, as the license states. The full text ships in the
+    repository and on the <a href="licenses.html">licenses page</a>.</p>
+
+    <h2>3. Downloads</h2>
+    <p>Every download link goes to an asset attached to a GitHub release of
+    <a href="{repo_url}/releases" rel="noopener">{repo_url}</a>. Verify what you download
+    against the <code>SHA256SUMS</code> file in the same release; a mirror or a file
+    from anywhere else is not ours. The installers and APKs are signed builds of the
+    source in that repository.</p>
+
+    <h2>4. Third-party services</h2>
+    <p>Axolotl Music can connect to YouTube Music, Jellyfin, Navidrome and Subsonic,
+    and the device-sync relay is a small service run for these builds. Those services
+    are not ours, have their own terms, and you are responsible for how you use your
+    account with them. This project is unofficial and not affiliated with YouTube,
+    Google or any service it can connect to.</p>
+
+    <h2>5. Your data</h2>
+    <p>The desktop application keeps its library and settings on your computer. The
+    site sets no cookie; the only thing it stores in your browser is the theme you
+    chose, and only if you press the theme button. Device sync sends playback
+    metadata (track, queue, position) through the relay while you have it enabled and
+    paired, and nothing else.</p>
+
+    <h2>6. Changes</h2>
+    <p>These terms can change with the project; the version on this page is the one
+    that applies. Questions, corrections and reports belong in
+    <a href="{repo_url}/issues" rel="noopener">the issue tracker</a>.</p>
+
+    <p class="muted small">This page is generated by <code>site/build.py</code>, like every
+    other page of this site.</p>
+  </div>
+</section>
+"""
+
+
 def page_404(meta) -> str:
     return """
 <section class="section first">
@@ -865,6 +961,14 @@ def main() -> int:
             meta=meta,
             repo=args.repo,
         ),
+        "terms.html": layout(
+            title=f"Terms & Conditions — {EDITION}",
+            description="The terms this website and the Axolotl Music downloads are offered under: GPL-3.0-only software, GitHub-hosted files, your own data.",
+            page="terms.html",
+            body=page_terms(meta, args.repo),
+            meta=meta,
+            repo=args.repo,
+        ),
         "404.html": layout(
             title=f"Page not found — {EDITION}",
             description="That page is not here.",
@@ -919,6 +1023,33 @@ def main() -> int:
     write(out / "robots.txt", "User-agent: *\nAllow: /\n")
     write(out / ".nojekyll", "")
     print("Site written to", out)
+
+    # A published page is an assertion, so the build checks its own output: every
+    # page carries the stylesheet, no link is a placeholder, the pages AGENTS.md
+    # names exist, the footer reaches Terms and version.txt is on the home page.
+    failures: list[str] = []
+    for name in pages:
+        document = read_text(out / name)
+        if "assets/style.css" not in document:
+            failures.append(f"{name}: stylesheet link missing")
+        if 'href="#"' in document:
+            failures.append(f"{name}: placeholder link")
+    for name in ("index.html", "download.html", "features.html", "changelog.html",
+                 "install.html", "licenses.html", "terms.html", "404.html"):
+        if not (out / name).exists():
+            failures.append(f"{name}: missing")
+    home = read_text(out / "index.html")
+    if "terms.html" not in home:
+        failures.append("index.html: the footer does not reach terms.html")
+    for value in (meta["apk_version"], meta["de_version"]):
+        if value not in home:
+            failures.append(f"index.html: version {value} from version.txt is missing")
+    if failures:
+        for failure in failures:
+            print("  FAIL", failure)
+        print("Site check failed")
+        return 1
+    print(f"Site check passed: {len(pages)} pages, no placeholder links, Terms linked from the home page")
     return 0
 
 
