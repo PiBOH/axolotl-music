@@ -72,6 +72,11 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       covers the `R.*`, `@drawable/`, `Res.drawable` and `BuiltinPlaylist`
       references, the five launcher variants and the desktop mark (262 references,
       77 assets, 0 problems), and names the asset and the line when one is hidden.
+- [x] Prove the icons paint, not only resolve: `IconRenderCheckTest` renders every
+      glyph the settings root, About, Device Sync, the launcher-icon picker and the
+      builtin playlist covers use and fails on a blank cell. It caught the
+      `ic_launcher_mark_ink.xml` wrapper `painterResource` cannot load, which now
+      ships as a per-density raster.
 - [ ] Draw the same family for the iOS alternate-icon catalog, or stop shipping
       the Metrolist one there.
 - [x] Android About: Axolotl's own links first (developer, site, source, community),

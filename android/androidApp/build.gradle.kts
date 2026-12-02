@@ -284,6 +284,14 @@ android {
         }
     }
 
+    // Robolectric paints the icon-render check with real graphics, so the unit
+    // tests need the merged resources and assets on their classpath.
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+
     defaultConfig {
         applicationId = "com.piboh.axolotl"
         minSdk = 24

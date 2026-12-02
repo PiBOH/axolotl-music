@@ -30,6 +30,7 @@
 - [APK] **A snapshot seeks only the track it names.**
 - [APK] **The settings no longer promise what the app does not do.**
 - [APK] **Every icon the app asks for is checked, so one cannot go missing quietly.**
+- [APK] **The launcher-icon picker and the onboarding logo paint again.**
 
 ### 🐛 Fixed
 

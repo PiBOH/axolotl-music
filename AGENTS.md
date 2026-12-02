@@ -220,6 +220,29 @@ code in the built APK are always the file's.
 - **A new launcher variant** still touches four places — the generator's
   `VARIANTS`, the `AppIcon` enum, the `activity-alias` and its label — and the
   audit checks all four.
+- **An icon that resolves must also paint.** `IconRenderCheckTest`
+  (`androidApp/src/test/kotlin/com/metrolist/android/icons/`) composes the real
+  render path on Robolectric's native graphics, reads the pixels back and fails
+  on a cell that holds no mark: every `ImageVector` in `MetrolistIcons`
+  (`Outlined`, `Filled`, `Rounded`, `AutoMirrored` and the brand marks included),
+  the two `androidApp` drawables drawn through `painterResource` — the Android
+  Auto category row and each launcher-icon preview — and the eight builtin
+  playlist covers. `theCheckRejectsWhatItIsMeantToCatch` proves the predicate
+  itself: a transparent tint, an `alpha = 0f` layer and a `size(0.dp)` box are
+  all reported blank. Run it with `cd android && ./gradlew
+  :androidApp:testFossDebugUnitTest --tests
+  "com.metrolist.android.icons.IconRenderCheckTest"`; the unit tests carry the
+  merged Android resources (`testOptions.unitTests.isIncludeAndroidResources`),
+  which the renderer needs.
+- **`painterResource` loads a vector XML or a raster, never a `<bitmap>` wrapper.**
+  The ink mark used to be `drawable/ic_launcher_mark_ink.xml`
+  (`<bitmap android:src="@drawable/ic_launcher_mark" android:tint="…">`): a
+  launcher draws it, `painterResource` cannot, and it threw
+  `IllegalArgumentException: Only VectorDrawables and rasterized asset types are
+  supported`, so the `Axolotl Day` and `Axolotl Mono` previews of the icon picker
+  and the onboarding logo on a light theme never painted. The generator writes
+  `drawable-{mdpi..xxxhdpi}/ic_launcher_mark_ink.png` in the ink colour instead,
+  and no XML wraps a bitmap.
 
 ### Device Sync — the relay client
 

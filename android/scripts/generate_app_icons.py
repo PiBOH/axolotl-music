@@ -117,17 +117,22 @@ def mark_mask() -> Image.Image:
 
 def write_mark() -> None:
     mask = mark_mask()
+    # `painterResource` only loads vector XML or a raster, so the ink mark is a
+    # recoloured raster too: a `<bitmap android:tint>` wrapper crashes the
+    # launcher-icon picker and the onboarding logo it paints.
+    ink = (int(INK[3:5], 16), int(INK[5:7], 16), int(INK[7:9], 16), 255)
     for name, scale in DENSITIES.items():
         canvas = round(CANVAS_DP * scale)
         size = round(MARK_DP * scale)
-        layer = Image.new("RGBA", (canvas, canvas), (255, 255, 255, 0))
-        white = Image.new("RGBA", (size, size), (255, 255, 255, 255))
-        # Pasting through the scaled mask keeps the artwork's antialiased edge.
-        layer.paste(white, ((canvas - size) // 2, (canvas - size) // 2), mask.resize((size, size), Image.LANCZOS))
-        target = RES / f"drawable-{name}" / "ic_launcher_mark.png"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        layer.save(target, optimize=True)
-        print(f"wrote {target.relative_to(REPO_ROOT)}")
+        for file_name, colour in (("ic_launcher_mark.png", (255, 255, 255, 255)), ("ic_launcher_mark_ink.png", ink)):
+            layer = Image.new("RGBA", (canvas, canvas), (255, 255, 255, 0))
+            paint = Image.new("RGBA", (size, size), colour)
+            # Pasting through the scaled mask keeps the artwork's antialiased edge.
+            layer.paste(paint, ((canvas - size) // 2, (canvas - size) // 2), mask.resize((size, size), Image.LANCZOS))
+            target = RES / f"drawable-{name}" / file_name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            layer.save(target, optimize=True)
+            print(f"wrote {target.relative_to(REPO_ROOT)}")
 
 
 def write_backgrounds() -> None:
@@ -147,7 +152,7 @@ def write_backgrounds() -> None:
         (RES / "drawable" / f"{name}.xml").write_text(
             SOLID_BACKGROUND.format(canvas=CANVAS_DP, color=color), encoding="utf-8"
         )
-    (RES / "drawable" / "ic_launcher_mark_ink.xml").write_text(INK_MARK, encoding="utf-8")
+    (RES / "drawable" / "ic_launcher_mark_ink.xml").unlink(missing_ok=True)
 
 
 def write_variants() -> None:
