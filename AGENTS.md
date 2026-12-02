@@ -183,6 +183,44 @@ code in the built APK are always the file's.
   `android/androidApp/src/main/res/`; `desktop/icons/` is never edited from this
   branch, and no generator output is committed outside that directory.
 
+### Icons — one source of truth, one audit
+
+- **Two layers, and a name lives in one of them.** In-app glyphs come from
+  `MetrolistIcons`, `MetrolistIconsOutlined`, `MetrolistIconsFilled`,
+  `MetrolistIconsRounded` and `MetrolistIconsBrand` in
+  `shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/`; each one is built
+  by `materialSymbol()` from a 960-unit Material Symbols path into a 24 dp
+  `ImageVector`, so it scales to any size without a density folder. Everything the
+  launcher, the notification, the widget and the splash draw is a resource in
+  `androidApp/src/main/res/{drawable*,mipmap*,raw}`.
+- **The visual set is the desktop edition's.** The same Material Symbols the
+  desktop ships as `ic_rounded_*` in `desktop/src/main/composeResources/drawable/`,
+  and the same mark: the resource layer is generated from
+  `desktop/icons/logo_axolotl.png`. A new glyph is the desktop's glyph added here,
+  never a second, unrelated drawing.
+- **Every reference is checked**: `python android/scripts/icon_audit.py` from the
+  repository root, no Gradle needed. It reads every `R.drawable|mipmap|raw.<name>`,
+  every `@drawable/…`/`@mipmap/…` in the manifest and the resource XML, and every
+  `Res.drawable.<name>` in the shared code, resolves each name in the module that
+  owns it, and exits 1 on: a name with no asset (`MISSING`); an asset that draws
+  nothing — 0 bytes, a broken PNG, a `<vector>` with no path, a `<bitmap>` with no
+  `android:src`, an adaptive icon with no layer (`EMPTY`); a `@drawable/` layer
+  inside a resource XML that is not there (`DANGLING`); an `AppIcon` variant
+  without its preview, its `mipmap-anydpi-v26` adaptive icon or its manifest
+  `activity-alias` (`APP ICON`); a `BuiltinPlaylist` icon identifier that neither
+  `libraryCover` nor `autoPlaylistIconStyle` handles, which would render the
+  generic queue glyph (`PLAYLIST ICON`); or a missing desktop mark or density
+  (`DESKTOP MIRROR`). A green run prints what it covered: 262 references, 77
+  asset files, 5 launcher variants, 8 playlist identifiers, 0 problems.
+- **A new icon is added by name and then checked.** Put the file in the right
+  `res` folder (any density, any flavor) or add the symbol to the generated icon
+  objects, reference it, and run the audit. The compiler already catches a name
+  that does not exist; the audit catches the ones that compile and draw nothing,
+  which is the case that goes unnoticed.
+- **A new launcher variant** still touches four places — the generator's
+  `VARIANTS`, the `AppIcon` enum, the `activity-alias` and its label — and the
+  audit checks all four.
+
 ### Device Sync — the relay client
 
 - **Two different features, two different names.** *Device Connect* is

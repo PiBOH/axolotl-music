@@ -68,6 +68,10 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Draw the launcher icon family (`Axolotl`, `Night`, `Day`, `Aurora`,
       `Mono`) with `android/scripts/generate_app_icons.py` from the project logo,
       and drop the Metrolist artwork from `res/`.
+- [x] Prove every icon the app asks for resolves: `android/scripts/icon_audit.py`
+      covers the `R.*`, `@drawable/`, `Res.drawable` and `BuiltinPlaylist`
+      references, the five launcher variants and the desktop mark (262 references,
+      77 assets, 0 problems), and names the asset and the line when one is hidden.
 - [ ] Draw the same family for the iOS alternate-icon catalog, or stop shipping
       the Metrolist one there.
 - [x] Android About: Axolotl's own links first (developer, site, source, community),
