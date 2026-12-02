@@ -209,6 +209,27 @@ code in the built APK are always the file's.
 - The launcher icon, background, foreground and monochrome layers draw the
   Axolotl Music logo in every variant; see the HARD RULE above.
 
+- **Every icon the app asks for is checked.** `android/scripts/icon_audit.py` on
+  branch `axolotl-music-apk` reads every `R.drawable|mipmap|raw` and `@drawable/…`
+  reference in the Android code, the manifest and the resource XML, every
+  `Res.drawable` reference in `android/shared`, the five `AppIcon` variants
+  with their previews and `activity-alias` entries, the `BuiltinPlaylist`
+  cover identifiers and the desktop mark the APK is generated from. It
+  resolves each name in the module that owns it and exits 1 on a name with
+  no asset, an asset that draws nothing (0 bytes, a broken PNG, a `<vector>`
+  with no path, a `<bitmap>` with no `android:src`, an adaptive icon with no
+  layer), a `@drawable/` layer pointing nowhere and a playlist identifier no
+  cover handles; a green run prints 264 references, 77 asset files, 5
+  variants and 8 playlist identifiers. Run it from the repository root with
+  `python android/scripts/icon_audit.py`; it needs no Gradle.
+- **The in-app glyphs are the desktop's symbols.** `MetrolistIcons` and its
+  Outlined, Filled, Rounded and Brand sets in
+  `android/shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/` are
+  960-unit Material Symbols built into 24 dp `ImageVector`s, the same set the
+  desktop ships as `ic_rounded_*` in
+  `desktop/src/main/composeResources/drawable/`; a new glyph is added there
+  and here, never drawn twice.
+
 ### Website — generated from the repository, mandatory
 
 The site at <https://piboh.github.io/axolotl-music/> is **built, never
