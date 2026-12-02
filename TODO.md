@@ -104,8 +104,15 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       category and reaches every host page.
 - [x] Scan for credentials before a push: `scripts/secret_scan.py` reads the
       tracked files and exits 1 on a key, token or webhook.
-- [ ] Push the phone's playback automatically while it plays (paused, no echo),
-      so the desktop follows without pressing *Send my playback*.
+- [x] Push the phone's playback automatically while it plays (paused, no
+      echo), so the desktop follows without pressing *Send my playback*:
+      `AndroidDeviceSyncRuntime` watches the track, the play state and the
+      loading flag and publishes the whole session one second after a change,
+      only while paired, with the real queue and index.
+- [x] Prove Device Sync's receive half: `DeviceSyncApplier` over a
+      `DeviceSyncSink` port and `DeviceSyncApplierTest` (queue, index, exact
+      `userSeek`, an older `updatedAt` ignored, nothing plays while resolving,
+      the echo of our own push dropped).
 - [ ] Carry the peer's volume, repeat mode and shuffle with the snapshot
       instead of leaving the phone's own.
 

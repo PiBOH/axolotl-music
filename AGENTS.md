@@ -277,8 +277,8 @@ code in the built APK are always the file's.
   1.2 s — only on the track the snapshot names, because a peer that sends a
   track without its queue must not move whatever the phone is playing — and no
   play/pause while either side is still loading the audio.
-  `DeviceSyncApplyPolicyTest` covers those three rules (last-write-wins, the
-  exact seek including the cross-track case, and the resolving/loading gate).
+  `DeviceSyncApplyPolicyTest` covers those three rules as decisions, and
+  `DeviceSyncApplierTest` covers them as *effects* on the phone's player.
   Queue, index and position change; the phone's volume, repeat and shuffle stay
   its own. The phone still pushes on the *Send my playback* button only, so two
   devices cannot echo a snapshot back and forth.
@@ -289,6 +289,33 @@ code in the built APK are always the file's.
   separate playback state. The settings page renders `DeviceSyncController.State`
   and the last received title as a delivery receipt; it never holds a second,
   visual-only playback.
+- **The screen is registry-built and reachable.** The page lives in
+  `shared/…/ui/settings/DeviceSyncSettings.kt` as
+  `SettingsUiRegistryBuilder.deviceSyncPage`, registered by
+  `SharedIntegrationsScreen` under `SettingsPageId.DEVICE_SYNC` (tone `CYAN`,
+  `Devices` icon), and the Android host supplies it in
+  `androidApp/…/ui/screens/settings/IntegrationsScreen.kt`. It shows this
+  device's name and relay, the connection state, the peer with its online flag,
+  the last snapshot's device and track, and the actions that do something: the
+  enable switch, the pairing code, join, send, fetch, unpair.
+- **The application is shared and tested.** The decide-and-apply loop is
+  `shared/…/devicesync/DeviceSyncApplier.kt`, over a `DeviceSyncSink` port
+  (`queueIds`, `currentTrackId`, `isPlaying`, `isLoading`, `currentPositionMs()`,
+  `playQueue`, `seekTo`, `setPlaying`); the Android half is only the adapter in
+  `androidApp/…/devicesync/DeviceSyncSnapshotApplier.kt`. `DeviceSyncApplierTest`
+  (commonTest, run by `:shared:testAndroidHostTest`) feeds a snapshot in and
+  asserts the phone ends on the peer's queue, the peer's index and its
+  `userSeek` **exactly** (`42_123L`, not rounded), that an older `updatedAt`
+  changes nothing, that nothing plays while `isResolving` is true, and that the
+  echo of this phone's own push is dropped.
+- **The phone publishes on its own.** `AndroidDeviceSyncRuntime` watches the
+  current track, the play state and the loading flag, and one second after a
+  change pushes the whole session — `PlayerConnection.deviceSyncPlayback()`
+  reads the real queue, its index and the position, with
+  `isResolving = isPlaybackLoading` — only while the relay is enabled and paired.
+  The push stamps `updatedAt` from the phone's clock (and `positionAtMs` with
+  it) and records it in `lastLocalPushAtMs`, which is what makes the relay's echo
+  of that push stale by the same rule the desktop applies.
 - Pairing bookkeeping is data, not an option: `deviceSyncDeviceId`,
   `deviceSyncPairId`, `deviceSyncPeerDeviceId` and `deviceSyncPeerName` stay out
   of `settings.json`;

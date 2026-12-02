@@ -6,80 +6,75 @@
 package com.metrolist.android.devicesync
 
 import com.metrolist.android.playback.PlayerConnection
-import com.metrolist.shared.devicesync.DeviceSyncApplyPolicy
+import com.metrolist.shared.devicesync.DeviceSyncApplier
+import com.metrolist.shared.devicesync.DeviceSyncPlayback
+import com.metrolist.shared.devicesync.DeviceSyncSink
 import com.metrolist.shared.devicesync.DeviceSyncSnapshot
 import com.metrolist.shared.devicesync.DeviceSyncTrack
-import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
-import kotlinx.coroutines.delay
+
+/** The phone's player as the shared applier sees it: no second playback state. */
+private class PlayerConnectionSink(
+    private val connection: PlayerConnection,
+) : DeviceSyncSink {
+    override val queueIds: List<String> get() = connection.queueSongs.value.map { it.id }
+    override val currentTrackId: String? get() = connection.currentSong.value?.id
+    override val isPlaying: Boolean get() = connection.isPlaying.value
+    override val isLoading: Boolean get() = connection.isPlaybackLoading.value
+
+    override fun currentPositionMs(): Long = connection.currentPositionMs()
+
+    override suspend fun playQueue(
+        items: List<SongItem>,
+        index: Int,
+        title: String?,
+    ): Boolean = connection.playQueueFromRemote(items, index, title)
+
+    override fun seekTo(positionMs: Long) = connection.seekToFromRemote(positionMs)
+
+    override fun setPlaying(playing: Boolean) = connection.setPlayingFromRemote(playing)
+}
 
 /**
- * The phone half of the device-sync bridge: it takes what the other device is
- * playing and makes the local player play it, the way the desktop applies a
- * phone's snapshot. Coda, indice e posizione cambiano; le impostazioni del
- * player (volume, repeat, shuffle) restano quelle del telefono.
- *
- * One instance per player connection: it remembers the newest snapshot applied
- * so a late, older copy cannot rewind the queue.
+ * The phone half of the device-sync bridge. The rules and the application live
+ * in `DeviceSyncApplier` (shared, tested); this file is the player adapter.
  */
 class DeviceSyncSnapshotApplier(
-    private val connection: PlayerConnection,
+    connection: PlayerConnection,
 ) {
-    private var lastAppliedUpdatedAt = 0L
+    private val applier = DeviceSyncApplier(PlayerConnectionSink(connection))
 
     suspend fun apply(
         snapshot: DeviceSyncSnapshot,
         serverNowMs: () -> Long,
         lastLocalPushAtMs: Long,
-    ) {
-        val playback = snapshot.playback ?: return
-        if (!DeviceSyncApplyPolicy.shouldApply(snapshot, lastAppliedUpdatedAt, lastLocalPushAtMs)) return
-        lastAppliedUpdatedAt = snapshot.updatedAt
+    ): Boolean = applier.apply(snapshot, serverNowMs, lastLocalPushAtMs)
+}
 
-        val trackId = playback.trackId ?: return
-        val remoteQueue = playback.queue.map(::toSongItem)
-        val sameQueue =
-            remoteQueue.isNotEmpty() &&
-                connection.queueSongs.value.map { it.id } == remoteQueue.map { it.id }
-        val currentTrackId = connection.currentSong.value?.id
-
-        if (remoteQueue.isNotEmpty() && (!sameQueue || currentTrackId != trackId)) {
-            val index = playback.queueIndex.coerceIn(0, remoteQueue.lastIndex)
-            if (connection.playQueueFromRemote(remoteQueue, index, playback.queueTitle)) {
-                // The stream is resolved asynchronously; without this beat the
-                // seek below lands on the new track's start instead.
-                delay(600L)
-            }
-        }
-
-        val now = serverNowMs()
-        // Read the track again: the queue above may have just replaced it.
-        val playingTrackId = connection.currentSong.value?.id
-        if (DeviceSyncApplyPolicy.shouldSeek(playback, playingTrackId, connection.currentPositionMs(), now)) {
-            connection.seekToFromRemote(DeviceSyncApplyPolicy.effectivePositionMs(playback, now))
-        }
-
-        if (DeviceSyncApplyPolicy.shouldChangePlaying(
-                playback,
-                connection.isPlaying.value,
-                connection.isPlaybackLoading.value,
-            )
-        ) {
-            connection.setPlayingFromRemote(playback.isPlaying)
-        }
-    }
-
-    private fun toSongItem(track: DeviceSyncTrack): SongItem =
-        SongItem(
-            id = track.id,
-            title = track.title.ifBlank { "Unknown title" },
-            thumbnail = track.thumbnail,
-            artists =
-                track.artist
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { listOf(ArtistTiny(id = null, name = it)) }
-                    .orEmpty(),
-            album = null,
-            duration = track.durationMs.takeIf { it > 0L },
-        )
+/**
+ * The playback this phone would publish: the real queue and its index, not the
+ * current track alone, so the desktop can follow the whole session.
+ */
+fun PlayerConnection.deviceSyncPlayback(): DeviceSyncPlayback? {
+    val song = currentSong.value ?: return null
+    val songs = queueSongs.value
+    return DeviceSyncPlayback(
+        trackId = song.id,
+        trackTitle = song.title,
+        positionMs = currentPositionMs(),
+        positionAtMs = System.currentTimeMillis(),
+        isPlaying = isPlaying.value,
+        isResolving = isPlaybackLoading.value,
+        queue =
+            songs.map { item ->
+                DeviceSyncTrack(
+                    id = item.id,
+                    title = item.title,
+                    artist = item.artists.firstOrNull()?.name.orEmpty(),
+                    thumbnail = item.thumbnail,
+                    durationMs = item.duration ?: 0L,
+                )
+            },
+        queueIndex = songs.indexOfFirst { it.id == song.id }.coerceAtLeast(0),
+    )
 }

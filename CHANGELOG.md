@@ -24,6 +24,7 @@
 - [APK] **Device Sync reaches the phone.**
 - [APK] **About speaks as Axolotl Music.**
 - [APK] **The snapshot now moves the phone.**
+- [APK] **Device Sync is proven on the phone, not only described.**
 - [APK] **The icon picker carries five variants of our own.**
 - [APK] **The APK version is Metrolist's own plus our fourth digit, and `version.txt` says so.**
 
