@@ -538,6 +538,11 @@ dependencies {
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.junit4)
+    // The settings/About render check drives the real composables and reads the
+    // composed semantics, so the unit tests need the Compose test library and the
+    // activity it launches from the merged debug manifest.
+    debugImplementation("androidx.compose.ui:ui-test-manifest:${libs.versions.compose.get()}")
+    testImplementation("androidx.compose.ui:ui-test-junit4:${libs.versions.compose.get()}")
     testImplementation(libs.junit4)
     testImplementation(libs.ktor.client.mock)
     testImplementation(libs.ktor.client.content.negotiation)

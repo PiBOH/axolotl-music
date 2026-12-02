@@ -328,6 +328,38 @@ code in the built APK are always the file's.
   About, share sheets and onboarding read it, so a new surface never hard-codes a
   name. `settings_about_title` is `About Axolotl Music`.
 
+### Android settings and About — the render check
+
+- **Composed, not merely compiled.** `SettingsRenderCheckTest`
+  (`androidApp/src/test/kotlin/com/metrolist/android/settings/`) renders the real
+  `SharedSettingsScreen` and the real `AboutScreen` on Robolectric's native
+  graphics and asserts on the result: the five root groups are on screen, every
+  row the viewport draws whole has a non-zero box and visible ink in its icon
+  gutter (the row's left 48 dp, compared against the row's own container colour,
+  so a tint equal to the surface fails), and each of the thirteen top-level
+  categories composes its page with its rows. About must display the developer,
+  website, repository and community entries, call back with
+  `https://github.com/PiBOH` when the developer entry is clicked, keep
+  Metrolist's donation links, and *Where Axolotl is built on* must open a sheet
+  with the upstream authors, the fork-licence note and Metrolist's Discord, from
+  which Metrolist's creator card and its donation action are reachable.
+- **How to run it:** `cd android && ./gradlew
+  :androidApp:testFossDebugUnitTest --tests
+  "com.metrolist.android.settings.SettingsRenderCheckTest"`. It needs the Compose
+  test library and the activity it launches
+  (`androidx.compose.ui:ui-test-junit4` and `:ui-test-manifest` on the unit-test
+  and debug classpaths) plus the merged resources
+  (`testOptions.unitTests.isIncludeAndroidResources`).
+- **A row the viewport clips is not sampled**, so a sliver cannot be read as a
+  missing icon; the check reads only the rows the screen draws whole.
+- **The structure is the registry's, and nothing is imported.** There is no Vivi
+  Music scratch in this repository, and the HARD RULE forbids pasting another
+  player's screens in: the screens are this project's registry
+  (`MetrolistSettingsRegistry` and the `*SettingsRegistration` files) drawn by
+  `SharedSettingsScreen`. What the check enforces is the property that matters —
+  every row that exists is drawn, its icon paints, and About credits Axolotl
+  first and Metrolist behind one entry.
+
 ### Android settings — every row acts
 
 **No row without a consumer.** A row is a promise: it writes a preference and

@@ -93,6 +93,11 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       `android/scripts/settings_audit.py` and the generated
       `android/SETTINGS-AUDIT.md` (207 preferences, 0 without a consumer, every
       page reachable, no duplicate row exposed).
+- [x] Prove the Settings and About surfaces at the render level:
+      `SettingsRenderCheckTest` composes the root, the thirteen categories and the
+      About screen, checks every row's icon gutter for ink and opens *Where
+      Axolotl is built on* (Axolotl links first, Metrolist's creators and
+      donations behind it).
 - [ ] Push the phone's playback automatically while it plays (paused, no echo),
       so the desktop follows without pressing *Send my playback*.
 - [ ] Carry the peer's volume, repeat mode and shuffle with the snapshot
