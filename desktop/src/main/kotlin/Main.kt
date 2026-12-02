@@ -57,7 +57,7 @@ import com.piboh.axolotl.desktop.generated.resources.Res
 import com.piboh.axolotl.desktop.generated.resources.ic_tray
 import com.piboh.axolotl.desktop.presentation.components.InputFocusTracker
 import com.piboh.axolotl.desktop.presentation.components.requestFocusSafely
-import com.piboh.axolotl.desktop.presentation.components.IntroSplash
+import com.piboh.axolotl.desktop.presentation.screens.AppRoot
 import com.piboh.axolotl.desktop.presentation.components.LocalInputFocusTracker
 import com.piboh.axolotl.desktop.presentation.components.LocalWindowMinimized
 import com.piboh.axolotl.desktop.presentation.components.MiniPlayerWindowView
@@ -754,21 +754,17 @@ fun main(args: Array<String> = emptyArray()) {
                             }
                         )
                     } else {
-                        // 1.55's startup intro is the screen, not a scrim over a
-                        // live shell: while it is up no control exists under it, so
-                        // the click that dismisses it is never a click a button
-                        // silently lost.
+                        // The window root owns the intro-versus-shell decision
+                        // (screens/AppRoot.kt): the intro is never drawn over a
+                        // live shell, so its dismiss click cannot be lost.
                         val introEnabled by playerViewModel.showIntroSplash.collectAsState()
                         val introStyle by playerViewModel.introStyle.collectAsState()
                         val introBackground by playerViewModel.introBackground.collectAsState()
-                        var introFinished by remember { mutableStateOf(false) }
-                        if (introEnabled && !introFinished) {
-                            IntroSplash(
-                                style = introStyle,
-                                background = introBackground,
-                                onFinished = { introFinished = true }
-                            )
-                        } else {
+                        AppRoot(
+                            showIntro = introEnabled,
+                            introStyle = introStyle,
+                            introBackground = introBackground
+                        ) {
                             MainAppScaffold(
                                 viewModel = playerViewModel,
                                 searchFocusRequester = searchFocusRequester,
