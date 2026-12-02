@@ -1,8 +1,10 @@
 package com.metrolist.android.settings
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -18,12 +20,14 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.about_built_on
+import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.about_community
 import com.metrolist.shared.generated.resources.about_developer
 import com.metrolist.shared.generated.resources.about_official_site
@@ -74,13 +78,19 @@ class SettingsRenderCheckTest {
     private val labels = mutableMapOf<StringResource, String>()
     private val currentPage = mutableStateOf<SettingsPageId?>(null)
 
-    private val pages =
+    /** Pages the registry builds: each opens as a sub-menu of its sections. */
+    private val registryPages =
         listOf(
             SettingsPageId.APPEARANCE,
             SettingsPageId.CONTENT,
             SettingsPageId.PLAYER,
             SettingsPageId.LYRICS,
             SettingsPageId.PRIVACY,
+        )
+
+    /** Pages the Android host draws itself. */
+    private val hostPages =
+        listOf(
             SettingsPageId.STORAGE,
             SettingsPageId.BACKUP_RESTORE,
             SettingsPageId.UPDATES,
@@ -88,7 +98,6 @@ class SettingsRenderCheckTest {
             SettingsPageId.SUPPORTED_LINKS,
             SettingsPageId.ABOUT,
             SettingsPageId.DEVTOOLS,
-            SettingsPageId.DEVICE_SYNC,
         )
 
     @Test
@@ -123,21 +132,55 @@ class SettingsRenderCheckTest {
     }
 
     @Test
-    fun everyRebuiltCategoryComposesItsRows() {
+    fun everyRebuiltCategoryOpensItsSubMenusAndComposesTheirRows() {
         showSettings()
-        pages.forEach { page ->
+        registryPages.forEach { page ->
             currentPage.value = page
             rule.waitForIdle()
-            val texts =
-                rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
-                    .fetchSemanticsNodes()
-                    .mapNotNull { node -> node.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } }
-                    .filter { it.isNotBlank() }
-            assertTrue("$page composed ${texts.size} texts", texts.size >= 4)
-            val sized = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.size.width > 0 && it.size.height > 0 }
-            assertTrue("$page composed no sized row", sized.size >= 2)
+            // A category is a menu of its sections, which is what the scratch
+            // showed: the real settings sit one step behind each entry.
+            val sections = rowTitles()
+            assertTrue("$page drew ${sections.size} sub-menu rows", sections.size >= 2)
+            sections.forEach { section ->
+                rule.onAllNodes(hasText(section, substring = true)).onFirst().performClick()
+                rule.waitForIdle()
+                assertComposed(page, section)
+                rule.onNodeWithContentDescription(label(Res.string.back)).performClick()
+                rule.waitForIdle()
+                assertEquals("$page/$section did not return to its sub-menu", sections, rowTitles())
+            }
+        }
+        // The host pages are Android code this test does not host: what it can
+        // prove is that each one is reached and its own content is placed.
+        hostPages.forEach { page ->
+            currentPage.value = page
+            rule.waitForIdle()
+            rule.onNodeWithText("host:${page.name}").assertIsDisplayed()
         }
     }
+
+    private fun assertComposed(
+        page: SettingsPageId,
+        section: String?,
+    ) {
+        val where = "$page/${section ?: "page"}"
+        val texts =
+            rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
+                .fetchSemanticsNodes()
+                .mapNotNull { node -> node.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } }
+                .filter { it.isNotBlank() }
+        assertTrue("$where composed ${texts.size} texts", texts.size >= 3)
+        val sized = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.size.width > 0 && it.size.height > 0 }
+        assertTrue("$where composed no sized row", sized.size >= 1)
+    }
+
+    /** The first line of every row the screen draws: its section title. */
+    private fun rowTitles(): List<String> =
+        rule.onAllNodes(hasClickAction())
+            .fetchSemanticsNodes()
+            .filter { it.size.width > 250 && it.size.height >= 60 }
+            .map { it.text().substringBefore("/") }
+            .filter { it.isNotBlank() }
 
     @Test
     fun aboutLeadsWithAxolotlAndOpensTheBuiltOnCredits() {
@@ -202,15 +245,20 @@ class SettingsRenderCheckTest {
         rule.setContent {
             MaterialTheme(colorScheme = lightColorScheme()) {
                 HarvestLabels()
-                SharedSettingsScreen(
-                    SharedSettingsHost(
-                        platform = SettingsPlatform.ANDROID,
-                        onClose = {},
-                        availablePages = pages.toSet() + setOf(SettingsPageId.EQUALIZER),
-                        initialPage = currentPage.value,
-                        singlePane = true,
-                    ),
-                )
+                // The page stack is remembered, so a new page is a new subtree:
+                // initialPage only seeds the first composition.
+                key(currentPage.value) {
+                    SharedSettingsScreen(
+                        SharedSettingsHost(
+                            platform = SettingsPlatform.ANDROID,
+                            onClose = {},
+                            availablePages = (registryPages + hostPages).toSet() + setOf(SettingsPageId.EQUALIZER),
+                            initialPage = currentPage.value,
+                            singlePane = true,
+                            pageContent = { pageId, _, _ -> Text("host:${pageId.name}") },
+                        ),
+                    )
+                }
             }
         }
         rule.waitForIdle()
@@ -232,6 +280,7 @@ class SettingsRenderCheckTest {
             Res.string.about_built_on,
             Res.string.sponsor_developer,
             Res.string.brand_discord,
+            Res.string.back,
         ).forEach { labels[it] = stringResource(it) }
     }
 

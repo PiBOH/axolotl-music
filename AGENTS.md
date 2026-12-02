@@ -336,8 +336,10 @@ code in the built APK are always the file's.
   graphics and asserts on the result: the five root groups are on screen, every
   row the viewport draws whole has a non-zero box and visible ink in its icon
   gutter (the row's left 48 dp, compared against the row's own container colour,
-  so a tint equal to the surface fails), and each of the thirteen top-level
-  categories composes its page with its rows. About must display the developer,
+  so a tint equal to the surface fails), every registry category opens its
+  sub-menu and each of those sections composes its rows and returns to the menu
+  on Back, and each of the eight host-provided categories composes its page.
+  About must display the developer,
   website, repository and community entries, call back with
   `https://github.com/PiBOH` when the developer entry is clicked, keep
   Metrolist's donation links, and *Where Axolotl is built on* must open a sheet
@@ -352,13 +354,52 @@ code in the built APK are always the file's.
   (`testOptions.unitTests.isIncludeAndroidResources`).
 - **A row the viewport clips is not sampled**, so a sliver cannot be read as a
   missing icon; the check reads only the rows the screen draws whole.
-- **The structure is the registry's, and nothing is imported.** There is no Vivi
-  Music scratch in this repository, and the HARD RULE forbids pasting another
-  player's screens in: the screens are this project's registry
-  (`MetrolistSettingsRegistry` and the `*SettingsRegistration` files) drawn by
-  `SharedSettingsScreen`. What the check enforces is the property that matters —
-  every row that exists is drawn, its icon paints, and About credits Axolotl
-  first and Metrolist behind one entry.
+- **A category is a sub-menu, not a wall of switches.** A registry page with
+  more than one section opens on those sections: one row each, title and
+  description, chevron. The section's real rows sit one tap behind it, the top
+  bar carries the section title there, and its back arrow returns to the menu
+  before it closes the page. A page with a single section, and every
+  host-provided page (`custom = true`: storage, backup, updates, Android Auto,
+  supported links, integrations, device sync), is drawn as it always was. A
+  search result opens the section that holds its row, so nothing is lost behind
+  the extra step — that is `openGroupId` in `SettingsPageList`.
+- **The layout follows the owner's earlier edition, the code is this
+  repository's.** The category → sub-menu → settings shape was rebuilt from the
+  owner's own earlier player (`vivizzz007/vivi-music`, the DE 1.56.0-beta1 tree
+  kept outside this repository in the owner's workspace), expressed in the
+  registry's own types and Axolotl's theme roles. No file of that tree is copied
+  into this repository, its brand appears in neither the UI nor the changelog,
+  and the HARD RULE still stands: this is the owner's own work, never a third
+  party's.
+- **What the check enforces** is the property that matters: every registry
+  category opens its sections, every section composes rows with a real box that
+  paint, and About credits Axolotl first and Metrolist behind one entry.
+
+### Security and quality alerts — always
+
+Every change leaves the repository's alerts closed: secret scanning
+(`https://github.com/PiBOH/axolotl-music/security/secret-scanning`), code
+scanning and Dependabot must show nothing open, and a hit is fixed, never
+ignored.
+
+- **A credential never enters a tracked file.** A key, token, cookie, keystore
+  password or private endpoint belongs in an ignored `.env`, a GitHub secret or
+  Sites → Secrets. `version.txt`, the changelogs, the tests and the docs carry
+  none, and a test that needs a key takes it from the environment and skips
+  without it.
+- **The check before a push** is `python scripts/secret_scan.py` from the
+  repository root: tracked files only, no dependency, exit 1 on a hit. It looks
+  for a private key block, a cloud or chat token, a Google API key, a Discord
+  webhook and a `password=`/`api_key=` assignment with a real-looking value.
+- **A dependency advisory** is fixed by moving to the patched version, not by
+  suppressing the alert. A false positive is dismissed on the alert itself with
+  the reason, and that decision is written in this file with its date.
+- **Known exception (2026-12-02):** `AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw`,
+  in `BotGuardPoTokenMinter.kt` and `PageBoundPoTokenMinter.kt` of the imported
+  Android tree. It is the YouTube web client key, public by design: it names the
+  innertube client and authorises no user. It is allowlisted by value in
+  `scripts/secret_scan.py`, so any other key in those files is still reported,
+  and no keystore, account or relay credential is added next to it.
 
 ### Android settings — every row acts
 

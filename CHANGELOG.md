@@ -27,6 +27,7 @@
 - [APK] **The icon picker carries five variants of our own.**
 - [APK] **The APK version is Metrolist's own plus our fourth digit, and `version.txt` says so.**
 
+- [APK] **A settings category opens on its sections, and the real rows sit one tap behind them.**
 - [APK] **A snapshot seeks only the track it names.**
 - [APK] **The settings no longer promise what the app does not do.**
 - [APK] **Every icon the app asks for is checked, so one cannot go missing quietly.**
