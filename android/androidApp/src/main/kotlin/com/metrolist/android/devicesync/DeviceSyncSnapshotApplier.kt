@@ -53,7 +53,9 @@ class DeviceSyncSnapshotApplier(
         }
 
         val now = serverNowMs()
-        if (DeviceSyncApplyPolicy.shouldSeek(playback, connection.currentPositionMs(), now)) {
+        // Read the track again: the queue above may have just replaced it.
+        val playingTrackId = connection.currentSong.value?.id
+        if (DeviceSyncApplyPolicy.shouldSeek(playback, playingTrackId, connection.currentPositionMs(), now)) {
             connection.seekToFromRemote(DeviceSyncApplyPolicy.effectivePositionMs(playback, now))
         }
 

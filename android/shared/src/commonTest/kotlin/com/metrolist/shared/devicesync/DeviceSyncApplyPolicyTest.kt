@@ -90,14 +90,55 @@ class DeviceSyncApplyPolicyTest {
 
     @Test
     fun aUserSeekIsAlwaysExact() {
-        assertTrue(DeviceSyncApplyPolicy.shouldSeek(playback(positionMs = 30_000L, userSeek = true), 30_000L, 0L))
+        assertTrue(
+            DeviceSyncApplyPolicy.shouldSeek(
+                playback(positionMs = 30_000L, userSeek = true),
+                localTrackId = "track-1",
+                localPositionMs = 30_000L,
+                serverNowMs = 0L,
+            ),
+        )
     }
 
     @Test
     fun onlyADriftBeyondTheThresholdSeeks() {
         val p = playback(positionMs = 30_000L)
-        assertFalse(DeviceSyncApplyPolicy.shouldSeek(p, localPositionMs = 30_500L, serverNowMs = 0L))
-        assertTrue(DeviceSyncApplyPolicy.shouldSeek(p, localPositionMs = 32_000L, serverNowMs = 0L))
+        assertFalse(
+            DeviceSyncApplyPolicy.shouldSeek(p, localTrackId = "track-1", localPositionMs = 30_500L, serverNowMs = 0L),
+        )
+        assertTrue(
+            DeviceSyncApplyPolicy.shouldSeek(p, localTrackId = "track-1", localPositionMs = 32_000L, serverNowMs = 0L),
+        )
+    }
+
+    @Test
+    fun aSeekNeverLandsOnAnotherTrack() {
+        // A peer that sends a track without its queue must not move whatever
+        // the phone happens to be playing.
+        assertFalse(
+            DeviceSyncApplyPolicy.shouldSeek(
+                playback(trackId = "track-1", positionMs = 30_000L),
+                localTrackId = "track-2",
+                localPositionMs = 0L,
+                serverNowMs = 0L,
+            ),
+        )
+        assertFalse(
+            DeviceSyncApplyPolicy.shouldSeek(
+                playback(trackId = "track-1", positionMs = 30_000L, userSeek = true),
+                localTrackId = "track-2",
+                localPositionMs = 0L,
+                serverNowMs = 0L,
+            ),
+        )
+        assertFalse(
+            DeviceSyncApplyPolicy.shouldSeek(
+                playback(trackId = "track-1", positionMs = 30_000L),
+                localTrackId = null,
+                localPositionMs = 0L,
+                serverNowMs = 0L,
+            ),
+        )
     }
 
     @Test

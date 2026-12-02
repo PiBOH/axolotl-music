@@ -48,9 +48,21 @@ object DeviceSyncApplyPolicy {
         return base + elapsed
     }
 
-    fun shouldSeek(playback: DeviceSyncPlayback, localPositionMs: Long, serverNowMs: Long): Boolean =
-        playback.userSeek ||
+    /**
+     * A position belongs to the track it was reported for: a snapshot that names
+     * a track the phone is not on (a peer that sent no queue) must not seek
+     * whatever happens to be playing.
+     */
+    fun shouldSeek(
+        playback: DeviceSyncPlayback,
+        localTrackId: String?,
+        localPositionMs: Long,
+        serverNowMs: Long,
+    ): Boolean {
+        if (playback.trackId != localTrackId) return false
+        return playback.userSeek ||
             abs(localPositionMs - effectivePositionMs(playback, serverNowMs)) > DRIFT_THRESHOLD_MS
+    }
 
     /**
      * A play/pause move, unless the phone is still loading the audio: starting

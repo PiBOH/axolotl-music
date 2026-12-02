@@ -77,7 +77,9 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       playback and unpair, against `wss://axolotl-device-sync.onrender.com`.
 - [x] Apply an incoming peer snapshot to the phone: `DeviceSyncApplyPolicy`
       (last-write-wins, effective position, seek threshold) and
-      `AndroidDeviceSyncRuntime`, which installs it at the app shell.
+      `AndroidDeviceSyncRuntime`, which installs it at the app shell. The seek
+      lands only on the track the snapshot names, so a peer without a queue
+      cannot move the phone's current song.
 - [x] Audit the Android settings registry against the code that consumes it:
       `android/scripts/settings_audit.py` and the generated
       `android/SETTINGS-AUDIT.md` (207 preferences, 0 without a consumer, every

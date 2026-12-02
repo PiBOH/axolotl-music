@@ -213,10 +213,21 @@ code in the built APK are always the file's.
   last applied or older than this phone's own last push is dropped), the
   position is `positionMs` plus the time since `positionAtMs` only while the peer
   is playing and not resolving, an exact seek for `userSeek` or a drift over
-  1.2 s, and no play/pause while either side is still loading the audio.
+  1.2 s — only on the track the snapshot names, because a peer that sends a
+  track without its queue must not move whatever the phone is playing — and no
+  play/pause while either side is still loading the audio.
+  `DeviceSyncApplyPolicyTest` covers those three rules (last-write-wins, the
+  exact seek including the cross-track case, and the resolving/loading gate).
   Queue, index and position change; the phone's volume, repeat and shuffle stay
   its own. The phone still pushes on the *Send my playback* button only, so two
   devices cannot echo a snapshot back and forth.
+- **The player is the only copy.** `DeviceSyncSnapshotApplier` installs the
+  queue, seeks and plays through `PlayerConnection` (`playQueueFromRemote`,
+  `seekToFromRemote`, `setPlayingFromRemote`), re-reads `currentSong` after the
+  queue load so the seek lands on the track that load made current, and keeps no
+  separate playback state. The settings page renders `DeviceSyncController.State`
+  and the last received title as a delivery receipt; it never holds a second,
+  visual-only playback.
 - Pairing bookkeeping is data, not an option: `deviceSyncDeviceId`,
   `deviceSyncPairId`, `deviceSyncPeerDeviceId` and `deviceSyncPeerName` stay out
   of `settings.json`;
