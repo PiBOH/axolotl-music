@@ -285,6 +285,35 @@ hand-written**, and these rules are part of the project, not advice:
   `{"type":"ping","deviceId":"<id>"}` gets `{"type":"pong"}` back, while the
   same ping without it is dropped silently and looks like a dead relay.
 
+### Device Sync — the shared protocol
+
+- **One protocol, two apps.** `sync/` (the desktop client), `sync-server/` and
+  the phone's client (`android/shared/…/devicesync/` on branch
+  `axolotl-music-apk`) use the same message types and field names: `pair_request`,
+  `pair_join`, `sync_push`, `sync_pull`, `unpair` and `ping` out; `pair_code`,
+  `pair_joined`, `pair_error`, `sync`, `no_snapshot`, `pong` and `presence` in.
+  Both ends ignore unknown fields, so a field added on one side does not break
+  the other; renaming one is a protocol break.
+- **`DeviceSyncSnapshot.playback` is the unit that moves a player**: the track,
+  the position with `positionAtMs` and `userSeek`, `isResolving`, `isPlaying`,
+  and the queue with its index and title. Pairing bookkeeping (device id, pair
+  id, peer name) is data, not an option.
+- **A received snapshot drives the real player, never a view.** The rules are
+  one policy per side; the phone's is `DeviceSyncApplyPolicy`, with
+  `DeviceSyncApplyPolicyTest` as its record. Last-write-wins on `updatedAt` (not
+  older than the last applied snapshot and not older than this device's own
+  last push); the position advanced by the time since `positionAtMs` only while
+  the peer plays and is not resolving; an exact seek for `userSeek` or a drift
+  over 1.2 s, applied only on the track the snapshot names, so a peer that sends
+  a track without its queue cannot move whatever is playing; and no play/pause
+  while either side is still loading. Queue, index and position move; a
+  device's own volume, repeat and shuffle stay its own.
+- **Presence is per device.** `pair_joined` carries both a `pairId` (the pairing)
+  and a `peerDeviceId` (the other device); a `presence` message is about one
+  device id, matched against the stored peer id, never against the pair id.
+- **The relay sleeps on the free plan**: a first handshake may take up to 75 s
+  while Render wakes it, the client retries with backoff and pings every 25 s.
+
 ### README
 
 The root `README.md` follows the layout of `PiBOH/Arena-AI`: a centred logo and
