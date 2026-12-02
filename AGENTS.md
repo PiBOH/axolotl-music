@@ -247,6 +247,14 @@ code in the built APK are always the file's.
   tracked files and exits 1 on a key, token or webhook; the one allowlisted
   value is the public YouTube web client key of the imported Android tree,
   and this file records why. GitHub secret and code scanning must stay empty.
+- **Device sync is tested where it is applied.** The APK's receive half
+  lives behind a `DeviceSyncSink` port (`DeviceSyncApplier` in
+  `android/shared`), so a feed-in test asserts the effects rather than the
+  decisions: the peer's queue, its index, its `userSeek` exactly, an older
+  `updatedAt` ignored and no playback while `isResolving`. The phone also
+  publishes its own session a second after a track or play-state change,
+  with the real queue and index, only while paired. The wire format and the
+  three rules are the desktop's; this pass changed no desktop behaviour.
 - **The in-app glyphs are the desktop's symbols.** `MetrolistIcons` and its
   Outlined, Filled, Rounded and Brand sets in
   `android/shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/` are
