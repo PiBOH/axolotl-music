@@ -392,6 +392,49 @@ message, a release note or the chat is a citation that does not exist.
   About, share sheets and onboarding read it, so a new surface never hard-codes a
   name. `settings_about_title` is `About Axolotl Music`.
 
+### Android settings — every row acts
+
+**No row without a consumer.** A row is a promise: it writes a preference and
+code outside the settings screens reads it. A row that only stores a value, a
+page nothing navigates to and an option kept "for later" are the same defect, so
+there is no "coming soon" entry anywhere — an unimplemented feature gets no row.
+This rule governs the Metrolist-based app on `axolotl-music-apk`, and it is the
+same standard the desktop settings are held to.
+
+- The check is mechanical and lives with the app: `python
+  android/scripts/settings_audit.py` (exit 1 on a problem) prints every
+  preference the registry wires with the code that reads it, and `--markdown
+  android/SETTINGS-AUDIT.md` writes the table that ships as
+  `android/SETTINGS-AUDIT.md` on that branch. It looks for `settings.<x>`,
+  `Settings.shared.<x>` and `… by Settings.shared::x` outside the row
+  declarations and outside the test sources, resolves the preferences read
+  through a computed property (`val isX get() = …`), and reports the four
+  dishonest shapes: no consumer, desktop-only, unreachable page, duplicate row
+  id.
+- **State (2026-12-02):** 207 preferences; 195 read by code that runs on the
+  phone; 12 desktop-only; 0 without a consumer; every `SettingsPageId`
+  reachable. The desktop-only twelve never render on Android: `matugenTheme`,
+  `appLayout`, `floatingSearch`, `enableSystemWindowFrame`,
+  `disableWaylandScaleFix`, `minimizeToTrayOnClose`,
+  `desktopTrayToggleOnClick`, `cropAlbumArt` and `swapPlayerControls` sit inside
+  `if (host.platform == SettingsPlatform.DESKTOP)`; `artistIconSource` and
+  `artistBannerSource` render only when the host supplies their choices, which
+  the phone does not; `enableLogging` is behind `host.platform != ANDROID`.
+- **One option, one row.** Five row ids occur twice and always in mutually
+  exclusive branches, so the old screen shows no duplicate: `defaultOpenTab` and
+  `forceBottomNavBar` (desktop tab group vs phone tab group), `playerStyle` and
+  `playerArtwork` (desktop vs non-desktop player group) and
+  `showSecondaryLyrics` (the if/else of romanisation-as-main). Adding a second
+  row for an existing preference is a regression the audit reports.
+- **A suspect is not a defect.** Check the three shapes the script resolves and
+  a quick reading misses: the computed accessor (`isPlayerCastButtonVisible`,
+  `isCanvasEnabled`, `expressiveMiniPlayerButtons`), the delegate
+  (`var x by Settings.shared::x`, as `ScrobbleManager` and `PlayerState` do) and
+  the platform guard. Only then decide between wiring the row and removing it.
+- **Removing a row** means removing everything that exposes it — the `switch(`,
+  its `SettingsPageId`, the `customPage(` that lists it, its strings and the
+  host action or `hostChoices` entry that reaches it — not only the widget.
+
 ### Pre-commit checklist
 
 Before any code commit: `version.txt` bumped, `CHANGELOG.md` entry written,
