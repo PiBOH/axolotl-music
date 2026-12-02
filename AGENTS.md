@@ -237,6 +237,16 @@ code in the built APK are always the file's.
   and Metrolist's donation action: `cd android && ./gradlew
   :androidApp:testFossDebugUnitTest --tests
   "com.metrolist.android.settings.SettingsRenderCheckTest"`.
+- **A settings category opens on its sections.** `SettingsPageList` in
+  `android/shared` draws a page with several sections as a sub-menu and the
+  section's rows behind it, with Back closing the section before the page;
+  the render check opens every section of every registry category. The
+  desktop settings keep their own v1.55 sub-menu screens in
+  `presentation/screens/settings/`.
+- **No credential reaches a push.** `python scripts/secret_scan.py` reads the
+  tracked files and exits 1 on a key, token or webhook; the one allowlisted
+  value is the public YouTube web client key of the imported Android tree,
+  and this file records why. GitHub secret and code scanning must stay empty.
 - **The in-app glyphs are the desktop's symbols.** `MetrolistIcons` and its
   Outlined, Filled, Rounded and Brand sets in
   `android/shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/` are
