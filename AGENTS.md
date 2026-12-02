@@ -513,6 +513,15 @@ own credits list.
 - System holds exactly two rows: the **performance monitor** (animations, JVM
   heap, startup and playback timing) and the **developer options**.
 
+### The website lives in the desktop branch
+
+`site/` exists only on `axolotl-music-de`: that branch builds the site with
+`python3 site/build.py --out _site` and `pages-deploy.yml` publishes that build
+to `gh-pages` and as the Pages artifact at
+<https://piboh.github.io/axolotl-music/>. Nothing here is edited for a release:
+the download list and both versions come from the Releases API and `version.txt`
+at build time, so a new APK reaches the site and the changelog by existing.
+
 ### Pre-commit checklist
 
 Before any code commit: `version.txt` bumped, `CHANGELOG.md` entry written,
