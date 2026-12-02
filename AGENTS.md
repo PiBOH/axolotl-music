@@ -2,6 +2,7 @@
 
 Instructions for AI coding agents working in this repository.
 
+
 ## HARD RULE — original work only
 
 **No file in this repository may copy, port, translate, decompile or otherwise
@@ -41,9 +42,16 @@ rule covers both:
   layers and the alternate-icon set belong to this project's own artwork: a
   Metrolist glyph left in `mipmap-*`/`drawable*` is a defect, not a detail, and
   `desktop/icons/` is never edited from the APK branch.
-- The desktop branch never gains an Android build and the APK branch never
-  gains desktop code; sharing happens only through `version.txt`, the release
-  workflow and the docs.
+- The desktop branch never gains an Android build. The APK branch carries the
+  desktop tree it branched from and adds only `android/`, the `version.txt`
+  lines it needs and the docs, so the root `./gradlew` still builds there; the
+  two editions share through `version.txt`, the release workflow and this file.
+
+The Android import is the one authorized exception, and it is the only one:
+`main` never contains `android/`, and no other branch imports another player —
+a second exception is a decision for the owner, not for an agent. This project's
+own contribution to that import is the device-sync feature and the version rule
+in § Versioning.
 
 ## 1. Project overview
 
@@ -99,7 +107,8 @@ introduce Android or platform desktop dependencies there, or you break the build
 ### Branches — one development branch
 
 - `axolotl-music-de` (default) — program code, docs, `version.txt`, workflows,
-  releases.
+  releases. It is the desktop line under its current name: every link,
+  workflow and release points here, and the site is built from it.
 - **`gh-pages` is the published build, never an edited copy.** The website is
   generated from `axolotl-music-de` by `site/build.py`, and `pages-deploy.yml`
   publishes that one build twice: it force-pushes the built `_site` tree to
@@ -110,6 +119,21 @@ introduce Android or platform desktop dependencies there, or you break the build
 - `axolotl-music-apk` — the Android app. It is a clone of Metrolist (its
   original developer authorized it) plus this project's device-sync feature, and
   it carries no desktop code; `axolotl-music-de` never holds an Android build.
+  `android/` is an **independent Gradle build** with Metrolist's own wrapper and
+  settings file, so the two never share one. Build the APK with
+  `cd android && ./gradlew :androidApp:assembleDebug --no-configuration-cache`
+  (JDK 25.0.5.1 or newer — upstream rejects 25.0.5 — plus SDK platform
+  android-37.1, NDK 30.0.16248370 and CMake 4.1.2; the flag is required because
+  KSP cannot cache its Room argument under a checkout path with spaces).
+  `android/AXOLOTL.md` records the import, the two upstream files adapted to
+  such a path and the measured result. The application is `com.piboh.axolotl`,
+  labelled `Axolotl Music`, and ships as two signed flavors — `gms` (keeps the
+  Play Services car descriptor) and `foss` (removes it) — built with
+  `:androidApp:assembleGmsRelease :androidApp:assembleFossRelease`; the signing
+  key comes from `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and
+  `KEY_PASSWORD`, and the keystore itself is never committed.
+  Imported from `https://github.com/mostafaalagamy/Metrolist`, branch `main`,
+  commit `647341ac5144952750b0e6e4810423da732112ba` (29 Nov 2026).
 - **No scratch branches, ever**: do the work on `axolotl-music-de` and verify it through the
   normal pipeline.
 - The official repository is **`PiBOH/axolotl-music`**. Every link in code, docs,
@@ -129,7 +153,8 @@ introduce Android or platform desktop dependencies there, or you break the build
   shared JVM modules is released with a commit message starting with `v` plus the
   full version from `version.txt`: `v<prefix>_DE-<de>[-<channel>]: <short
   description>`. Documentation-only changes (README, AGENTS.md, CHANGELOG.md,
-  TODO.md, `site/`) do not take the `v` prefix.
+  TODO.md, `site/`) do not take the `v` prefix, and neither does a commit on
+  `gh-pages`, which the workflow writes from the build.
 - **Website changes are silent**: a commit that only touches `site/`,
   `.github/workflows/pages-deploy.yml` or the copy the generator reads is not
   mentioned anywhere else — no changelog entry, no TODO item, no release note.
@@ -140,7 +165,8 @@ introduce Android or platform desktop dependencies there, or you break the build
 `version.txt` is the single source of truth. It holds six values, one per line,
 and nothing else is parsed from it: 1. release prefix version, 2. prefix version
 code, 3. prefix channel, 4. DE version, 5. DE version code, 6. DE channel.
-`version.txt` comments start with `#` and are ignored.
+Branch `axolotl-music-apk` may append a **seventh** value, the APK build digit,
+after the six above. `version.txt` comments start with `#` and are ignored.
 
 The **desktop edition** is `2.0.0-beta<N>`: line 4 stays `2.0.0`, line 6 carries
 `beta<N>`, and every released change bumps `N` by one and the code on line 5.
@@ -211,6 +237,23 @@ code in the built APK are always the file's.
   *Lead Developer* keep their Metrolist links and Metrolist's credit.
 - The launcher icon, background, foreground and monochrome layers draw the
   Axolotl Music logo in every variant; see the HARD RULE above.
+- **The launcher icon family is this project's own artwork**: the mark of
+  `desktop/icons/logo_axolotl.png` over the backgrounds the picker offers
+  (`Axolotl`, `Axolotl Night`, `Axolotl Day`, `Axolotl Aurora`, `Axolotl Mono`).
+  Metrolist artwork in `res/mipmap-*` or `res/drawable*` is a defect, not a
+  detail: those directories carry our mark and nothing else.
+- **The family is generated, not hand-drawn**: `android/scripts/generate_app_icons.py`
+  lifts the mark out of the logo once and writes the layers — the raster mark per
+  density (`drawable-{mdpi..xxxhdpi}/ic_launcher_mark.png`, 64 dp inside the
+  108 dp canvas so every launcher mask keeps a margin), the gradient and solid
+  backgrounds, and both the `mipmap-anydpi-v26` adaptive icons and the
+  `mipmap-anydpi` layer-lists for older launchers. A new variant is added in one
+  change: the generator's `VARIANTS`, the `AppIcon` enum in `IconUtils.kt`, the
+  `activity-alias` in `AndroidManifest.xml` and its label in
+  `shared/src/commonMain/composeResources/values/strings.xml`.
+- The script only reads `desktop/icons/` and only writes inside
+  `android/androidApp/src/main/res/`; `desktop/icons/` is never edited from this
+  branch, and no generator output is committed outside that directory.
 
 - **Every icon the app asks for is checked.** `android/scripts/icon_audit.py` on
   branch `axolotl-music-apk` reads every `R.drawable|mipmap|raw` and `@drawable/…`
@@ -265,6 +308,179 @@ code in the built APK are always the file's.
   desktop ships as `ic_rounded_*` in
   `desktop/src/main/composeResources/drawable/`; a new glyph is added there
   and here, never drawn twice.
+
+### Icons — one source of truth, one audit
+
+- **Two layers, and a name lives in one of them.** In-app glyphs come from
+  `MetrolistIcons`, `MetrolistIconsOutlined`, `MetrolistIconsFilled`,
+  `MetrolistIconsRounded` and `MetrolistIconsBrand` in
+  `shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/`; each one is built
+  by `materialSymbol()` from a 960-unit Material Symbols path into a 24 dp
+  `ImageVector`, so it scales to any size without a density folder. Everything the
+  launcher, the notification, the widget and the splash draw is a resource in
+  `androidApp/src/main/res/{drawable*,mipmap*,raw}`.
+- **The visual set is the desktop edition's.** The same Material Symbols the
+  desktop ships as `ic_rounded_*` in `desktop/src/main/composeResources/drawable/`,
+  and the same mark: the resource layer is generated from
+  `desktop/icons/logo_axolotl.png`. A new glyph is the desktop's glyph added here,
+  never a second, unrelated drawing.
+- **Every reference is checked**: `python android/scripts/icon_audit.py` from the
+  repository root, no Gradle needed. It reads every `R.drawable|mipmap|raw.<name>`,
+  every `@drawable/…`/`@mipmap/…` in the manifest and the resource XML, and every
+  `Res.drawable.<name>` in the shared code, resolves each name in the module that
+  owns it, and exits 1 on: a name with no asset (`MISSING`); an asset that draws
+  nothing — 0 bytes, a broken PNG, a `<vector>` with no path, a `<bitmap>` with no
+  `android:src`, an adaptive icon with no layer (`EMPTY`); a `@drawable/` layer
+  inside a resource XML that is not there (`DANGLING`); an `AppIcon` variant
+  without its preview, its `mipmap-anydpi-v26` adaptive icon or its manifest
+  `activity-alias` (`APP ICON`); a `BuiltinPlaylist` icon identifier that neither
+  `libraryCover` nor `autoPlaylistIconStyle` handles, which would render the
+  generic queue glyph (`PLAYLIST ICON`); or a missing desktop mark or density
+  (`DESKTOP MIRROR`). A green run prints what it covered: 262 references, 77
+  asset files, 5 launcher variants, 8 playlist identifiers, 0 problems.
+- **A new icon is added by name and then checked.** Put the file in the right
+  `res` folder (any density, any flavor) or add the symbol to the generated icon
+  objects, reference it, and run the audit. The compiler already catches a name
+  that does not exist; the audit catches the ones that compile and draw nothing,
+  which is the case that goes unnoticed.
+- **A new launcher variant** still touches four places — the generator's
+  `VARIANTS`, the `AppIcon` enum, the `activity-alias` and its label — and the
+  audit checks all four.
+- **An icon that resolves must also paint.** `IconRenderCheckTest`
+  (`androidApp/src/test/kotlin/com/metrolist/android/icons/`) composes the real
+  render path on Robolectric's native graphics, reads the pixels back and fails
+  on a cell that holds no mark: every `ImageVector` in `MetrolistIcons`
+  (`Outlined`, `Filled`, `Rounded`, `AutoMirrored` and the brand marks included),
+  the two `androidApp` drawables drawn through `painterResource` — the Android
+  Auto category row and each launcher-icon preview — and the eight builtin
+  playlist covers. `theCheckRejectsWhatItIsMeantToCatch` proves the predicate
+  itself: a transparent tint, an `alpha = 0f` layer and a `size(0.dp)` box are
+  all reported blank. Run it with `cd android && ./gradlew
+  :androidApp:testFossDebugUnitTest --tests
+  "com.metrolist.android.icons.IconRenderCheckTest"`; the unit tests carry the
+  merged Android resources (`testOptions.unitTests.isIncludeAndroidResources`),
+  which the renderer needs.
+- **`painterResource` loads a vector XML or a raster, never a `<bitmap>` wrapper.**
+  The ink mark used to be `drawable/ic_launcher_mark_ink.xml`
+  (`<bitmap android:src="@drawable/ic_launcher_mark" android:tint="…">`): a
+  launcher draws it, `painterResource` cannot, and it threw
+  `IllegalArgumentException: Only VectorDrawables and rasterized asset types are
+  supported`, so the `Axolotl Day` and `Axolotl Mono` previews of the icon picker
+  and the onboarding logo on a light theme never painted. The generator writes
+  `drawable-{mdpi..xxxhdpi}/ic_launcher_mark_ink.png` in the ink colour instead,
+  and no XML wraps a bitmap.
+
+### Device Sync — the shared protocol
+
+- **One protocol, two apps.** `sync/` (the desktop client), `sync-server/` and
+  the phone's client (`android/shared/…/devicesync/` on branch
+  `axolotl-music-apk`) use the same message types and field names: `pair_request`,
+  `pair_join`, `sync_push`, `sync_pull`, `unpair` and `ping` out; `pair_code`,
+  `pair_joined`, `pair_error`, `sync`, `no_snapshot`, `pong` and `presence` in.
+  Both ends ignore unknown fields, so a field added on one side does not break
+  the other; renaming one is a protocol break.
+- **`DeviceSyncSnapshot.playback` is the unit that moves a player**: the track,
+  the position with `positionAtMs` and `userSeek`, `isResolving`, `isPlaying`,
+  and the queue with its index and title. Pairing bookkeeping (device id, pair
+  id, peer name) is data, not an option.
+- **A received snapshot drives the real player, never a view.** The rules are
+  one policy per side; the phone's is `DeviceSyncApplyPolicy`, with
+  `DeviceSyncApplyPolicyTest` as its record. Last-write-wins on `updatedAt` (not
+  older than the last applied snapshot and not older than this device's own
+  last push); the position advanced by the time since `positionAtMs` only while
+  the peer plays and is not resolving; an exact seek for `userSeek` or a drift
+  over 1.2 s, applied only on the track the snapshot names, so a peer that sends
+  a track without its queue cannot move whatever is playing; and no play/pause
+  while either side is still loading. Queue, index and position move; a
+  device's own volume, repeat and shuffle stay its own.
+- **Presence is per device.** `pair_joined` carries both a `pairId` (the pairing)
+  and a `peerDeviceId` (the other device); a `presence` message is about one
+  device id, matched against the stored peer id, never against the pair id.
+- **The relay sleeps on the free plan**: a first handshake may take up to 75 s
+  while Render wakes it, the client retries with backoff and pings every 25 s.
+
+### Device Sync — the Android relay client
+
+- **Two different features, two different names.** *Device Connect* is
+  Metrolist's local-network pairing (`shared/src/*/…/deviceconnect`: LAN sockets,
+  no server, its own settings). *Device Sync* is this project's relay pairing with
+  the desktop edition (`shared/src/*/…/devicesync`, default
+  `wss://axolotl-device-sync.onrender.com`). They share no code, state or
+  setting, and a change to one never edits the other.
+- **The wire format belongs to the relay.** `DeviceSyncMessageTypes` and the field
+  names in `DeviceSyncEnvelope`/`DeviceSyncSnapshot` are the ones in
+  `sync-server/` and in the desktop client (`sync/src/main/kotlin/com/piboh/axolotl/sync/`):
+  renaming a field here makes the desktop stop reading it. Both ends ignore
+  unknown fields, so a newer desktop may add one without breaking the phone.
+- **One client per process**, reached through `AndroidDeviceSync.controller`; the
+  settings page renders `DeviceSyncController.State` and never opens its own
+  socket, so leaving the page does not drop the pairing.
+- **Presence is per device, the pairing is per pair.** `pair_joined` carries
+  both a `pairId` (the pairing) and a `peerDeviceId` (the other device), and a
+  `presence` message is about one device id: the peer's online/offline state is
+  matched against the stored `peerDeviceId`, never against the `pairId`, and a
+  presence about this phone's own `deviceId` is ignored instead of turning the
+  peer off.
+- **A received snapshot moves the phone.** `AndroidDeviceSyncRuntime`
+  (`androidApp/.../devicesync/`) is installed once by the app shell, so a
+  snapshot is applied wherever the user is, not only while the settings page is
+  open. `DeviceSyncApplyPolicy` (in `shared`, so the rules have a unit test)
+  holds the desktop's: last-write-wins on `updatedAt` (a snapshot older than the
+  last applied or older than this phone's own last push is dropped), the
+  position is `positionMs` plus the time since `positionAtMs` only while the peer
+  is playing and not resolving, an exact seek for `userSeek` or a drift over
+  1.2 s — only on the track the snapshot names, because a peer that sends a
+  track without its queue must not move whatever the phone is playing — and no
+  play/pause while either side is still loading the audio.
+  `DeviceSyncApplyPolicyTest` covers those three rules as decisions, and
+  `DeviceSyncApplierTest` covers them as *effects* on the phone's player.
+  Queue, index and position change; the phone's volume, repeat and shuffle stay
+  its own. The phone still pushes on the *Send my playback* button only, so two
+  devices cannot echo a snapshot back and forth.
+- **The player is the only copy.** `DeviceSyncSnapshotApplier` installs the
+  queue, seeks and plays through `PlayerConnection` (`playQueueFromRemote`,
+  `seekToFromRemote`, `setPlayingFromRemote`), re-reads `currentSong` after the
+  queue load so the seek lands on the track that load made current, and keeps no
+  separate playback state. The settings page renders `DeviceSyncController.State`
+  and the last received title as a delivery receipt; it never holds a second,
+  visual-only playback.
+- **The screen is registry-built and reachable.** The page lives in
+  `shared/…/ui/settings/DeviceSyncSettings.kt` as
+  `SettingsUiRegistryBuilder.deviceSyncPage`, registered by
+  `SharedIntegrationsScreen` under `SettingsPageId.DEVICE_SYNC` (tone `CYAN`,
+  `Devices` icon), and the Android host supplies it in
+  `androidApp/…/ui/screens/settings/IntegrationsScreen.kt`. It shows this
+  device's name and relay, the connection state, the peer with its online flag,
+  the last snapshot's device and track, and the actions that do something: the
+  enable switch, the pairing code, join, send, fetch, unpair.
+- **The application is shared and tested.** The decide-and-apply loop is
+  `shared/…/devicesync/DeviceSyncApplier.kt`, over a `DeviceSyncSink` port
+  (`queueIds`, `currentTrackId`, `isPlaying`, `isLoading`, `currentPositionMs()`,
+  `playQueue`, `seekTo`, `setPlaying`); the Android half is only the adapter in
+  `androidApp/…/devicesync/DeviceSyncSnapshotApplier.kt`. `DeviceSyncApplierTest`
+  (commonTest, run by `:shared:testAndroidHostTest`) feeds a snapshot in and
+  asserts the phone ends on the peer's queue, the peer's index and its
+  `userSeek` **exactly** (`42_123L`, not rounded), that an older `updatedAt`
+  changes nothing, that nothing plays while `isResolving` is true, and that the
+  echo of this phone's own push is dropped.
+- **The phone publishes on its own.** `AndroidDeviceSyncRuntime` watches the
+  current track, the play state and the loading flag, and one second after a
+  change pushes the whole session — `PlayerConnection.deviceSyncPlayback()`
+  reads the real queue, its index and the position, with
+  `isResolving = isPlaybackLoading` — only while the relay is enabled and paired.
+  The push stamps `updatedAt` from the phone's clock (and `positionAtMs` with
+  it) and records it in `lastLocalPushAtMs`, which is what makes the relay's echo
+  of that push stale by the same rule the desktop applies.
+- Pairing bookkeeping is data, not an option: `deviceSyncDeviceId`,
+  `deviceSyncPairId`, `deviceSyncPeerDeviceId` and `deviceSyncPeerName` stay out
+  of `settings.json`;
+  `deviceSyncEnabled` is the only mirrored option.
+- **The relay sleeps on the free plan.** The first handshake may take up to 75 s
+  while Render wakes the service, the client retries with backoff and pings every
+  25 s; a slow first connection is expected, not an error to report to the user.
+- A change here is verified by compiling `:androidApp:compileFossDebugKotlin` and
+  by pairing against the live relay; a protocol change that was only compiled is
+  not a verified change.
 
 ### Website — generated from the repository, mandatory
 
@@ -331,6 +547,15 @@ hand-written**, and these rules are part of the project, not advice:
   absent. The check runs inside the build, so the workflow gets it for free and
   the run fails instead of publishing a page that cannot be used.
 
+### The website lives in the desktop branch
+
+`site/` exists only on `axolotl-music-de`: that branch builds the site with
+`python3 site/build.py --out _site` and `pages-deploy.yml` publishes that build
+to `gh-pages` and as the Pages artifact at
+<https://piboh.github.io/axolotl-music/>. Nothing here is edited for a release:
+the download list and both versions come from the Releases API and `version.txt`
+at build time, so a new APK reaches the site and the changelog by existing.
+
 ### Relay and Render
 
 - Both Node services are Blueprints described by `render.yaml`
@@ -369,35 +594,6 @@ hand-written**, and these rules are part of the project, not advice:
   `GET /health` answers `200 ok`. A WebSocket probe must send a `deviceId`:
   `{"type":"ping","deviceId":"<id>"}` gets `{"type":"pong"}` back, while the
   same ping without it is dropped silently and looks like a dead relay.
-
-### Device Sync — the shared protocol
-
-- **One protocol, two apps.** `sync/` (the desktop client), `sync-server/` and
-  the phone's client (`android/shared/…/devicesync/` on branch
-  `axolotl-music-apk`) use the same message types and field names: `pair_request`,
-  `pair_join`, `sync_push`, `sync_pull`, `unpair` and `ping` out; `pair_code`,
-  `pair_joined`, `pair_error`, `sync`, `no_snapshot`, `pong` and `presence` in.
-  Both ends ignore unknown fields, so a field added on one side does not break
-  the other; renaming one is a protocol break.
-- **`DeviceSyncSnapshot.playback` is the unit that moves a player**: the track,
-  the position with `positionAtMs` and `userSeek`, `isResolving`, `isPlaying`,
-  and the queue with its index and title. Pairing bookkeeping (device id, pair
-  id, peer name) is data, not an option.
-- **A received snapshot drives the real player, never a view.** The rules are
-  one policy per side; the phone's is `DeviceSyncApplyPolicy`, with
-  `DeviceSyncApplyPolicyTest` as its record. Last-write-wins on `updatedAt` (not
-  older than the last applied snapshot and not older than this device's own
-  last push); the position advanced by the time since `positionAtMs` only while
-  the peer plays and is not resolving; an exact seek for `userSeek` or a drift
-  over 1.2 s, applied only on the track the snapshot names, so a peer that sends
-  a track without its queue cannot move whatever is playing; and no play/pause
-  while either side is still loading. Queue, index and position move; a
-  device's own volume, repeat and shuffle stay its own.
-- **Presence is per device.** `pair_joined` carries both a `pairId` (the pairing)
-  and a `peerDeviceId` (the other device); a `presence` message is about one
-  device id, matched against the stored peer id, never against the pair id.
-- **The relay sleeps on the free plan**: a first handshake may take up to 75 s
-  while Render wakes it, the client retries with backoff and pings every 25 s.
 
 ### README
 
@@ -549,6 +745,79 @@ same standard the desktop settings are held to.
   its `SettingsPageId`, the `customPage(` that lists it, its strings and the
   host action or `hostChoices` entry that reaches it — not only the widget.
 
+### Android settings and About — the render check
+
+- **Composed, not merely compiled.** `SettingsRenderCheckTest`
+  (`androidApp/src/test/kotlin/com/metrolist/android/settings/`) renders the real
+  `SharedSettingsScreen` and the real `AboutScreen` on Robolectric's native
+  graphics and asserts on the result: the five root groups are on screen, every
+  row the viewport draws whole has a non-zero box and visible ink in its icon
+  gutter (the row's left 48 dp, compared against the row's own container colour,
+  so a tint equal to the surface fails), every registry category opens its
+  sub-menu and each of those sections composes its rows and returns to the menu
+  on Back, and each of the eight host-provided categories composes its page.
+  About must display the developer,
+  website, repository and community entries, call back with
+  `https://github.com/PiBOH` when the developer entry is clicked, keep
+  Metrolist's donation links, and *Where Axolotl is built on* must open a sheet
+  with the upstream authors, the fork-licence note and Metrolist's Discord, from
+  which Metrolist's creator card and its donation action are reachable.
+- **How to run it:** `cd android && ./gradlew
+  :androidApp:testFossDebugUnitTest --tests
+  "com.metrolist.android.settings.SettingsRenderCheckTest"`. It needs the Compose
+  test library and the activity it launches
+  (`androidx.compose.ui:ui-test-junit4` and `:ui-test-manifest` on the unit-test
+  and debug classpaths) plus the merged resources
+  (`testOptions.unitTests.isIncludeAndroidResources`).
+- **A row the viewport clips is not sampled**, so a sliver cannot be read as a
+  missing icon; the check reads only the rows the screen draws whole.
+- **A category is a sub-menu, not a wall of switches.** A registry page with
+  more than one section opens on those sections: one row each, title and
+  description, chevron. The section's real rows sit one tap behind it, the top
+  bar carries the section title there, and its back arrow returns to the menu
+  before it closes the page. A page with a single section, and every
+  host-provided page (`custom = true`: storage, backup, updates, Android Auto,
+  supported links, integrations, device sync), is drawn as it always was. A
+  search result opens the section that holds its row, so nothing is lost behind
+  the extra step — that is `openGroupId` in `SettingsPageList`.
+- **The layout follows the owner's earlier edition, the code is this
+  repository's.** The category → sub-menu → settings shape was rebuilt from the
+  owner's own earlier player (`vivizzz007/vivi-music`, the DE 1.56.0-beta1 tree
+  kept outside this repository in the owner's workspace), expressed in the
+  registry's own types and Axolotl's theme roles. No file of that tree is copied
+  into this repository, its brand appears in neither the UI nor the changelog,
+  and the HARD RULE still stands: this is the owner's own work, never a third
+  party's.
+- **What the check enforces** is the property that matters: every registry
+  category opens its sections, every section composes rows with a real box that
+  paint, and About credits Axolotl first and Metrolist behind one entry.
+
+### Security and quality alerts — always
+
+Every change leaves the repository's alerts closed: secret scanning
+(`https://github.com/PiBOH/axolotl-music/security/secret-scanning`), code
+scanning and Dependabot must show nothing open, and a hit is fixed, never
+ignored.
+
+- **A credential never enters a tracked file.** A key, token, cookie, keystore
+  password or private endpoint belongs in an ignored `.env`, a GitHub secret or
+  Sites → Secrets. `version.txt`, the changelogs, the tests and the docs carry
+  none, and a test that needs a key takes it from the environment and skips
+  without it.
+- **The check before a push** is `python scripts/secret_scan.py` from the
+  repository root: tracked files only, no dependency, exit 1 on a hit. It looks
+  for a private key block, a cloud or chat token, a Google API key, a Discord
+  webhook and a `password=`/`api_key=` assignment with a real-looking value.
+- **A dependency advisory** is fixed by moving to the patched version, not by
+  suppressing the alert. A false positive is dismissed on the alert itself with
+  the reason, and that decision is written in this file with its date.
+- **Known exception (2026-12-02):** `AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw`,
+  in `BotGuardPoTokenMinter.kt` and `PageBoundPoTokenMinter.kt` of the imported
+  Android tree. It is the YouTube web client key, public by design: it names the
+  innertube client and authorises no user. It is allowlisted by value in
+  `scripts/secret_scan.py`, so any other key in those files is still reported,
+  and no keystore, account or relay credential is added next to it.
+
 ### Pre-commit checklist
 
 Before any code commit: `version.txt` bumped, `CHANGELOG.md` entry written,
@@ -646,6 +915,10 @@ verbatim.
 - A lyrics change is verified on the packaged app: `--verify-backend-playback` (a real
   remote fetch, the synced line count and the active line at a known playhead) plus
   `:lyricsProvider:test`. Compiling is not evidence that lyrics still work.
+- On branch `axolotl-music-apk`, `cd android && ./gradlew :androidApp:assembleDebug`
+  must end with exit 0 and write `android/androidApp/build/outputs/apk/debug/`;
+  check the built APK's version with `aapt2 dump badging` (or the build log) —
+  `versionName` must be Metrolist's `x.y.z` plus the digit from `version.txt`.
 - `scripts/verify-release.ps1` verifies a built installer end to end: version
   resource, SHA-256, image payload, packaged WebView, install, startup, uninstall
   and restore. `-SkipInstaller` checks the image and the WebView only.
