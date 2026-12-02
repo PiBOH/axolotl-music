@@ -1,3 +1,16 @@
+## [6.0.8.11_DE-2.0.0-beta7] - 2026-12-02
+
+### ✨ Added
+
+- [DE] **Every brand asset is generated from one master.** `icon_dark.png` in the repository root is the source: `.ignore/rebrand_icons.py` lifts the mark off its black background into a fully transparent image, trims the empty margins for the README and the site, and writes `icon.png`, the 1024 desktop logo, the Android in-app logo and the store artwork from it. The in-app copies keep a safe-zone margin.
+- [APK] **Device Sync is a settings root category.** The relay pairing with the desktop edition no longer hides behind *Integrations*: `MetrolistSettingsRegistry` registers `SettingsPageId.DEVICE_SYNC` in its own root group, so the page opens one tap from the settings root, with the same registry-built page (state, peer, code, join, send, fetch, unpair).
+
+### 🔧 Changed
+
+- [DE] **The desktop icon set is regenerated.** `logo_axolotl.png` is the transparent 1024 master; `.ico`, `.icns`, the two Inno Setup wizard bitmaps and the tray bitmaps are rebuilt from it, and the old variants (`_old.*`, `logo_axolotl_official.jpg`) are gone.
+- [APK] **The launcher family is regenerated from the transparent master.** `generate_app_icons.py` now takes the logo's own alpha as the mark instead of its white pixels, so every adaptive variant, the ink mark of the light themes and the monochrome layer draw the new artwork at 64 dp inside the 108 dp canvas.
+- [APK] **About's community link is Telegram.** `aboutCommunityLinks` points the community entry at `https://t.me/metrolistapp` instead of GitHub Discussions, and `SettingsRenderCheckTest` asserts the new URL.
+
 ## [14.0.1.2_DE-2.0.0-beta6] - 2026-12-01
 
 ### 🔧 Changed

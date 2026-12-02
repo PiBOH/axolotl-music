@@ -68,3 +68,19 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 
 - [x] `:desktop:test`, `:sync:test` and `:lyricsProvider:test` pass.
 - [ ] `scripts/verify-release.ps1` on the next Windows installer.
+
+## Branding and settings
+
+- [x] Generate every logo from the root `icon_dark.png`: transparent
+      `icon_dark.png`/`icon.png`, trimmed for the README and the site, with the
+      in-app copies keeping a safe-zone margin.
+- [x] Regenerate the launcher family (five densities, adaptive light/dark/
+      monochrome), the desktop `.ico`/`.icns`/tray bitmaps and the site logo and
+      favicon from that master.
+- [x] Remove the retired brand assets (`logo_vmde.png`, the `_old` icon set).
+- [ ] Verify the Android launcher family on a device: the Android Gradle build
+      refuses this machine's JDK (`25.0.5+8` is older than the required
+      `25.0.5.1`), so the APK was not rebuilt here.
+- [ ] Rebuild the Android settings hierarchy from the owner's own earlier
+      edition, keeping About untouched: only the Device Sync root row landed in
+      this pass.
