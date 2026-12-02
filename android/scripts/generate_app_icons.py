@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LOGO = REPO_ROOT / "desktop" / "icons" / "logo_axolotl.png"
@@ -104,11 +104,13 @@ VARIANTS = {
 
 
 def mark_mask() -> Image.Image:
-    """The white ring and note of the logo, as an alpha mask cropped to its box."""
+    """The note of the logo, as an alpha mask cropped to its box.
+
+    The logo is a transparent master, so its own alpha is the mark: reading the
+    white pixels is what the old ring artwork needed and would now find none.
+    """
     logo = Image.open(LOGO).convert("RGBA")
-    opaque = logo.getchannel("A").point(lambda value: 255 if value > 128 else 0)
-    white = logo.convert("L").point(lambda value: 255 if value > 200 else 0)
-    mask = ImageChops.multiply(white, opaque)
+    mask = logo.getchannel("A").point(lambda value: 255 if value > 128 else 0)
     box = mask.getbbox()
     if box is None:
         raise SystemExit(f"no mark found in {LOGO}")

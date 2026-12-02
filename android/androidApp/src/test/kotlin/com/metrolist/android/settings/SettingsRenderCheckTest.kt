@@ -211,7 +211,7 @@ class SettingsRenderCheckTest {
                 "https://github.com/PiBOH",
                 "https://piboh.github.io/axolotl-music/",
                 "https://github.com/PiBOH/axolotl-music",
-                "https://github.com/PiBOH/axolotl-music/discussions",
+                "https://t.me/metrolistapp",
             ),
             aboutCommunityLinks.map { it.url },
         )

@@ -256,7 +256,7 @@ val aboutCommunityLinks: List<AboutCommunityLink> =
         AboutCommunityLink(AboutCommunityLinkKind.DEVELOPER, "https://github.com/PiBOH"),
         AboutCommunityLink(AboutCommunityLinkKind.WEBSITE, "https://piboh.github.io/axolotl-music/"),
         AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, "https://github.com/PiBOH/axolotl-music"),
-        AboutCommunityLink(AboutCommunityLinkKind.COMMUNITY, "https://github.com/PiBOH/axolotl-music/discussions"),
+        AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, "https://t.me/metrolistapp"),
     )
 
 /** Metrolist's own links: its community, kept because its authors are the credits. */

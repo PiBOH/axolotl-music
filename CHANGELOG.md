@@ -1,3 +1,16 @@
+## [6.0.8.11_DE-2.0.0-beta7] - 2026-12-02
+
+### ✨ Added
+
+- [DE] **Every brand asset is generated from one master.**
+- [APK] **Device Sync is a settings root category.**
+
+### 🔧 Changed
+
+- [DE] **The desktop icon set is regenerated.**
+- [APK] **The launcher family is regenerated from the transparent master.**
+- [APK] **About's community link is Telegram.**
+
 ## [6.0.8.11_DE-2.0.0-beta1] - 2026-11-29
 
 ### ✨ Added

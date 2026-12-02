@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install — Axolotl Music DE</title>
+<meta name="description" content="How to install Axolotl Music on Windows, macOS, Linux and Android.">
+<meta property="og:title" content="Install — Axolotl Music DE">
+<meta property="og:description" content="How to install Axolotl Music on Windows, macOS, Linux and Android.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.png" alt="" width="32" height="32">
+      <span>Axolotl Music</span>
+    </a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Open the menu">
+    <label for="nav-toggle" class="nav-button" aria-hidden="true"><span></span><span></span><span></span></label>
+    <nav class="nav"><a href="index.html">Home</a><a href="features.html">Features</a><a href="download.html">Download</a><a href="changelog.html">Changelog</a><a href="install.html" aria-current="page">Install</a><a href="licenses.html">Licenses</a></nav>
+    <a class="button ghost small" href="https://github.com/PiBOH/axolotl-music" rel="noopener">Source</a>
+  </div>
+</header>
+<main id="main">
+
+<section class="section first">
+  <header class="section-head">
+    <p class="eyebrow">Install</p>
+    <h1>Install Axolotl Music</h1>
+    <p>Windows, macOS, Linux and the Android build, in the same release.</p>
+  </header>
+  <div class="card prose"><h2>Install Axolotl Music DE</h2>
+<p>Axolotl Music DE ships as a desktop package for Windows, Linux and macOS. Grab the file for your system from</p>
+<https://github.com/PiBOH/axolotl-music/releases>.
+<div class="table-wrap"><table><thead><tr><th>System</th><th>File</th><th>Install</th></tr></thead><tbody><tr><td>Windows 10/11 (x64)</td><td><code>AxolotlMusic-&lt;version&gt;-setup.exe</code></td><td>run it, choose a folder, finish</td></tr><tr><td>macOS (Apple silicon / Intel)</td><td><code>.dmg</code></td><td>open it and drag the app to Applications</td></tr><tr><td>Linux</td><td><code>.deb</code>, <code>.rpm</code> or AppImage</td><td>your package manager, or run the AppImage</td></tr></tbody></table></div>
+<p>The Windows installer registers the app, its uninstall entry and its Start Menu shortcut, and installs per user or per machine depending on the elevation you give it.</p>
+<h3>First start</h3>
+<ol>
+<li>Open <strong>Settings → Music folders</strong> and add the folders that hold your audio.</li>
+<li>Wait for the first scan; the library fills as files are read.</li>
+<li>Optionally sign in to YouTube Music from <strong>Settings → Accounts</strong>. The session</li>
+<p>is stored sealed, and a signed-in browser can be imported instead.</p>
+<li>Pick a theme in <strong>Settings → Appearance</strong>; dynamic colour follows the current</li>
+<p>artwork.</p>
+</ol>
+<h3>Where your data lives</h3>
+<p>Everything stays in one folder: <code>~/.axolotlmusic</code> (<code>%USERPROFILE%\.axolotlmusic</code> on Windows).</p>
+<ul>
+<li><code>device-sync.json</code> — library, playlists, histories, pairing data.</li>
+<li><code>settings.json</code> — options, hand-editable and watched while the app runs.</li>
+<li><code>backups/</code> — the weekly full backups.</li>
+</ul>
+<p>Backup and restore are in <strong>Settings → Backup &amp; Restore</strong>: a full-device <code>.axolotl.lbkp</code> file, or a section export as <code>.axolotl.sbkp</code>.</p>
+<h3>Uninstall</h3>
+<ul>
+<li><strong>Windows</strong>: Settings → Apps → Axolotl Music → Uninstall. The data folder is</li>
+<p>left in place; delete it by hand to remove everything.</p>
+<li><strong>macOS</strong>: move the app to the Bin, then delete <code>~/.axolotlmusic</code>.</li>
+<li><strong>Linux</strong>: remove the package; <code>~/.axolotlmusic</code> stays until you delete it.</li>
+</ul>
+<h3>Build from source</h3>
+<pre><code>./gradlew :desktop:run                 # run it
+./gradlew :desktop:createDistributable # app image</code></pre>
+<p>A JDK 21 or newer is required. On Windows the libmpv payload is downloaded by <code>:desktop:setupMpvWindows</code> during the build.</p>
+<h3>Troubleshooting</h3>
+<ul>
+<li><strong>No sound on Windows</strong>: check that the packaged folder holds <code>libmpv-2.dll</code></li>
+<p>and <code>vulkan-1.dll</code>; a build that skipped <code>:desktop:setupMpvWindows</code> has the first one missing.</p>
+<li><strong>The window is slow after a resize</strong>: the renderer is chosen per host</li>
+<p>(Direct3D, Metal, OpenGL). Start with <code>--fps-log=fps.log</code> and read the recorded frame rate before changing anything.</p>
+<li><strong>YouTube Music says the session expired</strong>: sign in again from Settings →</li>
+<p>Accounts, or import the session from a signed-in browser.</p>
+</ul></div>
+  <div class="card callout">
+    <h2>Android</h2>
+    <p>Two APKs ship in every release: <code>gms</code> keeps the Android Auto descriptor, <code>foss</code>
+    drops it for devices without Play Services. Both are signed, both carry
+    <code>com.piboh.axolotl</code>, and both read their version from <code>version.txt</code>
+    (currently <b>14.0.1.2</b>, code <b>155002</b>).</p>
+    <a class="button ghost" href="download.html">Get the APKs</a>
+  </div>
+</section>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <p class="footer-title">Axolotl Music</p>
+      <p class="muted">Desktop 2.0.0-beta6 ·
+      Android 14.0.1.2 (dev) ·
+      GPL-3.0-only</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/PiBOH/axolotl-music" rel="noopener">GitHub</a>
+      <a href="https://github.com/PiBOH/axolotl-music/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/PiBOH/axolotl-music/issues" rel="noopener">Issues</a>
+      <a href="licenses.html">Licenses</a>
+    </div>
+  </div>
+  <p class="footer-note">Unofficial project. Not affiliated with YouTube, Google or any service it can connect to.
+  Built from this repository's own <code>version.txt</code>, changelogs and the latest release.</p>
+</footer>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

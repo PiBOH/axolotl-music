@@ -260,6 +260,12 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.PLAYER,
         SettingsPageId.LYRICS,
     )
+    if (SettingsPageId.DEVICE_SYNC in host.availablePages) {
+        builder.rootGroup(
+            stringResource(Res.string.device_sync_title),
+            SettingsPageId.DEVICE_SYNC,
+        )
+    }
     builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
     builder.rootGroup(
         stringResource(Res.string.settings_storage_data),
