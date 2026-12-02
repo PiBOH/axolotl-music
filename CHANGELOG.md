@@ -27,6 +27,8 @@
 - [APK] **The icon picker carries five variants of our own.**
 - [APK] **The APK version is Metrolist's own plus our fourth digit, and `version.txt` says so.**
 
+- [APK] **The settings no longer promise what the app does not do.**
+
 ### 🐛 Fixed
 
 ## [6.0.8.11_DE-1.57.4-beta10] - 2026-11-29

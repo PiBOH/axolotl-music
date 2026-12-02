@@ -78,6 +78,10 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Apply an incoming peer snapshot to the phone: `DeviceSyncApplyPolicy`
       (last-write-wins, effective position, seek threshold) and
       `AndroidDeviceSyncRuntime`, which installs it at the app shell.
+- [x] Audit the Android settings registry against the code that consumes it:
+      `android/scripts/settings_audit.py` and the generated
+      `android/SETTINGS-AUDIT.md` (207 preferences, 0 without a consumer, every
+      page reachable, no duplicate row exposed).
 - [ ] Push the phone's playback automatically while it plays (paused, no echo),
       so the desktop follows without pressing *Send my playback*.
 - [ ] Carry the peer's volume, repeat mode and shuffle with the snapshot
