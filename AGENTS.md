@@ -875,25 +875,37 @@ verbatim.
   (`MiniPlayerBar`, the mini window, `ExpandedPlayerScreen`) reads
   `PlayerViewModel.playerInfo`, and `PlaybackStateHolder` copies it from
   `AudioEngine.playbackState`, so there is one source and nothing derives a
-  second one. The engine no longer waits for mpv's `file-loaded`/`pause` pair to
-  leave `BUFFERING`: a moving `time-pos` is proof that audio runs, so
+  second one. A moving `time-pos` is proof that audio runs, so
   `playbackStateOnProgress` (`data/player/mpv/MpvAudioEngine.kt`) turns
-  `BUFFERING`/`PAUSED` into `PLAYING` when the playhead advances, and leaves the
-  state alone while mpv reports `pause=yes`, so a seek on a paused player stays
-  paused. `PlaybackStateOnProgressTest` fails if a bar can claim "paused" over
-  audio; `PlaybackBarStateTest` plays a real track through `MainAppScaffold`,
-  reads the bar's own control and asserts it says "Pause", then clicks it as the
-  first pointer event of the scene and asserts the click reaches the player.
-- **Nothing is drawn over the interactive shell.** The 1.55 startup intro used
-  to be a full-size `clickable` scrim above a live `MainAppScaffold`, so the
-  first click of a session went to the intro instead of the control under the
-  pointer. `Main.kt` now composes the intro *as* the screen and the shell only
-  after it (`if (intro && !finished) IntroSplash else MainAppScaffold`): no
-  control exists under a scrim, so no click can be swallowed. Before adding a
-  layer that fills the window, check that it is not `clickable` above the shell;
-  the shell itself carries no full-size `clickable` overlay.
-- Run both invariants with `./gradlew :desktop:test --tests
-  "com.piboh.axolotl.desktop.compose.PlaybackBarStateTest" --tests
+  `BUFFERING`/`PAUSED` into `PLAYING` when the playhead advances and leaves the
+  state alone while mpv reports `pause=yes`. **Proven:** removing that line makes
+  `PlaybackStateOnProgressTest > aMovingPlayheadMeansTheTrackIsPlaying` fail
+  (`org.opentest4j.AssertionFailedError`, exit 1) and it passes with the line.
+  `PlaybackBarStateTest` plays a real track through `MainAppScaffold`, reads the
+  bar's own control ("Pause") and clicks it back.
+- **The intro is the screen, not a scrim over the shell.** `AppRoot`
+  (`presentation/screens/AppRoot.kt`) owns the one decision the window root
+  makes between `IntroSplash` and the shell; `Main.kt` hands it the collected
+  settings and the scaffold as its slot, so a test drives the real root with
+  injected state and no window. `AppRootFirstClickTest` composes it with the
+  intro up, asserts the shell's control does not exist (`assertDoesNotExist` on
+  `mini-bar-play-pause`), dismisses the intro with "Click to skip", then asserts
+  the first press on the bar performs its action. **Proven:** restoring the old
+  composition (shell composed under the intro) makes it fail with `Reason: Did
+  not expect any node but found '1' node that satisfies: (TestTag =
+  'mini-bar-play-pause')`, exit 1.
+- **No other layer fills the window and takes presses.** An audit of the shell
+  (`clickable` next to `fillMaxSize` across `presentation/screens` and
+  `presentation/components`) finds only `IntroSplash`; the two other hits are
+  thumbnail overlays inside dialogs. A new full-window layer is a sibling of
+  `AppRoot`, never a `clickable` surface above the shell.
+- **What stays untestable:** the AWT/OS layer. A window that is not focused can
+  take the activating click before Compose sees it, and no Compose test drives
+  real window activation. The manual check for that half is: start the app, put
+  another window in front, then click a control on the return — it must act on
+  that first click.
+- Run the invariants with `./gradlew :desktop:test --tests
+  "com.piboh.axolotl.desktop.compose.*" --tests
   "com.piboh.axolotl.desktop.data.player.mpv.PlaybackStateOnProgressTest"`.
 
 ### Performance
