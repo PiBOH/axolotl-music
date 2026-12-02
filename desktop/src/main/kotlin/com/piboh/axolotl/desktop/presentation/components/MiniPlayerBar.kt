@@ -73,6 +73,11 @@ import androidx.compose.ui.unit.sp
 import com.piboh.axolotl.desktop.data.model.Song
 import com.piboh.axolotl.desktop.presentation.components.subcomps.AppTooltip
 
+// The two bar layouts answer to one name, so a test does not care which
+// width the window has.
+internal const val PLAY_PAUSE_TAG = "mini-bar-play-pause"
+internal const val PLAY_PAUSE_ICON_TAG = "mini-bar-play-pause-icon"
+
 @Composable
 fun MiniPlayerBar(
     modifier: Modifier = Modifier,
@@ -243,7 +248,7 @@ fun MiniPlayerBar(
                         AppTooltip(if (isBuffering) "Buffering…" else if (isPlaying) "Pause" else "Play") {
                             FilledIconButton(
                                 onClick = onPlayPauseClick,
-                                modifier = Modifier.size(38.dp),
+                                modifier = Modifier.size(38.dp).testTag(PLAY_PAUSE_TAG),
                                 shape = RoundedCornerShape(playPauseCorner),
                                 colors = IconButtonDefaults.filledIconButtonColors(
                                     containerColor = colors.primary,
@@ -260,7 +265,7 @@ fun MiniPlayerBar(
                                     Icon(
                                         painter = painterResource(if (isPlaying) Res.drawable.ic_rounded_pause else Res.drawable.ic_rounded_play_arrow),
                                         contentDescription = if (isPlaying) "Pause" else "Play",
-                                        modifier = Modifier.size(22.dp)
+                                        modifier = Modifier.size(22.dp).testTag(PLAY_PAUSE_ICON_TAG)
                                     )
                                 }
                             }
@@ -469,7 +474,7 @@ fun MiniPlayerBar(
                             AppTooltip(if (isBuffering) "Buffering…" else if (isPlaying) "Pause" else "Play") {
                                 FilledIconButton(
                                     onClick = onPlayPauseClick,
-                                    modifier = Modifier.size(if (isMedium) 36.dp else 40.dp),
+                                    modifier = Modifier.size(if (isMedium) 36.dp else 40.dp).testTag(PLAY_PAUSE_TAG),
                                     shape = RoundedCornerShape(playPauseCorner),
                                     colors = IconButtonDefaults.filledIconButtonColors(
                                         containerColor = colors.primary,
@@ -486,7 +491,7 @@ fun MiniPlayerBar(
                                         Icon(
                                             painter = painterResource(if (isPlaying) Res.drawable.ic_rounded_pause else Res.drawable.ic_rounded_play_arrow),
                                             contentDescription = if (isPlaying) "Pause" else "Play",
-                                            modifier = Modifier.size(if (isMedium) 20.dp else 24.dp)
+                                            modifier = Modifier.size(if (isMedium) 20.dp else 24.dp).testTag(PLAY_PAUSE_ICON_TAG)
                                         )
                                     }
                                 }

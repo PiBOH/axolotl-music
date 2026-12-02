@@ -112,6 +112,8 @@ class MpvAudioEngine(
     override val audioDeviceListChangedEvents: SharedFlow<Unit> = _audioDeviceListChangedEvents.asSharedFlow()
     private var deviceListCheckJob: Job? = null
     private var pendingSeekPositionMs: Long? = null
+    /** The last `pause` value mpv reported, which the progress rule needs. */
+    @Volatile private var pauseReported = false
 
     init {
         initMpvPair()
@@ -204,6 +206,12 @@ class MpvAudioEngine(
                             val current = _currentPositionMs.value
                             if (abs(newMs - current) >= 250L) {
                                 _currentPositionMs.value = newMs
+                                // A moving playhead is the one fact that cannot lie about
+                                // playback; the bars read this state, so it follows it.
+                                _playbackState.value = playbackStateOnProgress(
+                                    _playbackState.value,
+                                    pauseReported
+                                )
                             }
                         }
                     }
@@ -216,6 +224,7 @@ class MpvAudioEngine(
                     "pause" -> {
                         if (prop.format == MpvApi.MPV_FORMAT_FLAG && prop.data != null) {
                             val isPaused = prop.data!!.getInt(0) != 0
+                            pauseReported = isPaused
                             if (isPaused && _playbackState.value == PlaybackState.PLAYING) {
                                 _playbackState.value = PlaybackState.PAUSED
                             } else if (!isPaused && _playbackState.value == PlaybackState.PAUSED) {
@@ -353,6 +362,7 @@ class MpvAudioEngine(
 
     override fun play(mediaPathOrUri: String, httpHeaders: List<String>): Unit = synchronized(commandLock) {
         if (isClosed()) return
+        pauseReported = false
         cancelCrossfade()
         playPauseFadeJob?.cancel()
         _isCrossfading.value = false
@@ -403,6 +413,7 @@ class MpvAudioEngine(
 
     override fun play(): Unit = synchronized(commandLock) {
         if (isClosed()) return
+        pauseReported = false
         val (player, standby) = playerPair.get()
         if (player == null) return
         playPauseFadeJob?.cancel()
@@ -470,6 +481,7 @@ class MpvAudioEngine(
 
     override fun pause(): Unit = synchronized(commandLock) {
         if (isClosed()) return
+        pauseReported = true
         val (player, _) = playerPair.get()
         if (player == null || _playbackState.value == PlaybackState.IDLE) {
             return
@@ -949,3 +961,18 @@ data class RuntimeAudioSnapshot(
     val device: String = "",
     val filters: String = ""
 )
+
+/**
+ * The state to show once mpv reports progress.
+ *
+ * The playhead only moves while audio runs, so progress is the ground truth the
+ * players read. A start whose `file-loaded`/`pause` pair never arrived used to
+ * sit at [PlaybackState.BUFFERING] while the track was audible, and every bar
+ * drew "paused" over sound.
+ */
+internal fun playbackStateOnProgress(current: PlaybackState, paused: Boolean): PlaybackState =
+    when {
+        paused -> current
+        current == PlaybackState.BUFFERING || current == PlaybackState.PAUSED -> PlaybackState.PLAYING
+        else -> current
+    }

@@ -869,6 +869,33 @@ verbatim.
 - The module has no string resources: user-facing text is an English literal at
   the call site, sentence case.
 
+### Desktop interaction — the two invariants
+
+- **One playback state, and it follows the sound.** Every player surface
+  (`MiniPlayerBar`, the mini window, `ExpandedPlayerScreen`) reads
+  `PlayerViewModel.playerInfo`, and `PlaybackStateHolder` copies it from
+  `AudioEngine.playbackState`, so there is one source and nothing derives a
+  second one. The engine no longer waits for mpv's `file-loaded`/`pause` pair to
+  leave `BUFFERING`: a moving `time-pos` is proof that audio runs, so
+  `playbackStateOnProgress` (`data/player/mpv/MpvAudioEngine.kt`) turns
+  `BUFFERING`/`PAUSED` into `PLAYING` when the playhead advances, and leaves the
+  state alone while mpv reports `pause=yes`, so a seek on a paused player stays
+  paused. `PlaybackStateOnProgressTest` fails if a bar can claim "paused" over
+  audio; `PlaybackBarStateTest` plays a real track through `MainAppScaffold`,
+  reads the bar's own control and asserts it says "Pause", then clicks it as the
+  first pointer event of the scene and asserts the click reaches the player.
+- **Nothing is drawn over the interactive shell.** The 1.55 startup intro used
+  to be a full-size `clickable` scrim above a live `MainAppScaffold`, so the
+  first click of a session went to the intro instead of the control under the
+  pointer. `Main.kt` now composes the intro *as* the screen and the shell only
+  after it (`if (intro && !finished) IntroSplash else MainAppScaffold`): no
+  control exists under a scrim, so no click can be swallowed. Before adding a
+  layer that fills the window, check that it is not `clickable` above the shell;
+  the shell itself carries no full-size `clickable` overlay.
+- Run both invariants with `./gradlew :desktop:test --tests
+  "com.piboh.axolotl.desktop.compose.PlaybackBarStateTest" --tests
+  "com.piboh.axolotl.desktop.data.player.mpv.PlaybackStateOnProgressTest"`.
+
 ### Performance
 
 - 120 FPS or it is not finished: the renderer is forced (`-Dskiko.renderApi`,

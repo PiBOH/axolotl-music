@@ -754,19 +754,10 @@ fun main(args: Array<String> = emptyArray()) {
                             }
                         )
                     } else {
-                        MainAppScaffold(
-                            viewModel = playerViewModel,
-                            searchFocusRequester = searchFocusRequester,
-                            onSearchFocusChange = { inputFocusTracker.onFocusChanged(it) },
-                            isQueueSidePanelOpen = isQueueSidePanelOpen,
-                            onToggleQueueSidePanel = { isQueueSidePanelOpen = !isQueueSidePanelOpen },
-                            onCloseQueueSidePanel = { isQueueSidePanelOpen = false },
-                            navigator = navigator,
-                            backDispatcher = backDispatcher
-                        )
-
-                        // 1.55's startup intro, drawn over the shell until it
-                        // finishes (or the user clicks it away).
+                        // 1.55's startup intro is the screen, not a scrim over a
+                        // live shell: while it is up no control exists under it, so
+                        // the click that dismisses it is never a click a button
+                        // silently lost.
                         val introEnabled by playerViewModel.showIntroSplash.collectAsState()
                         val introStyle by playerViewModel.introStyle.collectAsState()
                         val introBackground by playerViewModel.introBackground.collectAsState()
@@ -776,6 +767,17 @@ fun main(args: Array<String> = emptyArray()) {
                                 style = introStyle,
                                 background = introBackground,
                                 onFinished = { introFinished = true }
+                            )
+                        } else {
+                            MainAppScaffold(
+                                viewModel = playerViewModel,
+                                searchFocusRequester = searchFocusRequester,
+                                onSearchFocusChange = { inputFocusTracker.onFocusChanged(it) },
+                                isQueueSidePanelOpen = isQueueSidePanelOpen,
+                                onToggleQueueSidePanel = { isQueueSidePanelOpen = !isQueueSidePanelOpen },
+                                onCloseQueueSidePanel = { isQueueSidePanelOpen = false },
+                                navigator = navigator,
+                                backDispatcher = backDispatcher
                             )
                         }
                     }
