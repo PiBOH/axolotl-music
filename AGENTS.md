@@ -229,6 +229,14 @@ code in the built APK are always the file's.
   cell holds no mark. It is what proves that an icon that resolves also paints:
   `painterResource` loads a vector XML or a raster, never a `<bitmap>` wrapper,
   and a wrapper is exactly what made the ink mark throw before.
+- **The settings and About screens are checked as they are drawn.**
+  `SettingsRenderCheckTest` in androidApp composes the real settings root,
+  its thirteen categories and `AboutScreen` on Robolectric, asserts every
+  row the viewport draws whole carries ink in its icon gutter, and opens
+  *Where Axolotl is built on* to find the upstream authors, the licence note
+  and Metrolist's donation action: `cd android && ./gradlew
+  :androidApp:testFossDebugUnitTest --tests
+  "com.metrolist.android.settings.SettingsRenderCheckTest"`.
 - **The in-app glyphs are the desktop's symbols.** `MetrolistIcons` and its
   Outlined, Filled, Rounded and Brand sets in
   `android/shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/` are
