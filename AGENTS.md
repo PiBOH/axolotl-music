@@ -222,6 +222,13 @@ code in the built APK are always the file's.
   cover handles; a green run prints 264 references, 77 asset files, 5
   variants and 8 playlist identifiers. Run it from the repository root with
   `python android/scripts/icon_audit.py`; it needs no Gradle.
+  The render-level counterpart is `IconRenderCheckTest` in androidApp:
+  `cd android && ./gradlew :androidApp:testFossDebugUnitTest --tests "com.metrolist.android.icons.IconRenderCheckTest"`
+  composes the same glyphs, the Android Auto row, the launcher-icon picker
+  previews and the eight playlist covers, reads the pixels back and fails when a
+  cell holds no mark. It is what proves that an icon that resolves also paints:
+  `painterResource` loads a vector XML or a raster, never a `<bitmap>` wrapper,
+  and a wrapper is exactly what made the ink mark throw before.
 - **The in-app glyphs are the desktop's symbols.** `MetrolistIcons` and its
   Outlined, Filled, Rounded and Brand sets in
   `android/shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/` are
