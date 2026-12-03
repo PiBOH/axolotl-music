@@ -1,5 +1,5 @@
-14.0.1.9
-155009
+14.0.1.10
+155010
 dev
 2.0.0
 471
@@ -9,7 +9,7 @@ beta7
 # Six value lines, then these notes:
 #   line 1 = APK version (x.y.z.w)   line 2 = APK version code   line 3 = APK channel
 #   line 4 = DE (desktop) version    line 5 = DE version code    line 6 = DE channel
-# The Android edition keeps Metrolist's own x.y.z and owns only the fourth number,
+# The Android edition keeps the upstream project's x.y.z and owns only the fourth number,
 # so line 1 is the full x.y.z.w and only that fourth digit moves between our
 # updates. Its version code starts from Metrolist's and grows by one per build.
 # The desktop edition is 2.0.0-beta<N>: lines 4-6 carry it, only the channel

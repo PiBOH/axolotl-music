@@ -388,6 +388,10 @@ NAV = [
 ]
 
 
+# A local src/href the build must resolve inside the written tree.
+LOCAL_REF = re.compile(r'(?:src|href)="([^"]+)"')
+
+
 def layout(*, title: str, description: str, page: str, body: str, meta: dict, repo: str) -> str:
     repo_url = REPO_URL.format(repo=repo)
     nav = "".join(
@@ -404,7 +408,12 @@ def layout(*, title: str, description: str, page: str, body: str, meta: dict, re
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/logo.png">
+<meta property="og:image" content="https://piboh.github.io/axolotl-music/assets/logo.png">
+<meta property="og:image:alt" content="Axolotl Music">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://piboh.github.io/axolotl-music/assets/logo.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -440,7 +449,7 @@ def layout(*, title: str, description: str, page: str, body: str, meta: dict, re
       <a href="{repo_url}/releases" rel="noopener">Releases</a>
       <a href="{repo_url}/discussions" rel="noopener">Community</a>
       <a href="https://piboh.github.io/axolotl-music/" rel="noopener">Website</a>
-      <a href="https://buymeacoffee.com/mostafaalagamy" rel="noopener">Support Metrolist</a>
+      <a href="https://buymeacoffee.com/mostafaalagamy" rel="noopener">Support the upstream authors</a>
       <a href="licenses.html">Licenses</a>
       <a href="terms.html">Terms</a>
     </div>
@@ -647,8 +656,8 @@ def page_features(features, repo) -> str:
   <div class="card callout">
     <h2>Two editions, one name</h2>
     <p>The desktop edition is a Compose Multiplatform application with libmpv playback; the Android
-    edition keeps Metrolist's version numbers and adds a fourth digit for our own updates. Both are
-    published in the same release, and both are free software under GPL-3.0-only.</p>
+    edition keeps its own x.y.z and adds a fourth digit for our updates. Both are published in the
+    same release, and both are free software under GPL-3.0-only.</p>
     <a class="button ghost" href="download.html">Downloads</a>
   </div>
 </section>
@@ -994,8 +1003,12 @@ def main() -> int:
     for asset in ("style.css", "app.js"):
         source = SITE / "assets" / asset
         write(out / "assets" / asset, read_text(source))
+    missing_assets: list[str] = []
+    # The web copy is the trimmed master the README shows (icon.png), not the
+    # padded 1024 icon the application draws; the favicon is the desktop .ico so
+    # both editions share one mark.
     for icon, target in (
-        ("desktop/icons/logo_axolotl.png", "assets/logo.png"),
+        ("icon.png", "assets/logo.png"),
         ("desktop/icons/logo_axolotl.ico", "favicon.ico"),
     ):
         source = ROOT / icon
@@ -1003,6 +1016,8 @@ def main() -> int:
             (out / target).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, out / target)
             print(f"  {target} (copied from {icon})")
+        else:
+            missing_assets.append(f"{target}: {icon} is missing")
 
     write(
         out / "data" / "release.json",
@@ -1028,12 +1043,21 @@ def main() -> int:
     # page carries the stylesheet, no link is a placeholder, the pages AGENTS.md
     # names exist, the footer reaches Terms and version.txt is on the home page.
     failures: list[str] = []
+    failures.extend(missing_assets)
     for name in pages:
         document = read_text(out / name)
         if "assets/style.css" not in document:
             failures.append(f"{name}: stylesheet link missing")
         if 'href="#"' in document:
             failures.append(f"{name}: placeholder link")
+        # Every local src/href is a file this build must have written: a page
+        # that points at an asset the build did not copy is a broken download.
+        for ref in LOCAL_REF.findall(document):
+            if ref.startswith(("http://", "https://", "#", "mailto:")):
+                continue
+            target = ref.split("?")[0].split("#")[0]
+            if target and not (out / target).exists():
+                failures.append(f"{name}: {ref} does not exist in the build")
     for name in ("index.html", "download.html", "features.html", "changelog.html",
                  "install.html", "licenses.html", "terms.html", "404.html"):
         if not (out / name).exists():
@@ -1041,6 +1065,9 @@ def main() -> int:
     home = read_text(out / "index.html")
     if "terms.html" not in home:
         failures.append("index.html: the footer does not reach terms.html")
+    for tag in ('property="og:image"', 'name="twitter:image"', 'href="favicon.ico"'):
+        if tag not in home:
+            failures.append(f"index.html: {tag} is missing")
     for value in (meta["apk_version"], meta["de_version"]):
         if value not in home:
             failures.append(f"index.html: version {value} from version.txt is missing")
@@ -1049,7 +1076,10 @@ def main() -> int:
             print("  FAIL", failure)
         print("Site check failed")
         return 1
-    print(f"Site check passed: {len(pages)} pages, no placeholder links, Terms linked from the home page")
+    print(
+        f"Site check passed: {len(pages)} pages, every local asset resolves, the OpenGraph image and"
+        " the favicon are present, no placeholder links, Terms linked from the home page"
+    )
     return 0
 
 

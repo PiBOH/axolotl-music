@@ -50,17 +50,24 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 
 ## Android (branch `axolotl-music-apk`)
 
-- [x] Clone Metrolist onto `axolotl-music-apk`, with the original developer's
-      authorization kept in the README.
-- [x] Port the device-sync client (the `:sync` engine) to the clone and add the
-      pairing screen, so a phone pairs with the desktop edition.
-- [x] Version the APK as Metrolist's `x.y.z` plus our fourth digit, recorded in
+- [x] Keep the imported app on `axolotl-music-apk` under `android/`, with the
+      upstream developer's authorization and the credit in
+      `licenses/THIRD_PARTY_NOTICES.md` and the About screen.
+- [x] Port the device-sync client and add the `Device Sync` settings page, so a
+      phone pairs with the desktop edition.
+- [x] Version the APK as the upstream `x.y.z` plus our fourth digit, recorded in
       `version.txt`, with both flavors built together and signed with the
       release keystore.
-- [x] The Android settings root is grouped (Interface, Playback, Privacy &
-      security, Storage & data, App & about) instead of one flat list.
-- [ ] Replace the launcher icon set with the Axolotl Music artwork (owner is
-      drawing it; the neutral Metrolist glyph is still the default icon).
+- [x] Rebuild the settings root on the owner's earlier edition: General,
+      Appearance, Privacy and About, with Device Sync one tap from the root.
+- [x] Generate the launcher family from the Axolotl Music artwork in all five
+      variants, and prove it with `icon_audit.py` and `IconRenderCheckTest`.
+- [x] Check the settings and About screens at the render level with
+      `SettingsRenderCheckTest`.
+- [ ] Verify the launcher family on a device: the family is generated and the
+      render check draws its previews, but no phone has installed this build.
+- [ ] Carry the peer's volume, repeat mode and shuffle with a device-sync
+      snapshot instead of leaving the phone's own.
 - [ ] Repair the device-sync relay on Render from `render.yaml` and pair a phone
       against it.
 

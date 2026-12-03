@@ -160,7 +160,7 @@ The desktop edition is `2.0.0-beta<N>`: line 4 stays `2.0.0`, line 6 carries `be
 - `Actions → Auto Release → Run workflow` does the same by hand.
 - The changelog section of that version becomes the release body; `CHANGELOG.md` is generated from `CHANGELOG.dev.md` by `python scripts/split_changelog.py`, never edited by hand.
 
-The Android edition has its own rule: Metrolist's `x.y.z` plus a fourth digit that only our updates move, kept on line 7 of `version.txt`.
+The Android edition has its own rule: its own `x.y.z` plus a fourth digit that only our updates move, carried by lines 1-3 of `version.txt`.
 
 ---
 
