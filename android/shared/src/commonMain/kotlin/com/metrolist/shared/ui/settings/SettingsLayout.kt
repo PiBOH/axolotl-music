@@ -75,7 +75,7 @@ internal object SettingsLayout {
                             "forceBottomNavBar",
                             "voiceSearch",
                         ),
-                    // current order
+                    // current order: the reference lists none of these rows
                     "theme" to
                         listOf(
                             "themeMode",
@@ -113,7 +113,7 @@ internal object SettingsLayout {
                 ),
             SettingsPageId.FONTS to
                 mapOf(
-                    // current order
+                    // current order: the reference lists none of these rows
                     "fonts" to
                         listOf(
                             "importFont",
@@ -122,28 +122,28 @@ internal object SettingsLayout {
                 ),
             SettingsPageId.LYRICS to
                 mapOf(
-                    // current order
+                    // current order: the reference lists none of these rows
                     "accessibility" to
                         listOf(
                             "lyricsActiveByRealTiming",
                             "lyricsProgressiveBlur",
                             "lyricsPlusLighter",
                         ),
-                    // current order
+                    // reference order, then the rows only this fork has
                     "behavior" to
                         listOf(
+                            "lyricsClickToSeek",
                             "lyricsAutoScroll",
                             "showLyricsOnPlayer",
                             "activeLyricsAboveArtwork",
-                            "lyricsClickToSeek",
                             "hideStatusBar",
                         ),
-                    // current order
+                    // current order: the reference lists none of these rows
                     "display" to
                         listOf(
+                            "lyricsAnimation",
                             "lyricsTextSize",
                             "lyricsColor",
-                            "lyricsAnimation",
                             "lyricsAlwaysShowBackgroundLines",
                             "lyricsLineSpacing",
                             "subtitleTextSize",
@@ -157,7 +157,7 @@ internal object SettingsLayout {
                             "baseUrl",
                             "deepLFormality",
                         ),
-                    // current order
+                    // current order: the reference lists none of these rows
                     "runtime" to
                         listOf(
                             "targetLanguage",
@@ -173,27 +173,34 @@ internal object SettingsLayout {
                         listOf(
                             "audioQuality",
                             "skipSilence",
+                            "skipSilenceInstant",
+                            "autoSkipOnError",
                             "seekDuration",
                             "playbackSpeed",
                             "sponsorBlockEnabled",
-                            "skipSilenceInstant",
-                            "autoSkipOnError",
                             "keepPausedOnSongChange",
                             "playbackPitch",
                             "varispeed",
                             "audioTrackPlaybackParams",
                         ),
                     // reference order, then the rows only this fork has
+                    "device" to
+                        listOf(
+                            "pauseOnMute",
+                            "resumeOnBluetoothConnect",
+                            "keepScreenOnMode",
+                        ),
+                    // reference order, then the rows only this fork has
                     "queue" to
                         listOf(
+                            "persistentQueue",
+                            "autoLoadMore",
                             "autoDownloadOnLike",
                             "persistentShuffle",
                             "rememberShuffleRepeat",
                             "preventDuplicates",
-                            "autoLoadMore",
                             "classicRecommendations",
                             "autoDownloadSavedCollections",
-                            "persistentQueue",
                             "promptContinuePlayback",
                             "legacyShuffle",
                         ),
@@ -206,7 +213,7 @@ internal object SettingsLayout {
                 ),
             SettingsPageId.PLAYER_STYLE to
                 mapOf(
-                    // current order
+                    // current order: the reference lists none of these rows
                     "layout" to
                         listOf(
                             "playerType",
@@ -221,7 +228,7 @@ internal object SettingsLayout {
                 ),
             SettingsPageId.PRIVACY to
                 mapOf(
-                    // current order
+                    // current order: the reference lists none of these rows
                     "history" to
                         listOf(
                             "clearSearchHistory",
