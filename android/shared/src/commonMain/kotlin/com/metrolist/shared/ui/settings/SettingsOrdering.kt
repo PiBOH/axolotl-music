@@ -1,154 +1,28 @@
 package com.metrolist.shared.ui.settings
 
+/**
+ * Applies [SettingsLayout] to a page's groups.
+ *
+ * The order of every section and of every row inside a section lives in the
+ * layout table, in one place, so this helper holds no list of its own: a section
+ * that collects the options fitting nowhere else closes the page, a row the
+ * table does not name keeps its declaration position, and everything else
+ * follows the table.
+ */
 internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): List<SettingsGroupRegistration> {
-    // The section order of every page lives in `SettingsLayout`, one table for
-    // the whole screen set; this helper only applies it and keeps the sections
-    // that fit nowhere else at the end.
-    val groupOrder = SettingsLayout.sectionOrder(page)
+    val sectionOrder = SettingsLayout.sectionOrder(page)
     return sortedWith(
         compareBy(
             { SettingsLayout.isTrailing(it.id) },
-            { groupOrder.indexOf(it.id).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE },
+            { sectionOrder.indexOf(it.id).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE },
         ),
     ).map { group ->
-        val itemOrder =
-            when (page to group.id) {
-                SettingsPageId.APPEARANCE to "theme" -> {
-                    listOf(
-                        "themeMode",
-                        "matugen",
-                        "materialYou",
-                        "themeColor",
-                        "dynamicTheme",
-                        "paletteStyle",
-                        "fonts",
-                        "appIcon",
-                    )
-                }
-
-                SettingsPageId.APPEARANCE to "tabs" -> {
-                    listOf(
-                        "defaultOpenTab",
-                        "showHomeTab",
-                        "showSearchTab",
-                        "showLibraryTab",
-                        "slimNavigation",
-                        "forceBottomNavBar",
-                        "voiceSearch",
-                    )
-                }
-
-                SettingsPageId.PLAYER to "audio" -> {
-                    listOf(
-                        "audioQuality",
-                        "seekDuration",
-                        "playbackSpeed",
-                        "sponsorBlockEnabled",
-                        "skipSilence",
-                        "skipSilenceInstant",
-                        "autoSkipOnError",
-                        "keepPausedOnSongChange",
-                        "playbackPitch",
-                        "varispeed",
-                        "audioTrackPlaybackParams",
-                    )
-                }
-
-                SettingsPageId.PLAYER to "queue" -> {
-                    listOf(
-                        "autoLoadMore",
-                        "classicRecommendations",
-                        "autoDownloadOnLike",
-                        "autoDownloadSavedCollections",
-                        "persistentQueue",
-                        "promptContinuePlayback",
-                        "rememberShuffleRepeat",
-                        "persistentShuffle",
-                        "legacyShuffle",
-                        "preventDuplicates",
-                    )
-                }
-
-                SettingsPageId.CONTENT to "localization" -> {
-                    listOf("appLanguage", "contentLanguage", "contentCountry")
-                }
-
-                SettingsPageId.CONTENT to "filtering" -> {
-                    listOf(
-                        "hideExplicit",
-                        "hideVideoSongs",
-                        "hideNonMusicalVideos",
-                        "hidePodcasts",
-                        "hidePlaylistRecommendations",
-                        "blockAiArtists",
-                        "hideShortSongs",
-                        "minimumDuration",
-                        "explicitOnly",
-                    )
-                }
-
-                SettingsPageId.LYRICS to "behavior" -> {
-                    listOf("showLyricsOnPlayer", "activeLyricsAboveArtwork", "lyricsAutoScroll", "lyricsClickToSeek", "hideStatusBar")
-                }
-
-                SettingsPageId.LYRICS to "display" -> {
-                    listOf(
-                        "lyricsTextSize",
-                        "lyricsColor",
-                        "lyricsAnimation",
-                        "lyricsAlwaysShowBackgroundLines",
-                        "lyricsLineSpacing",
-                        "subtitleTextSize",
-                    )
-                }
-
-                SettingsPageId.LYRICS to "accessibility" -> {
-                    listOf("lyricsActiveByRealTiming", "lyricsProgressiveBlur", "lyricsPlusLighter")
-                }
-
-                SettingsPageId.PRIVACY to "history" -> {
-                    listOf(
-                        "pauseListenHistory",
-                        "pauseSearchHistory",
-                        "hideRecentSearches",
-                        "clearSearchHistory",
-                        "blockScreenshots",
-                        "historyPlaylists",
-                        "historyDuration",
-                        "queueOfflineHistory",
-                    )
-                }
-
-                SettingsPageId.FONTS to "fonts" -> {
-                    listOf("importFont", "resetFont")
-                }
-
-                SettingsPageId.PLAYER_STYLE to "layout" -> {
-                    listOf(
-                        "playerType",
-                        "playerThumbnailStyle",
-                        "roundedPlayButton",
-                        "immersivePlayer",
-                        "showPlayerCastButton",
-                        "musicVideoPlaybackEnabled",
-                        "showPlayerVideoButton",
-                        "musicVideoQuality",
-                    )
-                }
-
-                SettingsPageId.LYRICS_AI_TRANSLATION to "runtime" -> {
-                    listOf(
-                        "translationEnabled",
-                        "targetLanguage",
-                        "activationMode",
-                        "translationMode",
-                    )
-                }
-
-                else -> {
-                    emptyList()
-                }
-            }
-        group.copy(items = group.items.sortedBy { itemOrder.indexOf(it.id).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE })
+        val rowOrder = SettingsLayout.rowOrder(page, group.id)
+        group.copy(
+            items =
+                group.items.sortedBy {
+                    rowOrder.indexOf(it.id).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE
+                },
+        )
     }
 }

@@ -706,6 +706,24 @@ message, a release note or the chat is a citation that does not exist.
   (privacy, storage) and *About* (backup and restore, about, devtools). A group
   is drawn only when the host offers one of its pages, so there is no empty
   header, and a new page joins a group instead of becoming a new root section.
+- **The order of the rows is the reference edition's, where the reference lists
+  the row.** `SettingsLayout.kt` holds both tables: the sections of every page
+  and the rows inside every section, so no page keeps a private list. The row
+  order was reconstructed from `vivizzz007/vivi-music` at commit
+  `e41b101f28d0808` (2026-11-23, `main`), read in a temporary clone outside this
+  repository, by reading the order its settings screens compose their items in
+  and matching each of our rows on its English label — information only: no
+  file, identifier, layout or string of that repository is present here, which
+  is what the HARD RULE requires. Twenty-nine of our rows carry a label the
+  reference also lists, and those follow its order in the sections that hold
+  them; the rows only this fork has follow in the order the app shipped them,
+  marked as such in the table.
+- **The rest is declared, not invented.** Every other page and section keeps
+  this repository's own order, because the reference composes a different set of
+  rows there (it is a different app, with crossfade, motion artwork and JioSaavn
+  options of its own) and a row order cannot be reconstructed from a screen that
+  does not list the row. A page is not "aligned with the reference" when the
+  reference has nothing to align to.
 - **About carries Axolotl's own links first.** `aboutCommunityLinks` in
   `shared/…/ui/screens/AboutContent.kt` lists the developer (PiBOH), the site, the
   source and the community; these are the only links in the About body.

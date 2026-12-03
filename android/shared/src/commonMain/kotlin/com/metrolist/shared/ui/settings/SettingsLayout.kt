@@ -53,6 +53,195 @@ internal object SettingsLayout {
             SettingsPageId.DEVICE_SYNC to listOf("deviceSyncMaster", "deviceSyncRelay", "deviceSyncJoin"),
         )
 
+    /**
+     * Row ids per page and section, in draw order.
+     *
+     * The reference edition's order applies to every row it lists; the rows
+     * only this fork has follow, in the order the app shipped them, and a
+     * section the reference does not cover keeps its current order.
+     */
+    private val rows: Map<SettingsPageId, Map<String, List<String>>> =
+        mapOf(
+            SettingsPageId.APPEARANCE to
+                mapOf(
+                    // reference order, then the rows only this fork has
+                    "tabs" to
+                        listOf(
+                            "defaultOpenTab",
+                            "slimNavigation",
+                            "showHomeTab",
+                            "showSearchTab",
+                            "showLibraryTab",
+                            "forceBottomNavBar",
+                            "voiceSearch",
+                        ),
+                    // current order
+                    "theme" to
+                        listOf(
+                            "themeMode",
+                            "matugen",
+                            "materialYou",
+                            "themeColor",
+                            "dynamicTheme",
+                            "paletteStyle",
+                            "fonts",
+                            "appIcon",
+                        ),
+                ),
+            SettingsPageId.CONTENT to
+                mapOf(
+                    // reference order, then the rows only this fork has
+                    "filtering" to
+                        listOf(
+                            "hideExplicit",
+                            "hideVideoSongs",
+                            "hideNonMusicalVideos",
+                            "hidePodcasts",
+                            "hidePlaylistRecommendations",
+                            "blockAiArtists",
+                            "hideShortSongs",
+                            "minimumDuration",
+                            "explicitOnly",
+                        ),
+                    // reference order, then the rows only this fork has
+                    "localization" to
+                        listOf(
+                            "contentLanguage",
+                            "contentCountry",
+                            "appLanguage",
+                        ),
+                ),
+            SettingsPageId.FONTS to
+                mapOf(
+                    // current order
+                    "fonts" to
+                        listOf(
+                            "importFont",
+                            "resetFont",
+                        ),
+                ),
+            SettingsPageId.LYRICS to
+                mapOf(
+                    // current order
+                    "accessibility" to
+                        listOf(
+                            "lyricsActiveByRealTiming",
+                            "lyricsProgressiveBlur",
+                            "lyricsPlusLighter",
+                        ),
+                    // current order
+                    "behavior" to
+                        listOf(
+                            "lyricsAutoScroll",
+                            "showLyricsOnPlayer",
+                            "activeLyricsAboveArtwork",
+                            "lyricsClickToSeek",
+                            "hideStatusBar",
+                        ),
+                    // current order
+                    "display" to
+                        listOf(
+                            "lyricsTextSize",
+                            "lyricsColor",
+                            "lyricsAnimation",
+                            "lyricsAlwaysShowBackgroundLines",
+                            "lyricsLineSpacing",
+                            "subtitleTextSize",
+                        ),
+                ),
+            SettingsPageId.LYRICS_AI_TRANSLATION to
+                mapOf(
+                    // reference order, then the rows only this fork has
+                    "connection" to
+                        listOf(
+                            "baseUrl",
+                            "deepLFormality",
+                        ),
+                    // current order
+                    "runtime" to
+                        listOf(
+                            "targetLanguage",
+                            "translationEnabled",
+                            "activationMode",
+                            "translationMode",
+                        ),
+                ),
+            SettingsPageId.PLAYER to
+                mapOf(
+                    // reference order, then the rows only this fork has
+                    "audio" to
+                        listOf(
+                            "audioQuality",
+                            "skipSilence",
+                            "seekDuration",
+                            "playbackSpeed",
+                            "sponsorBlockEnabled",
+                            "skipSilenceInstant",
+                            "autoSkipOnError",
+                            "keepPausedOnSongChange",
+                            "playbackPitch",
+                            "varispeed",
+                            "audioTrackPlaybackParams",
+                        ),
+                    // reference order, then the rows only this fork has
+                    "queue" to
+                        listOf(
+                            "autoDownloadOnLike",
+                            "persistentShuffle",
+                            "rememberShuffleRepeat",
+                            "preventDuplicates",
+                            "autoLoadMore",
+                            "classicRecommendations",
+                            "autoDownloadSavedCollections",
+                            "persistentQueue",
+                            "promptContinuePlayback",
+                            "legacyShuffle",
+                        ),
+                    // reference order, then the rows only this fork has
+                    "sound" to
+                        listOf(
+                            "crossfadeEnabled",
+                            "crossfadeGapless",
+                        ),
+                ),
+            SettingsPageId.PLAYER_STYLE to
+                mapOf(
+                    // current order
+                    "layout" to
+                        listOf(
+                            "playerType",
+                            "playerThumbnailStyle",
+                            "roundedPlayButton",
+                            "immersivePlayer",
+                            "showPlayerCastButton",
+                            "musicVideoPlaybackEnabled",
+                            "showPlayerVideoButton",
+                            "musicVideoQuality",
+                        ),
+                ),
+            SettingsPageId.PRIVACY to
+                mapOf(
+                    // current order
+                    "history" to
+                        listOf(
+                            "clearSearchHistory",
+                            "pauseListenHistory",
+                            "pauseSearchHistory",
+                            "hideRecentSearches",
+                            "blockScreenshots",
+                            "historyPlaylists",
+                            "historyDuration",
+                            "queueOfflineHistory",
+                        ),
+                ),
+        )
+
+    /** The rows of [section] on [page], in draw order; empty keeps declaration order. */
+    fun rowOrder(
+        page: SettingsPageId,
+        section: String,
+    ): List<String> = rows[page]?.get(section).orEmpty()
+
     /** The sections of [page] in draw order; an unknown page keeps its own order. */
     fun sectionOrder(page: SettingsPageId): List<String> = sections[page].orEmpty()
 
