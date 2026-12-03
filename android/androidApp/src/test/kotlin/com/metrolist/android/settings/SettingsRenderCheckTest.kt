@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -28,16 +29,15 @@ import androidx.compose.ui.test.performClick
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.about_built_on
 import com.metrolist.shared.generated.resources.back
-import com.metrolist.shared.generated.resources.about_community
+import com.metrolist.shared.generated.resources.brand_telegram
 import com.metrolist.shared.generated.resources.about_developer
 import com.metrolist.shared.generated.resources.about_official_site
 import com.metrolist.shared.generated.resources.brand_discord
 import com.metrolist.shared.generated.resources.brand_github
-import com.metrolist.shared.generated.resources.settings_application_about
-import com.metrolist.shared.generated.resources.settings_interface
-import com.metrolist.shared.generated.resources.settings_playback
-import com.metrolist.shared.generated.resources.settings_privacy_security
-import com.metrolist.shared.generated.resources.settings_storage_data
+import com.metrolist.shared.generated.resources.about
+import com.metrolist.shared.generated.resources.settings_group_appearance
+import com.metrolist.shared.generated.resources.settings_group_general
+import com.metrolist.shared.generated.resources.settings_group_privacy
 import com.metrolist.shared.generated.resources.sponsor_developer
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.screens.AboutContributors
@@ -120,14 +120,16 @@ class SettingsRenderCheckTest {
         // to before it is asserted.
         val list = rule.onAllNodes(hasScrollAction()).onFirst()
         listOf(
-            Res.string.settings_interface,
-            Res.string.settings_playback,
-            Res.string.settings_privacy_security,
-            Res.string.settings_storage_data,
-            Res.string.settings_application_about,
+            Res.string.settings_group_general,
+            Res.string.settings_group_appearance,
+            Res.string.settings_group_privacy,
+            Res.string.about,
         ).forEach {
             list.performScrollToNode(hasText(label(it)))
-            rule.onNodeWithText(label(it)).assertIsDisplayed()
+            // A group heading can share its word with a row inside it (the
+            // Appearance group holds the Appearance page), so the heading is the
+            // first match, and the first match is what has to be on screen.
+            rule.onAllNodesWithText(label(it)).onFirst().assertIsDisplayed()
         }
     }
 
@@ -201,7 +203,7 @@ class SettingsRenderCheckTest {
             Res.string.about_developer,
             Res.string.about_official_site,
             Res.string.brand_github,
-            Res.string.about_community,
+            Res.string.brand_telegram,
             Res.string.about_built_on,
         ).forEach { rule.onNodeWithText(label(it)).assertIsDisplayed() }
 
@@ -268,15 +270,14 @@ class SettingsRenderCheckTest {
     @Composable
     private fun HarvestLabels() {
         listOf(
-            Res.string.settings_interface,
-            Res.string.settings_playback,
-            Res.string.settings_privacy_security,
-            Res.string.settings_storage_data,
-            Res.string.settings_application_about,
+            Res.string.settings_group_general,
+            Res.string.settings_group_appearance,
+            Res.string.settings_group_privacy,
+            Res.string.about,
             Res.string.about_developer,
             Res.string.about_official_site,
             Res.string.brand_github,
-            Res.string.about_community,
+            Res.string.brand_telegram,
             Res.string.about_built_on,
             Res.string.sponsor_developer,
             Res.string.brand_discord,

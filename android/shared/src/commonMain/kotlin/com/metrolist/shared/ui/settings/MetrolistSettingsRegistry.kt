@@ -31,6 +31,7 @@ fun rememberMetrolistSettingsRegistry(
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
     builder.registerPrivacySettings(host)
+    host.deviceSync?.let { builder.deviceSyncPage(it) }
 
     @Composable
     fun customPage(
@@ -250,40 +251,40 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.BLUE,
     )
 
-    builder.rootGroup(
-        stringResource(Res.string.settings_interface),
-        SettingsPageId.APPEARANCE,
-        SettingsPageId.CONTENT,
-    )
-    builder.rootGroup(
-        stringResource(Res.string.settings_playback),
-        SettingsPageId.PLAYER,
-        SettingsPageId.LYRICS,
-    )
-    if (SettingsPageId.DEVICE_SYNC in host.availablePages) {
-        builder.rootGroup(
-            stringResource(Res.string.device_sync_title),
-            SettingsPageId.DEVICE_SYNC,
-        )
+    // The root is the desktop hub's four groups, in its order: General, Appearance,
+    // Privacy, About. Device sync sits in Appearance next to the player, one tap
+    // from the root instead of behind Integrations. A group is only added when it
+    // holds a page this host offers, so the phone never shows an empty header.
+    fun rootGroup(title: String, vararg ids: SettingsPageId) {
+        val offered = ids.filter { it in host.availablePages }
+        if (offered.isNotEmpty()) builder.rootGroup(title, *offered.toTypedArray())
     }
-    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
-    builder.rootGroup(
-        stringResource(Res.string.settings_storage_data),
-        *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)
-            .filter {
-                it in host.availablePages
-            }.toTypedArray(),
+
+    rootGroup(
+        stringResource(Res.string.settings_group_general),
+        SettingsPageId.UPDATES,
+        SettingsPageId.ANDROID_AUTO,
+        SettingsPageId.SUPPORTED_LINKS,
     )
-    builder.rootGroup(
-        stringResource(Res.string.settings_application_about),
-        *listOf(
-            SettingsPageId.UPDATES,
-            SettingsPageId.ANDROID_AUTO,
-            SettingsPageId.SUPPORTED_LINKS,
-            SettingsPageId.ABOUT,
-            SettingsPageId.DEVTOOLS,
-        ).filter { it in host.availablePages }
-            .toTypedArray(),
+    rootGroup(
+        stringResource(Res.string.settings_group_appearance),
+        SettingsPageId.APPEARANCE,
+        SettingsPageId.LYRICS,
+        SettingsPageId.PLAYER,
+        SettingsPageId.DEVICE_SYNC,
+        SettingsPageId.CONTENT,
+        SettingsPageId.EQUALIZER,
+    )
+    rootGroup(
+        stringResource(Res.string.settings_group_privacy),
+        SettingsPageId.PRIVACY,
+        SettingsPageId.STORAGE,
+    )
+    rootGroup(
+        stringResource(Res.string.about),
+        SettingsPageId.BACKUP_RESTORE,
+        SettingsPageId.ABOUT,
+        SettingsPageId.DEVTOOLS,
     )
     return organizeSettingsRegistry(builder.build())
 }

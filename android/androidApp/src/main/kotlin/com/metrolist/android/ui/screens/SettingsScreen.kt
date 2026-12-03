@@ -46,6 +46,8 @@ import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.locale.rememberAppLanguageChoices
 import com.metrolist.android.playback.AudioCacheManager
+import com.metrolist.android.devicesync.deviceSyncPlayback
+import com.metrolist.android.devicesync.rememberDeviceSyncSettingsHost
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.spotifyimport.SpotifyLoginScreen
@@ -357,6 +359,7 @@ fun SettingsScreen(
                 add(SettingsPageId.PLAYBACK_BENCHMARK)
             }
             add(SettingsPageId.ANDROID_AUTO)
+            add(SettingsPageId.DEVICE_SYNC)
         }
 
     fun openSupportedLinks() {
@@ -419,6 +422,7 @@ fun SettingsScreen(
                         } else {
                             stringResource(Res.string.updates_no_updates)
                         },
+                    deviceSync = rememberDeviceSyncSettingsHost { playerConnection?.deviceSyncPlayback() },
                     availablePages = availablePages,
                     initialPage = initialPage,
                     externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),

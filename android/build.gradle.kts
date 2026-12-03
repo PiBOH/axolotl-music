@@ -18,9 +18,24 @@ plugins {
     alias(libs.plugins.sentry.jvm) apply false
 }
 
-val minimumJavaVersion = Runtime.Version.parse("25.0.5.1")
-require(Runtime.version().feature() == 25 && Runtime.version() >= minimumJavaVersion) {
-    "Java $minimumJavaVersion or a newer Java 25 update is required to fix CVE-2026-114938. Update the Gradle JVM."
+// The CVE-2026-114938 fix landed in Java 25 update 5 build 1. `Runtime.Version`
+// cannot express that: parsing "25.0.5.1" as a version means *patch* 1, which
+// rejects the shipped "25.0.5+8" (same update, build 8) even though it carries
+// the fix. The runtime string is parsed instead and the numbers are compared:
+// any newer feature, or 25 update 5 build 1 and above.
+val runtimeNumbers = Regex("""^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\+(\d+))?""").find(
+    System.getProperty("java.runtime.version").orEmpty(),
+)
+fun runtimeNumber(group: Int): Int = runtimeNumbers?.groupValues?.get(group)?.toIntOrNull() ?: 0
+val jdkFeature = runtimeNumber(1)
+val jdkUpdate = runtimeNumber(3)
+val jdkBuild = runtimeNumber(4)
+val jdkFixesCve =
+    jdkFeature > 25 ||
+        (jdkFeature == 25 && (jdkUpdate > 5 || (jdkUpdate == 5 && jdkBuild >= 1)))
+require(jdkFixesCve) {
+    "Java 25.0.5+1 or a newer Java is required to fix CVE-2026-114938 " +
+        "(this build runs on ${System.getProperty("java.runtime.version")}). Update the Gradle JVM."
 }
 
 tasks.register<Delete>("clean") {

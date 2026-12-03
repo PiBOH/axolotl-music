@@ -3,13 +3,15 @@
 ### ✨ Added
 
 - [DE] **Every brand asset is generated from one master.**
-- [APK] **Device Sync is a settings root category.**
+- [APK] **The settings root is the desktop hub's four groups, in its order.**
+- [APK] **Device Sync is one tap from the settings root.**
 
 ### 🔧 Changed
 
 - [DE] **The desktop icon set is regenerated.**
 - [APK] **The launcher family is regenerated from the transparent master.**
 - [APK] **About's community link is Telegram.**
+- [APK] **The Android build accepts the JDK it asks for.**
 
 ## [6.0.8.11_DE-2.0.0-beta1] - 2026-11-29
 

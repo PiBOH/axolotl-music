@@ -902,6 +902,10 @@
     <string name="settings_backup_restore_description">Back up your library or import it from other apps</string>
     <!-- Translators: Option or section label for application about in the settings. -->
     <string name="settings_application_about">Application &amp; about</string>
+    <!-- The settings root groups, in the order the desktop hub uses. -->
+    <string name="settings_group_general">General</string>
+    <string name="settings_group_appearance">Appearance</string>
+    <string name="settings_group_privacy">Privacy</string>
     <!-- Translators: Heading for open supported links in the settings. -->
     <string name="settings_open_supported_links_title">Open supported links</string>
     <!-- Translators: Heading for updates in the settings. -->

@@ -130,9 +130,14 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       monochrome), the desktop `.ico`/`.icns`/tray bitmaps and the site logo and
       favicon from that master.
 - [x] Remove the retired brand assets (`logo_vmde.png`, the `_old` icon set).
-- [ ] Verify the Android launcher family on a device: the Android Gradle build
-      refuses this machine's JDK (`25.0.5+8` is older than the required
-      `25.0.5.1`), so the APK was not rebuilt here.
-- [ ] Rebuild the Android settings hierarchy from the owner's own earlier
-      edition, keeping About untouched: only the Device Sync root row landed in
-      this pass.
+- [x] Unlock the Android Gradle build on this machine: both gates now parse
+      `java.runtime.version` into feature/update/build and require Java 25,
+      update 5, build 1, so `25.0.5+8` passes instead of being read as
+      `25.0.5.1`. `./gradlew help`, `:androidApp:compileFossDebugKotlin` and
+      `:androidApp:testFossDebugUnitTest` run here.
+- [ ] Verify the launcher family on a device: the family is generated and the
+      render check draws its previews, but no phone has installed this build.
+- [x] Rebuild the Android settings root from the owner's own earlier edition:
+      General / Appearance / Privacy / About, Device Sync one tap from the root
+      in Appearance, every category keeping its sections, About untouched apart
+      from its Telegram community link.

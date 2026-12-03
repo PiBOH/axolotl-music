@@ -737,9 +737,18 @@ compose.desktop {
                     .metadata.installationPath.asFile.absolutePath
             ).also { home ->
                 val release = Properties().apply { file("$home/release").inputStream().use(::load) }
-                val javaVersion = Runtime.Version.parse(release.getProperty("JAVA_VERSION").trim('"'))
-                require(javaVersion.feature() == 25 && javaVersion >= Runtime.Version.parse("25.0.5.1")) {
-                    "Packaging requires Java 25.0.5.1 or a newer Java 25 update to fix CVE-2026-114938; found $javaVersion."
+                // The fix is in 25 update 5 build 1; `Runtime.Version` cannot say
+                // that ("25.0.5.1" parses as patch 1 and rejects 25.0.5+8), so the
+                // release file's own version string is compared number by number.
+                // `JAVA_VERSION` drops the build ("25.0.5"); the runtime line keeps it ("25.0.5+8").
+                val rawVersion = (release.getProperty("JAVA_RUNTIME_VERSION") ?: release.getProperty("JAVA_VERSION"))
+                    .trim('"')
+                val numbers = Regex("""^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\+(\d+))?""").find(rawVersion)
+                fun part(group: Int): Int = numbers?.groupValues?.get(group)?.toIntOrNull() ?: 0
+                val fixed =
+                    part(1) > 25 || (part(1) == 25 && (part(3) > 5 || (part(3) == 5 && part(4) >= 1)))
+                require(fixed) {
+                    "Packaging requires Java 25.0.5+1 or a newer Java to fix CVE-2026-114938; found $rawVersion."
                 }
             }
         jvmArgs +=

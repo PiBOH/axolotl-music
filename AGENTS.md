@@ -122,9 +122,11 @@ introduce Android or platform desktop dependencies there, or you break the build
   `android/` is an **independent Gradle build** with Metrolist's own wrapper and
   settings file, so the two never share one. Build the APK with
   `cd android && ./gradlew :androidApp:assembleDebug --no-configuration-cache`
-  (JDK 25.0.5.1 or newer — upstream rejects 25.0.5 — plus SDK platform
-  android-37.1, NDK 30.0.16248370 and CMake 4.1.2; the flag is required because
-  KSP cannot cache its Room argument under a checkout path with spaces).
+  (the JDK gate reads `java.runtime.version` and requires Java 25, update 5,
+  build 1 or newer, so this machine's `25.0.5+8` passes while a plain `25.0.5`
+  still fails; plus SDK platform android-37.1, NDK 30.0.16248370 and CMake
+  4.1.2; the flag is required because KSP cannot cache its Room argument under
+  a checkout path with spaces).
   `android/AXOLOTL.md` records the import, the two upstream files adapted to
   such a path and the measured result. The application is `com.piboh.axolotl`,
   labelled `Axolotl Music`, and ships as two signed flavors — `gms` (keeps the
@@ -683,11 +685,12 @@ message, a release note or the chat is a citation that does not exist.
   other mobile targets render the same settings. Android-only pages (storage,
   backup, updates, Android Auto, devtools, benchmark, integrations) are hosts in
   `androidApp/src/main/kotlin/com/metrolist/android/ui/screens/settings/`.
-- The root is grouped by what the option is for, not by module: *Interface*
-  (appearance, content), *Playback* (player, lyrics), *Privacy & security*,
-  *Storage & data*, *Application & about* (updates, Android Auto, supported
-  links, about, devtools). A new page joins a group; it never becomes a new
-  section in the root.
+- The root is the four groups of the owner's earlier edition, in its order:
+  *General* (updates, Android Auto, supported links), *Appearance* (appearance,
+  lyrics, player & audio, **device sync**, content, equalizer), *Privacy*
+  (privacy, storage) and *About* (backup and restore, about, devtools). A group
+  is drawn only when the host offers one of its pages, so there is no empty
+  header, and a new page joins a group instead of becoming a new root section.
 - **About carries Axolotl's own links first.** `aboutCommunityLinks` in
   `shared/…/ui/screens/AboutContent.kt` lists the developer (PiBOH), the site, the
   source and the community; these are the only links in the About body.
@@ -750,14 +753,15 @@ same standard the desktop settings are held to.
 - **Composed, not merely compiled.** `SettingsRenderCheckTest`
   (`androidApp/src/test/kotlin/com/metrolist/android/settings/`) renders the real
   `SharedSettingsScreen` and the real `AboutScreen` on Robolectric's native
-  graphics and asserts on the result: the five root groups are on screen, every
+  graphics and asserts on the result: the four root groups (General, Appearance,
+  Privacy, About) are on screen, every
   row the viewport draws whole has a non-zero box and visible ink in its icon
   gutter (the row's left 48 dp, compared against the row's own container colour,
   so a tint equal to the surface fails), every registry category opens its
   sub-menu and each of those sections composes its rows and returns to the menu
-  on Back, and each of the eight host-provided categories composes its page.
-  About must display the developer,
-  website, repository and community entries, call back with
+  on Back, and each host-provided category composes its page. About must
+  display the developer, website, repository and community entries — the last
+  one labelled with the Telegram brand it opens — call back with
   `https://github.com/PiBOH` when the developer entry is clicked, keep
   Metrolist's donation links, and *Where Axolotl is built on* must open a sheet
   with the upstream authors, the fork-licence note and Metrolist's Discord, from

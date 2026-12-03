@@ -138,6 +138,8 @@ data class SharedSettingsHost(
     val refreshablePages: Set<SettingsPageId> = emptySet(),
     val onPageRefresh: (SettingsPageId) -> Unit = {},
     val rememberMetroEqProfilePicker: (@Composable (onPicked: (fileName: String, content: String) -> Unit) -> () -> Unit)? = null,
+    /** The relay pairing, when the platform has it: the root opens its page. */
+    val deviceSync: DeviceSyncSettingsHost? = null,
 )
 
 enum class SettingsControl {
