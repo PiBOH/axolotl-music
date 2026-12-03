@@ -48,10 +48,10 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 
 ## Android (branch `axolotl-music-apk`)
 
-- [x] Clone Metrolist onto `axolotl-music-apk` under `android/`, with the
-      original developer's authorization recorded in `android/AXOLOTL.md` and the
+- [x] Keep the imported app on `axolotl-music-apk` under `android/`, with the
+      upstream developer's authorization recorded in `android/AXOLOTL.md` and the
       credit in `licenses/THIRD_PARTY_NOTICES.md`.
-- [x] Version the APK as Metrolist's `x.y.z` plus our fourth digit, read from
+- [x] Version the APK as the upstream `x.y.z` plus our fourth digit, read from
       value lines 1-3 of `version.txt` (version, code, channel).
 - [x] `cd android && ./gradlew :androidApp:assembleDebug` builds a debug APK.
 - [x] Package the APK as `com.piboh.axolotl` with the `Axolotl Music` label.
@@ -67,7 +67,7 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       release cannot be published.
 - [x] Draw the launcher icon family (`Axolotl`, `Night`, `Day`, `Aurora`,
       `Mono`) with `android/scripts/generate_app_icons.py` from the project logo,
-      and drop the Metrolist artwork from `res/`.
+      and drop the imported artwork from `res/`.
 - [x] Prove every icon the app asks for resolves: `android/scripts/icon_audit.py`
       covers the `R.*`, `@drawable/`, `Res.drawable` and `BuiltinPlaylist`
       references, the five launcher variants and the desktop mark (262 references,
@@ -81,7 +81,7 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       TV banner, and regenerate the Flatpak icons, the gradient sources and the
       JVM desktop module's `.ico`/`.icns` from the same master.
 - [x] Android About: Axolotl's own links first (developer, site, source, community),
-      Metrolist's credits and donations behind *Where Axolotl is built on*.
+      the upstream credits and donations behind *Where Axolotl is built on*.
 - [x] Port the device-sync client to `android/shared` (`devicesync/`) and add the
       `Device Sync` page in *Integrations*: pairing code, join, push/pull of the
       playback and unpair, against `wss://axolotl-device-sync.onrender.com`.
@@ -97,8 +97,8 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Prove the Settings and About surfaces at the render level:
       `SettingsRenderCheckTest` composes the root, the categories and the About
       screen, checks every row's icon gutter for ink and opens *Where Axolotl is
-      built on* (Axolotl links first, Metrolist's creators and donations behind
-      it).
+      built on* (Axolotl links first, the upstream creators and donations
+      behind it).
 - [x] Open a category on its sections: `SettingsPageList` draws the page's own
       sections as a sub-menu and the section's rows behind it, with Back
       returning to the menu first; the test opens each section of every registry
