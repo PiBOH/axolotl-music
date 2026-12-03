@@ -252,7 +252,13 @@ code in the built APK are always the file's.
   `mipmap-anydpi` layer-lists for older launchers. A new variant is added in one
   change: the generator's `VARIANTS`, the `AppIcon` enum in `IconUtils.kt`, the
   `activity-alias` in `AndroidManifest.xml` and its label in
-  `shared/src/commonMain/composeResources/values/strings.xml`.
+  `shared/src/commonMain/composeResources/values/strings.xml`. The same run
+  writes the Android TV banner (`mipmap-xhdpi/tv_banner.png`), the nine iOS
+  alternate icons (`*.appiconset/AppIcon.png`, opaque because iOS forbids
+  transparency), the Flatpak set (`android/flatpak/com.piboh.axolotl.desktop
+  .{png,svg}`), the four `android/assets/app-icons/gradient/*.svg` sources and
+  the JVM desktop module's `logo.ico`/`logo.icns`, so no image in the Android
+  tree comes from anywhere else.
 - The script only reads `desktop/icons/` and only writes inside
   `android/androidApp/src/main/res/`; `desktop/icons/` is never edited from this
   branch, and no generator output is committed outside that directory.

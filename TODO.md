@@ -77,8 +77,9 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       builtin playlist covers use and fails on a blank cell. It caught the
       `ic_launcher_mark_ink.xml` wrapper `painterResource` cannot load, which now
       ships as a per-density raster.
-- [ ] Draw the same family for the iOS alternate-icon catalog, or stop shipping
-      the Metrolist one there.
+- [x] Draw the same family for the iOS alternate-icon catalog and the Android
+      TV banner, and regenerate the Flatpak icons, the gradient sources and the
+      JVM desktop module's `.ico`/`.icns` from the same master.
 - [x] Android About: Axolotl's own links first (developer, site, source, community),
       Metrolist's credits and donations behind *Where Axolotl is built on*.
 - [x] Port the device-sync client to `android/shared` (`devicesync/`) and add the

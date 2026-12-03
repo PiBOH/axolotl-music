@@ -62,9 +62,9 @@ modules:
       - type: file
         path: com.metrolist.desktop.metainfo.xml
       - type: file
-        path: com.metrolist.desktop.png
+        path: com.piboh.axolotl.desktop.png
       - type: file
-        path: com.metrolist.desktop.svg
+        path: com.piboh.axolotl.desktop.svg
     build-commands:
       - ./gradlew clean :desktopApp:verifyReleaseDistributableJars --no-daemon --no-build-cache --no-configuration-cache
       - mkdir -p /app
@@ -99,7 +99,7 @@ modules:
         sed -e "s/@VERSION@/$APP_VERSION/" -e "s/@DATE@/$BUILD_DATE/" \
           com.metrolist.desktop.metainfo.xml > /app/share/metainfo/com.metrolist.desktop.metainfo.xml
       - install -Dm644 com.metrolist.desktop.desktop /app/share/applications/com.metrolist.desktop.desktop
-      - install -Dm644 com.metrolist.desktop.png /app/share/icons/hicolor/512x512/apps/com.metrolist.desktop.png
-      - install -Dm644 com.metrolist.desktop.svg /app/share/icons/hicolor/scalable/apps/com.metrolist.desktop.svg
+      - install -Dm644 com.piboh.axolotl.desktop.png /app/share/icons/hicolor/512x512/apps/com.metrolist.desktop.png
+      - install -Dm644 com.piboh.axolotl.desktop.svg /app/share/icons/hicolor/scalable/apps/com.metrolist.desktop.svg
     cleanup:
       - /jdk
