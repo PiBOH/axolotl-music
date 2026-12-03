@@ -737,18 +737,24 @@ compose.desktop {
                     .metadata.installationPath.asFile.absolutePath
             ).also { home ->
                 val release = Properties().apply { file("$home/release").inputStream().use(::load) }
-                // The fix is in 25 update 5 build 1; `Runtime.Version` cannot say
+                // The fix is in 25 update 5 patch 1; `Runtime.Version` cannot say
                 // that ("25.0.5.1" parses as patch 1 and rejects 25.0.5+8), so the
                 // release file's own version string is compared number by number.
                 // `JAVA_VERSION` drops the build ("25.0.5"); the runtime line keeps it ("25.0.5+8").
+                // Adoptium ships the fix as "25.0.5.1+2": the patch is the fourth
+                // dotted number, and the "+" build is only the build.
                 val rawVersion = (release.getProperty("JAVA_RUNTIME_VERSION") ?: release.getProperty("JAVA_VERSION"))
                     .trim('"')
-                val numbers = Regex("""^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\+(\d+))?""").find(rawVersion)
-                fun part(group: Int): Int = numbers?.groupValues?.get(group)?.toIntOrNull() ?: 0
-                val fixed =
-                    part(1) > 25 || (part(1) == 25 && (part(3) > 5 || (part(3) == 5 && part(4) >= 1)))
+                val numbers = Regex("""^(\d+(?:\.\d+)*)(?:\+(\d+))?""").find(rawVersion)
+                val dotted = numbers?.groupValues?.get(1).orEmpty().split('.').filter(String::isNotEmpty)
+                fun part(index: Int): Int = dotted.getOrNull(index)?.toIntOrNull() ?: 0
+                val patch =
+                    dotted.getOrNull(3)?.toIntOrNull()
+                        ?: numbers?.groupValues?.get(2)?.toIntOrNull()
+                        ?: 0
+                val fixed = part(0) > 25 || (part(0) == 25 && (part(2) > 5 || (part(2) == 5 && patch >= 1)))
                 require(fixed) {
-                    "Packaging requires Java 25.0.5+1 or a newer Java to fix CVE-2026-114938; found $rawVersion."
+                    "Packaging requires Java 25.0.5.1 or a newer Java to fix CVE-2026-114938; found $rawVersion."
                 }
             }
         jvmArgs +=
