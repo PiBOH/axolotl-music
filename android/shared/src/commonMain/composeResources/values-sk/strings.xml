@@ -257,7 +257,7 @@
     <string name="credits_license_desc">Metrolist je licencovaný pod licenciou GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Režim vývojára je už aktívny</string>
     <string name="discord_enable_rich_presence">Zapnúť Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Vypočujte si Metrolist</string>
+    <string name="discord_listen_to_metrolist">Vypočujte si Axolotl Music</string>
     <string name="discord_login_description">Prepojte svoj Discord účet</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Stav</string>

@@ -272,7 +272,7 @@
     <string name="credits_collaborators_section">Přispěvatelé</string>
     <string name="devmode_already_active" translatable="true">Vývojářský režim je již aktivní</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Poslouchej Metrolist</string>
+    <string name="discord_listen_to_metrolist">Poslouchej Axolotl Music</string>
     <string name="discord_login_description">Připojte svůj Discord účet</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stav</string>

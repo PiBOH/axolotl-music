@@ -255,7 +255,7 @@
     <string name="credits_license_desc">Metrolist on GPL-3.0-lisenssin alainen.</string>
     <string name="devmode_already_active" translatable="true">Kehittäjätila on jo käytössä</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Kuuntele Metrolistillä</string>
+    <string name="discord_listen_to_metrolist">Kuuntele Axolotl Musicillä</string>
     <string name="discord_login_description">Yhdistä Discord-tilisi</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Tila</string>

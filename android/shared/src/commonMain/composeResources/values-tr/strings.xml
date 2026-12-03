@@ -259,7 +259,7 @@
     <string name="credits_license_desc">Metrolist, GPL-3.0 ile lisanslanmıştır</string>
     <string name="devmode_already_active">Geliştirici modu zaten etkin</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence’ı etkinleştir</string>
-    <string name="discord_listen_to_metrolist">Metrolist dinliyor</string>
+    <string name="discord_listen_to_metrolist">Axolotl Music dinliyor</string>
     <string name="discord_login_description">Discord hesabınızı bağlayın</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Durum</string>

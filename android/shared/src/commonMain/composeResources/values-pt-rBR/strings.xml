@@ -263,7 +263,7 @@
     <string name="credits_license_desc">Metrolist é licenciado sob a GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">O modo de desenvolvedor já está ativo</string>
     <string name="discord_enable_rich_presence">Presença Rica do Discord</string>
-    <string name="discord_listen_to_metrolist">Ouvir Metrolist</string>
+    <string name="discord_listen_to_metrolist">Ouvir Axolotl Music</string>
     <string name="discord_login_description">Conecte sua conta do Discord</string>
     <string name="discord_rich_presence">Presença Rica</string>
     <string name="discord_state">Estado</string>
