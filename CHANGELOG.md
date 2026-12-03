@@ -10,6 +10,7 @@
 
 - [DE] **The desktop icon set is regenerated.**
 - [APK] **The launcher family is regenerated from the transparent master.**
+- [APK] **The builtin playlist covers, the installer bitmaps and the site output are ours too.**
 - [APK] **Every remaining icon is this project's own artwork.**
 - [APK] **About's community link is Telegram.**
 - [APK] **The Android build accepts the JDK it asks for.**

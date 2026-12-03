@@ -312,6 +312,32 @@ def write_gradient_sources() -> None:
         print(f"wrote android/assets/app-icons/gradient/{name}.svg")
 
 
+COVERS = REPO_ROOT / "android" / "shared" / "src" / "commonMain" / "composeResources" / "drawable"
+COVER_STYLES = {
+    "library_cover_cached": ((255, 120, 170), (120, 90, 240)),
+    "library_cover_downloaded": ((80, 200, 170), (40, 120, 220)),
+    "library_cover_episodes_for_later": ((255, 180, 90), (220, 80, 140)),
+    "library_cover_liked": ((255, 94, 159), (150, 60, 200)),
+    "library_cover_podcasts": ((120, 170, 255), (60, 90, 200)),
+    "library_cover_top100": ((255, 210, 90), (230, 90, 90)),
+    "library_cover_uploaded": ((170, 220, 120), (60, 150, 120)),
+}
+
+
+def write_library_covers() -> None:
+    """The builtin playlist covers: the project's own mark on brand gradients.
+
+    These shipped as the imported artwork; they are drawn here from the same
+    mark as every other icon, so no cover in the app is someone else's image.
+    """
+    mark = trimmed_logo()
+    for name, (top, bottom) in COVER_STYLES.items():
+        cover = vertical_gradient((512, 512), top, bottom).convert("RGBA")
+        cover.alpha_composite(fitted(mark, 512, 0.5))
+        cover.save(COVERS / f"{name}.webp", "WEBP", quality=92, method=6)
+        print(f"wrote shared/.../drawable/{name}.webp")
+
+
 def copy_packaging_icons() -> None:
     """The JVM desktop module packages the same .ico/.icns the desktop uses."""
     for name in ("logo_axolotl.ico", "logo_axolotl.icns"):
@@ -333,6 +359,7 @@ def main() -> None:
     write_tv_banner()
     write_flatpak_icons()
     write_gradient_sources()
+    write_library_covers()
     copy_packaging_icons()
     print("icon family written")
 
