@@ -32,9 +32,8 @@ jobs:
           path: apk
 
       # `android/build.gradle.kts` refuses to configure below Java 25.0.5.1
-      # (CVE-2026-114938), and the runner image ships 25.0.5+2, which is older by
-      # patch level (`25.0.5+2` compares below `25.0.5.1`). The exact GA release
-      # is fetched from Adoptium, where it is published as jdk-25.0.5.1+2.
+      # (CVE-2026-114938). The runner's JDK is not the patched release, so the
+      # exact GA is fetched from Adoptium, which publishes it as jdk-25.0.5.1+2.
       - name: Install Java 25.0.5.1
         shell: bash
         run: |
