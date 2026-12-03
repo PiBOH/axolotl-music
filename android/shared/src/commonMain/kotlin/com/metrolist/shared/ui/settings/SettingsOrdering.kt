@@ -1,52 +1,13 @@
 package com.metrolist.shared.ui.settings
 
-private val miscGroupIds = setOf("misc", "device")
-
 internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): List<SettingsGroupRegistration> {
-    val groupOrder =
-        when (page) {
-            SettingsPageId.APPEARANCE -> {
-                listOf(
-                    "theme",
-                    "playerAppearance",
-                    "tabs",
-                    "desktopLayouts",
-                    "gestures",
-                    "displayDensity",
-                )
-            }
-
-            SettingsPageId.PLAYER -> {
-                listOf("audio", "sound", "video", "cast", "queue", "device")
-            }
-
-            SettingsPageId.LYRICS -> {
-                listOf("behavior", "lyricsAdvanced", "display", "accessibility", "alignment")
-            }
-
-            SettingsPageId.CONTENT -> {
-                listOf("youtubeAccount", "localization", "filtering", "homeSections", "autoPlaylists", "artistSources")
-            }
-
-            SettingsPageId.PRIVACY -> {
-                listOf("history", "blocklists", "diagnostics")
-            }
-
-            SettingsPageId.PLAYER_STYLE -> {
-                listOf("layout", "background", "progress")
-            }
-
-            SettingsPageId.PLAYER_ARTWORK -> {
-                listOf("animatedCovers", "sources", "youtubeCanvas", "artistArtwork")
-            }
-
-            else -> {
-                emptyList()
-            }
-        }
+    // The section order of every page lives in `SettingsLayout`, one table for
+    // the whole screen set; this helper only applies it and keeps the sections
+    // that fit nowhere else at the end.
+    val groupOrder = SettingsLayout.sectionOrder(page)
     return sortedWith(
         compareBy(
-            { it.id in miscGroupIds },
+            { SettingsLayout.isTrailing(it.id) },
             { groupOrder.indexOf(it.id).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE },
         ),
     ).map { group ->

@@ -14,4 +14,5 @@
 
     <color name="widget_text_primary">@color/widget_on_surface</color>
     <color name="widget_text_secondary">@color/widget_on_surface_variant</color>
+    <color name="app_icon_original">#000000</color>
 </resources>
