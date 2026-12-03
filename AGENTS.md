@@ -708,16 +708,23 @@ message, a release note or the chat is a citation that does not exist.
   repository, by reading the order its settings screens compose their items in
   and matching each of our rows on its English label — information only: no
   file, identifier, layout or string of that repository is present here, which
-  is what the HARD RULE requires. Twenty-nine of our rows carry a label the
-  reference also lists, and those follow its order in the sections that hold
-  them; the rows only this fork has follow in the order the app shipped them,
-  marked as such in the table.
+  is what the HARD RULE requires. Thirty-nine of our rows are placed by the
+  reference: twenty-nine carry the same label, ten more are listed under a
+  different one in a section where both editions have the concept
+  (`persistentQueue` against "Persistent queue", `loudnessLevel` against "Audio
+  normalization", `lyricsPosition` against "Lyrics text position"). Those
+  follow its order in the sections that hold them; the rows only this fork has
+  follow in the order the app shipped them, marked as such in the table.
 - **The rest is declared, not invented.** Every other page and section keeps
   this repository's own order, because the reference composes a different set of
   rows there (it is a different app, with crossfade, motion artwork and JioSaavn
   options of its own) and a row order cannot be reconstructed from a screen that
   does not list the row. A page is not "aligned with the reference" when the
-  reference has nothing to align to.
+  reference has nothing to align to. A pair is left out rather than guessed
+  when only the concept is close: our "Hide short songs" against their "Hide
+  YouTube Shorts", our "Lyrics alignment" against their "Active lyric line",
+  `explicitOnly`, `classicRecommendations`, `hidePlaylistRecommendations` and
+  the lyrics accessibility rows have no counterpart to place them by.
 - **About carries Axolotl's own links first.** `aboutCommunityLinks` in
   `shared/…/ui/screens/AboutContent.kt` lists the developer (PiBOH), the site, the
   source and the community; these are the only links in the About body.
