@@ -239,23 +239,32 @@ code in the built APK are always the file's.
   *Lead Developer* keep their Metrolist links and Metrolist's credit.
 - The launcher icon, background, foreground and monochrome layers draw the
   Axolotl Music logo in every variant; see the HARD RULE above.
-- **The launcher icon family is this project's own artwork**: the mark of
-  `desktop/icons/logo_axolotl.png` over the backgrounds the picker offers
+- **The launcher icon family is this project's own artwork**: the dark logo in
+  `icon_dark.png` at the repository root, over the backgrounds the picker offers
   (`Axolotl`, `Axolotl Night`, `Axolotl Day`, `Axolotl Aurora`, `Axolotl Mono`).
   Metrolist artwork in `res/mipmap-*` or `res/drawable*` is a defect, not a
   detail: those directories carry our mark and nothing else.
+- **The icon family is the dark logo, and there is no transparency pass.**
+  `icon_dark.png` is the single master, supplied by the owner and never edited:
+  it is not knocked out of its background and no light-theme twin is derived
+  from it. The launcher foreground is the master itself, full bleed, so a
+  launcher mask only ever crops the dark margin around the artwork; the
+  monochrome layer and the silhouettes used on the lighter alternate
+  backgrounds are the master's luminance as an alpha mask, which is what a
+  single-colour layer is by definition.
 - **The family is generated, not hand-drawn**: `android/scripts/generate_app_icons.py`
-  lifts the mark out of the logo once and writes the layers — the raster mark per
-  density (`drawable-{mdpi..xxxhdpi}/ic_launcher_mark.png`, 64 dp inside the
-  108 dp canvas so every launcher mask keeps a margin), the gradient and solid
-  backgrounds, and both the `mipmap-anydpi-v26` adaptive icons and the
+  reads that one master and writes the layers — the raster mark per density
+  (`drawable-{mdpi..xxxhdpi}/ic_launcher_mark.png`, the whole artwork at 108 dp;
+  the silhouette as `ic_launcher_mark_mono.png` and `ic_launcher_mark_ink.png`),
+  the solid backgrounds, and both the `mipmap-anydpi-v26` adaptive icons and the
   `mipmap-anydpi` layer-lists for older launchers. A new variant is added in one
   change: the generator's `VARIANTS`, the `AppIcon` enum in `IconUtils.kt`, the
   `activity-alias` in `AndroidManifest.xml` and its label in
   `shared/src/commonMain/composeResources/values/strings.xml`.
-- The script only reads `desktop/icons/` and only writes inside
-  `android/androidApp/src/main/res/`; `desktop/icons/` is never edited from this
-  branch, and no generator output is committed outside that directory.
+- The script only reads `icon_dark.png` and only writes inside
+  `android/androidApp/src/main/res/` and the other generated paths it names;
+  `desktop/icons/` is never edited from this branch, and the master itself is
+  never modified.
 
 - **Every icon the app asks for is checked.** `android/scripts/icon_audit.py` on
   branch `axolotl-music-apk` reads every `R.drawable|mipmap|raw` and `@drawable/…`
