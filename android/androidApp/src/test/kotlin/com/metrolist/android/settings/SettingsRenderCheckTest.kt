@@ -4,8 +4,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.painter.ColorPainter
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onRoot
@@ -49,8 +52,11 @@ import com.metrolist.shared.ui.screens.AboutContributors
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.aboutCommunityLinks
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.settings.SettingsPageListTag
 import com.metrolist.shared.ui.settings.SettingsPlatform
+import com.metrolist.shared.ui.settings.SettingsUiRegistry
 import com.metrolist.shared.ui.settings.SharedSettingsHost
+import com.metrolist.shared.ui.settings.rememberMetrolistSettingsRegistry
 import com.metrolist.shared.ui.settings.SharedSettingsScreen
 import com.russhwolf.settings.MapSettings
 import org.jetbrains.compose.resources.StringResource
@@ -82,8 +88,9 @@ class SettingsRenderCheckTest {
 
     private val labels = mutableMapOf<StringResource, String>()
     private val currentPage = mutableStateOf<SettingsPageId?>(null)
+    private var uiRegistry: SettingsUiRegistry? = null
 
-    /** Pages the registry builds: each opens as a sub-menu of its sections. */
+    /** Pages the registry builds: every one draws its sections inline. */
     private val registryPages =
         listOf(
             SettingsPageId.APPEARANCE,
@@ -142,26 +149,27 @@ class SettingsRenderCheckTest {
     }
 
     @Test
-    fun everyRebuiltCategoryOpensItsSubMenusAndComposesTheirRows() {
+    fun everyRebuiltCategoryDrawsItsSectionsInline() {
         showSettings()
         registryPages.forEach { page ->
             currentPage.value = page
             rule.waitForIdle()
-            // A category is a menu of its sections, which is what the scratch
-            // showed: the real settings sit one step behind each entry.
-            val sections = rowTitles()
-            assertTrue("$page drew ${sections.size} sub-menu rows", sections.size >= 2)
-            sections.forEach { section ->
-                rule.onAllNodes(hasText(section, substring = true)).onFirst().performClick()
-                rule.waitForIdle()
-                assertComposed(page, section)
-                rule.onNodeWithContentDescription(label(Res.string.back)).performClick()
-                rule.waitForIdle()
-                assertEquals("$page/$section did not return to its sub-menu", sections, rowTitles())
+            val registration = uiRegistry?.get(page) ?: error("$page is not in the registry")
+            val sections = registration.groups.filter { it.items.isNotEmpty() }
+            assertTrue("$page has ${sections.size} sections", sections.size >= 2)
+            // A page's sections live in that page's own scroll: each heading is
+            // in the same list as the others, so reaching it needs no section
+            // menu and no second level.
+            val headings = sections.map { it.title }.filter { it.isNotBlank() }
+            assertTrue("$page has no section heading", headings.isNotEmpty())
+            headings.forEach { heading ->
+                rule.onNodeWithTag(SettingsPageListTag).performScrollToNode(hasText(heading, substring = true))
             }
+            assertComposed(page, null)
         }
         // The host pages are Android code this test does not host: what it can
-        // prove is that each one is reached and its own content is placed.
+        // prove is that each one is reached from the root and its own content
+        // is placed.
         hostPages.forEach { page ->
             currentPage.value = page
             rule.waitForIdle()
@@ -255,19 +263,24 @@ class SettingsRenderCheckTest {
         rule.setContent {
             MaterialTheme(colorScheme = lightColorScheme()) {
                 HarvestLabels()
-                // The page stack is remembered, so a new page is a new subtree:
-                // initialPage only seeds the first composition.
-                key(currentPage.value) {
-                    SharedSettingsScreen(
+                // The host is rebuilt with the page: initialPage only seeds the
+                // first composition, and the page stack is remembered.
+                val page = currentPage.value
+                val host =
+                    remember(page) {
                         SharedSettingsHost(
                             platform = SettingsPlatform.ANDROID,
                             onClose = {},
                             availablePages = (registryPages + hostPages).toSet() + setOf(SettingsPageId.EQUALIZER),
-                            initialPage = currentPage.value,
+                            initialPage = page,
                             singlePane = true,
                             pageContent = { pageId, _, _ -> Text("host:${pageId.name}") },
-                        ),
-                    )
+                        )
+                    }
+                key(page) {
+                    val registry = rememberMetrolistSettingsRegistry(host, 0)
+                    SideEffect { uiRegistry = registry }
+                    SharedSettingsScreen(host)
                 }
             }
         }

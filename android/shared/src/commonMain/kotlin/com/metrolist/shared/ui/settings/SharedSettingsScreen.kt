@@ -94,6 +94,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -473,10 +474,8 @@ private fun CompactSettingsDetail(
     onSettingValueChanged: () -> Unit,
     onRefresh: (() -> Unit)? = null,
 ) {
-    // A page with several sections opens as its sub-menu: one row per section,
-    // the section's rows behind it, and Back closes the section before the page.
-    var openGroupId by rememberSaveable(page.id) { mutableStateOf<String?>(null) }
-    val openGroupTitle = page.groups.firstOrNull { it.id == openGroupId }?.title
+    // The sections of a page are drawn inline, one under the other, the way the
+    // reference lays them out: no intermediate menu and no extra Back step.
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -487,15 +486,13 @@ private fun CompactSettingsDetail(
             LargeFlexibleTopAppBar(
                 title = {
                     Text(
-                        openGroupTitle ?: page.title,
+                        page.title,
                         fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight,
                     )
                 },
                 navigationIcon = {
                     IconButton(
-                        onClick = {
-                            if (openGroupId != null) openGroupId = null else onBack()
-                        },
+                        onClick = onBack,
                         modifier =
                             Modifier.focusProperties {
                                 if (isTv) down = contentFocusRequester
@@ -537,8 +534,6 @@ private fun CompactSettingsDetail(
                     highlightedItemId = highlightedItemId,
                     onNavigate = onNavigate,
                     onSettingValueChanged = onSettingValueChanged,
-                    openGroupId = openGroupId,
-                    onOpenGroup = { openGroupId = it },
                     contentPadding =
                         PaddingValues(
                             top = padding.calculateTopPadding() + 12.dp,
@@ -667,7 +662,6 @@ private fun SettingsDetailPane(
     onNavigate: (SettingsPageId) -> Unit,
     onSettingValueChanged: () -> Unit,
 ) {
-    var openGroupId by rememberSaveable(page.id) { mutableStateOf<String?>(null) }
     if (page.custom) {
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(
@@ -685,13 +679,14 @@ private fun SettingsDetailPane(
             highlightedItemId = highlightedItemId,
             onNavigate = onNavigate,
             onSettingValueChanged = onSettingValueChanged,
-            openGroupId = openGroupId,
-            onOpenGroup = { openGroupId = it },
             contentPadding = PaddingValues(top = 28.dp, bottom = 28.dp + host.bottomContentPadding),
             onRefresh = host.pageRefresh(page.id),
         )
     }
 }
+
+/** Marks the scroll of a settings page, so a test reads that page and not the root. */
+const val SettingsPageListTag = "settingsPageList"
 
 @Composable
 private fun SettingsPageList(
@@ -702,23 +697,12 @@ private fun SettingsPageList(
     onNavigate: (SettingsPageId) -> Unit,
     onSettingValueChanged: () -> Unit,
     contentPadding: PaddingValues,
-    openGroupId: String? = null,
-    onOpenGroup: (String?) -> Unit = {},
     onRefresh: (() -> Unit)? = null,
 ) {
     var dialogItem by remember { mutableStateOf<SettingsItemRegistration?>(null) }
     val groups = page.groups.filter { it.items.isNotEmpty() }
-    // Several sections are a sub-menu; a single one is the page itself, which is
-    // what the host-provided pages and the single-switch integrations keep.
-    val subMenu = groups.size > 1 && groups.none { group -> group.items.any { it.control == SettingsControl.MAIN_SWITCH } }
-    val menuMode = subMenu && openGroupId == null
-    val shownGroups = if (menuMode) emptyList() else groups.filter { openGroupId == null || it.id == openGroupId }
-    // Search lands on a row: open the section that holds it first.
-    LaunchedEffect(highlightedItemId) {
-        if (highlightedItemId != null && menuMode) {
-            groups.firstOrNull { group -> group.items.any { it.id == highlightedItemId } }?.let { onOpenGroup(it.id) }
-        }
-    }
+    // Every section is drawn inline, in the page's own scroll.
+    val shownGroups = groups
     val mainSwitch =
         groups
             .firstOrNull()
@@ -746,38 +730,12 @@ private fun SettingsPageList(
     LaunchedEffect(page.id, highlightedItemId, highlightedGroupIndex) {
         if (highlightedGroupIndex >= 0) listState.scrollToItem(highlightedGroupIndex)
     }
-    val hasPreview = page.id == SettingsPageId.LYRICS && !menuMode
+    val hasPreview = page.id == SettingsPageId.LYRICS
     val fixedPreview = hasPreview && !LocalIsTv.current
     val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported && !LocalIsTv.current }
     BoxWithConstraints(Modifier.fillMaxSize().padding(top = if (fixedPreview) contentPadding.calculateTopPadding() else 0.dp)) {
         val previewHeight = minOf(300.dp, maxHeight * 0.4f)
         val listContent: LazyListScope.() -> Unit = {
-            if (menuMode) {
-                groups.forEachIndexed { index, group ->
-                    item("menu_${group.id}", contentType = "menu") {
-                        Box(
-                            Modifier
-                                .padding(horizontal = 16.dp),
-                        ) {
-                            SettingsItemRow(
-                                item =
-                                    SettingsItemRegistration(
-                                        id = "menu_${group.id}",
-                                        title = group.title,
-                                        description = group.description,
-                                        control = SettingsControl.NAVIGATION,
-                                    ),
-                                first = index == 0,
-                                last = index == groups.lastIndex,
-                                highlighted = false,
-                                onSettingValueChanged = onSettingValueChanged,
-                                onClick = { onOpenGroup(group.id) },
-                            )
-                        }
-                    }
-                }
-                item("menu_gap") { Spacer(Modifier.height(20.dp)) }
-            }
             shownGroups.forEachIndexed { groupIndex, group ->
                 item("heading_${group.id}", contentType = "heading") {
                     AnimatedVisibility(
@@ -914,7 +872,12 @@ private fun SettingsPageList(
             } else {
                 DragScrollableColumn(
                     state = listState,
-                    modifier = Modifier.weight(1f).fillMaxWidth().desktopArrowScroll(listState),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .desktopArrowScroll(listState)
+                            .testTag(SettingsPageListTag),
                     contentPadding =
                         if (fixedPreview) {
                             PaddingValues(

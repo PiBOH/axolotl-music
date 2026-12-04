@@ -300,12 +300,13 @@ code in the built APK are always the file's.
   and Metrolist's donation action: `cd android && ./gradlew
   :androidApp:testFossDebugUnitTest --tests
   "com.metrolist.android.settings.SettingsRenderCheckTest"`.
-- **A settings category opens on its sections.** `SettingsPageList` in
-  `android/shared` draws a page with several sections as a sub-menu and the
-  section's rows behind it, with Back closing the section before the page;
-  the render check opens every section of every registry category. The
-  desktop settings keep their own v1.55 sub-menu screens in
-  `presentation/screens/settings/`.
+- **A settings category opens on its settings.** `SettingsPageList` in
+  `android/shared` draws every section of a page inline, one under the other,
+  each under its small heading, and Back closes the page in one step. That is
+  the shape the reference shows (Appearance: Theme, then Mini-player, on the
+  same scroll); the render check reaches every row of every section by
+  scrolling the page. The desktop settings keep their own v1.55 sub-menu
+  screens in `presentation/screens/settings/`.
 - **No credential reaches a push.** `python scripts/secret_scan.py` reads the
   tracked files and exits 1 on a key, token or webhook; the one allowlisted
   value is the public YouTube web client key of the imported Android tree,
@@ -814,9 +815,9 @@ same standard the desktop settings are held to.
   screen in that order, every
   row the viewport draws whole has a non-zero box and visible ink in its icon
   gutter (the row's left 48 dp, compared against the row's own container colour,
-  so a tint equal to the surface fails), every registry category opens its
-  sub-menu and each of those sections composes its rows and returns to the menu
-  on Back, and each host-provided category composes its page. About must
+  so a tint equal to the surface fails), every registry category draws all of
+  its sections' rows inline in one scroll and no section heading doubles as a
+  row that opens a section, and each host-provided category composes its page. About must
   display the developer, website, repository and community entries — the last
   one labelled with the Telegram brand it opens — call back with
   `https://github.com/PiBOH` when the developer entry is clicked, keep
@@ -832,17 +833,16 @@ same standard the desktop settings are held to.
   (`testOptions.unitTests.isIncludeAndroidResources`).
 - **A row the viewport clips is not sampled**, so a sliver cannot be read as a
   missing icon; the check reads only the rows the screen draws whole.
-- **A category is a sub-menu, not a wall of switches.** A registry page with
-  more than one section opens on those sections: one row each, title and
-  description, chevron. The section's real rows sit one tap behind it, the top
-  bar carries the section title there, and its back arrow returns to the menu
-  before it closes the page. A page with a single section, and every
-  host-provided page (`custom = true`: storage, backup, updates, Android Auto,
-  supported links, integrations, device sync), is drawn as it always was. A
-  search result opens the section that holds its row, so nothing is lost behind
-  the extra step — that is `openGroupId` in `SettingsPageList`.
+- **A category is one page of sections, not a menu of them.** A registry page
+  with several sections draws those sections inline: the section heading
+  (`SettingsItemGroup`, small grey text), then that section's card of rows, then
+  the next heading. There is no intermediate row per section, the title stays
+  the category's, and Back closes the page in one step. A search result scrolls
+  straight to its row. Every host-provided page (`custom = true`: storage,
+  backup, updates, Android Auto, supported links, integrations, device sync)
+  keeps its own layout.
 - **The layout follows the owner's earlier edition, the code is this
-  repository's.** The category → sub-menu → settings shape was rebuilt from the
+  repository's.** The category → inline sections → settings shape was rebuilt from the
   owner's own earlier player (`vivizzz007/vivi-music`, the DE 1.56.0-beta1 tree
   kept outside this repository in the owner's workspace), expressed in the
   registry's own types and Axolotl's theme roles. No file of that tree is copied
