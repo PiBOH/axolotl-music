@@ -300,6 +300,19 @@ code in the built APK are always the file's.
   and Metrolist's donation action: `cd android && ./gradlew
   :androidApp:testFossDebugUnitTest --tests
   "com.metrolist.android.settings.SettingsRenderCheckTest"`.
+- **The reference's page map, read on the device (2026-12-04).** Every root
+  category was opened on the phone and recorded, so a later change compares
+  against the shape that exists rather than a guess: *Account* (profile, Sync
+  Library Now, Integrations → General/Discord/Last.fm/Spotify), *Appearance*
+  inline with Theme, App Font and Mini-player rows and Player background style,
+  Thumbnail corner radius, Player button colours, Mini player swipe
+  sensitivity, Default open tab, Grid cell size, Display density as dialogs or
+  pages of their own, *Player and audio* (Audio quality, JioSaavn Settings,
+  SponsorBlock, Motion Artwork — and no equalizer row), *Content* inline
+  (General, Data Saver, Artist page), *AI Lyrics Translation* inline,
+  *Privacy* inline (Listen history, Search history, Misc), *Listening summary*
+  and *Storage* and *Backup and restore* as their own screens, *About*. The
+  reference's root has no Device Sync entry: that page is this app's.
 - **A settings category opens on its settings.** `SettingsPageList` in
   `android/shared` draws every section of a page inline, one under the other,
   each under its small heading, and Back closes the page in one step. That is
