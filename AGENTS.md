@@ -733,9 +733,15 @@ message, a release note or the chat is a citation that does not exist.
   overflow circle, one lyric line, a thin scrubber with both times, a wide
   transport row, a volume bar and a utility row. It drives the same
   `PlayerViewModel` and `PlayerSession` as the Metrolist player, so there is no
-  second playback. `MiniPlayerType.APPLE` is its mini player, and
-  `WrappedStyle.APPLE` is the alternate year-in-review palette
-  (`appleWrappedPalette` in `WrappedVisuals.kt`) chosen in Appearance → Theme.
+  second playback. `MiniPlayerType.APPLE` is its mini player.
+- **Wrapped has two styles, and the Apple one is a story.** `WrappedStyle.METROLIST`
+  is the chaptered year-in-review with the palette in `WrappedVisuals.kt`;
+  `WrappedStyle.APPLE` (labelled *Apple Replay* in Appearance → Theme) opens
+  `AppleReplayStory` (`shared/ui/wrapped/AppleReplayStory.kt`), a nine-second
+  per-card story over the same yearly snapshot: segmented progress, the opening
+  year card, busiest day, golden hour, artist and song reveals, exploration
+  counters and the closing summary, with the left third going back and the rest
+  moving on. Both read `HistoryStatisticsSnapshot`, so the numbers always agree.
 - **A row that opens a page in the reference opens a page here.** Appearance
   keeps only rows that lead somewhere: *Theme & Colors* (`SettingsPageId.THEME_COLORS`,
   with the theme mode, palette, theme color, Material You, UI enhancements and

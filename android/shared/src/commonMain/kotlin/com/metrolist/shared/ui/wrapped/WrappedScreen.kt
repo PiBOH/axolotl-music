@@ -155,6 +155,7 @@ import com.metrolist.shared.generated.resources.wrapped_top_song
 import com.metrolist.shared.generated.resources.wrapped_year
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.WrappedStyle
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -457,6 +458,16 @@ private fun WrappedReport(
                     StatisticsItem(it.id ?: it.name, it.name, statisticsPlayCountDuration(it.playCount, it.playTimeMs), it.thumbnailUrl)
                 },
         )
+    // The Apple Replay style is its own flow: one story card per fact, not the
+    // chapter pager. Same snapshot, so the two styles never disagree.
+    if (Settings.shared.wrappedStyle == WrappedStyle.APPLE) {
+        AppleReplayStory(
+            year = Clock.System.todayIn(TimeZone.currentSystemDefault()).year,
+            snapshot = snapshot,
+            onClose = onBack,
+        )
+        return
+    }
     val chapters =
         buildList {
             add(WrappedChapter.COVER)

@@ -117,7 +117,7 @@ private class ScrollContainerOverlayClip(
         val clip = content?.let { expanded.intersect(it) } ?: expanded
         if (clip.isEmpty) return Path()
         if (mask == null) return Path().apply { addRect(clip) }
-        val radius = with(density) { CornerRadius(cornerRadius().toPx()) }
+        val radius = with(density) { CornerRadius(cornerRadius().toPx().coerceAtLeast(0f)) }
         return Path().apply { addRoundRect(RoundRect(clip, radius)) }
     }
 }
@@ -139,7 +139,7 @@ fun Modifier.albumArtworkTransition(
     if (source == null || scope == null || visibility == null || overlay == null ||
         !rememberNavigationMotion().enabled
     ) {
-        return clip(RoundedCornerShape(cornerRadius))
+        return clip(RoundedCornerShape(cornerRadius.coerceAtLeast(0.dp)))
     }
     val key = albumArtworkKey(albumId, source)
     DisposableEffect(containers, key, role, route) {
@@ -166,7 +166,7 @@ fun Modifier.albumArtworkTransition(
             Modifier
         }
     if (containers?.elementPattern != NavigationPattern.Expressive) {
-        return then(visibilityModifier).clip(RoundedCornerShape(cornerRadius))
+        return then(visibilityModifier).clip(RoundedCornerShape(cornerRadius.coerceAtLeast(0.dp)))
     }
     val other = if (role == AlbumArtworkRole.Card) AlbumArtworkRole.Header else AlbumArtworkRole.Card
     DisposableEffect(overlay, key, role, cornerRadius) {
@@ -182,12 +182,14 @@ fun Modifier.albumArtworkTransition(
         ) { state -> if (state == EnterExitState.Visible) cornerRadius else otherRadius }
     val overlayClip = remember(overlay) { ScrollContainerOverlayClip(overlay) }
     overlayClip.carouselItem = carouselItem
-    overlayClip.cornerRadius = { radius.value }
+    // A spring can interpolate past its target and hand a negative radius to a
+    // shape, which throws while the layer is built. Clamp both readers.
+    overlayClip.cornerRadius = { radius.value.coerceAtLeast(0.dp) }
     return then(visibilityModifier)
         .onPlaced { overlayClip.element = it }
         .expressiveNavigationElement(key, RoundedCornerShape(cornerRadius), overlayClip)
         .graphicsLayer {
-            shape = RoundedCornerShape(radius.value)
+            shape = RoundedCornerShape(radius.value.coerceAtLeast(0.dp))
             this.clip = true
         }
 }

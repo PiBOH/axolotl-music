@@ -49,7 +49,7 @@ internal data class PlayerSheetContainerStyle(
 ) {
     fun shape(progress: Float): Shape {
         val clamped = progress.coerceIn(0f, 1f)
-        val radius = cornerRadius * (1f - clamped)
+        val radius = (cornerRadius * (1f - clamped)).coerceAtLeast(0.dp)
         return if (expressive && clamped < EXPRESSIVE_SHAPE_MAX_PROGRESS) {
             val smoothing = EXPRESSIVE_SHAPE_SMOOTHNESS_PERCENT * (1f - clamped / EXPRESSIVE_SHAPE_MAX_PROGRESS)
             ExpressiveMiniPlayerShape(radius, smoothnessPercent = smoothing.toInt())
