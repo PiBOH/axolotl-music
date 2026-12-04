@@ -733,7 +733,11 @@ message, a release note or the chat is a citation that does not exist.
   overflow circle, one lyric line, a thin scrubber with both times, a wide
   transport row, a volume bar and a utility row. It drives the same
   `PlayerViewModel` and `PlayerSession` as the Metrolist player, so there is no
-  second playback. `MiniPlayerType.APPLE` is its mini player.
+  second playback. `MiniPlayerType.APPLE` is its mini player, and it is the
+  *shared* `AppleMiniPlayer` row in `shared/ui/components/MiniPlayer.kt` that the
+  Android host delegates to (the host has its own modern/expressive rows), so
+  the phone and the desktop draw one bar: dark surface, artwork, two lines of
+  white and grey text, bare play and skip glyphs.
 - **Wrapped has two styles, and the Apple one is a story.** `WrappedStyle.METROLIST`
   is the chaptered year-in-review with the palette in `WrappedVisuals.kt`;
   `WrappedStyle.APPLE` (labelled *Apple Replay* in Appearance → Theme) opens
