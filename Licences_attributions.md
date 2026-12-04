@@ -15,6 +15,11 @@ It is an index, not a second source of truth:
 - where a component's licence is not recorded in this repository, the entry
   names the upstream project instead of asserting a licence it cannot support.
 
+The launcher icon family, the in-app mark and every generated image are drawn
+from the single master `icon_dark.png` in the repository root, supplied by the
+owner. The master is used as it is: it is never recoloured, filtered or
+arbitrarily cropped, and no artwork from another player is part of it.
+
 Axolotl Music is released under the **GNU General Public License, version 3 only**
 (`GPL-3.0-only`, see `LICENSE`). Every component below is compatible with that
 licence or is used in a way that keeps it.
@@ -23,7 +28,8 @@ licence or is used in a way that keeps it.
 
 | Component | Source | Licence | What is used |
 | --- | --- | --- | --- |
-| Vivi Music (the owner's earlier edition) | `vivizzz007/vivi-music` | The owner's own work; no file is reused here | The *information architecture* of the settings screen only — which settings sit together, in what order, at what depth — re-expressed from scratch in this repository's own types. No code, string, asset, layout or artwork from it is present in either edition. |
+| Vivi Music (the owner's earlier edition) | `vivizzz007/vivi-music` | The owner's own work; no file is reused here | The *information architecture* of the settings screen only — which settings sit together, in what order, at what depth — re-expressed from scratch in this repository's own types. No code, string, asset, layout or artwork from it is present in either edition. Observed both in a temporary clone outside the repository and on the owner's device. |
+| Bitchord (visual reference only) | Installed app `com.music.bitchord` on the owner's device | No code, resource or asset redistributed | The Apple Music style full player, mini player and year-in-review layout were inspected on the device and rewritten from scratch with this repository's own composables, icons and strings. Nothing is copied, decompiled or extracted; no screenshot, font or drawable from it ships in either edition. |
 | PixelPlayer Contributors | `PixelPlayerHQ/PixelPlayer` | MIT | Portions originally contributed to the public PixelPlayer repository; notice preserved in `licenses/AXOLOTL_CONTRIBUTORS.txt`. |
 | PixelPlayerOSS (upstream Android) | `PixelPlayerHQ/PixelPlayerOSS` | GPL-3.0 | Portions of the logic and architecture of the desktop edition are derived from it. |
 | Metrolist (Android edition) | `mostafaalagamy/Metrolist` | GPL-3.0 | The Android tree under `android/` is a fork imported with its original developer's authorisation; its notices and credit are kept intact (`contributorsde.json`, group `thirdparty`, and the About screen). Nothing else on that branch is copied from another player. |
