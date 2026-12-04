@@ -71,6 +71,12 @@ enum class PlayerBackgroundStyle {
     LIQUID,
 }
 
+/** The visual language of the year-in-review screen. */
+enum class WrappedStyle {
+    METROLIST,
+    APPLE,
+}
+
 enum class ThemePaletteStyle {
     TONAL_SPOT,
     VIBRANT,
@@ -172,12 +178,18 @@ enum class PlayerType {
     MODERN,
     VINTAGE,
     CLASSIC,
+
+    // Last, so portable settings store the ordinal of the others unchanged.
+    APPLE,
 }
 
 enum class MiniPlayerType {
     MODERN,
     VINTAGE,
     EXPRESSIVE,
+
+    // Last, so portable settings store the ordinal of the others unchanged.
+    APPLE,
 }
 
 enum class DensityScale(

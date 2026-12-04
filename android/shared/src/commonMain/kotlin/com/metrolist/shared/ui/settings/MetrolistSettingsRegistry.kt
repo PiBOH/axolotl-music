@@ -251,23 +251,23 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.BLUE,
     )
 
-    // The root is the desktop hub's four groups, in its order: General, Appearance,
-    // Privacy, About. Device sync sits in Appearance next to the player, one tap
-    // from the root instead of behind Integrations. A group is only added when it
-    // holds a page this host offers, so the phone never shows an empty header.
-    fun rootGroup(title: String, vararg ids: SettingsPageId) {
+    // The root is one list of cards in the reference edition's order, with the
+    // rows that only this app has folded into the card they belong to: app
+    // update and the platform integrations first, then appearance and sound
+    // (device sync beside the player), then translation and privacy, storage,
+    // and about last. A card is only added when it holds a page this host
+    // offers, so the phone never shows an empty card.
+    fun card(vararg ids: SettingsPageId) {
         val offered = ids.filter { it in host.availablePages }
-        if (offered.isNotEmpty()) builder.rootGroup(title, *offered.toTypedArray())
+        if (offered.isNotEmpty()) builder.rootGroup("", *offered.toTypedArray())
     }
 
-    rootGroup(
-        stringResource(Res.string.settings_group_general),
+    card(
         SettingsPageId.UPDATES,
         SettingsPageId.ANDROID_AUTO,
         SettingsPageId.SUPPORTED_LINKS,
     )
-    rootGroup(
-        stringResource(Res.string.settings_group_appearance),
+    card(
         SettingsPageId.APPEARANCE,
         SettingsPageId.LYRICS,
         SettingsPageId.PLAYER,
@@ -275,14 +275,15 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.CONTENT,
         SettingsPageId.EQUALIZER,
     )
-    rootGroup(
-        stringResource(Res.string.settings_group_privacy),
+    card(
+        SettingsPageId.LYRICS_AI_TRANSLATION,
         SettingsPageId.PRIVACY,
-        SettingsPageId.STORAGE,
     )
-    rootGroup(
-        stringResource(Res.string.about),
+    card(
+        SettingsPageId.STORAGE,
         SettingsPageId.BACKUP_RESTORE,
+    )
+    card(
         SettingsPageId.ABOUT,
         SettingsPageId.DEVTOOLS,
     )

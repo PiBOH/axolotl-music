@@ -85,7 +85,7 @@ internal object SettingsLayout {
                             "dynamicTheme",
                             "paletteStyle",
                             "fonts",
-                            "appIcon",
+                            "wrappedStyle",
                         ),
                 ),
             SettingsPageId.CONTENT to

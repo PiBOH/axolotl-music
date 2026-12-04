@@ -49,8 +49,10 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -571,7 +573,7 @@ private fun SettingsNavigationPane(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
-                    item(group.title) {
+                    item("nav_${group.pages.joinToString("_")}") {
                         Text(
                             text = group.title,
                             style = MaterialTheme.typography.labelLarge,
@@ -630,11 +632,12 @@ private fun SettingsHomeList(
             )
         }
         if (query.isBlank()) {
-            registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
-                item(group.title) {
-                    SettingsRootGroup(group, registry, customPageIcons, onPageSelected)
+                            registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
+                    // Cards have no heading, so the key is the pages they hold.
+                    item("root_${group.pages.joinToString("_")}") {
+                        SettingsRootGroup(group, registry, customPageIcons, onPageSelected)
+                    }
                 }
-            }
         } else if (searchResults.isNotEmpty()) {
             items(searchResults.size, key = { "${searchResults[it].page.id}:${searchResults[it].item?.id}" }) { index ->
                 Box(Modifier.padding(horizontal = 16.dp)) {
@@ -754,8 +757,7 @@ private fun SettingsPageList(
                     item("menu_${group.id}", contentType = "menu") {
                         Box(
                             Modifier
-                                .padding(horizontal = 16.dp)
-                                .padding(bottom = if (index == groups.lastIndex) 0.dp else 4.dp),
+                                .padding(horizontal = 16.dp),
                         ) {
                             SettingsItemRow(
                                 item =
@@ -774,6 +776,7 @@ private fun SettingsPageList(
                         }
                     }
                 }
+                item("menu_gap") { Spacer(Modifier.height(20.dp)) }
             }
             shownGroups.forEachIndexed { groupIndex, group ->
                 item("heading_${group.id}", contentType = "heading") {
@@ -810,9 +813,7 @@ private fun SettingsPageList(
                         exit = shrinkVertically() + fadeOut(),
                     ) {
                         Box(
-                            Modifier
-                                .padding(horizontal = 16.dp)
-                                .padding(bottom = if (index == group.items.lastIndex) 0.dp else 4.dp),
+                            Modifier.padding(horizontal = 16.dp),
                         ) {
                             SettingsItemRow(
                                 item =
@@ -862,6 +863,7 @@ private fun SettingsPageList(
                         }
                     }
                 }
+                item("gap_${group.id}") { Spacer(Modifier.height(20.dp)) }
                 if (groupIndex == 0 && mainSwitch != null) {
                     item("integration_description") {
                         AnimatedVisibility(
@@ -1016,19 +1018,27 @@ private fun SettingsRootGroup(
     onPageSelected: (SettingsPageId) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = group.title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 16.dp, end = 32.dp, top = 8.dp, bottom = 12.dp),
-        )
+        if (group.title.isNotBlank()) {
+            Text(
+                text = group.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = 16.dp, end = 32.dp, top = 8.dp, bottom = 12.dp),
+            )
+        }
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             group.pages.forEachIndexed { index, pageId ->
                 registry[pageId]?.let { page ->
+                    if (index > 0) {
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                        )
+                    }
                     SettingsNavigationRow(
                         title = page.title,
                         subtitle = page.subtitle,
@@ -1057,9 +1067,7 @@ internal fun SettingsNavigationRow(
     iconSize: Dp = 24.dp,
     iconTint: Color? = null,
     titleFontSize: TextUnit = TextUnit.Unspecified,
-    trailingContent: (@Composable () -> Unit)? = {
-        Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant)
-    },
+    trailingContent: (@Composable () -> Unit)? = null,
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -1084,7 +1092,11 @@ internal fun SettingsNavigationRow(
     ) {
         val resolvedIconTint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
         Box(
-            modifier = Modifier.size(iconSize + 8.dp),
+            modifier =
+                Modifier
+                    .size(iconSize + 16.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
         ) {
             if (customIcon != null) {
@@ -1132,9 +1144,8 @@ internal fun SettingsItemGroup(
             ) {
                 Text(
                     text = group.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.semantics { heading() },
                 )
                 group.description?.let {
@@ -1148,7 +1159,7 @@ internal fun SettingsItemGroup(
         }
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             group.items.forEachIndexed { index, item ->
                 SettingsItemRow(
@@ -1208,7 +1219,7 @@ private fun SettingsItemRow(
     }
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val shape = segmentedGroupShape(first, last, pressed)
+    val shape = segmentedGroupShape(first, last, pressed, outer = 24.dp, inner = 0.dp)
     val background by animateColorAsState(
         targetValue =
             if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.settingsRowContainerColor(pressed),
@@ -1236,7 +1247,14 @@ private fun SettingsItemRow(
     val interactive = item.enabled && item.control != SettingsControl.CUSTOM
     var choiceMenuExpanded by remember(item.id) { mutableStateOf(false) }
     var choiceMenuOffset by remember(item.id) { mutableStateOf(IntOffset.Zero) }
-    Box(modifier = Modifier.fillMaxWidth().trackPressPosition { choiceMenuOffset = it.round() }) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (!first) {
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+            )
+        }
+        Box(modifier = Modifier.fillMaxWidth().trackPressPosition { choiceMenuOffset = it.round() }) {
         Row(
             modifier =
                 Modifier
@@ -1290,7 +1308,20 @@ private fun SettingsItemRow(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                (item.annotatedDescription ?: item.description?.let(::AnnotatedString))?.let {
+                val secondaryText =
+                    item.annotatedDescription
+                        ?: item.description?.let(::AnnotatedString)
+                        ?: item.valueLabel
+                            ?.takeIf {
+                                it.isNotBlank() &&
+                                    item.description == null &&
+                                    (
+                                        item.control == SettingsControl.CHOICE ||
+                                            item.control == SettingsControl.SLIDER ||
+                                            item.control == SettingsControl.TEXT
+                                    )
+                            }?.let(::AnnotatedString)
+                secondaryText?.let {
                     Text(
                         it,
                         style = MaterialTheme.typography.bodyMedium,
@@ -1305,21 +1336,6 @@ private fun SettingsItemRow(
                 }
 
                 SettingsControl.CHOICE, SettingsControl.SLIDER, SettingsControl.TEXT -> {
-                    item.valueLabel?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.labelLarge,
-                            color =
-                                if (item.enabled) {
-                                    valueColor
-                                } else {
-                                    titleColor.copy(alpha = 0.38f)
-                                },
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.widthIn(max = 128.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                    }
                     Icon(
                         imageVector =
                             if (item.control == SettingsControl.CHOICE) {
@@ -1345,9 +1361,7 @@ private fun SettingsItemRow(
                             textAlign = TextAlign.End,
                             modifier = Modifier.widthIn(max = 128.dp),
                         )
-                        Spacer(Modifier.width(8.dp))
                     }
-                    Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = descriptionColor)
                 }
 
                 SettingsControl.ACTION -> {
@@ -1379,6 +1393,7 @@ private fun SettingsItemRow(
                     onSettingValueChanged()
                 },
             )
+        }
         }
     }
 }

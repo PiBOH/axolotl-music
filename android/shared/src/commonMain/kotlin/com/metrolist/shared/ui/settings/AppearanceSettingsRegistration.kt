@@ -28,6 +28,7 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.WrappedStyle
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.settings.ThemeMode
 import com.metrolist.shared.settings.ThemePaletteStyle
@@ -97,18 +98,18 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             ) { id ->
                 settings.themeMode = ThemeMode.valueOf(id)
             }
-            val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
-            if (appIconChoices.isNotEmpty()) {
-                val selectedIconLabel = appIconChoices.firstOrNull { it.id == settings.appIcon }?.label
-                choice(
-                    id = "appIcon",
-                    title = stringResource(Res.string.appearance_app_icon),
-                    description = stringResource(Res.string.appearance_app_icon_credit),
-                    valueLabel = selectedIconLabel,
-                    choices = appIconChoices,
-                    selectedChoiceId = settings.appIcon,
-                ) { host.onHostChoiceSelected(SettingsHostChoice.APP_ICON, it) }
-            }
+            val wrappedStyleChoices =
+                listOf(
+                    SettingsChoice(WrappedStyle.METROLIST.name, stringResource(Res.string.wrapped_style_metrolist)),
+                    SettingsChoice(WrappedStyle.APPLE.name, stringResource(Res.string.wrapped_style_apple)),
+                )
+            choice(
+                id = "wrappedStyle",
+                title = stringResource(Res.string.wrapped_style),
+                valueLabel = wrappedStyleChoices.first { it.id == settings.wrappedStyle.name }.label,
+                choices = wrappedStyleChoices,
+                selectedChoiceId = settings.wrappedStyle.name,
+            ) { settings.wrappedStyle = WrappedStyle.valueOf(it) }
             if (host.platform == SettingsPlatform.DESKTOP) {
                 switch(
                     id = "matugen",
@@ -604,6 +605,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     SettingsChoice(PlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
                     SettingsChoice(PlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
                     SettingsChoice(PlayerType.CLASSIC.name, stringResource(Res.string.player_type_classic)),
+                    SettingsChoice(PlayerType.APPLE.name, stringResource(Res.string.player_type_apple)),
                 )
             }
         val selectedPlayerType =
@@ -886,6 +888,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 SettingsChoice(MiniPlayerType.EXPRESSIVE.name, stringResource(Res.string.player_type_expressive)),
                 SettingsChoice(MiniPlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
                 SettingsChoice(MiniPlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
+                SettingsChoice(MiniPlayerType.APPLE.name, stringResource(Res.string.player_type_apple)),
             )
         val miniPlayerBackgroundChoices =
             listOf(

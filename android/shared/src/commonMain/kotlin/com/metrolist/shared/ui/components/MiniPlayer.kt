@@ -167,6 +167,18 @@ fun MiniPlayer(
         )
         return
     }
+    if (Settings.shared.miniPlayerType == MiniPlayerType.APPLE) {
+        AppleMiniPlayer(
+            song = song,
+            isPlaying = isPlaying,
+            isLoading = isLoading,
+            onTogglePlay = onTogglePlay,
+            onSkipNext = onSkipNext,
+            onExpand = onExpand,
+            modifier = modifier.padding(horizontal = 12.dp),
+        )
+        return
+    }
     val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN
     val isVideoSong = song.isVideoSong
     val cornerRadius = if (isModern) modernMiniPlayerHeight(LocalDensity.current) / 2 else 16.dp
@@ -531,6 +543,73 @@ fun MiniPlayer(
                             },
                 )
             }
+        }
+    }
+}
+
+/**
+ * The Apple Music mini player: the artwork, the two lines and the two controls
+ * the reference keeps there, on the app's own surface role.
+ */
+@Composable
+private fun AppleMiniPlayer(
+    song: SongItem,
+    isPlaying: Boolean,
+    isLoading: Boolean,
+    onTogglePlay: () -> Unit,
+    onSkipNext: () -> Unit,
+    onExpand: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable(onClick = onExpand)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AsyncImage(
+            url = song.previewThumbnailUrl,
+            contentDescription = null,
+            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = song.title,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = song.artists.joinToString(", ") { it.name },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        IconButton(onClick = onTogglePlay, modifier = Modifier.size(40.dp)) {
+            if (isLoading) {
+                LoadingIndicator(modifier = Modifier.size(20.dp))
+            } else {
+                Icon(
+                    imageVector = if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+        }
+        IconButton(onClick = onSkipNext, modifier = Modifier.size(40.dp)) {
+            Icon(
+                imageVector = MetrolistIcons.Rounded.SkipNext,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+            )
         }
     }
 }

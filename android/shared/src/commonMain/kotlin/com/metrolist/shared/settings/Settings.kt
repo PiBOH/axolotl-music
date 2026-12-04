@@ -898,6 +898,9 @@ class Settings(
 
     /** The year whose Wrapped Home card was dismissed or finished; the card returns next December. */
     var wrappedCardDismissedYear by preference(WrappedCardDismissedYearKey, 0)
+
+    /** Which year-in-review style the screen draws: this app's posters or the Apple Replay skin. */
+    var wrappedStyle by preference(WrappedStyle.METROLIST)
     private var storedLibraryGridColumns by preference(LibraryGridColumnsKey, 3)
     var libraryGridColumns: Int
         get() = storedLibraryGridColumns.coerceIn(LibraryGridColumnsRange)

@@ -93,6 +93,7 @@ import androidx.graphics.shapes.RoundedPolygon
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.wrapped_flex
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.WrappedStyle
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -139,6 +140,7 @@ internal data class WrappedPalette(
 
 @Composable
 internal fun wrappedPalette(chapter: WrappedChapter): WrappedPalette {
+    if (Settings.shared.wrappedStyle == WrappedStyle.APPLE) return appleWrappedPalette(chapter)
     val c = MaterialTheme.colorScheme
     val pureBlack = c.surface == Color.Black && c.surfaceContainer == Color.Black
     val darkTheme = c.surface.luminance() < 0.5f
@@ -192,6 +194,32 @@ internal fun wrappedPalette(chapter: WrappedChapter): WrappedPalette {
             WrappedPalette(light, deep, deep, deep, accent, deep, light, deep, accent)
         }
     }
+}
+
+/**
+ * The Apple Replay palette: a near-white poster, near-black ink and one accent
+ * per chapter, so the alternate style reads as a lit review rather than a poster.
+ */
+private fun appleWrappedPalette(chapter: WrappedChapter): WrappedPalette {
+    val accent =
+        when (chapter) {
+            WrappedChapter.COVER, WrappedChapter.SUMMARY, WrappedChapter.ARTISTS -> Color(0xFFFA2D48)
+            WrappedChapter.TIME, WrappedChapter.MIX -> Color(0xFFFF9500)
+            WrappedChapter.TRACKS, WrappedChapter.ALBUMS -> Color(0xFFAF52DE)
+        }
+    val background = Color(0xFFFDFDFD)
+    val ink = Color(0xFF1D1D1F)
+    return WrappedPalette(
+        background = background,
+        ink = ink,
+        fill = accent,
+        sticker = ink,
+        onSticker = Color.White,
+        pill = accent,
+        onPill = Color.White,
+        vinyl = ink,
+        glow = accent,
+    )
 }
 
 /** Poster colors for the shared summary image: a lit background, a dark hero card and one color per ranking. */
@@ -518,6 +546,22 @@ private val WrappedWeights = listOf(400, 500, 600, 700, 800, 900)
 /** Google Sans Flex for every text role inside Wrapped, in place of the app's system font. */
 @Composable
 internal fun wrappedTypography(): Typography {
+    if (Settings.shared.wrappedStyle == WrappedStyle.APPLE) {
+        val base = MaterialTheme.typography
+        return remember(base) {
+            base.copy(
+                displayLargeEmphasized = base.displayLarge.copy(fontWeight = FontWeight.Bold),
+                displayMediumEmphasized = base.displayMedium.copy(fontWeight = FontWeight.Bold),
+                displaySmallEmphasized = base.displaySmall.copy(fontWeight = FontWeight.Bold),
+                headlineLargeEmphasized = base.headlineLarge.copy(fontWeight = FontWeight.Bold),
+                headlineMediumEmphasized = base.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                headlineSmallEmphasized = base.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+                titleLargeEmphasized = base.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                titleMediumEmphasized = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                titleSmallEmphasized = base.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            )
+        }
+    }
     val text = FontFamily(WrappedWeights.map { flexFont(it) })
     val display = FontFamily(WrappedWeights.map { flexFont(it, width = 104f, round = 40f) })
     val base = MaterialTheme.typography
@@ -561,22 +605,34 @@ internal fun wrappedTypography(): Typography {
 /** Wide, heavy Google Sans Flex for short titles outside the posters. */
 @Composable
 internal fun wrappedTitleStyle(): TextStyle =
-    TextStyle(fontFamily = FontFamily(flexFont(900, width = 104f, round = 40f)), fontSize = 24.sp, lineHeight = 28.sp)
+    if (Settings.shared.wrappedStyle == WrappedStyle.APPLE) {
+        MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 28.sp)
+    } else {
+        TextStyle(fontFamily = FontFamily(flexFont(900, width = 104f, round = 40f)), fontSize = 24.sp, lineHeight = 28.sp)
+    }
 
 /** Condensed, heavy Google Sans Flex for stickers and short labels. */
 @Composable
 internal fun wrappedLabelStyle(): TextStyle =
-    TextStyle(fontFamily = FontFamily(flexFont(800, width = 88f)), fontSize = 22.sp, lineHeight = 26.sp)
+    if (Settings.shared.wrappedStyle == WrappedStyle.APPLE) {
+        MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 26.sp)
+    } else {
+        TextStyle(fontFamily = FontFamily(flexFont(800, width = 88f)), fontSize = 22.sp, lineHeight = 26.sp)
+    }
 
 /** Tabular Google Sans Flex for counts, ranks and stat pills. */
 @Composable
 internal fun wrappedNumberStyle(): TextStyle =
-    TextStyle(
-        fontFamily = FontFamily(flexFont(700)),
-        fontSize = 16.sp,
-        lineHeight = 20.sp,
-        fontFeatureSettings = "tnum",
-    )
+    if (Settings.shared.wrappedStyle == WrappedStyle.APPLE) {
+        MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum")
+    } else {
+        TextStyle(
+            fontFamily = FontFamily(flexFont(700)),
+            fontSize = 16.sp,
+            lineHeight = 20.sp,
+            fontFeatureSettings = "tnum",
+        )
+    }
 
 @Composable
 internal expect fun WrappedStatusBarAppearance(lightBackground: Boolean)

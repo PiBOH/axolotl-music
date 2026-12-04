@@ -700,12 +700,28 @@ message, a release note or the chat is a citation that does not exist.
   other mobile targets render the same settings. Android-only pages (storage,
   backup, updates, Android Auto, devtools, benchmark, integrations) are hosts in
   `androidApp/src/main/kotlin/com/metrolist/android/ui/screens/settings/`.
-- The root is the four groups of the owner's earlier edition, in its order:
-  *General* (updates, Android Auto, supported links), *Appearance* (appearance,
-  lyrics, player & audio, **device sync**, content, equalizer), *Privacy*
-  (privacy, storage) and *About* (backup and restore, about, devtools). A group
-  is drawn only when the host offers one of its pages, so there is no empty
-  header, and a new page joins a group instead of becoming a new root section.
+- The root is one list of cards in the reference edition's order, with the
+  rows that only this app has folded into the card they belong to: app update
+  and the platform integrations, then appearance, lyrics, player and audio,
+  **device sync**, content and equalizer, then translation and privacy, storage
+  and backup, and about last (devtools joins it when it is unlocked). A card is
+  drawn only when the host offers one of its pages, so there is no empty card,
+  and a new page joins an existing card instead of becoming a new root section.
+  The cards carry no heading text and their rows are joined into one rounded
+  surface with hairline dividers, as the reference draws them.
+- **The root offers no launcher-icon picker.** The app ships one mark, the dark
+  master `icon_dark.png`, so the theme section lists no *App icon* row: the
+  generator still writes the monochrome layer and the alternate backgrounds,
+  but the launcher always uses the master itself, never a recoloured copy.
+- **The player has an alternate Apple Music layout.** `PlayerType.APPLE` opens
+  `ApplePlayerScreen` (`shared/ui/player/ApplePlayerScreen.kt`), drawn from
+  scratch in the reference's shape: full-bleed artwork, title and artist with an
+  overflow circle, one lyric line, a thin scrubber with both times, a wide
+  transport row, a volume bar and a utility row. It drives the same
+  `PlayerViewModel` and `PlayerSession` as the Metrolist player, so there is no
+  second playback. `MiniPlayerType.APPLE` is its mini player, and
+  `WrappedStyle.APPLE` is the alternate year-in-review palette
+  (`appleWrappedPalette` in `WrappedVisuals.kt`) chosen in Appearance → Theme.
 - **The order of the rows is the reference edition's, where the reference lists
   the row.** `SettingsLayout.kt` holds both tables: the sections of every page
   and the rows inside every section, so no page keeps a private list. The row
@@ -793,8 +809,9 @@ same standard the desktop settings are held to.
 - **Composed, not merely compiled.** `SettingsRenderCheckTest`
   (`androidApp/src/test/kotlin/com/metrolist/android/settings/`) renders the real
   `SharedSettingsScreen` and the real `AboutScreen` on Robolectric's native
-  graphics and asserts on the result: the four root groups (General, Appearance,
-  Privacy, About) are on screen, every
+  graphics and asserts on the result: the root cards' first rows (updates,
+  appearance, player, device sync, content, privacy, storage, about) are on
+  screen in that order, every
   row the viewport draws whole has a non-zero box and visible ink in its icon
   gutter (the row's left 48 dp, compared against the row's own container colour,
   so a tint equal to the surface fails), every registry category opens its

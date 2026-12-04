@@ -35,10 +35,15 @@ import com.metrolist.shared.generated.resources.about_official_site
 import com.metrolist.shared.generated.resources.brand_discord
 import com.metrolist.shared.generated.resources.brand_github
 import com.metrolist.shared.generated.resources.about
-import com.metrolist.shared.generated.resources.settings_group_appearance
-import com.metrolist.shared.generated.resources.settings_group_general
-import com.metrolist.shared.generated.resources.settings_group_privacy
+import com.metrolist.shared.generated.resources.appearance_title
+import com.metrolist.shared.generated.resources.device_sync_title
+import com.metrolist.shared.generated.resources.player_settings_title
+import com.metrolist.shared.generated.resources.privacy_settings_title
+import com.metrolist.shared.generated.resources.settings_about_title
+import com.metrolist.shared.generated.resources.settings_content_title
+import com.metrolist.shared.generated.resources.settings_updates_title
 import com.metrolist.shared.generated.resources.sponsor_developer
+import com.metrolist.shared.generated.resources.storage
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.screens.AboutContributors
 import com.metrolist.shared.ui.screens.AboutScreen
@@ -116,19 +121,22 @@ class SettingsRenderCheckTest {
             withoutIcon.map { "${it.text().ifBlank { "<unlabelled row>" }} <- ${gutterStats(image, it)}" },
         )
 
-        // A lazy list composes only what it shows, so each heading is scrolled
-        // to before it is asserted.
+        // The root is one list of cards in the reference order; a lazy list
+        // composes only what it shows, so each card's first row is scrolled to
+        // before it is asserted.
         val list = rule.onAllNodes(hasScrollAction()).onFirst()
         listOf(
-            Res.string.settings_group_general,
-            Res.string.settings_group_appearance,
-            Res.string.settings_group_privacy,
-            Res.string.about,
+            Res.string.settings_updates_title,
+            Res.string.appearance_title,
+            Res.string.player_settings_title,
+            // Device sync is host-provided, and this harness supplies no relay,
+            // so its row is asserted where the phone builds the real host.
+            Res.string.settings_content_title,
+            Res.string.privacy_settings_title,
+            Res.string.storage,
+            Res.string.settings_about_title,
         ).forEach {
             list.performScrollToNode(hasText(label(it)))
-            // A group heading can share its word with a row inside it (the
-            // Appearance group holds the Appearance page), so the heading is the
-            // first match, and the first match is what has to be on screen.
             rule.onAllNodesWithText(label(it)).onFirst().assertIsDisplayed()
         }
     }
@@ -270,10 +278,13 @@ class SettingsRenderCheckTest {
     @Composable
     private fun HarvestLabels() {
         listOf(
-            Res.string.settings_group_general,
-            Res.string.settings_group_appearance,
-            Res.string.settings_group_privacy,
-            Res.string.about,
+            Res.string.settings_updates_title,
+            Res.string.appearance_title,
+            Res.string.player_settings_title,
+            Res.string.settings_content_title,
+            Res.string.privacy_settings_title,
+            Res.string.storage,
+            Res.string.settings_about_title,
             Res.string.about_developer,
             Res.string.about_official_site,
             Res.string.brand_github,
