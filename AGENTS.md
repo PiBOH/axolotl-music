@@ -743,8 +743,13 @@ message, a release note or the chat is a citation that does not exist.
   page with its own title and one Back. A row the reference opens as a dialog
   uses this app's dialog too — the mini-player swipe sensitivity is a slider
   dialog (`slider(`), not an inline slider — and a choice row keeps its
-  choice dialog. The render check opens *Theme & Colors* from Appearance and
-  fails if the theme rows are drawn inline there again.
+  choice dialog. *Player and audio* follows the same rule: *SponsorBlock* is
+  a page (`SPONSOR_BLOCK`) that holds its switch, while *Audio quality*
+  stays the choice dialog the reference opens. The reference rows with no
+  counterpart preference here — JioSaavn Settings, the Motion artwork source
+  and the video SponsorBlock categories — are not invented. The render check
+  opens *Theme & Colors* from Appearance and *SponsorBlock* from Player, and
+  fails if their controls are drawn inline in the parent again.
 - **The order of the rows is the reference edition's, where the reference lists
   the row.** `SettingsLayout.kt` holds both tables: the sections of every page
   and the rows inside every section, so no page keeps a private list. The row

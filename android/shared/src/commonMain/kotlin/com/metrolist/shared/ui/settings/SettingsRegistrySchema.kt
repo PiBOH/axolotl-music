@@ -67,6 +67,7 @@ enum class SettingsPageId {
     LISTEN_TOGETHER,
     EQUALIZER,
     THEME_COLORS,
+    SPONSOR_BLOCK,
 }
 
 enum class SettingsChangeEffect {

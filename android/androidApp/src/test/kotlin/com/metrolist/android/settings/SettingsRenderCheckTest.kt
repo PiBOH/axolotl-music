@@ -20,6 +20,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -39,6 +40,10 @@ import com.metrolist.shared.generated.resources.brand_discord
 import com.metrolist.shared.generated.resources.brand_github
 import com.metrolist.shared.generated.resources.about
 import com.metrolist.shared.generated.resources.appearance_theme_colors
+import com.metrolist.shared.generated.resources.audio_quality
+import com.metrolist.shared.generated.resources.audio_quality_auto
+import com.metrolist.shared.generated.resources.sponsorblock_podcasts
+import com.metrolist.shared.generated.resources.sponsorblock_settings_title
 import com.metrolist.shared.generated.resources.appearance_title
 import com.metrolist.shared.generated.resources.device_sync_title
 import com.metrolist.shared.generated.resources.player_settings_title
@@ -97,6 +102,7 @@ class SettingsRenderCheckTest {
         listOf(
             SettingsPageId.APPEARANCE,
             SettingsPageId.THEME_COLORS,
+            SettingsPageId.SPONSOR_BLOCK,
             SettingsPageId.CONTENT,
             SettingsPageId.PLAYER,
             SettingsPageId.LYRICS,
@@ -234,6 +240,39 @@ class SettingsRenderCheckTest {
     }
 
     @Test
+    fun playerRowsOpenTheirOwnPageAndDialog() {
+        showSettings()
+        currentPage.value = SettingsPageId.PLAYER
+        rule.waitForIdle()
+        // SponsorBlock is a page row in the reference: its switch is on the
+        // page, never inline in Player and audio.
+        assertEquals(
+            "the SponsorBlock switch is still inline in Player",
+            0,
+            rule.onAllNodes(hasText(label(Res.string.sponsorblock_podcasts)) and isToggleable())
+                .fetchSemanticsNodes().size,
+        )
+        val list = rule.onNodeWithTag(SettingsPageListTag)
+        list.performScrollToNode(hasText(label(Res.string.sponsorblock_settings_title)))
+        rule.onAllNodes(hasText(label(Res.string.sponsorblock_settings_title)) and hasClickAction())
+            .onFirst().performClick()
+        rule.waitForIdle()
+        rule.onAllNodes(hasText(label(Res.string.sponsorblock_podcasts)) and isToggleable()).onFirst()
+            .assertIsDisplayed()
+        rule.onNodeWithContentDescription(label(Res.string.back)).performClick()
+        rule.waitForIdle()
+
+        // Audio quality is a dialog row: the choices are in a dialog, not inline.
+        rule.onNodeWithTag(SettingsPageListTag).performScrollToNode(hasText(label(Res.string.audio_quality)))
+        rule.onAllNodes(hasText(label(Res.string.audio_quality)) and hasClickAction()).onFirst().performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithText(label(Res.string.audio_quality_auto)).onFirst().assertIsDisplayed()
+        rule.onAllNodesWithText(label(Res.string.audio_quality_auto)).onFirst().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(SettingsPageListTag).performScrollToNode(hasText(label(Res.string.audio_quality)))
+    }
+
+    @Test
     fun aboutLeadsWithAxolotlAndOpensTheBuiltOnCredits() {
         val opened = mutableListOf<String>()
         rule.setContent {
@@ -340,6 +379,10 @@ class SettingsRenderCheckTest {
             Res.string.brand_discord,
             Res.string.appearance_theme_colors,
             Res.string.theme_mode,
+            Res.string.sponsorblock_settings_title,
+            Res.string.sponsorblock_podcasts,
+            Res.string.audio_quality,
+            Res.string.audio_quality_auto,
             Res.string.back,
         ).forEach { labels[it] = stringResource(it) }
     }

@@ -51,6 +51,23 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             )
         }
     page(
+        id = SettingsPageId.SPONSOR_BLOCK,
+        title = stringResource(Res.string.sponsorblock_settings_title),
+        subtitle = stringResource(Res.string.sponsorblock_podcasts_description),
+        icon = MetrolistIcons.Outlined.PlayArrow,
+        tone = SettingsTone.ROSE,
+    ) {
+        group("sponsorBlock", stringResource(Res.string.sponsorblock_settings_title)) {
+            switch(
+                id = "sponsorBlockEnabled",
+                title = stringResource(Res.string.sponsorblock_podcasts),
+                description = stringResource(Res.string.sponsorblock_podcasts_description),
+                checked = settings.sponsorBlockEnabled,
+            ) { settings.sponsorBlockEnabled = it }
+        }
+    }
+
+    page(
         id = SettingsPageId.PLAYER,
         title = stringResource(Res.string.player_settings_title),
         subtitle = stringResource(Res.string.settings_player_audio_description),
@@ -95,12 +112,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
             if (host.platform != SettingsPlatform.IOS) {
-                switch(
-                    id = "sponsorBlockEnabled",
-                    title = stringResource(Res.string.sponsorblock_podcasts),
+                // The reference opens SponsorBlock on its own page, so the
+                // switch lives there and this row only leads to it.
+                navigation(
+                    id = "sponsorBlock",
+                    title = stringResource(Res.string.sponsorblock_settings_title),
+                    destination = SettingsPageId.SPONSOR_BLOCK,
                     description = stringResource(Res.string.sponsorblock_podcasts_description),
-                    checked = settings.sponsorBlockEnabled,
-                ) { settings.sponsorBlockEnabled = it }
+                )
             }
             switch(
                 id = "skipSilence",
