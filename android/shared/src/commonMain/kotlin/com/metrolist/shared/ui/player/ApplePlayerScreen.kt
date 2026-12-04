@@ -57,6 +57,7 @@ import com.metrolist.shared.generated.resources.up_next
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.utils.artworkBlur
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import org.jetbrains.compose.resources.stringResource
 
@@ -103,7 +104,7 @@ fun ApplePlayerScreen(
             AsyncImage(
                 url = song.thumbnail,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().artworkBlur(32.dp, Color.Black),
                 alignment = Alignment.TopCenter,
             )
             Box(Modifier.fillMaxSize().background(background))

@@ -258,8 +258,9 @@ fun rememberMetrolistSettingsRegistry(
     // and about last. A card is only added when it holds a page this host
     // offers, so the phone never shows an empty card.
     fun card(vararg ids: SettingsPageId) {
-        val offered = ids.filter { it in host.availablePages }
-        if (offered.isNotEmpty()) builder.rootGroup("", *offered.toTypedArray())
+        // Every id is listed; the draw step skips a page this host did not
+        // register, so a registered page is never hidden by the host's page set.
+        if (ids.isNotEmpty()) builder.rootGroup("", *ids)
     }
 
     card(

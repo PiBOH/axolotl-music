@@ -303,8 +303,8 @@
     <string name="settings_application_about">App e informazioni</string>
     <string name="settings_open_supported_links_title">Apri link supportati</string>
     <string name="settings_updates_title">Aggiornamenti</string>
-    <string name="settings_updates_available_description">È disponibile un nuovo aggiornamento di Metrolist</string>
-    <string name="settings_about_title">Info su Metrolist</string>
+    <string name="settings_updates_available_description">È disponibile un nuovo aggiornamento di Axolotl Music</string>
+    <string name="settings_about_title">Info su Axolotl Music</string>
     <string name="settings_search_placeholder">Cerca nelle impostazioni</string>
     <string name="settings_search_no_results">Nessuna impostazione trovata</string>
     <string name="settings_search_no_results_desc">Nessun risultato per %1$s</string>
@@ -552,6 +552,10 @@
     <string name="listen_together_host">Host</string>
     <string name="player_type">Tipo lettore</string>
     <string name="player_type_modern">Moderno</string>
+    <string name="player_type_apple">Apple Music</string>
+    <string name="wrapped_style">Stile Wrapped</string>
+    <string name="wrapped_style_metrolist">Metrolist</string>
+    <string name="wrapped_style_apple">Apple Replay</string>
     <string name="player_type_vintage">Vintage</string>
     <string name="player_thumbnail_style">Miniatura</string>
     <string name="player_background_style">Sfondo</string>
@@ -574,7 +578,7 @@
     <string name="updates_title">Aggiornamento app</string>
     <string name="updates_check">Cerca aggiornamenti</string>
     <string name="updates_checking">Verifica degli aggiornamenti…</string>
-    <string name="updates_no_updates">Metrolist è aggiornato</string>
+    <string name="updates_no_updates">Axolotl Music è aggiornato</string>
     <string name="updates_error">Impossibile controllare gli aggiornamenti</string>
     <string name="updates_status_current">Aggiornato a Metrolist %1$s</string>
     <string name="updates_auto_check">Controlla automaticamente gli aggiornamenti</string>
@@ -613,7 +617,7 @@
     <string name="device_connect_rescan">Ripeti scansione</string>
     <string name="device_connect_account_mismatch">Account diverso</string>
     <string name="device_connect_grant_permission">Concedi autorizzazione</string>
-    <string name="side_menu_welcome">Benvenuto in Metrolist</string>
+    <string name="side_menu_welcome">Benvenuto in Axolotl Music</string>
     <string name="action_cannot_be_undone">Questa azione non può essere annullata.</string>
     <string name="add">Aggiungi</string>
     <string name="add_a_song">Aggiungi un brano</string>
@@ -1287,7 +1291,7 @@
     <string name="onboarding_finish_title">È tutto pronto</string>
     <string name="finish">Fine</string>
     <string name="onboarding_restore_backup">Ripristina da backup</string>
-    <string name="onboarding_settings_hint">Apri le Impostazioni dal menu in alto a destra per personalizzare Metrolist.</string>
+    <string name="onboarding_settings_hint">Apri le Impostazioni dal menu in alto a destra per personalizzare Axolotl Music.</string>
     <string name="migrated">Importato</string>
     <string name="ready_to_migrate">Pronto a importare</string>
     <string name="discord_logout">Disconnetti</string>
