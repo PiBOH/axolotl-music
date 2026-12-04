@@ -552,7 +552,7 @@ fun MiniPlayer(
  * the reference keeps there, on the app's own surface role.
  */
 @Composable
-private fun AppleMiniPlayer(
+fun AppleMiniPlayer(
     song: SongItem,
     isPlaying: Boolean,
     isLoading: Boolean,
@@ -561,55 +561,63 @@ private fun AppleMiniPlayer(
     onExpand: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The Apple mini player is a dark, full-width bar over the page: artwork on
+    // the left, two lines of text, bare play and skip glyphs on the right.
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(64.dp)
+                .height(66.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .background(Color.Black.copy(alpha = 0.82f))
                 .clickable(onClick = onExpand)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
             url = song.previewThumbnailUrl,
             contentDescription = null,
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
+            modifier = Modifier.size(54.dp).clip(RoundedCornerShape(9.dp)),
         )
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = song.title,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            Spacer(Modifier.height(2.dp))
             Text(
                 text = song.artists.joinToString(", ") { it.name },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                color = Color.White.copy(alpha = 0.62f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        IconButton(onClick = onTogglePlay, modifier = Modifier.size(40.dp)) {
+        IconButton(onClick = onTogglePlay, modifier = Modifier.size(44.dp)) {
             if (isLoading) {
                 LoadingIndicator(modifier = Modifier.size(20.dp))
             } else {
                 Icon(
                     imageVector = if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
                     contentDescription = null,
-                    modifier = Modifier.size(28.dp),
+                    tint = Color.White,
+                    modifier = Modifier.size(30.dp),
                 )
             }
         }
-        IconButton(onClick = onSkipNext, modifier = Modifier.size(40.dp)) {
+        IconButton(onClick = onSkipNext, modifier = Modifier.size(44.dp)) {
             Icon(
                 imageVector = MetrolistIcons.Rounded.SkipNext,
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
+                tint = Color.White,
+                modifier = Modifier.size(26.dp),
             )
         }
+        Spacer(Modifier.width(2.dp))
     }
 }

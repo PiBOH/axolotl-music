@@ -143,6 +143,7 @@ import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.rememberArtistSubscription
 import com.metrolist.shared.state.toggleArtistSubscription
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.AppleMiniPlayer
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.BottomSheetState
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -283,6 +284,20 @@ fun MiniPlayer(
     if (currentSong == null) return
     val metadataRevision by SongMetadataState.revision.collectAsState()
     val song = remember(currentSong, metadataRevision) { SongMetadataState.apply(currentSong!!) }
+    // The Apple style is the shared row, so this screen and the desktop one
+    // cannot drift: dark bar, artwork, two lines, bare play and skip glyphs.
+    if (Settings.shared.miniPlayerType == MiniPlayerType.APPLE && !useDesktopLayout) {
+        AppleMiniPlayer(
+            song = song,
+            isPlaying = isPlaying,
+            isLoading = isPlaybackLoading,
+            onTogglePlay = { playerConnection.togglePlayPause() },
+            onSkipNext = { playerConnection.skipToNext() },
+            onExpand = onExpand,
+            modifier = modifier.padding(horizontal = 12.dp),
+        )
+        return
+    }
     val nextArtworkUrl by remember(crossfadeState, song.id) {
         derivedStateOf {
             val transition = crossfadeState.value ?: return@derivedStateOf null
