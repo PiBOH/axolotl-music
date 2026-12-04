@@ -66,6 +66,7 @@ enum class SettingsPageId {
     DEVICE_SYNC,
     LISTEN_TOGETHER,
     EQUALIZER,
+    THEME_COLORS,
 }
 
 enum class SettingsChangeEffect {

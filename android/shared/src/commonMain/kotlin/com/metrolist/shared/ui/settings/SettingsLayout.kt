@@ -33,6 +33,7 @@ internal object SettingsLayout {
             SettingsPageId.APPEARANCE to
                 listOf("theme", "libraryGrid", "displayDensity", "tabs", "playerAppearance", "gestures", "desktopLayouts"),
             SettingsPageId.FONTS to listOf("fonts", "downloads"),
+            SettingsPageId.THEME_COLORS to listOf("theme"),
             SettingsPageId.PLAYER to listOf("audio", "sound", "queue", "cast"),
             SettingsPageId.PLAYER_STYLE to listOf("layout", "background", "progress"),
             SettingsPageId.PLAYER_ARTWORK to listOf("animatedCovers", "artistArtwork"),
@@ -75,7 +76,16 @@ internal object SettingsLayout {
                             "forceBottomNavBar",
                             "voiceSearch",
                         ),
-                    // current order: the reference lists none of these rows
+                    // the reference opens Theme & Colors from a row here
+                    "theme" to
+                        listOf(
+                            "themeColors",
+                            "fonts",
+                        ),
+                ),
+            SettingsPageId.THEME_COLORS to
+                mapOf(
+                    // current order: the reference arranges its own theme page
                     "theme" to
                         listOf(
                             "themeMode",
@@ -84,7 +94,6 @@ internal object SettingsLayout {
                             "themeColor",
                             "dynamicTheme",
                             "paletteStyle",
-                            "fonts",
                             "wrappedStyle",
                         ),
                 ),

@@ -82,11 +82,11 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         )
     val selectedPalette = paletteChoices.first { it.id == settings.themePaletteStyle.name }.label
     page(
-        id = SettingsPageId.APPEARANCE,
-        title = stringResource(Res.string.appearance_title),
+        id = SettingsPageId.THEME_COLORS,
+        title = stringResource(Res.string.appearance_theme_colors),
+        subtitle = stringResource(Res.string.appearance_theme_colors_description),
         icon = MetrolistIcons.Outlined.Palette,
         tone = SettingsTone.ORANGE,
-        subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
         group("theme", stringResource(Res.string.appearance_theme)) {
             choice(
@@ -165,6 +165,23 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.settings_palette_style_summary),
                 enabled = !matugenActive,
             ) { settings.themePaletteStyle = ThemePaletteStyle.valueOf(it) }
+        }
+    }
+
+    page(
+        id = SettingsPageId.APPEARANCE,
+        title = stringResource(Res.string.appearance_title),
+        icon = MetrolistIcons.Outlined.Palette,
+        tone = SettingsTone.ORANGE,
+        subtitle = stringResource(Res.string.settings_appearance_overview),
+    ) {
+        group("theme", stringResource(Res.string.appearance_theme)) {
+            navigation(
+                id = "themeColors",
+                title = stringResource(Res.string.appearance_theme_colors),
+                destination = SettingsPageId.THEME_COLORS,
+                description = stringResource(Res.string.appearance_theme_colors_description),
+            )
             if (SettingsPageId.FONTS in host.availablePages) {
                 navigation(
                     id = "fonts",
@@ -373,12 +390,13 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     enabled = settings.musicVideoPlaybackEnabled,
                     checked = settings.playVideosInMiniPlayer,
                 ) { settings.playVideosInMiniPlayer = it }
-                inlineSlider(
+                // The reference opens the sensitivity in a dialog with its own
+                // slider, so this row is a dialog too, not an inline slider.
+                slider(
                     id = "swipeSensitivity",
                     title = stringResource(Res.string.appearance_mini_player_swipe_sensitivity),
                     valueLabel = "${settings.swipeSensitivity.roundToInt()}${stringResource(Res.string.percent_symbol)}",
                     value = settings.swipeSensitivity,
-                    defaultValue = settings.defaultValue(settings::swipeSensitivity),
                     range = 0f..100f,
                     steps = 99,
                     description = stringResource(Res.string.settings_swipe_sensitivity_summary),

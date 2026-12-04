@@ -736,6 +736,15 @@ message, a release note or the chat is a citation that does not exist.
   second playback. `MiniPlayerType.APPLE` is its mini player, and
   `WrappedStyle.APPLE` is the alternate year-in-review palette
   (`appleWrappedPalette` in `WrappedVisuals.kt`) chosen in Appearance → Theme.
+- **A row that opens a page in the reference opens a page here.** Appearance
+  keeps only rows that lead somewhere: *Theme & Colors* (`SettingsPageId.THEME_COLORS`,
+  with the theme mode, palette, theme color, Material You, UI enhancements and
+  Wrapped style), *Fonts*, *Player style*, *Artwork* and *Mini-player*, each a
+  page with its own title and one Back. A row the reference opens as a dialog
+  uses this app's dialog too — the mini-player swipe sensitivity is a slider
+  dialog (`slider(`), not an inline slider — and a choice row keeps its
+  choice dialog. The render check opens *Theme & Colors* from Appearance and
+  fails if the theme rows are drawn inline there again.
 - **The order of the rows is the reference edition's, where the reference lists
   the row.** `SettingsLayout.kt` holds both tables: the sections of every page
   and the rows inside every section, so no page keeps a private list. The row
@@ -830,7 +839,9 @@ same standard the desktop settings are held to.
   gutter (the row's left 48 dp, compared against the row's own container colour,
   so a tint equal to the surface fails), every registry category draws all of
   its sections' rows inline in one scroll and no section heading doubles as a
-  row that opens a section, and each host-provided category composes its page. About must
+  row that opens a section, Appearance opens *Theme & Colors* as its own page
+  (and the theme rows are no longer inline in Appearance), and each
+  host-provided category composes its page. About must
   display the developer, website, repository and community entries — the last
   one labelled with the Telegram brand it opens — call back with
   `https://github.com/PiBOH` when the developer entry is clicked, keep

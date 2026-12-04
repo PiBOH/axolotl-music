@@ -38,6 +38,7 @@ import com.metrolist.shared.generated.resources.about_official_site
 import com.metrolist.shared.generated.resources.brand_discord
 import com.metrolist.shared.generated.resources.brand_github
 import com.metrolist.shared.generated.resources.about
+import com.metrolist.shared.generated.resources.appearance_theme_colors
 import com.metrolist.shared.generated.resources.appearance_title
 import com.metrolist.shared.generated.resources.device_sync_title
 import com.metrolist.shared.generated.resources.player_settings_title
@@ -47,6 +48,7 @@ import com.metrolist.shared.generated.resources.settings_content_title
 import com.metrolist.shared.generated.resources.settings_updates_title
 import com.metrolist.shared.generated.resources.sponsor_developer
 import com.metrolist.shared.generated.resources.storage
+import com.metrolist.shared.generated.resources.theme_mode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.screens.AboutContributors
 import com.metrolist.shared.ui.screens.AboutScreen
@@ -94,6 +96,7 @@ class SettingsRenderCheckTest {
     private val registryPages =
         listOf(
             SettingsPageId.APPEARANCE,
+            SettingsPageId.THEME_COLORS,
             SettingsPageId.CONTENT,
             SettingsPageId.PLAYER,
             SettingsPageId.LYRICS,
@@ -156,7 +159,7 @@ class SettingsRenderCheckTest {
             rule.waitForIdle()
             val registration = uiRegistry?.get(page) ?: error("$page is not in the registry")
             val sections = registration.groups.filter { it.items.isNotEmpty() }
-            assertTrue("$page has ${sections.size} sections", sections.size >= 2)
+            assertTrue("$page has no section", sections.isNotEmpty())
             // A page's sections live in that page's own scroll: each heading is
             // in the same list as the others, so reaching it needs no section
             // menu and no second level.
@@ -199,6 +202,36 @@ class SettingsRenderCheckTest {
             .filter { it.size.width > 250 && it.size.height >= 60 }
             .map { it.text().substringBefore("/") }
             .filter { it.isNotBlank() }
+
+    @Test
+    fun appearanceOpensThemeAndColorsAsItsOwnPage() {
+        showSettings()
+        currentPage.value = SettingsPageId.APPEARANCE
+        rule.waitForIdle()
+        // The theme controls moved into their own page: none of them is drawn
+        // inline in Appearance any more. The row's description mentions the
+        // theme mode, so the title is matched exactly.
+        assertEquals(
+            "theme rows are still inline in Appearance",
+            0,
+            rule.onAllNodes(hasText(label(Res.string.theme_mode))).fetchSemanticsNodes().size,
+        )
+        val themePage = uiRegistry?.get(SettingsPageId.THEME_COLORS) ?: error("Theme & Colors is not registered")
+        val list = rule.onNodeWithTag(SettingsPageListTag)
+        list.performScrollToNode(hasText(label(Res.string.appearance_theme_colors), substring = true))
+        rule.onAllNodes(hasText(label(Res.string.appearance_theme_colors), substring = true) and hasClickAction())
+            .onFirst().performClick()
+        rule.waitForIdle()
+        // Its own page, with its own rows and one Back to Appearance.
+        val firstRow = themePage.groups.first { it.items.isNotEmpty() }.items.first().title
+        rule.onAllNodes(hasText(firstRow, substring = true)).onFirst().assertIsDisplayed()
+        rule.onNodeWithContentDescription(label(Res.string.back)).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(SettingsPageListTag)
+            .performScrollToNode(hasText(label(Res.string.appearance_theme_colors), substring = true))
+        rule.onAllNodes(hasText(label(Res.string.appearance_theme_colors), substring = true)).onFirst()
+            .assertIsDisplayed()
+    }
 
     @Test
     fun aboutLeadsWithAxolotlAndOpensTheBuiltOnCredits() {
@@ -305,6 +338,8 @@ class SettingsRenderCheckTest {
             Res.string.about_built_on,
             Res.string.sponsor_developer,
             Res.string.brand_discord,
+            Res.string.appearance_theme_colors,
+            Res.string.theme_mode,
             Res.string.back,
         ).forEach { labels[it] = stringResource(it) }
     }

@@ -997,6 +997,8 @@
     <string name="appearance_title">Appearance</string>
     <!-- Translators: Option or section label for theme in the Appearance settings. -->
     <string name="appearance_theme">Theme</string>
+    <string name="appearance_theme_colors">Theme &amp; Colors</string>
+    <string name="appearance_theme_colors_description">Theme mode, palette and colors</string>
     <!-- Translators: Option or section label for style in the Appearance settings. -->
     <string name="appearance_style">Style</string>
     <!-- Translators: Option or section label for app icon in the Appearance settings. -->
