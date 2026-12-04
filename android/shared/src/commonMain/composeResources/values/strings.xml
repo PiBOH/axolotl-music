@@ -1725,14 +1725,14 @@
     <string name="wrapped_style">Wrapped style</string>
     <string name="wrapped_style_metrolist">Metrolist</string>
     <string name="wrapped_style_apple">Apple Replay</string>
-    <string name="apple_replay_title">Replay \'%1$d</string>
+    <string name="apple_replay_title">Replay '%1$d</string>
     <string name="apple_replay_intro_title">Your %1$d on Axolotl Music</string>
-    <string name="apple_replay_caption">Let\'s look back at what you listened to.</string>
+    <string name="apple_replay_caption">Let's look back at what you listened to.</string>
     <string name="apple_replay_day_title">Your busiest day was</string>
     <string name="apple_replay_day_caption">%1$s plays in one day</string>
     <string name="apple_replay_hour_title">You tuned in around %1$s</string>
     <string name="apple_replay_hour_headline">Golden hour</string>
-    <string name="apple_replay_hour_caption">That\'s when the music played.</string>
+    <string name="apple_replay_hour_caption">That's when the music played.</string>
     <string name="apple_replay_artist_title">Your artist of the year</string>
     <string name="apple_replay_track_title">Your song of the year</string>
     <string name="apple_replay_explore_title">This year you explored</string>

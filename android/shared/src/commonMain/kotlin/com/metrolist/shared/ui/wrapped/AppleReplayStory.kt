@@ -19,8 +19,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -99,7 +102,14 @@ internal fun AppleReplayStory(
     }
 
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(current.palette))) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                // The story draws behind the system bars, and the host does not
+                // forward the navigation inset, so keep the last line clear of it.
+                .padding(start = 22.dp, end = 22.dp, top = 14.dp, bottom = 64.dp),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -322,7 +332,7 @@ private fun IntroCard(card: ReplayCard) {
             lineHeight = 38.sp,
             fontWeight = FontWeight.Bold,
         )
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.weight(0.55f))
         Text(
             text = card.big,
             color = Color.White,
@@ -350,7 +360,7 @@ private fun TextCard(card: ReplayCard, accent: Color) {
             lineHeight = 34.sp,
             fontWeight = FontWeight.Bold,
         )
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.weight(0.45f))
         Text(
             text = card.big,
             color = accent,
@@ -398,7 +408,7 @@ private fun HourCard(card: ReplayCard) {
             lineHeight = 34.sp,
             fontWeight = FontWeight.Bold,
         )
-        Spacer(Modifier.height(40.dp))
+        Spacer(Modifier.weight(0.4f))
         Box(
             modifier =
                 Modifier
@@ -441,7 +451,7 @@ private fun RevealCard(card: ReplayCard, rounded: Boolean) {
             lineHeight = 34.sp,
             fontWeight = FontWeight.Bold,
         )
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.weight(0.35f))
         Box(
             modifier =
                 Modifier
