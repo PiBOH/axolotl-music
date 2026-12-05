@@ -1731,7 +1731,7 @@
     <string name="apple_replay_day_title">Your busiest day was</string>
     <string name="apple_replay_day_caption">%1$s plays in one day</string>
     <string name="apple_replay_hour_title">You tuned in around %1$s</string>
-    <string name="apple_replay_hour_headline">Golden hour</string>
+    <string name="apple_replay_hour_headline">You tuned in around</string>
     <string name="apple_replay_hour_caption">That's when the music played.</string>
     <string name="apple_replay_artist_title">Your artist of the year</string>
     <string name="apple_replay_track_title">Your song of the year</string>
@@ -1741,6 +1741,20 @@
     <string name="apple_replay_summary_title">Your %1$d</string>
     <string name="apple_replay_minutes">Minutes listened</string>
     <string name="apple_replay_close">Close Replay</string>
+    <string name="apple_replay_minutes_title">This year you listened for</string>
+    <string name="apple_replay_minutes_unit">minutes</string>
+    <string name="apple_replay_minutes_caption">That is %1$s hours of music.</string>
+    <string name="apple_replay_day_minutes">%1$s minutes of music in one day</string>
+    <string name="apple_replay_mostly">Mostly %1$s</string>
+    <string name="apple_replay_hour_label_morning">Morning person</string>
+    <string name="apple_replay_hour_label_day">Afternoon</string>
+    <string name="apple_replay_hour_label_evening">Evening</string>
+    <string name="apple_replay_hour_label_night">Night owl</string>
+    <string name="apple_replay_artist_meta">%1$s plays</string>
+    <string name="apple_replay_track_plays">%1$s plays</string>
+    <string name="apple_replay_explore_unit_songs">songs</string>
+    <string name="apple_replay_summary_artists">Top artists</string>
+    <string name="apple_replay_summary_tracks">Top tracks</string>
     <!-- Translators: Option or section label for player type vintage in the settings. -->
     <string name="player_type_vintage">Vintage</string>
     <string name="player_type_expressive">Expressive</string>

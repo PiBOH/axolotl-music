@@ -109,8 +109,10 @@ import androidx.compose.ui.unit.sp
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.api.lastfm.LastFmListen
 import com.metrolist.shared.db.HistoryArtistStatistic
+import com.metrolist.shared.db.HistoryBucket
 import com.metrolist.shared.db.HistoryStatisticsSnapshot
 import com.metrolist.shared.db.HistorySyncOutcome
+import com.metrolist.shared.db.historyStatisticsSnapshot
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.historyChanges
 import com.metrolist.shared.db.refreshYouTubeHistory
@@ -223,6 +225,8 @@ fun WrappedScreen(
                 !Settings.shared.lastFmSessionExpired
         }
     var snapshot by remember(database, range, lastFmUser) { mutableStateOf<HistoryStatisticsSnapshot?>(null) }
+    var replayDaily by remember(database, range, lastFmUser) { mutableStateOf<List<HistoryBucket>>(emptyList()) }
+    var replayHourly by remember(database, range, lastFmUser) { mutableStateOf<List<HistoryBucket>>(emptyList()) }
     var loadFailed by remember(database, range, lastFmUser) { mutableStateOf(false) }
     var syncFailed by remember(database, range) { mutableStateOf(false) }
     var syncPending by remember(database, range) { mutableStateOf(true) }
@@ -269,6 +273,19 @@ fun WrappedScreen(
                 val listens = lastFm
                 val revision = syncRevision
                 snapshot = database.wrappedStatisticsSnapshot(since, Clock.System.now().toEpochMilliseconds(), listens)
+                if (Settings.shared.wrappedStyle == WrappedStyle.APPLE) {
+                    // The wrapped snapshot drops its day and hour buckets when it merges sources,
+                    // so the story reads them from an unmerged snapshot of the same range.
+                    val buckets =
+                        database.historyStatisticsSnapshot(
+                            since,
+                            Clock.System.now().toEpochMilliseconds(),
+                            catalogArtistIds = true,
+                            lastFm = listens,
+                        )
+                    replayDaily = buckets.daily
+                    replayHourly = buckets.hourly
+                }
                 appliedLastFm = listens
                 appliedSyncRevision = revision
             } catch (error: CancellationException) {
@@ -396,6 +413,8 @@ fun WrappedScreen(
                         },
                     ).joinToString("\n"),
                     onHomeCardRetired,
+                    replayDaily,
+                    replayHourly,
                 )
             }
         }
@@ -428,6 +447,8 @@ private fun WrappedReport(
     notes: List<String>,
     shareFooter: String,
     onHomeCardRetired: (message: String) -> Unit,
+    replayDaily: List<HistoryBucket> = emptyList(),
+    replayHourly: List<HistoryBucket> = emptyList(),
 ) {
     val formatter = rememberStatisticsFormatter()
     val state =
@@ -465,6 +486,8 @@ private fun WrappedReport(
             year = Clock.System.todayIn(TimeZone.currentSystemDefault()).year,
             snapshot = snapshot,
             onClose = onBack,
+            daily = replayDaily,
+            hourly = replayHourly,
         )
         return
     }
