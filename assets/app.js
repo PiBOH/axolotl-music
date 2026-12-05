@@ -1,54 +1,219 @@
-// Small progressive enhancements: nothing here is required to read the site.
+/* Axolotl Music — progressive enhancement.
+ *
+ * The pages are complete without this file: every version, note and download
+ * link below is in the HTML. This script refreshes them from data/releases.json,
+ * which .github/workflows/update-releases.yml rewrites every hour, so a visitor
+ * never calls the GitHub API. The API is the fallback for the one case the
+ * static file cannot cover — a copy of the site published without it.
+ */
 (() => {
-  const status = document.createElement("p");
-  status.className = "muted small";
-  status.setAttribute("role", "status");
-  status.style.minHeight = "1.2em";
+  "use strict";
 
-  // A SHA-256 cell copies its own hash, so a download can be checked without
-  // selecting 64 characters by hand.
-  document.querySelectorAll("td.sha code").forEach((cell) => {
-    const value = cell.textContent.trim();
-    if (!/^[0-9a-f]{64}$/i.test(value)) return;
-    cell.style.cursor = "copy";
-    cell.title = "Click to copy the SHA-256";
-    cell.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(value);
-        cell.dataset.copied = "1";
-        const previous = cell.textContent;
-        cell.textContent = "copied";
-        setTimeout(() => { cell.textContent = previous; }, 900);
-      } catch {
-        /* clipboard denied: the text stays selectable */
+  const DATA_URL = "data/releases.json";
+  const API_URL = "https://api.github.com/repos/PiBOH/axolotl-music/releases?per_page=60";
+  const REPO = "PiBOH/axolotl-music";
+
+  /* ---------------------------------------------------------------- helpers */
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  const esc = (value) =>
+    String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const bytes = (size) => {
+    if (!size) return "—";
+    const units = ["B", "KB", "MB", "GB"];
+    let value = size;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+      value /= 1024;
+      unit += 1;
+    }
+    const digits = value >= 100 || unit === 0 ? 0 : 1;
+    return `${value.toFixed(digits)} ${units[unit]}`;
+  };
+
+  const day = (iso) => {
+    if (!iso) return "—";
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return String(iso).slice(0, 10);
+    return date.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" });
+  };
+
+  const monthName = (key) => {
+    const [year, month] = key.split("-");
+    const date = new Date(Date.UTC(Number(year), Number(month) - 1, 1));
+    return date.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  };
+
+  const platformOf = (name) => {
+    const n = String(name).toLowerCase();
+    if (n.endsWith(".apk")) return "android";
+    if (n.endsWith(".exe") || n.endsWith(".msi")) return "windows";
+    if (n.endsWith(".dmg") || n.endsWith(".pkg")) return "macos";
+    if (n.endsWith(".appimage") || n.endsWith(".deb") || n.endsWith(".rpm") || n.endsWith("-aur.tar.gz"))
+      return "linux";
+    return "other";
+  };
+
+  const labelOf = (name) => {
+    const n = String(name).toLowerCase();
+    const table = [
+      ["-aur.tar.gz", "Arch (AUR)"],
+      [".appimage", "AppImage"],
+      [".deb", "Debian/Ubuntu"],
+      [".rpm", "Fedora/RHEL"],
+      ["setup.exe", "Installer"],
+      [".msi", "MSI package"],
+      ["arm64.dmg", "Apple silicon"],
+      ["arm64.pkg", "Apple silicon (pkg)"],
+      ["x64.dmg", "Intel"],
+      ["x64.pkg", "Intel (pkg)"],
+      ["-gms.apk", "GMS build"],
+      ["-foss.apk", "FOSS build"],
+    ];
+    for (const [suffix, label] of table) if (n.endsWith(suffix)) return label;
+    if (n === "sha256sums") return "Checksums";
+    if (n.endsWith(".md")) return "Guide";
+    return "Release file";
+  };
+
+  /* ------------------------------------------------------- release manifest */
+  const normalize = (raw) => {
+    if (!raw) return null;
+    const releases = Array.isArray(raw.releases) ? raw.releases : null;
+    if (releases && releases.length) return { ...raw, releases };
+    // A bare array (the API answer) becomes the same shape as the manifest.
+    if (Array.isArray(raw) && raw.length) {
+      return {
+        source: "api.github.com",
+        version: {},
+        latest: null,
+        releases: raw.map((entry) => ({
+          tag: entry.tag_name || entry.tag,
+          name: entry.name || entry.tag_name,
+          published: entry.published_at || entry.published,
+          prerelease: Boolean(entry.prerelease),
+          url: entry.html_url || entry.url,
+          body: entry.body || "",
+          assets: (entry.assets || []).map((asset) => ({
+            name: asset.name,
+            size: asset.size,
+            sha256: String(asset.digest || "").replace(/^sha256:/, ""),
+            url: asset.browser_download_url || asset.url,
+            downloads: asset.download_count || 0,
+            platform: asset.platform || platformOf(asset.name),
+            label: asset.label || labelOf(asset.name),
+          })),
+        })),
+      };
+    }
+    return null;
+  };
+
+  const loadManifest = async () => {
+    try {
+      const local = await fetch(DATA_URL, { cache: "no-cache" });
+      if (local.ok) {
+        const parsed = normalize(await local.json());
+        if (parsed) return { ...parsed, origin: "local" };
       }
-    });
-  });
+    } catch (error) {
+      /* the fallback below is the whole point of this block */
+    }
+    try {
+      const live = await fetch(API_URL, { headers: { Accept: "application/vnd.github+json" } });
+      if (live.ok) {
+        const parsed = normalize(await live.json());
+        if (parsed) return { ...parsed, origin: "live" };
+      }
+    } catch (error) {
+      /* both sources are gone; the static HTML still stands */
+    }
+    return null;
+  };
 
-  // The mobile menu is a checkbox; following a link should close it again.
-  const toggle = document.getElementById("nav-toggle");
-  if (toggle) {
-    document.querySelectorAll(".nav a").forEach((link) =>
-      link.addEventListener("click", () => { toggle.checked = false; })
-    );
-  }
+  const versionOf = (manifest) => {
+    const version = { ...(manifest.version || {}) };
+    const latest = manifest.releases[0] || {};
+    if (!version.release && latest.tag) version.release = latest.tag;
+    if ((!version.apk_version || !version.de_version) && version.release) {
+      const [apk, rest = ""] = String(version.release).split("_DE-");
+      const [de, channel] = rest.split("-");
+      version.apk_version = version.apk_version || apk;
+      version.de_version = version.de_version || de;
+      version.de_channel = version.de_channel || channel || "";
+    }
+    return version;
+  };
 
-  // Say which release the page is describing, from the data file the build
-  // wrote, so a stale copy is visible at a glance.
-  fetch("data/release.json")
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      if (!data) return;
-      const stamp = new Date(data.generated_at);
-      status.textContent = `Site data built ${stamp.toLocaleString()} from ${data.source}.`;
-    })
-    .catch(() => {});
+  const releaseLabel = (version) => {
+    if (!version) return "the latest release";
+    return version.release || `${version.apk_version}_DE-${version.de_version}-${version.de_channel}`;
+  };
 
-  // Theme: the OS preference is the default; the button overrides and remembers.
+  const desktopVersion = (version) =>
+    version && version.de_version
+      ? `${version.de_version}${version.de_channel ? `-${version.de_channel}` : ""}`
+      : "2.0.0-beta7";
+
+  /* --------------------------------------------------------------- markdown */
+  const inline = (text) =>
+    esc(text)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+
+  const renderNotes = (body) => {
+    const source = String(body || "")
+      .split(/^###\s*📝/m)[0]
+      .split(/^\s*---\s*$/m)[0]
+      .trim();
+    if (!source) return '<p class="muted small">No notes were attached to this release.</p>';
+
+    const out = [];
+    let list = null;
+    const closeList = () => {
+      if (list) {
+        out.push(`<ul>${list.join("")}</ul>`);
+        list = null;
+      }
+    };
+
+    for (const raw of source.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line) {
+        closeList();
+        continue;
+      }
+      if (/^#{2,4}\s+/.test(line)) {
+        closeList();
+        out.push(`<h4>${inline(line.replace(/^#{2,4}\s+/, ""))}</h4>`);
+        continue;
+      }
+      if (/^[-*]\s+/.test(line)) {
+        list = list || [];
+        list.push(`<li>${inline(line.replace(/^[-*]\s+/, ""))}</li>`);
+        continue;
+      }
+      closeList();
+      out.push(`<p>${inline(line)}</p>`);
+    }
+    closeList();
+    return out.join("");
+  };
+
+  /* ----------------------------------------------------------------- theme */
   const root = document.documentElement;
-  const storedTheme = localStorage.getItem("axolotl-theme");
-  if (storedTheme === "light" || storedTheme === "dark") root.dataset.theme = storedTheme;
-  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+  const stored = localStorage.getItem("axolotl-theme");
+  if (stored === "light" || stored === "dark") root.dataset.theme = stored;
+
+  $$("[data-theme-toggle]").forEach((button) => {
     button.addEventListener("click", () => {
       const current =
         root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
@@ -58,12 +223,35 @@
     });
   });
 
-  // Showcase: one panel at a time, arrow keys move between the tabs.
-  document.querySelectorAll(".showcase").forEach((showcase) => {
-    const tabs = [...showcase.querySelectorAll("[data-showcase-tab]")];
-    const panels = [...showcase.querySelectorAll("[data-showcase-panel]")];
+  /* ------------------------------------------------------------- app bar */
+  const bar = $("[data-appbar]");
+  if (bar) {
+    const onScroll = () => {
+      bar.dataset.stuck = window.scrollY > 8 ? "true" : "false";
+    };
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  const toggle = $("#nav-toggle");
+  if (toggle) {
+    $$(".nav a").forEach((link) =>
+      link.addEventListener("click", () => {
+        toggle.checked = false;
+      })
+    );
+  }
+
+  /* -------------------------------------------------------------- showcase */
+  $$(".showcase").forEach((showcase) => {
+    const tabs = $$("[data-tab]", showcase);
+    const panels = $$("[data-panel]", showcase);
     const select = (index) => {
-      tabs.forEach((tab, position) => tab.setAttribute("aria-selected", String(position === index)));
+      tabs.forEach((tab, position) => {
+        const active = position === index;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+      });
       panels.forEach((panel, position) => {
         panel.hidden = position !== index;
       });
@@ -71,12 +259,323 @@
     tabs.forEach((tab, index) => {
       tab.addEventListener("click", () => select(index));
       tab.addEventListener("keydown", (event) => {
-        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+        if (!keys.includes(event.key)) return;
         event.preventDefault();
-        const next = (index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
-        tabs[next].focus();
+        const last = tabs.length - 1;
+        const next =
+          event.key === "ArrowRight"
+            ? (index + 1) % tabs.length
+            : event.key === "ArrowLeft"
+              ? (index + last) % tabs.length
+              : event.key === "Home"
+                ? 0
+                : last;
         select(next);
+        tabs[next].focus();
       });
     });
   });
+
+  /* --------------------------------------------------------------- reveal */
+  const revealables = $$("[data-reveal]");
+  if (revealables.length && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-in");
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.06 }
+    );
+    revealables.forEach((node) => observer.observe(node));
+  } else {
+    revealables.forEach((node) => node.classList.add("is-in"));
+  }
+
+  /* -------------------------------------------------------------- clipboard */
+  document.addEventListener("click", async (event) => {
+    const cell = event.target.closest("td.sha code");
+    if (!cell) return;
+    const value = cell.textContent.trim();
+    if (!/^[0-9a-f]{64}$/i.test(value)) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      const previous = cell.textContent;
+      cell.dataset.copied = "1";
+      cell.textContent = "copied to the clipboard";
+      setTimeout(() => {
+        cell.textContent = previous;
+        delete cell.dataset.copied;
+      }, 1100);
+    } catch (error) {
+      /* the value stays selectable when the clipboard is denied */
+    }
+  });
+
+  /* ------------------------------------------------------------- rendering */
+  const svg = {
+    windows:
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.6"/><rect x="13" y="3" width="8" height="8" rx="1.6"/><rect x="3" y="13" width="8" height="8" rx="1.6"/><rect x="13" y="13" width="8" height="8" rx="1.6"/></svg>',
+    macos:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="10.5" rx="1.8"/><path d="M2.5 18.5h19"/></svg>',
+    linux:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.4"/><path d="M7 9.5l3 2.5-3 2.5M13 15.5h4"/></svg>',
+    android:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>',
+    file:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8.5z"/><path d="M13.5 3v5.5H19"/></svg>',
+    arrow:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15M6.5 13.5L12 19l5.5-5.5"/></svg>',
+  };
+
+  const PLATFORMS = [
+    { key: "windows", name: "Windows", note: "Windows 10 and newer · x64", icon: "windows", pick: /setup\.exe$/i, alt: /\.msi$/i },
+    { key: "macos", name: "macOS", note: "Apple silicon and Intel", icon: "macos", pick: /arm64\.dmg$/i, alt: /x64\.dmg$/i },
+    { key: "linux", name: "Linux", note: "AppImage, deb, rpm and AUR", icon: "linux", pick: /\.AppImage$/i, alt: /\.deb$/i },
+    { key: "android", name: "Android", note: "Android 8 and newer · GMS and FOSS", icon: "android", pick: /-gms\.apk$/i, alt: /-foss\.apk$/i },
+  ];
+
+  const primaryAsset = (assets, platform) =>
+    assets.find((asset) => platform.pick.test(asset.name)) ||
+    assets.find((asset) => platform.alt && platform.alt.test(asset.name)) ||
+    assets.find((asset) => asset.platform === platform.key) ||
+    null;
+
+  const fillVersions = (manifest) => {
+    const version = versionOf(manifest);
+    const latest = manifest.releases[0] || {};
+    const values = {
+      release: releaseLabel(version),
+      de: desktopVersion(version),
+      apk: version.apk_version || "",
+      "apk-code": version.apk_code || "",
+      channel: version.de_channel || "",
+      date: day(latest.published),
+      short: day(latest.published),
+      files: String((latest.assets || []).length || ""),
+      count: String(manifest.releases.length),
+    };
+    $$("[data-version]").forEach((node) => {
+      const value = values[node.dataset.version];
+      if (value) node.textContent = value;
+    });
+    $$("[data-release-link]").forEach((node) => {
+      if (latest.url) node.href = latest.url;
+    });
+  };
+
+  const renderHomeDownloads = (manifest) => {
+    const host = $("#home-downloads");
+    if (!host) return;
+    const latest = manifest.releases[0] || {};
+    const assets = latest.assets || [];
+    host.innerHTML = PLATFORMS.map((platform) => {
+      const asset = primaryAsset(assets, platform);
+      if (!asset) return "";
+      return `<a class="dl${platform.key === "windows" ? " dl--primary" : ""}" href="${esc(asset.url)}" rel="noopener">
+        <span class="dl-head"><span class="dl-platform">${esc(platform.name)}</span>${svg[platform.icon] || svg.file}</span>
+        <span class="dl-name">${esc(platform.name === "Android" ? "GMS build" : platform.name === "Windows" ? "Installer" : platform.name === "macOS" ? "Apple silicon" : "AppImage")}</span>
+        <span class="dl-size">${esc(bytes(asset.size))}</span>
+      </a>`;
+    }).join("");
+  };
+
+  const renderHomeNotes = (manifest) => {
+    const host = $("#home-notes");
+    if (!host) return;
+    const latest = manifest.releases[0] || {};
+    host.innerHTML = `<h3>${esc(latest.tag || "Latest changes")}</h3>
+      <div class="release-body prose">${renderNotes(latest.body)}</div>`;
+  };
+
+  const renderDownloads = (manifest) => {
+    const host = $("#dl-latest");
+    if (!host) return;
+    const latest = manifest.releases[0] || {};
+    const assets = latest.assets || [];
+    const version = versionOf(manifest);
+
+    const head = $("#dl-head");
+    if (head) {
+      head.innerHTML = `<p class="eyebrow">Latest release</p>
+        <h1>Axolotl Music <span data-version="release">${esc(releaseLabel(version))}</span></h1>
+        <p>Published <time datetime="${esc(latest.published || "")}">${esc(day(latest.published))}</time> ·
+          Desktop <b>${esc(desktopVersion(version))}</b> ·
+          Android <b>${esc(version.apk_version || "—")}</b>${version.apk_channel ? ` (${esc(version.apk_channel)})` : ""} ·
+          <a href="${esc(latest.url || `https://github.com/${REPO}/releases`)}" rel="noopener">on GitHub</a></p>`;
+    }
+
+    const group = (keys, pattern) =>
+      assets.filter((asset) => keys.includes(asset.platform) && (!pattern || pattern.test(asset.name)));
+    const card = (title, keys, icon, note, pattern) => {
+      const list = group(keys, pattern);
+      if (!list.length) return "";
+      return `<article class="feature">
+        <span class="icon-tile">${svg[icon] || svg.file}</span>
+        <h3>${esc(title)}</h3>
+        <p>${esc(note)}</p>
+        <ul class="asset-list">${list
+          .map(
+            (asset) => `<li class="asset"><a href="${esc(asset.url)}" rel="noopener">${esc(asset.name)}</a>
+              <span class="tag">${esc(asset.label)}</span>
+              <span class="size">${esc(bytes(asset.size))}</span></li>`
+          )
+          .join("")}</ul>
+      </article>`;
+    };
+
+    host.innerHTML = `<div class="dl-section" id="desktop">
+        <div class="dl-section-head"><h2>Desktop</h2><p>Windows, macOS and Linux — one release, three systems.</p></div>
+        <div class="grid grid--3">
+          ${card("Windows", ["windows"], "windows", "Windows 10 and newer, x64.")}
+          ${card("macOS", ["macos"], "macos", "Apple silicon and Intel, signed packages.")}
+          ${card("Linux", ["linux"], "linux", "AppImage, Debian/Ubuntu, Fedora/RHEL and AUR.")}
+        </div>
+      </div>
+      <div class="dl-section" id="android">
+        <div class="dl-section-head"><h2>Android</h2><p>Two signed APKs, <code>com.piboh.axolotl</code>, in the same release.</p></div>
+        <div class="grid grid--2">
+          ${card("GMS build", ["android"], "android", "Keeps the Android Auto descriptor; for devices with Play Services.", /-gms\.apk$/i)}
+          ${card("FOSS build", ["android"], "android", "Drops the Play Services descriptor; for the rest.", /-foss\.apk$/i)}
+        </div>
+      </div>
+
+      <div class="dl-section">
+        <div class="dl-section-head"><h2>Every file</h2><p>Sizes and SHA-256 come from the release itself.</p></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Platform</th><th>File</th><th class="num">Size</th><th>SHA-256</th></tr></thead>
+            <tbody>${assets
+              .map(
+                (asset) => `<tr>
+                  <td><span class="platform-tag">${esc(asset.platform === "other" ? "Release" : asset.platform)}</span></td>
+                  <td><a href="${esc(asset.url)}" rel="noopener">${esc(asset.name)}</a>
+                    <span class="muted small">${esc(asset.label)}</span></td>
+                  <td class="num">${esc(bytes(asset.size))}</td>
+                  <td class="sha"><code>${esc(asset.sha256 || "not published")}</code></td>
+                </tr>`
+              )
+              .join("")}</tbody>
+          </table>
+        </div>
+        <p class="muted small">Click a hash to copy it. <code>SHA256SUMS</code> in the release lists every file.</p>
+      </div>`;
+  };
+
+  const renderChangelog = (manifest) => {
+    const host = $("#changelog-list");
+    if (!host) return;
+    const releases = manifest.releases.slice();
+    const status = $("#changelog-status");
+    if (status) {
+      const generated = manifest.generated_at ? new Date(manifest.generated_at) : null;
+      status.textContent = manifest.origin === "live"
+        ? "Live from the GitHub Releases API: the static manifest was unavailable."
+        : `Read from this site's own data file${
+            generated ? `, refreshed ${generated.toLocaleString()}` : ""
+          }. No API call was made for this page.`;
+    }
+
+    const months = [...new Set(releases.map((release) => String(release.published || "").slice(0, 7)))]
+      .filter(Boolean)
+      .sort()
+      .reverse();
+
+    const chips = $("#changelog-months");
+    if (chips) {
+      chips.innerHTML = `<button type="button" data-month="all" aria-pressed="true">All</button>` +
+        months
+          .map((month) => `<button type="button" data-month="${month}" aria-pressed="false">${esc(monthName(month))}</button>`)
+          .join("");
+    }
+
+    const entry = (release) => {
+      const version = String(release.tag || "");
+      const channel = version.split("-").pop();
+      const chipsHtml = [
+        release.prerelease ? `<span class="chip chip--primary">${esc(channel || "pre-release")}</span>` : "",
+        `<span class="chip">${(release.assets || []).length} files</span>`,
+      ]
+        .filter(Boolean)
+        .join("");
+      return `<article class="release" id="${esc(version.replace(/[^\w-]/g, "-"))}" data-release>
+        <header class="release-head">
+          <h3>${esc(version)}</h3>
+          <time datetime="${esc(release.published || "")}">${esc(day(release.published))}</time>
+          ${chipsHtml}
+        </header>
+        <div class="release-body">${renderNotes(release.body)}</div>
+        <footer class="release-foot">
+          <a href="${esc(release.url || `https://github.com/${REPO}/releases`)}" rel="noopener">Release on GitHub</a>
+          <a href="download.html#desktop">Download this build</a>
+        </footer>
+      </article>`;
+    };
+
+    const grouped = months
+      .map((month) => {
+        const entries = releases.filter((release) => String(release.published || "").startsWith(month));
+        if (!entries.length) return "";
+        return `<section class="month" data-month-group="${month}">
+          <h2>${esc(monthName(month))}</h2>
+          ${entries.map(entry).join("")}
+        </section>`;
+      })
+      .join("");
+
+    host.innerHTML = grouped;
+
+    const filter = (month, query) => {
+      const needle = String(query || "").trim().toLowerCase();
+      $$("[data-release]", host).forEach((node) => {
+        const inMonth = month === "all" || node.closest("[data-month-group]").dataset.monthGroup === month;
+        const matches = !needle || node.textContent.toLowerCase().includes(needle);
+        node.hidden = !(inMonth && matches);
+      });
+      $$("[data-month-group]", host).forEach((group) => {
+        const visible = $$("[data-release]:not([hidden])", group).length > 0;
+        group.hidden = !visible;
+      });
+      $$("[data-month]", chips || document).forEach((button) =>
+        button.setAttribute("aria-pressed", String(button.dataset.month === month))
+      );
+    };
+
+    let currentMonth = "all";
+    if (chips) {
+      chips.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-month]");
+        if (!button) return;
+        currentMonth = button.dataset.month;
+        filter(currentMonth, $("#changelog-search")?.value);
+      });
+    }
+    const search = $("#changelog-search");
+    if (search) {
+      search.addEventListener("input", () => filter(currentMonth, search.value));
+    }
+  };
+
+  /* ------------------------------------------------------------------ boot */
+  const targets = ["#home-downloads", "#home-notes", "#dl-latest", "#changelog-list"];
+  if (targets.some((selector) => $(selector))) {
+    loadManifest().then((manifest) => {
+      if (!manifest) {
+        const status = $("#changelog-status");
+        if (status) {
+          status.textContent =
+            "The release data could not be read. The list below is the one published with this page; the complete history is on GitHub.";
+        }
+        return;
+      }
+      fillVersions(manifest);
+      renderHomeDownloads(manifest);
+      renderHomeNotes(manifest);
+      renderDownloads(manifest);
+      renderChangelog(manifest);
+    });
+  }
 })();

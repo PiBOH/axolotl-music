@@ -3,69 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found — Axolotl Music DE</title>
+<title>Page not found — Axolotl Music</title>
 <meta name="description" content="That page is not here.">
-<meta property="og:title" content="Page not found — Axolotl Music DE">
-<meta property="og:description" content="That page is not here.">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://piboh.github.io/axolotl-music/assets/logo.png">
-<meta property="og:image:alt" content="Axolotl Music">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://piboh.github.io/axolotl-music/assets/logo.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121014">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="topbar">
-  <div class="topbar-inner">
+
+<header class="appbar" data-appbar>
+  <div class="container appbar-inner">
     <a class="brand" href="index.html">
-      <img src="assets/logo.png" alt="" width="32" height="32">
+      <img src="assets/logo.png" alt="" width="34" height="34">
       <span>Axolotl Music</span>
     </a>
-    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Open the menu">
-    <label for="nav-toggle" class="nav-button" aria-hidden="true"><span></span><span></span><span></span></label>
-    <nav class="nav"><a href="index.html">Home</a><a href="features.html">Features</a><a href="download.html">Download</a><a href="changelog.html">Changelog</a><a href="install.html">Install</a><a href="licenses.html">Licenses</a><a href="terms.html">Terms</a></nav>
-    <button class="button ghost small theme-toggle" type="button" data-theme-toggle
-            aria-label="Switch between the light and the dark theme">Theme</button>
-    <a class="button ghost small" href="https://github.com/PiBOH/axolotl-music" rel="noopener">Source</a>
-  </div>
-</header>
-<main id="main">
-
-<section class="section first">
-  <header class="section-head">
-    <p class="eyebrow">404</p>
-    <h1>That page is not here</h1>
-    <p>The link may be old. Everything the site has is one click away.</p>
-  </header>
-  <p><a class="button" href="index.html">Back to the home page</a></p>
-</section>
-
-</main>
-<footer class="footer">
-  <div class="footer-inner">
-    <div>
-      <p class="footer-title">Axolotl Music</p>
-      <p class="muted">Desktop 2.0.0-beta7 ·
-      Android 14.0.1.10 (dev) ·
-      GPL-3.0-only</p>
-    </div>
-    <div class="footer-links">
-      <a href="https://github.com/PiBOH" rel="noopener">Developer PiBOH</a>
-      <a href="https://github.com/PiBOH/axolotl-music" rel="noopener">GitHub</a>
-      <a href="https://github.com/PiBOH/axolotl-music/releases" rel="noopener">Releases</a>
-      <a href="https://github.com/PiBOH/axolotl-music/discussions" rel="noopener">Community</a>
-      <a href="https://piboh.github.io/axolotl-music/" rel="noopener">Website</a>
-      <a href="https://buymeacoffee.com/mostafaalagamy" rel="noopener">Support the upstream authors</a>
+    <input class="nav-toggle" type="checkbox" id="nav-toggle" aria-label="Open the menu">
+    <label class="nav-button" for="nav-toggle" aria-hidden="true"><span></span><span></span><span></span></label>
+    <nav class="nav" id="site-nav">
+      <a href="index.html">Home</a>
+      <a href="features.html">Features</a>
+      <a href="download.html">Download</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="install.html">Install</a>
       <a href="licenses.html">Licenses</a>
       <a href="terms.html">Terms</a>
+    </nav>
+    <div class="appbar-actions">
+      <button class="btn btn--icon theme-toggle" type="button" data-theme-toggle aria-label="Switch between the light and the dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 019.8 3.5a8.5 8.5 0 1010.7 10.7z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+      </button>
+      <a class="btn btn--icon" href="https://github.com/PiBOH/axolotl-music" rel="noopener" aria-label="Source code on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 015 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0012 2z"/></svg>
+      </a>
+      <a class="btn btn--small" href="download.html">Download</a>
     </div>
   </div>
-  <p class="footer-note">Unofficial project. Not affiliated with YouTube, Google or any service it can connect to.
-  Built from this repository's own <code>version.txt</code>, changelogs and the latest release.</p>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="container">
+      <div class="hero-copy">
+        <p class="eyebrow">404</p>
+        <h1>That page<br><em>is not here.</em></h1>
+        <p class="lede">The link may be old. Everything the site has is one click away.</p>
+        <div class="btn-row hero-actions">
+          <a class="btn" href="index.html">Back to the home page</a>
+          <a class="btn btn--tonal" href="download.html">Downloads</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section section--tight">
+    <div class="grid grid--4">
+      <a class="platform" href="features.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M10 8.6l6 3.4-6 3.4z"/></svg>
+        <span><b>Features</b><small>What the app does</small></span>
+      </a>
+      <a class="platform" href="changelog.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg>
+        <span><b>Changelog</b><small>Every release</small></span>
+      </a>
+      <a class="platform" href="install.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2v11.4M7.4 11l4.6 4.6 4.6-4.6M5 20h14"/></svg>
+        <span><b>Install</b><small>Windows, macOS, Linux, Android</small></span>
+      </a>
+      <a class="platform" href="licenses.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l7.2 3.1v5.2c0 4.2-3 7.6-7.2 9.3-4.2-1.7-7.2-5.1-7.2-9.3V6.3z"/><path d="M8.8 12.1l2.2 2.2 4.3-4.4"/></svg>
+        <span><b>Licenses</b><small>Credits and terms</small></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="" width="34" height="34">
+        <span>Axolotl Music</span>
+      </a>
+      <p>Desktop <span data-version="de">2.0.0-beta7</span> · Android <span data-version="apk">14.0.1.10</span> (dev) ·
+      GPL-3.0-only. Not affiliated with YouTube, Google or any service it can connect to.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
+        <li><a href="install.html">Install</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Project</h2>
+      <ul>
+        <li><a href="https://github.com/PiBOH" rel="noopener">Developer PiBOH</a></li>
+        <li><a href="https://github.com/PiBOH/axolotl-music" rel="noopener">GitHub</a></li>
+        <li><a href="https://github.com/PiBOH/axolotl-music/releases" rel="noopener">Releases</a></li>
+        <li><a href="https://github.com/PiBOH/axolotl-music/discussions" rel="noopener">Community</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Legal</h2>
+      <ul>
+        <li><a href="licenses.html">Licenses &amp; attribution</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="https://buymeacoffee.com/mostafaalagamy" rel="noopener">Support the upstream authors</a></li>
+        <li><a href="https://github.com/PiBOH/axolotl-music/issues" rel="noopener">Report a problem</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-note">
+    <p>Axolotl Music is free software under GPL-3.0-only; it is provided without warranty.</p>
+    <p>Site data refreshed hourly by GitHub Actions — no API call is made for you.</p>
+  </div>
 </footer>
+
 <script src="assets/app.js" defer></script>
 </body>
 </html>
