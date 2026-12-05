@@ -500,16 +500,16 @@ The site at <https://piboh.github.io/axolotl-music/> is **written on the
 `.nojekyll` and the branch's own `README.md` all live there. There is no
 generator and no build step, and this branch holds no copy of the site.
 
-- **One writer.** Both workflows run on `gh-pages`: `deploy.yml` uploads the
-  branch as the Pages artifact and deploys it on every push and on demand, and
-  `update-releases.yml` rebuilds `data/releases.json` from the Releases API when
-  it is dispatched and commits it there. A change committed on `gh-pages` stays
-  until someone changes it there.
-- **A `schedule` trigger exists only on the default branch**, so the manifest
-  job has no cron even though it states the intent: it is dispatched by hand,
-  and both data-driven pages fall back to the Releases API on their own when the
-  file is missing. No cron is moved to another branch to work around this,
-  because that branch would then have to write to the site.
+- **One writer.** A single workflow runs on `gh-pages`: `deploy.yml` rebuilds
+  `data/releases.json` with `scripts/build-manifest.py`, uploads the branch as the
+  Pages artifact, deploys it, and commits the refreshed data back there. It runs
+  on every push and on demand, and it is the only thing that publishes the site.
+  A change committed on `gh-pages` stays until someone changes it there.
+- **A `schedule` trigger exists only on the default branch**, so this branch has
+  no cron: the data is refreshed on every deploy instead, and both data-driven
+  pages fall back to the Releases API on their own when the file is missing. No
+  cron is moved to another branch to work around this, because that branch would
+  then have to write to the site.
 - **Nothing outside `gh-pages` publishes.** Pages serves from GitHub Actions
   (`build_type=workflow`) and the `github-pages` environment allows deployments
   from `axolotl-music-de` and `gh-pages`; a deploy that fails with "Fetching
