@@ -9,34 +9,37 @@ and every path is relative, so the same files work from a folder, from a fork or
 
 ## How a change reaches the live site
 
-| Workflow | Trigger | What it does |
-|---|---|---|
-| `Publish the site` (`.github/workflows/deploy.yml`) | any push to `gh-pages`, or by hand | uploads this tree as the Pages artifact and deploys it |
-| `Update release data` (`.github/workflows/update-releases.yml`) | by hand | rebuilds `data/releases.json` from the Releases API and commits it here |
+There is one workflow, `Publish the site` (`.github/workflows/deploy.yml`). It runs on every push to
+`gh-pages` and by hand, and in one job it:
 
-Both jobs live on this branch and write here only. Nothing in the other branches builds, copies or
-force-pushes this tree, so a change committed here stays until someone changes it here.
+1. rebuilds `data/releases.json` with `scripts/build-manifest.py`, from the Releases API;
+2. copies the tree into the Pages artifact and deploys it;
+3. commits the refreshed `data/releases.json` back here, so the served file and the branch agree.
 
-A `schedule` trigger exists only on a repository's default branch, so the manifest job has none: the
-file is refreshed when it is dispatched by hand, and the pages also fall back to the Releases API on
-their own when the file is missing.
+It writes here and nowhere else. Nothing in the other branches builds, copies or force-pushes this
+tree, so a change committed here stays until someone changes it here.
+
+A `schedule` trigger exists only on a repository's default branch, so this branch has no cron. The
+data is refreshed on every deploy instead, and the pages fall back to the Releases API on their own
+when the file is missing.
 
 ## What is where
 
 ```
-index.html          home: hero, the four surfaces, the platform list, release notes, questions
-features.html       what the editions do
-download.html       every asset of the latest release, with sizes and SHA-256
-changelog.html      one page, every release, filterable by month
-install.html        step by step per system
-errors.html         the error index, read from ERRORS.md in the repository
-licenses.html       licences, third-party notices and every credit
-terms.html          licence, downloads, third-party services, what the site stores
-404.html            not found
-assets/style.css    the design system: Material 3 roles, both themes, motion, shapes
-assets/app.js       theme, navigation, tabs, the accordion, the release data, the error index
-assets/logo.png     the mark
-data/releases.json  the manifest: 10+ releases with every asset, its size and its SHA-256
+index.html             home: hero, the four surfaces, the platform list, release notes, questions
+features.html          what the editions do
+download.html          every asset of the latest release, with sizes and SHA-256
+changelog.html         one page, every release, filterable by month
+install.html           step by step per system
+errors.html            the error index, read from ERRORS.md in the repository
+licenses.html          licences, third-party notices and every credit
+terms.html             licence, downloads, third-party services, what the site stores
+404.html               not found
+assets/style.css       the design system: Material 3 roles, both themes, motion, shapes
+assets/app.js          theme, navigation, tabs, the accordion, the release data, the error index
+assets/logo.png        the mark
+data/releases.json     the manifest: every release, every asset, its size and its SHA-256
+scripts/build-manifest.py  rebuilds that manifest; not part of the published tree
 ```
 
 Pages are complete without JavaScript: every version, note and download link is in the HTML, and the

@@ -1,13 +1,13 @@
 name: Publish the site
 
-# `gh-pages` is the site: the pages, the stylesheet, the script and
-# `data/releases.json` all live on this branch, and a push here is a change to
-# the live site. This workflow publishes whatever the branch holds, so the
-# repository never depends on another branch to republish it.
+# `gh-pages` is the site: the pages, the stylesheet, the script and the release
+# data all live on this branch, and a push here is a change to the live site.
+# This is the only workflow that publishes it, and it publishes only this branch.
 #
-# `github-pages` allows deployments from `axolotl-music-de` and `gh-pages`; the
-# other workflow (`Deploy Website` on `axolotl-music-de`) deploys this same tree
-# on demand and on its hourly tick, so both point at one source of truth.
+# It also refreshes `data/releases.json` before the tree is uploaded, so every
+# deploy carries the current releases even when the push did not touch the data,
+# and commits the refreshed file back here (a token push does not start another
+# run, and the artifact already has it).
 
 on:
   push:
@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -34,13 +34,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Refresh the release data
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/build-manifest.py
+
       - name: Collect the site
-        # `.git` and `.github` are not part of the site; Jekyll stays off
-        # (`.nojekyll` travels with the tree).
+        # `.git`, `.github` and `scripts` are not part of the site. Jekyll stays
+        # off: `.nojekyll` travels with the tree.
         run: |
           set -euo pipefail
           mkdir -p _site
-          tar -c --exclude=.git --exclude=.github --exclude=_site . | tar -x -C _site
+          tar -c --exclude=.git --exclude=.github --exclude=.gitignore \
+            --exclude=scripts --exclude=_site . | tar -x -C _site
           test -f _site/index.html
           test -f _site/assets/style.css
 
@@ -52,3 +58,16 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Commit the refreshed data
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/releases.json; then
+            echo "data/releases.json is already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/releases.json
+          git commit -m "chore(site): refresh the release data"
+          git push
