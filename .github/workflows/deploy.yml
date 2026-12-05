@@ -1,0 +1,54 @@
+name: Publish the site
+
+# `gh-pages` is the site: the pages, the stylesheet, the script and
+# `data/releases.json` all live on this branch, and a push here is a change to
+# the live site. This workflow publishes whatever the branch holds, so the
+# repository never depends on another branch to republish it.
+#
+# `github-pages` allows deployments from `axolotl-music-de` and `gh-pages`; the
+# other workflow (`Deploy Website` on `axolotl-music-de`) deploys this same tree
+# on demand and on its hourly tick, so both point at one source of truth.
+
+on:
+  push:
+    branches: [ gh-pages ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Publish this branch
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Collect the site
+        # `.git` and `.github` are not part of the site; Jekyll stays off
+        # (`.nojekyll` travels with the tree).
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          tar -c --exclude=.git --exclude=.github --exclude=_site . | tar -x -C _site
+          test -f _site/index.html
+          test -f _site/assets/style.css
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
