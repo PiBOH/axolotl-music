@@ -9,14 +9,11 @@ name: Update release data
 # token does not start other workflows, so the same job asks `pages-deploy.yml`
 # for a deploy explicitly; the scheduled deploy at :05 also picks the new file up.
 #
-# One GitHub limitation to keep in mind: a `schedule` trigger only exists on the
-# repository's default branch. This copy runs on `push` (the first run after it
-# lands) and by hand; for the hourly run, the same file has to be present on the
-# default branch too. Nothing else differs between the two copies.
+# A `schedule` trigger only exists on the repository's default branch, so the
+# hourly run lives in the copy of this file on `axolotl-music-de`; this one runs
+# by hand and on a push that touches it. Nothing else differs between the two.
 
 on:
-  schedule:
-    - cron: '0 * * * *'
   workflow_dispatch:
   push:
     branches: [ gh-pages ]
@@ -253,4 +250,4 @@ jobs:
       - name: Publish the refreshed data
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run pages-deploy.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "deploy dispatch skipped"
+        run: gh workflow run pages-deploy.yml --repo "$GITHUB_REPOSITORY" --ref axolotl-music-de || echo "deploy dispatch skipped"
