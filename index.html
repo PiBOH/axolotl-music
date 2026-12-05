@@ -16,6 +16,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="stylesheet" href="assets/style.css">
+<noscript><style>.faq-a { height: auto; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -442,43 +443,54 @@
         <p>The short answers. Everything else is in the repository, the install guide and the terms.</p>
       </header>
       <div class="faq-list">
-        <details>
-          <summary>Which platforms does Axolotl Music run on?<span class="faq-mark" aria-hidden="true">+</span></summary>
-          <div class="faq-answer"><p>Windows 10 and newer (x64), a modern Linux desktop (AppImage, deb,
-          rpm or the AUR archive), macOS 15 and newer (Apple silicon and Intel), and Android 8 and newer
-          with the GMS or FOSS APK. Every edition is built and published in the same release.</p></div>
-        </details>
-        <details>
-          <summary>Is it really ad-free?<span class="faq-mark" aria-hidden="true">+</span></summary>
-          <div class="faq-answer"><p>There is no advertising SDK, no interstitial and no tracker in the
-          player. Premium-only features of the service still need your own subscription — the app does
-          not unlock them.</p></div>
-        </details>
-        <details>
-          <summary>Do I need a YouTube Music account?<span class="faq-mark" aria-hidden="true">+</span></summary>
-          <div class="faq-answer"><p>No. The local library works signed out, and Jellyfin, Navidrome and
-          Subsonic use their own credentials. Signing in adds search, albums, artists and your playlists
-          from the catalogue; the session is sealed at rest and a signed-in browser can be imported
-          instead.</p></div>
-        </details>
-        <details>
-          <summary>How does cross-device sync work?<span class="faq-mark" aria-hidden="true">+</span></summary>
-          <div class="faq-answer"><p>Pairing gives you a six-digit code; the two devices then exchange
-          playback snapshots through a small relay. The queue, the index and the position move, an older
-          snapshot is ignored, and no device plays or seeks while either side is still loading.</p></div>
-        </details>
-        <details>
-          <summary>Which Android APK should I install?<span class="faq-mark" aria-hidden="true">+</span></summary>
-          <div class="faq-answer"><p><code>gms</code> keeps the Android Auto descriptor and is meant for
-          devices with Play Services. <code>foss</code> drops it and is meant for the rest. Both are
-          signed, both are <code>com.piboh.axolotl</code>, and both carry the same version.</p></div>
-        </details>
-        <details>
-          <summary>Does the project host or pirate music?<span class="faq-mark" aria-hidden="true">+</span></summary>
-          <div class="faq-answer"><p>No. The app hosts nothing and uploads nothing: it plays streams from
-          the services you already have an account with. This is an unofficial project, not affiliated
-          with YouTube or Google.</p></div>
-        </details>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>Which platforms does Axolotl Music run on?</span><span class="faq-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner"><p>Windows 10 and newer (x64), a modern Linux desktop (AppImage, deb, rpm or the AUR archive), macOS 15 and newer (Apple silicon and Intel), and Android 8 and newer with the GMS or FOSS APK. Every edition is built and published in the same release.</p></div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>Is it really ad-free?</span><span class="faq-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner"><p>There is no advertising SDK, no interstitial and no tracker in the player. Premium-only features of the service still need your own subscription &mdash; the app does not unlock them.</p></div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>Do I need a YouTube Music account?</span><span class="faq-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner"><p>No. The local library works signed out, and Jellyfin, Navidrome and Subsonic use their own credentials. Signing in adds search, albums, artists and your playlists from the catalogue; the session is sealed at rest and a signed-in browser can be imported instead.</p></div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>How does cross-device sync work?</span><span class="faq-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner"><p>Pairing gives you a six-digit code; the two devices then exchange playback snapshots through a small relay. The queue, the index and the position move, an older snapshot is ignored, and no device plays or seeks while either side is still loading.</p></div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>Which Android APK should I install?</span><span class="faq-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner"><p><code>gms</code> keeps the Android Auto descriptor and is meant for devices with Play Services. <code>foss</code> drops it and is meant for the rest. Both are signed, both are <code>com.piboh.axolotl</code>, and both carry the same version.</p></div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>Does the project host or pirate music?</span><span class="faq-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner"><p>No. The app hosts nothing and uploads nothing: it plays streams from the services you already have an account with. This is an unofficial project, not affiliated with YouTube or Google.</p></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -532,7 +544,7 @@
         <li><a href="https://github.com/PiBOH" rel="noopener">Developer PiBOH</a></li>
         <li><a href="https://github.com/PiBOH/axolotl-music" rel="noopener">GitHub</a></li>
         <li><a href="https://github.com/PiBOH/axolotl-music/releases" rel="noopener">Releases</a></li>
-        <li><a href="https://github.com/PiBOH/axolotl-music/discussions" rel="noopener">Community</a></li>
+        <li><a href="https://t.me/axolotlmusic" rel="noopener">Community</a></li>
       </ul>
     </div>
     <div>

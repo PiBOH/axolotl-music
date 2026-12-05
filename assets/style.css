@@ -1366,6 +1366,13 @@ a.chip:hover {
   min-height: 0;
 }
 
+/* Download cards stack from their icon down. The card spreads its children
+   over the whole column height otherwise, so the Windows column — two files
+   against four — pushed its title to the bottom of a taller card. */
+#dl-latest .feature {
+  justify-content: flex-start;
+}
+
 .feature--full {
   grid-column: span 6;
 }
@@ -2150,38 +2157,41 @@ td.sha code[data-copied="1"] {
   gap: 3px;
 }
 
-.faq-list details {
+.faq-item {
   border-radius: var(--shape-xs);
   background: var(--surface-container);
   overflow: hidden;
 }
 
-.faq-list details:first-child {
+.faq-item:first-child {
   border-top-left-radius: var(--shape-2xl);
   border-top-right-radius: var(--shape-2xl);
 }
 
-.faq-list details:last-child {
+.faq-item:last-child {
   border-bottom-left-radius: var(--shape-2xl);
   border-bottom-right-radius: var(--shape-2xl);
 }
 
-.faq-list summary {
+.faq-q {
   display: grid;
-  grid-template-columns: 1fr 44px;
+  grid-template-columns: 1fr 40px;
   align-items: center;
   gap: 1rem;
+  width: 100%;
   min-height: 72px;
   padding: 0.6rem 0.7rem 0.6rem 1.4rem;
-  border-radius: inherit;
+  border: 0;
+  background: none;
   color: var(--on-surface);
   cursor: pointer;
   font: var(--title-medium);
-  list-style: none;
+  text-align: left;
 }
 
-.faq-list summary::-webkit-details-marker {
-  display: none;
+.faq-q:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 
 .faq-mark {
@@ -2193,20 +2203,32 @@ td.sha code[data-copied="1"] {
   background: var(--surface-container-high);
   color: var(--on-surface);
   font: var(--title-large);
-  transition: transform var(--duration-base) var(--motion-spatial);
+  /* A half turn lands the "+" as an "x": 45deg is already the cross, 225deg is
+     the same cross the long way round, so opening and closing both spin. */
+  transition: transform var(--duration-slow) var(--motion-spatial),
+    background var(--duration-fast) var(--motion-standard),
+    color var(--duration-fast) var(--motion-standard);
 }
 
-.faq-list details[open] .faq-mark {
-  transform: rotate(45deg);
+.faq-item.is-open .faq-mark {
+  transform: rotate(225deg);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
 }
 
-.faq-answer {
+.faq-a {
+  height: 0;
+  overflow: hidden;
+  transition: height var(--duration-base) var(--motion-standard);
+}
+
+.faq-a-inner {
   padding: 0 1.4rem 1.2rem;
   color: var(--on-surface-variant);
   font: var(--body-medium);
 }
 
-.faq-answer a {
+.faq-a-inner a {
   color: var(--primary);
 }
 

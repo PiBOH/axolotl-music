@@ -295,6 +295,47 @@
     revealables.forEach((node) => node.classList.add("is-in"));
   }
 
+  /* ------------------------------------------------------------- accordion */
+  /* One open at a time, and the panel animates its own height: the answer is
+     measured, expanded from 0 to that height and handed back to `auto` when the
+     transition ends, so a resize never clips it. */
+  const faqItems = $$(".faq-item");
+  const closeFaq = (item) => {
+    const button = $(".faq-q", item);
+    const panel = $(".faq-a", item);
+    item.classList.remove("is-open");
+    if (button) button.setAttribute("aria-expanded", "false");
+    if (!panel) return;
+    panel.style.height = `${panel.scrollHeight}px`;
+    requestAnimationFrame(() => {
+      panel.style.height = "0px";
+    });
+  };
+
+  faqItems.forEach((item) => {
+    const button = $(".faq-q", item);
+    const panel = $(".faq-a", item);
+    if (!button || !panel) return;
+    panel.style.height = "0px";
+    button.addEventListener("click", () => {
+      const wasOpen = item.classList.contains("is-open");
+      faqItems.forEach((other) => {
+        if (other !== item && other.classList.contains("is-open")) closeFaq(other);
+      });
+      if (wasOpen) {
+        closeFaq(item);
+        return;
+      }
+      item.classList.add("is-open");
+      button.setAttribute("aria-expanded", "true");
+      panel.style.height = `${panel.scrollHeight}px`;
+    });
+    panel.addEventListener("transitionend", (event) => {
+      if (event.propertyName !== "height") return;
+      if (item.classList.contains("is-open")) panel.style.height = "auto";
+    });
+  });
+
   /* -------------------------------------------------------------- clipboard */
   document.addEventListener("click", async (event) => {
     const cell = event.target.closest("td.sha code");
