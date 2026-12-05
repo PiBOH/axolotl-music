@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-05T16:23:29+00:00",
+ "generated_at": "2026-12-05T16:38:29+00:00",
  "source": "GitHub Releases API",
  "repo": "PiBOH/axolotl-music",
  "version": {
@@ -17,7 +17,6 @@
   "name": "Axolotl Music 14.0.1.10_DE 2.0.0-beta7",
   "published": "2026-12-03T16:38:03Z",
   "prerelease": true,
-  "draft": false,
   "url": "https://github.com/PiBOH/axolotl-music/releases/tag/14.0.1.10_DE-2.0.0-beta7",
   "body": "## Axolotl Music 14.0.1.10_DE 2.0.0\n**Release channel:** `beta7`\n\n### ✨ Added\n\n- [DE] **Every brand asset is generated from one master.**\n- [APK] **The settings root is the desktop hub's four groups, in its order.**\n- [APK] **Device Sync is one tap from the settings root.**\n\n### 🔧 Changed\n\n- [DE] **The desktop icon set is regenerated.**\n- [APK] **The launcher family is regenerated from the transparent master.**\n- [APK] **About's community link is Telegram.**\n- [APK] **The Android build accepts the JDK it asks for.**\n\n### 📝 Commits\n- docs: note the page and dialog distribution in the reference row\n- docs: record the visual references and the single icon master\n- docs(agents): name the row pairs that were left out on purpose\n\n---\nThis release was built automatically from commit `29c9b2b8f96e273a2b73bf2ab349e1e11645c974`.\n",
   "assets": [
@@ -26,7 +25,7 @@
     "size": 230426611,
     "sha256": "24dbbe86e9d6ba139df30d2154a7a2a7fe3dca85452c1b295523dabc2e1fe525",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.0.1.10_DE-2.0.0-beta7/AxolotlMusic-14.0.1.10_DE-2.0.0-setup.exe",
-    "downloads": 6,
+    "downloads": 7,
     "platform": "windows",
     "label": "Installer (Inno Setup)"
    },
@@ -164,7 +163,6 @@
    "name": "Axolotl Music 14.0.1.10_DE 2.0.0-beta7",
    "published": "2026-12-03T16:38:03Z",
    "prerelease": true,
-   "draft": false,
    "url": "https://github.com/PiBOH/axolotl-music/releases/tag/14.0.1.10_DE-2.0.0-beta7",
    "body": "## Axolotl Music 14.0.1.10_DE 2.0.0\n**Release channel:** `beta7`\n\n### ✨ Added\n\n- [DE] **Every brand asset is generated from one master.**\n- [APK] **The settings root is the desktop hub's four groups, in its order.**\n- [APK] **Device Sync is one tap from the settings root.**\n\n### 🔧 Changed\n\n- [DE] **The desktop icon set is regenerated.**\n- [APK] **The launcher family is regenerated from the transparent master.**\n- [APK] **About's community link is Telegram.**\n- [APK] **The Android build accepts the JDK it asks for.**\n\n### 📝 Commits\n- docs: note the page and dialog distribution in the reference row\n- docs: record the visual references and the single icon master\n- docs(agents): name the row pairs that were left out on purpose\n\n---\nThis release was built automatically from commit `29c9b2b8f96e273a2b73bf2ab349e1e11645c974`.\n",
    "assets": [
@@ -173,7 +171,7 @@
      "size": 230426611,
      "sha256": "24dbbe86e9d6ba139df30d2154a7a2a7fe3dca85452c1b295523dabc2e1fe525",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.0.1.10_DE-2.0.0-beta7/AxolotlMusic-14.0.1.10_DE-2.0.0-setup.exe",
-     "downloads": 6,
+     "downloads": 7,
      "platform": "windows",
      "label": "Installer (Inno Setup)"
     },
@@ -310,7 +308,6 @@
    "name": "Axolotl Music 14.0.1.2_DE 2.0.0-beta6",
    "published": "2026-12-01T14:57:49Z",
    "prerelease": true,
-   "draft": false,
    "url": "https://github.com/PiBOH/axolotl-music/releases/tag/14.0.1.2_DE-2.0.0-beta6",
    "body": "## Axolotl Music 14.0.1.2_DE 2.0.0\n**Release channel:** `beta6`\n\n### 🔧 Changed\n\n- [DE] **The settings root is grouped the way the Android settings app is.**\n\n\n### ✨ Added\n\n- [APK] **GMS and FOSS are built at the same time.**\n\n### 🐛 Fixed\n\n- [DE] **The publish job creates the release it just built.**\n\n\n### ✨ Added\n\n- [APK] **The release builds its own APKs.**\n- [DE] **A release cannot be published without both APKs.**\n\n### 🐛 Fixed\n\n- [DE] **The Android job survives the runner's own toolchain.**\n\n\n### 🔧 Changed\n\n- [DE] **`version.txt` names the Android edition first.**\n- [APK] **The APK is built from those same lines.**\n- [DE] **The Windows setup always creates the Start Menu shortcut and offers the desktop one as a task, not a requirement.**\n- [DE] **The Windows setup is compressed, and the saving is measured against the same payload.**\n- [DE] **The lyrics path was verified on the packaged build, not just compiled.**\n\n### 📝 Commits\n- v14.0.1.2_DE-2.0.0-beta6: group the settings root like android settings\n- fix(site): show the real third-party notices on the licenses page\n- fix(site): use relative asset paths so the site works under its own base path\n- ci(site): stop a skipped release follow-up from cancelling the deploy\n- docs(site): generate the website from the repo and publish it\n\n---\nThis release was built automatically from commit `9a15ad9c52fee6acbf8abb614d7cf3b746bcbdbb`.\n",
    "assets": [
@@ -456,7 +453,6 @@
    "name": "Axolotl Music 14.0.1.2_DE 2.0.0-beta5",
    "published": "2026-11-30T19:51:10Z",
    "prerelease": true,
-   "draft": false,
    "url": "https://github.com/PiBOH/axolotl-music/releases/tag/14.0.1.2_DE-2.0.0-beta5",
    "body": "## Axolotl Music 14.0.1.2_DE 2.0.0\n**Release channel:** `beta5`\n\n### ✨ Added\n\n- [APK] **GMS and FOSS are built at the same time.**\n\n### 🐛 Fixed\n\n- [DE] **The publish job creates the release it just built.**\n\n\n### ✨ Added\n\n- [APK] **The release builds its own APKs.**\n- [DE] **A release cannot be published without both APKs.**\n\n### 🐛 Fixed\n\n- [DE] **The Android job survives the runner's own toolchain.**\n\n\n### 🔧 Changed\n\n- [DE] **`version.txt` names the Android edition first.**\n- [APK] **The APK is built from those same lines.**\n- [DE] **The Windows setup always creates the Start Menu shortcut and offers the desktop one as a task, not a requirement.**\n- [DE] **The Windows setup is compressed, and the saving is measured against the same payload.**\n- [DE] **The lyrics path was verified on the packaged build, not just compiled.**\n\n### 📝 Commits\n- v14.0.1.2_DE-2.0.0-beta5: publish the release the pipeline built\n\n---\nThis release was built automatically from commit `c56afe8989ada0146f1c7bb6c474465d3d78fea1`.\n",
    "assets": [
@@ -602,7 +598,6 @@
    "name": "Axolotl Music 6.0.8.11_DE 2.0.0-beta2",
    "published": "2026-11-30T16:28:52Z",
    "prerelease": true,
-   "draft": false,
    "url": "https://github.com/PiBOH/axolotl-music/releases/tag/6.0.8.11_DE-2.0.0-beta2",
    "body": "## Axolotl Music 6.0.8.11_DE 2.0.0\n**Release channel:** `beta2`\n\n### 🔧 Changed\n\n- [DE] **The CI triggers follow the branches the repository actually has.**\n- [BOT] **The bot dispatch reaches the repository that exists.**\n\n### 🐛 Fixed\n\n- [DE] **A push no longer turns `Release Manifest` and `Deploy Website` red while the site branch is missing.**\n\n\n### ✨ Added\n\n- [DE] **The Updates page is a root category again.**\n- [DE] **`System` is a hidden category.**\n- [DE] **`System` holds the performance monitor and the developer options.**\n- [DE] **`CHANGELOG.dev.md` is back.**\n- [DE] **`contributorsde.json` people are listed in `Licenses & attribution`.**\n\n### 🔧 Changed\n\n- [DE] **The desktop edition is versioned `2.0.0-betaN`.**\n- [DE] **The dead read-only rows of the archived pages are gone.**\n- [DE] **The documentation states the rules the code follows.**\n\n### 🐛 Fixed\n\n### 📝 Commits\n- ci: let the release publish, and stop the failing bot poll\n- chore: name the default branch in the Render blueprint\n- ci: keep the release manifest on the default branch\n- v6.0.8.11_DE-2.0.0-beta2: point the CI at the real branches\n\n---\nThis release was built automatically from commit `4b76e1ce4f03a6169f75ffda14bd8706933d74ea`.\n",
    "assets": [
@@ -748,7 +743,6 @@
    "name": "Axolotl Music 6.0.8.11_DE 2.0.0-beta1",
    "published": "2026-11-29T17:19:09Z",
    "prerelease": true,
-   "draft": false,
    "url": "https://github.com/PiBOH/axolotl-music/releases/tag/6.0.8.11_DE-2.0.0-beta1",
    "body": "## Axolotl Music 6.0.8.11_DE 2.0.0\n**Release channel:** `beta1`\n\n### ✨ Added\n\n- [DE] **The Updates page is a root category again.**\n- [DE] **`System` is a hidden category.**\n- [DE] **`System` holds the performance monitor and the developer options.**\n- [DE] **`CHANGELOG.dev.md` is back.**\n- [DE] **`contributorsde.json` people are listed in `Licenses & attribution`.**\n\n### 🔧 Changed\n\n- [DE] **The desktop edition is versioned `2.0.0-betaN`.**\n- [DE] **The dead read-only rows of the archived pages are gone.**\n- [DE] **The documentation states the rules the code follows.**\n\n### 🐛 Fixed\n\n### 📝 Commits\n- v6.0.8.11_DE-2.0.0-beta1: updates in the settings root, hidden System\n\n---\nThis release was built automatically from commit `30e63754504ac1c3ac73ce088a0fb3d520670342`.\n",
    "assets": [
@@ -876,7 +870,6 @@
    "name": "Axolotl Music 6.0.8.11_DE 1.57.4-beta10",
    "published": "2026-11-29T16:37:17Z",
    "prerelease": true,
-   "draft": false,
    "url": "https://github.com/PiBOH/axolotl-music/releases/tag/6.0.8.11_DE-1.57.4-beta10",
    "body": "## Axolotl Music 6.0.8.11_DE 1.57.4\n**Release channel:** `beta10`\n\n### Changed\n\n- **Axolotl Music DE is licensed GPL-3.0-only.** `LICENSE` now carries the full\n GNU GPL v3 text, and every project-level reference names the same SPDX\n identifier: `README.md`, `rules.md`, `AGENTS.md`, the bundled\n `licenses/THIRD_PARTY_NOTICES.md`, the RPM `License` field, the AUR PKGBUILD\n and SRCINFO, both Node servers and the headers of `:sync`. This settles the\n provenance of the desktop code that derives from the upstream GPL-3.0 project:\n the whole program is distributed under that license. The MIT notice of the\n portions first published under MIT stays intact in\n `licenses/AXOLOTL_CONTRIBUTORS.txt`, as both licenses require.\n- The Contributors screen gained a **THIRD PARTY** group for people credited from\n another repository, in `contributorsde.json` and in the screen's read order.\n\n### Fixed\n\nThe Licenses screen reads the MIT contributor notice from\n`licenses/AXOLOTL_CONTRIBUTORS.txt`; it pointed at a file that no longer exists\nand fell back to the wrong text.\n\n### 📝 Commits\n- v6.0.8.11_DE-1.57.4-beta10: license the project GPL-3.0-only\n\n---\nThis release was built automatically from commit `2a1ff92a8d8af5582ec0b7d496b2d3ce8c8d7f0b`.\n",
    "assets": [
@@ -1004,7 +997,6 @@
    "name": "Axolotl Music 6.0.8.11_DE 1.57.3-beta10",
    "published": "2026-11-29T15:57:55Z",
    "prerelease": true,
-   "draft": false,
    "url": "https://github.com/PiBOH/axolotl-music/releases/tag/6.0.8.11_DE-1.57.3-beta10",
    "body": "## Axolotl Music 6.0.8.11_DE 1.57.3\n**Release channel:** `beta10`\n\n### Changed\n\n- **The desktop sources no longer carry the upstream project's names.** The\n theme is `AxolotlTheme` with `Axolotl*` colour constants, the settings hub that\n hosts the current pages is a plain \"Current settings\" entry, the MPRIS bus name\n is `org.mpris.MediaPlayer2.axolotlmusic`, the shutdown, teardown and\n media-key threads are named for this app, the ProGuard keep rules name\n `com.piboh.axolotl.desktop`, and the M3U playlist id marker is\n `#AXOLOTL-PLAYLIST-ID:`. The MIT contributors notice ships as\n `licenses/AXOLOTL_CONTRIBUTORS.txt`.\n\n### Fixed\n\n- `LICENSE` names Axolotl Music DE as the copyright holder, matching the README\n and the package metadata.\n- `.gitignore` drops the Android-only entries (Navigation editor and captures,\n the debug keystore, the `app/` build outputs and the FFTW native build dirs).\n\n### 📝 Commits\n- v6.0.8.11_DE-1.57.3-beta10: strip the upstream names from desktop\n\n---\nThis release was built automatically from commit `b7bc96c465d4f4861b24d8a2a8a1f74cb50002fa`.\n",
    "assets": [
@@ -1132,7 +1124,6 @@
    "name": "Axolotl Music 6.0.8.11_DE 1.57.2-beta10",
    "published": "2026-11-29T15:46:37Z",
    "prerelease": true,
-   "draft": false,
    "url": "https://github.com/PiBOH/axolotl-music/releases/tag/6.0.8.11_DE-1.57.2-beta10",
    "body": "## Axolotl Music 6.0.8.11_DE 1.57.2\n**Release channel:** `beta10`\n\n### Changed\n\n- **`LyricsRomanizer` is an independent implementation.** It keeps the public\n surface the lyrics code calls (the per-script `Options`, the detection\n helpers, `romanizeJapanese`, `romanizeKorean`, `romanizeCyrillic`) and the\n standard readings each table is built from, but the code and the tables are\n written for this module: longest-match walks, Hangul syllable arithmetic, the\n Russian -его/-ого endings, the Ukrainian ю/я rule and the inherent vowel of\n Devanagari and Gurmukhi. All 26 lyrics-provider tests pass.\n- **README rewritten** for the desktop edition: what the app does, the\n requirements, how to run and package it, the first-run steps, the module map,\n the two servers, the checks, and the license.\n\n### Fixed\n\n- `README.md` no longer describes an Android edition, and the project counts\n only the desktop build.\n\n### 📝 Commits\n- v6.0.8.11_DE-1.57.2-beta10: own romanizer, README from scratch\n\n---\nThis release was built automatically from commit `ef7e61e48729d9f2258029dee3eb0e6e7fe817f5`.\n",
    "assets": [
@@ -1260,7 +1251,6 @@
    "name": "Axolotl Music 6.0.8.11_DE 1.57.1-beta10",
    "published": "2026-11-29T15:41:22Z",
    "prerelease": true,
-   "draft": false,
    "url": "https://github.com/PiBOH/axolotl-music/releases/tag/6.0.8.11_DE-1.57.1-beta10",
    "body": "## Axolotl Music 6.0.8.11_DE 1.57.1\n**Release channel:** `beta10`\n\n### Fixed\n\n- The package metadata and the issue templates are desktop-only now: the RPM\n and AUR license fields say BSD-3-Clause, the bundled third-party notices name\n Axolotl Music DE and its BSD-3-Clause license, the Android bug and feature\n templates are gone, and the contributing guide, PR template, dev guide and\n error-code reference no longer describe a mobile app or an ExoPlayer engine.\n- `DesktopWidgetPathsTest` no longer fails on a busy machine: it waits for the\n composition to settle and allows 15 seconds for the room state to reach the\n screen.\n\n### 📝 Commits\n- v6.0.8.11_DE-1.57.1-beta10: desktop-only metadata and templates\n\n---\nThis release was built automatically from commit `15e3e6436075c0779c0656011b119ea87580eee5`.\n",
    "assets": [
@@ -1388,7 +1378,6 @@
    "name": "Axolotl Music 6.0.8.11_DE 1.57.0-beta10",
    "published": "2026-11-29T15:34:30Z",
    "prerelease": true,
-   "draft": false,
    "url": "https://github.com/PiBOH/axolotl-music/releases/tag/6.0.8.11_DE-1.57.0-beta10",
    "body": "## Axolotl Music 6.0.8.11_DE 1.57.0\n**Release channel:** `beta10`\n\n### Added\n\n- **Listen Together runs on our own server.** `listen-together-server/` is the\n room relay the desktop edition talks to: rooms, host approval, playback\n relay, host transfer, kick, reconnect within a 45-second grace window and a\n `/health` endpoint. It is a fresh implementation of the room protocol, its\n own Render service in `render.yaml`, and the app's default address now points\n at it instead of a third-party host.\n\n### Changed\n\n- The device-sync relay and the Listen Together relay are both declared in\n `render.yaml` and both licensed BSD 3-Clause.\n\n### 📝 Commits\n- v6.0.8.11_DE-1.57.0-beta10: publish the desktop tree\n- Add LICENSE file\n- Initial commit\n\n---\nThis release was built automatically from commit `a3bcfe132d42ed4e6aa8f7adf99937e936947176`.\n",
    "assets": [
