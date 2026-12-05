@@ -1,0 +1,71 @@
+# Axolotl Music, the website
+
+This branch **is** the site published at <https://piboh.github.io/axolotl-music/>. There is no
+generator anywhere else: the pages, the stylesheet, the script and the release data all live here,
+and a push to this branch is a change to the live site.
+
+It is served as a plain static tree. No bundler, no `npm install`, no build step before the deploy,
+and every path is relative, so the same files work from a folder, from a fork or from Pages.
+
+## How a change reaches the live site
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `Publish the site` (`.github/workflows/deploy.yml`) | any push to `gh-pages`, or by hand | uploads this tree as the Pages artifact and deploys it |
+| `Update release data` (`.github/workflows/update-releases.yml`) | by hand | rebuilds `data/releases.json` from the Releases API and commits it here |
+
+Both jobs live on this branch and write here only. Nothing in the other branches builds, copies or
+force-pushes this tree, so a change committed here stays until someone changes it here.
+
+A `schedule` trigger exists only on a repository's default branch, so the manifest job has none: the
+file is refreshed when it is dispatched by hand, and the pages also fall back to the Releases API on
+their own when the file is missing.
+
+## What is where
+
+```
+index.html          home: hero, the four surfaces, the platform list, release notes, questions
+features.html       what the editions do
+download.html       every asset of the latest release, with sizes and SHA-256
+changelog.html      one page, every release, filterable by month
+install.html        step by step per system
+errors.html         the error index, read from ERRORS.md in the repository
+licenses.html       licences, third-party notices and every credit
+terms.html          licence, downloads, third-party services, what the site stores
+404.html            not found
+assets/style.css    the design system: Material 3 roles, both themes, motion, shapes
+assets/app.js       theme, navigation, tabs, the accordion, the release data, the error index
+assets/logo.png     the mark
+data/releases.json  the manifest: 10+ releases with every asset, its size and its SHA-256
+```
+
+Pages are complete without JavaScript: every version, note and download link is in the HTML, and the
+script only refreshes them from `data/releases.json`. A visitor never calls the GitHub API for the
+release list, which is why the manifest is committed rather than fetched in the browser.
+
+## The rules the design follows
+
+- **Colour is a role.** Every value is a `--token` declared once at the top of `style.css`; a literal
+  colour further down is a defect, because it works in one theme and breaks in the other.
+- **Both themes from the same variables.** Dark is the default, `prefers-color-scheme: light` serves
+  a light system with no script, and the switch in the top bar overrides and remembers the choice.
+- **No long dashes.** Sentences use commas, colons and parentheses.
+- **Relative paths only**, so the tree can be opened from disk.
+
+## Preview it locally
+
+```sh
+python3 -m http.server 8000
+# then open http://localhost:8000/
+```
+
+Serving it rather than opening the files matters: `fetch` of `data/releases.json` needs an origin,
+and a `file://` page is refused. Without a server the pages still render, they just keep the
+manifest they were published with.
+
+## Adding a page
+
+1. Copy the head, the top bar and the footer of a neighbouring page; keep the stylesheet link and
+   the `assets/app.js` script.
+2. Add it to the navigation of every page, and to the footer column it belongs to.
+3. Commit. `Publish the site` deploys it; there is no registry or build map to update.

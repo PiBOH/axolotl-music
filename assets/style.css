@@ -1,5 +1,5 @@
 /* ============================================================================
-   Axolotl Music — the site's design system.
+   Axolotl Music: the site's design system.
    Material 3 roles, M3 state layers, expressive asymmetric shapes and Motion
    tokens, in one stylesheet with no framework and no bundler. Every colour is a
    role declared below; a literal colour further down is a defect.
@@ -353,7 +353,7 @@ hr {
 }
 
 .section {
-  padding-block: clamp(3.2rem, 6vw, 6rem);
+  padding-block: clamp(2rem, 3vw, 3rem);
 }
 
 .section--tight {
@@ -755,6 +755,103 @@ hr {
 
 .btn--icon:active {
   border-radius: var(--shape-md);
+}
+
+/* Expressive hover, shared by every button: the shape eases from the pill to a
+   rounded rectangle under the pointer, on top of the state layer above. */
+.btn:hover,
+.btn--icon:hover,
+.icon-btn:hover {
+  border-radius: var(--shape-lg);
+}
+
+/* The error index: a document read at runtime, drawn as prose and tables. */
+.errors-intro {
+  display: grid;
+  gap: 0.9rem;
+  margin-bottom: clamp(1.4rem, 3vw, 2.2rem);
+}
+
+.errors-body {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.errors-body h2 {
+  font: var(--headline-medium);
+  margin: 1.5rem 0 0;
+}
+
+.errors-body h3 {
+  font: var(--title-large);
+  margin: 1.1rem 0 0;
+}
+
+.errors-body h4 {
+  font: var(--title-medium);
+  margin: 0.9rem 0 0;
+}
+
+.errors-body p,
+.errors-body li {
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+.errors-body ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.errors-body code {
+  font-family: var(--type-mono);
+  font-size: 0.85em;
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--shape-xs);
+  background: var(--code-bg);
+  color: var(--on-surface);
+}
+
+.errors-body pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border-radius: var(--shape-lg);
+  background: var(--surface-container-lowest);
+  overflow-x: auto;
+}
+
+.errors-body pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.errors-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--body-small);
+}
+
+.errors-body th,
+.errors-body td {
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.errors-body th {
+  font: var(--label-large);
+  color: var(--on-surface);
+}
+
+.errors-body hr {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  margin: 0.6rem 0;
 }
 
 /* Theme switch: the two glyphs trade places on the data-theme flag. */
@@ -1367,8 +1464,8 @@ a.chip:hover {
 }
 
 /* Download cards stack from their icon down. The card spreads its children
-   over the whole column height otherwise, so the Windows column — two files
-   against four — pushed its title to the bottom of a taller card. */
+   over the whole column height otherwise, so the Windows column, with two
+   files against four, pushed its title to the bottom of a taller card. */
 #dl-latest .feature {
   justify-content: flex-start;
 }

@@ -1,10 +1,10 @@
-/* Axolotl Music — progressive enhancement.
+/* Axolotl Music: progressive enhancement.
  *
  * The pages are complete without this file: every version, note and download
  * link below is in the HTML. This script refreshes them from data/releases.json,
  * which .github/workflows/update-releases.yml rewrites every hour, so a visitor
  * never calls the GitHub API. The API is the fallback for the one case the
- * static file cannot cover — a copy of the site published without it.
+ * static file cannot cover, a copy of the site published without it.
  */
 (() => {
   "use strict";
@@ -25,7 +25,7 @@
       .replace(/"/g, "&quot;");
 
   const bytes = (size) => {
-    if (!size) return "—";
+    if (!size) return "n/a";
     const units = ["B", "KB", "MB", "GB"];
     let value = size;
     let unit = 0;
@@ -38,7 +38,7 @@
   };
 
   const day = (iso) => {
-    if (!iso) return "—";
+    if (!iso) return "n/a";
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return String(iso).slice(0, 10);
     return date.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" });
@@ -336,6 +336,139 @@
     });
   });
 
+  /* ---------------------------------------------------------------- errors */
+  /* The error index is a document, not a page: it is read from ERRORS.md in the
+     repository, so the codes are maintained in one place and the site never
+     keeps a second copy that could disagree. */
+  const errorsHost = $("#errors-body");
+  if (errorsHost) {
+    const status = $("#errors-status");
+    const SOURCE =
+      "https://raw.githubusercontent.com/PiBOH/axolotl-music/axolotl-music-de/ERRORS.md";
+    const BLOCK = /^(#{1,6})\s+(.*)$/;
+
+    const renderDocument = (markdown) => {
+      const lines = String(markdown || "").replace(/\r\n?/g, "\n").split("\n");
+      const out = [];
+      let paragraph = [];
+      let list = null;
+      let table = null;
+      let fence = null;
+      let first = true;
+
+      const flushParagraph = () => {
+        if (paragraph.length) {
+          out.push(`<p>${inline(paragraph.join(" "))}</p>`);
+          paragraph = [];
+        }
+      };
+      const flushList = () => {
+        if (list) {
+          out.push(`<ul>${list.map((item) => `<li>${inline(item)}</li>`).join("")}</ul>`);
+          list = null;
+        }
+      };
+      const flushTable = () => {
+        if (!table) return;
+        const [head, ...body] = table;
+        const rows = body.filter((row) => !row.every((cell) => /^:?-{2,}:?$/.test(cell)));
+        out.push(
+          `<div class="table-wrap"><table><thead><tr>${head
+            .map((cell) => `<th>${inline(cell)}</th>`)
+            .join("")}</tr></thead><tbody>${rows
+            .map((row) => `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join("")}</tr>`)
+            .join("")}</tbody></table></div>`
+        );
+        table = null;
+      };
+
+      for (const raw of lines) {
+        const line = raw.replace(/\s+$/, "");
+        if (fence) {
+          if (/^```/.test(line.trim())) {
+            out.push(`<pre><code>${esc(fence.lines.join("\n"))}</code></pre>`);
+            fence = null;
+          } else {
+            fence.lines.push(raw);
+          }
+          continue;
+        }
+        if (/^```/.test(line.trim())) {
+          flushParagraph();
+          flushList();
+          flushTable();
+          fence = { lines: [] };
+          continue;
+        }
+        const cells = line.trim().startsWith("|")
+          ? line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim())
+          : null;
+        if (cells) {
+          flushParagraph();
+          flushList();
+          table = table || [];
+          table.push(cells);
+          continue;
+        }
+        flushTable();
+        if (!line.trim()) {
+          flushParagraph();
+          flushList();
+          continue;
+        }
+        const heading = line.match(BLOCK);
+        if (heading) {
+          flushParagraph();
+          flushList();
+          if (first && heading[1].length === 1) {
+            first = false;
+            continue;
+          }
+          first = false;
+          const level = Math.min(Math.max(heading[1].length, 2), 4);
+          out.push(`<h${level}>${inline(heading[2])}</h${level}>`);
+          continue;
+        }
+        first = false;
+        if (/^-{3,}$/.test(line.trim())) {
+          flushParagraph();
+          flushList();
+          out.push("<hr>");
+          continue;
+        }
+        if (/^\s*[-*]\s+/.test(line)) {
+          flushParagraph();
+          list = list || [];
+          list.push(line.replace(/^\s*[-*]\s+/, ""));
+          continue;
+        }
+        flushList();
+        paragraph.push(line.trim());
+      }
+      flushParagraph();
+      flushList();
+      flushTable();
+      if (fence) out.push(`<pre><code>${esc(fence.lines.join("\n"))}</code></pre>`);
+      return out.join("");
+    };
+
+    fetch(SOURCE, { cache: "no-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.text();
+      })
+      .then((text) => {
+        errorsHost.innerHTML = renderDocument(text);
+        if (status) status.textContent = "";
+      })
+      .catch(() => {
+        if (status) {
+          status.innerHTML =
+            'The index could not be read from here. <a href="https://github.com/PiBOH/axolotl-music/blob/axolotl-music-de/ERRORS.md">Open ERRORS.md on GitHub</a>.';
+        }
+      });
+  }
+
   /* -------------------------------------------------------------- clipboard */
   document.addEventListener("click", async (event) => {
     const cell = event.target.closest("td.sha code");
@@ -372,19 +505,6 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15M6.5 13.5L12 19l5.5-5.5"/></svg>',
   };
 
-  const PLATFORMS = [
-    { key: "windows", name: "Windows", note: "Windows 10 and newer · x64", icon: "windows", pick: /setup\.exe$/i, alt: /\.msi$/i },
-    { key: "macos", name: "macOS", note: "Apple silicon and Intel", icon: "macos", pick: /arm64\.dmg$/i, alt: /x64\.dmg$/i },
-    { key: "linux", name: "Linux", note: "AppImage, deb, rpm and AUR", icon: "linux", pick: /\.AppImage$/i, alt: /\.deb$/i },
-    { key: "android", name: "Android", note: "Android 8 and newer · GMS and FOSS", icon: "android", pick: /-gms\.apk$/i, alt: /-foss\.apk$/i },
-  ];
-
-  const primaryAsset = (assets, platform) =>
-    assets.find((asset) => platform.pick.test(asset.name)) ||
-    assets.find((asset) => platform.alt && platform.alt.test(asset.name)) ||
-    assets.find((asset) => asset.platform === platform.key) ||
-    null;
-
   const fillVersions = (manifest) => {
     const version = versionOf(manifest);
     const latest = manifest.releases[0] || {};
@@ -408,22 +528,6 @@
     });
   };
 
-  const renderHomeDownloads = (manifest) => {
-    const host = $("#home-downloads");
-    if (!host) return;
-    const latest = manifest.releases[0] || {};
-    const assets = latest.assets || [];
-    host.innerHTML = PLATFORMS.map((platform) => {
-      const asset = primaryAsset(assets, platform);
-      if (!asset) return "";
-      return `<a class="dl${platform.key === "windows" ? " dl--primary" : ""}" href="${esc(asset.url)}" rel="noopener">
-        <span class="dl-head"><span class="dl-platform">${esc(platform.name)}</span>${svg[platform.icon] || svg.file}</span>
-        <span class="dl-name">${esc(platform.name === "Android" ? "GMS build" : platform.name === "Windows" ? "Installer" : platform.name === "macOS" ? "Apple silicon" : "AppImage")}</span>
-        <span class="dl-size">${esc(bytes(asset.size))}</span>
-      </a>`;
-    }).join("");
-  };
-
   const renderHomeNotes = (manifest) => {
     const host = $("#home-notes");
     if (!host) return;
@@ -445,7 +549,7 @@
         <h1>Axolotl Music <span data-version="release">${esc(releaseLabel(version))}</span></h1>
         <p>Published <time datetime="${esc(latest.published || "")}">${esc(day(latest.published))}</time> ·
           Desktop <b>${esc(desktopVersion(version))}</b> ·
-          Android <b>${esc(version.apk_version || "—")}</b>${version.apk_channel ? ` (${esc(version.apk_channel)})` : ""} ·
+          Android <b>${esc(version.apk_version || "n/a")}</b>${version.apk_channel ? ` (${esc(version.apk_channel)})` : ""} ·
           <a href="${esc(latest.url || `https://github.com/${REPO}/releases`)}" rel="noopener">on GitHub</a></p>`;
     }
 
@@ -469,7 +573,7 @@
     };
 
     host.innerHTML = `<div class="dl-section" id="desktop">
-        <div class="dl-section-head"><h2>Desktop</h2><p>Windows, macOS and Linux — one release, three systems.</p></div>
+        <div class="dl-section-head"><h2>Desktop</h2><p>Windows, macOS and Linux in one release.</p></div>
         <div class="grid grid--3">
           ${card("Windows", ["windows"], "windows", "Windows 10 and newer, x64.")}
           ${card("macOS", ["macos"], "macos", "Apple silicon and Intel, signed packages.")}
@@ -601,7 +705,7 @@
   };
 
   /* ------------------------------------------------------------------ boot */
-  const targets = ["#home-downloads", "#home-notes", "#dl-latest", "#changelog-list"];
+  const targets = ["#home-notes", "#dl-latest", "#changelog-list"];
   if (targets.some((selector) => $(selector))) {
     loadManifest().then((manifest) => {
       if (!manifest) {
@@ -613,7 +717,6 @@
         return;
       }
       fillVersions(manifest);
-      renderHomeDownloads(manifest);
       renderHomeNotes(manifest);
       renderDownloads(manifest);
       renderChangelog(manifest);
