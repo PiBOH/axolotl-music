@@ -109,13 +109,13 @@ introduce Android or platform desktop dependencies there, or you break the build
 - `axolotl-music-de` (default) — program code, docs, `version.txt`, workflows,
   releases. It is the desktop line under its current name: every link,
   workflow and release points here, and the site is built from it.
-- **`gh-pages` is the published build, never an edited copy.** The website is
-  generated from `axolotl-music-de` by `site/build.py`, and `pages-deploy.yml`
-  publishes that one build twice: it force-pushes the built `_site` tree to
-  `gh-pages` (the inspectable record, and what a branch-configured Pages would
-  serve) and deploys the same tree as the Pages artifact. Never edit a file on
-  `gh-pages` and never commit a built page on any other branch; change
-  `site/build.py` and let the workflow rebuild it.
+- **`gh-pages` is the site, and it is the only thing that writes it.** The
+  pages, `assets/`, `data/releases.json`, the mark and the branch's own
+  `README.md` live on `gh-pages`; `deploy.yml` there publishes the branch on
+  every push, and `update-releases.yml` there refreshes the release data when it
+  is dispatched. Nothing on another branch builds, copies or force-pushes that
+  tree, and this branch holds no copy of the site: no `site/`, no generator, no
+  deploy workflow.
 - `axolotl-music-apk` — the Android app. It is a clone of Metrolist (its
   original developer authorized it) plus this project's device-sync feature, and
   it carries no desktop code; `axolotl-music-de` never holds an Android build.
@@ -155,12 +155,10 @@ introduce Android or platform desktop dependencies there, or you break the build
   shared JVM modules is released with a commit message starting with `v` plus the
   full version from `version.txt`: `v<prefix>_DE-<de>[-<channel>]: <short
   description>`. Documentation-only changes (README, AGENTS.md, CHANGELOG.md,
-  TODO.md, `site/`) do not take the `v` prefix, and neither does a commit on
-  `gh-pages`, which the workflow writes from the build.
-- **Website changes are silent**: a commit that only touches `site/`,
-  `.github/workflows/pages-deploy.yml` or the copy the generator reads is not
-  mentioned anywhere else — no changelog entry, no TODO item, no release note.
-  The site redeploys by itself.
+  TODO.md) do not take the `v` prefix.
+- **Website changes are silent**: a commit on `gh-pages` is mentioned nowhere
+  else — no changelog entry, no TODO item, no release note. The site redeploys
+  by itself when it lands.
 
 ### Versioning
 
@@ -493,79 +491,71 @@ code in the built APK are always the file's.
   by pairing against the live relay; a protocol change that was only compiled is
   not a verified change.
 
-### Website — generated from the repository, mandatory
+### Website — authored on `gh-pages`, published from there
 
-The site at <https://piboh.github.io/axolotl-music/> is **built, never
-hand-written**, and these rules are part of the project, not advice:
+The site at <https://piboh.github.io/axolotl-music/> is **written on the
+`gh-pages` branch and nowhere else**. The eight pages (`index`, `features`,
+`download`, `changelog`, `install`, `errors`, `licenses`, `terms`, plus `404`),
+`assets/style.css`, `assets/app.js`, the mark, the font, `data/releases.json`,
+`.nojekyll` and the branch's own `README.md` all live there. There is no
+generator and no build step, and this branch holds no copy of the site.
 
-- `site/build.py` is the only authoring surface: `site/assets/` holds the
-  stylesheet and the script, everything else is generated into `_site/`, which
-  is ignored by git. Never edit a file under `_site/` — it is deleted and
-  rewritten on every build — and never commit a built page.
+- **One writer.** Both workflows run on `gh-pages`: `deploy.yml` uploads the
+  branch as the Pages artifact and deploys it on every push and on demand, and
+  `update-releases.yml` rebuilds `data/releases.json` from the Releases API when
+  it is dispatched and commits it there. A change committed on `gh-pages` stays
+  until someone changes it there.
+- **A `schedule` trigger exists only on the default branch**, so the manifest
+  job has no cron even though it states the intent: it is dispatched by hand,
+  and both data-driven pages fall back to the Releases API on their own when the
+  file is missing. No cron is moved to another branch to work around this,
+  because that branch would then have to write to the site.
+- **Nothing outside `gh-pages` publishes.** Pages serves from GitHub Actions
+  (`build_type=workflow`) and the `github-pages` environment allows deployments
+  from `axolotl-music-de` and `gh-pages`; a deploy that fails with "Fetching
+  artifact metadata failed" is re-run, not rebuilt somewhere else, and a copy of
+  a page is never hand-uploaded.
+- **The branch's `README.md` is the map**: the file list, the two workflows,
+  `python3 -m http.server` to preview it, and how to add a page (copy the head,
+  the top bar and the footer of a neighbour, add the link, commit).
+- **The rules the site is held to** are written there and are part of the
+  project: colour is a role from the token block at the top of `style.css` (a
+  literal colour further down works in one theme and breaks the other), both
+  themes come from the same variables, every path is relative, there is no
+  bundler, and no sentence carries a long dash.
+- **Layout**: home (hero, the four surfaces, the platform list, release notes,
+  the questions), features, download (every asset with its size and SHA-256,
+  desktop and Android apart), changelog on one page with a month filter,
+  install, errors (the index read from `ERRORS.md` in the repository), licenses,
+  terms and the 404 page. Adding a page means adding it to the navigation and
+  the footer of every page, and to the errors index if it explains a failure.
 - **Every fact on the site comes from the repository or from the release.**
   Versions and channels from `version.txt` (lines 1-3 the APK, 4-6 the desktop
   edition), release notes from `CHANGELOG.dev.md` and `CHANGELOG.md`, features
   from the `README.md` feature table, install steps from `INSTALL-GUIDE.md`,
   credits from `contributorsde.json` and
-  `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`, and
-  the download list from the latest published release through the Releases API.
-  A version number typed into an HTML file, a hardcoded asset list or a size
-  copied by hand is a defect: fix the generator, not the page.
-- **The build is part of the pipeline and stays green.** `pages-deploy.yml`
-  builds the site from `axolotl-music-de` on every change to a file the site
-  reads, after every successful release, and on demand; it then checks the
-  output (desktop version and channel, APK version, all pages, every changelog
-  entry) before publishing. A red run is fixed, never skipped: no `continue-on-error`,
-  no `if: always()` on the deploy, no removing a check to make it pass.
-- Layout follows the sections the site already has: home (hero, stats, the
-  showcase tabs, four feature cards, the downloads for Windows, macOS, Linux and
-  Android, and *What changed*), features, download (every asset with its size
-  and SHA-256), changelog with one page per month, install, licenses, **terms**
-  and the 404 page. Adding a page means adding it to `NAV`, to the pages dict and
-  to the build check in the same change, so the deployed site is verified, not
-  assumed.
-- **The showcase is interactive without a framework.** One tab per README block,
-  `role="tab"`/`role="tabpanel"`, switched by the stylesheet and a dozen lines in
-  `app.js`, with the arrow keys moving between tabs. It renders the repository's
-  own feature list; nothing about it is a screenshot or a placeholder.
+  `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`, the error codes
+  from `ERRORS.md`, and the download list from the latest published release
+  through `data/releases.json`. A version typed into a page by hand, a hardcoded
+  asset list or a size copied by hand is a defect.
+- **The showcase and the questions need no framework.** Tabs are
+  `role="tab"`/`role="tabpanel"` switched by the stylesheet and a dozen lines of
+  `app.js`; the questions are one accordion, one open at a time, with the answer
+  growing to its measured height and the mark turning a half turn into a cross.
 - **Both themes, from the same variables.** Dark is the stylesheet's default, a
-  `prefers-color-scheme: light` block serves a light system with no script at all,
-  and the *Theme* button in the top bar overrides and remembers the choice in
-  `localStorage`. A colour written outside the variable block is a defect: it
-  works in one theme and breaks in the other.
-- **The footer carries the project's identity, not only the repository.**
-  Developer PiBOH, GitHub, Releases, Community (discussions), the website itself,
-  *Support the upstream authors* (the donation link, which stays the upstream
-  project's), Licenses and Terms. The site never uses another player's name as its own.
-- **`terms.html` is a real page**, generated like the rest: the licence of the
-  software, where the downloads come from and how to verify them, the
-  third-party services the app can connect to, what the site stores (only the
-  chosen theme), and where to report a problem. It is linked from the footer of
-  every page and from the top bar.
+  `prefers-color-scheme: light` block serves a light system with no script, and
+  the switch in the top bar overrides and remembers the choice in
+  `localStorage`.
+- **The footer carries the project's identity.** Developer PiBOH, GitHub,
+  Releases, Troubleshooting, Community (Telegram), Licenses and Terms, plus
+  *Support the upstream authors*, which stays the upstream project's link.
+- **`terms.html` is a real page**: the licence, where the downloads come from
+  and how to verify them, the third-party services the app can connect to, what
+  the site stores (only the chosen theme), and where to report a problem.
 - The site is **read-only towards the release**: it links to assets, it never
-  uploads, re-tags or edits one, and it never attaches an asset to a release.
-- The logo and the favicon are copied at build time from
-  `desktop/icons/logo_axolotl.png` and `logo_axolotl.ico`. The site work never
-  edits, renames or regenerates anything in `desktop/icons/`.
-- Pages serves from **GitHub Actions** (`build_type=workflow`); the artifact is
-  what the live site is, and `gh-pages` carries the identical tree. If the deploy
-  fails with "Get Pages site failed", the Pages source or the `pages: write` /
-  `id-token: write` permissions are wrong — fix the setting, do not hand-upload a
-  copy.
-- **The build checks its own output.** `python3 site/build.py --out _site` exits
-  1 when a page is missing, a page lost its stylesheet link, a link is `href="#"`,
-  the home page does not reach `terms.html`, or a version from `version.txt` is
-  absent. The check runs inside the build, so the workflow gets it for free and
-  the run fails instead of publishing a page that cannot be used.
-
-### The website lives in the desktop branch
-
-`site/` exists only on `axolotl-music-de`: that branch builds the site with
-`python3 site/build.py --out _site` and `pages-deploy.yml` publishes that build
-to `gh-pages` and as the Pages artifact at
-<https://piboh.github.io/axolotl-music/>. Nothing here is edited for a release:
-the download list and both versions come from the Releases API and `version.txt`
-at build time, so a new APK reaches the site and the changelog by existing.
+  uploads, re-tags or edits one.
+- The logo comes from the repository's own artwork; the site work never touches
+  `desktop/icons/`.
 
 ### Relay and Render
 
