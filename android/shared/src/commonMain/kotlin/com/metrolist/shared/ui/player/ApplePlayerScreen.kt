@@ -60,7 +60,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -72,6 +74,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -125,10 +129,6 @@ fun ApplePlayerScreen(
     val volume by session?.volume?.collectAsState() ?: remember { mutableStateOf(1f) }
     val song = uiState.currentSong
     val dominant = uiState.dominantColor
-    val activeLyric =
-        remember(uiState.lyrics, position) {
-            uiState.lyrics.lastOrNull { it.time <= position && !it.isBackground && it.text.isNotBlank() }?.text
-        }
     var menuExpanded by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -139,7 +139,7 @@ fun ApplePlayerScreen(
 
     BoxWithConstraints(modifier = modifier.fillMaxSize().background(Color.Black)) {
         val screenHeightPx = with(density) { maxHeight.toPx() }
-        val artworkHeight = maxHeight * 0.46f
+        val artworkHeight = maxHeight * 0.52f
         val queueVisible = uiState.isQueueVisible
         if (song?.thumbnail != null) {
             AsyncImage(
@@ -281,16 +281,24 @@ fun ApplePlayerScreen(
                                 .fillMaxSize()
                                 .background(
                                     Brush.verticalGradient(
-                                        0f to Color.Black.copy(alpha = 0.28f),
-                                        0.55f to Color.Black.copy(alpha = 0.10f),
-                                        0.82f to Color.Black.copy(alpha = 0.72f),
-                                        1f to Color.Black,
+                                        0f to Color.Black.copy(alpha = 0.30f),
+                                        0.40f to Color.Transparent,
+                                        0.66f to Color.Black.copy(alpha = 0.30f),
                                     ),
                                 ),
                         )
-                        AppleQueueLine(
-                            text = uiState.queueTitle.orEmpty().ifBlank { stringResource(Res.string.up_next) },
-                            modifier = Modifier.align(Alignment.TopCenter),
+                        // Soft hand-off into the black body: the cover melts into
+                        // the sheet instead of ending on a straight edge.
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(160.dp)
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f), Color.Black),
+                                    ),
+                                ),
                         )
                         Box(
                             Modifier
@@ -345,8 +353,6 @@ fun ApplePlayerScreen(
                             albumId = song?.albumId,
                             viewModel = viewModel,
                         )
-                        Spacer(Modifier.height(16.dp))
-                        LyricLine(text = activeLyric.orEmpty(), onClick = { viewModel.setLyricsVisible(true) })
                         Spacer(Modifier.weight(1f))
                         AppleControls(
                             viewModel = viewModel,
@@ -365,8 +371,6 @@ fun ApplePlayerScreen(
                 }
                 if (queueVisible) {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp)) {
-                        LyricLine(text = activeLyric.orEmpty(), onClick = { viewModel.setLyricsVisible(true) })
-                        Spacer(Modifier.height(8.dp))
                         AppleControls(
                             viewModel = viewModel,
                             session = session,
@@ -399,15 +403,27 @@ private fun TitleRow(
     onNavigateToAlbum: (String) -> Unit,
     viewModel: PlayerViewModel,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp, lineHeight = 27.sp),
+        fontWeight = FontWeight.Bold,
+        color = Color.White,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
+            text = artists,
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
+            color = Color.White.copy(alpha = 0.62f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(top = 2.dp)
+                    .clickable(enabled = artistId != null) { artistId?.let(onNavigateToArtist) },
         )
         Spacer(Modifier.width(12.dp))
         Box {
@@ -466,20 +482,10 @@ private fun TitleRow(
             }
         }
     }
-    Text(
-        text = artists,
-        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
-        color = Color.White.copy(alpha = 0.62f),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier =
-            Modifier
-                .padding(top = 2.dp)
-                .clickable(enabled = artistId != null) { artistId?.let(onNavigateToArtist) },
-    )
 }
 
 @Composable
+@Suppress("unused")
 private fun LyricLine(text: String, onClick: () -> Unit) {
     Row(
         modifier =
@@ -522,11 +528,14 @@ private fun AppleControls(
     shuffleOn: Boolean,
     repeatMode: Int,
 ) {
+    // White on black like the reference: the album colour only marks the
+    // active shuffle / repeat / queue, never the progress or the volume.
     val accent = if (dominant != Color.Unspecified) lerp(dominant, Color.White, 0.32f) else Color.White
+    val pauseDescription = stringResource(Res.string.pause)
     AppleScrubber(
         positionMs = position,
         durationMs = duration,
-        accent = accent,
+        accent = Color.White,
         onSeek = { session?.seekTo(it) },
     )
     Spacer(Modifier.height(14.dp))
@@ -539,12 +548,30 @@ private fun AppleControls(
             AppleSkipGlyph(direction = -1, tint = Color.White)
         }
         IconButton(onClick = { session?.togglePlayPause() }, modifier = Modifier.size(56.dp)) {
-            Icon(
-                if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
-                contentDescription = if (isPlaying) stringResource(Res.string.pause) else stringResource(Res.string.play),
-                tint = Color.White,
-                modifier = Modifier.size(42.dp),
-            )
+            if (isPlaying) {
+                Canvas(
+                    Modifier
+                        .size(width = 26.dp, height = 28.dp)
+                        .semantics { contentDescription = pauseDescription },
+                ) {
+                    val barWidth = size.width * 0.34f
+                    val radius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                    drawRoundRect(Color.White, size = Size(barWidth, size.height), cornerRadius = radius)
+                    drawRoundRect(
+                        Color.White,
+                        topLeft = Offset(size.width - barWidth, 0f),
+                        size = Size(barWidth, size.height),
+                        cornerRadius = radius,
+                    )
+                }
+            } else {
+                Icon(
+                    MetrolistIcons.Filled.PlayArrow,
+                    contentDescription = stringResource(Res.string.play),
+                    tint = Color.White,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
         }
         IconButton(onClick = { session?.skipToNext() }, modifier = Modifier.size(48.dp)) {
             AppleSkipGlyph(direction = 1, tint = Color.White)
@@ -561,7 +588,7 @@ private fun AppleControls(
         Box(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             AppleValueBar(
                 fraction = volume.coerceIn(0f, 1f),
-                accent = accent,
+                accent = Color.White.copy(alpha = 0.92f),
                 onChange = { session?.setVolume(it.coerceIn(0f, 1f)) },
             )
         }
@@ -573,64 +600,45 @@ private fun AppleControls(
         )
     }
     Spacer(Modifier.height(8.dp))
-    // The reference puts the lyrics button, a grouped shuffle / count / repeat
-    // pill and the queue button on one row, with the queue button carrying the
-    // artwork's accent.
+    // Bare, evenly spaced glyphs like the reference: lyrics, shuffle, repeat,
+    // queue - no grouped pill any more.
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppleUtilityButton(
-            icon = MetrolistIcons.Outlined.Lyrics,
-            label = stringResource(Res.string.lyrics),
-            tint = Color.White.copy(alpha = 0.86f),
-            onClick = { viewModel.setLyricsVisible(true) },
-        )
-        Row(
-            modifier =
-                Modifier
-                    .height(44.dp)
-                    .clip(ContinuousCornerShape(22.dp))
-                    .liquidGlass(
-                        ContinuousCornerShape(22.dp),
-                        fallbackColor = Color.White.copy(alpha = 0.12f),
-                        tint = Color.White.copy(alpha = 0.12f),
-                    ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = { viewModel.toggleShuffle() }, modifier = Modifier.size(46.dp)) {
-                Icon(
-                    MetrolistIcons.Rounded.Shuffle,
-                    contentDescription = stringResource(Res.string.shuffle),
-                    tint = if (shuffleOn) accent else Color.White.copy(alpha = 0.86f),
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-            Box(Modifier.width(30.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    text = queueCount.toString(),
-                    color = Color.White,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-            IconButton(onClick = { viewModel.toggleRepeat() }, modifier = Modifier.size(46.dp)) {
-                Icon(
-                    if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
-                    contentDescription = stringResource(Res.string.repeat),
-                    tint = if (repeatMode != 0) accent else Color.White.copy(alpha = 0.86f),
-                    modifier = Modifier.size(24.dp),
-                )
-            }
+        IconButton(onClick = { viewModel.setLyricsVisible(true) }, modifier = Modifier.size(44.dp)) {
+            Icon(
+                MetrolistIcons.Outlined.Lyrics,
+                contentDescription = stringResource(Res.string.lyrics),
+                tint = Color.White.copy(alpha = 0.86f),
+                modifier = Modifier.size(24.dp),
+            )
         }
-        AppleUtilityButton(
-            icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
-            label = stringResource(Res.string.queue),
-            tint = accent,
-            background = Color.White.copy(alpha = if (queueVisible) 0.22f else 0.10f),
-            onClick = { viewModel.setQueueVisible(!queueVisible) },
-        )
+        IconButton(onClick = { viewModel.toggleShuffle() }, modifier = Modifier.size(44.dp)) {
+            Icon(
+                MetrolistIcons.Rounded.Shuffle,
+                contentDescription = stringResource(Res.string.shuffle),
+                tint = if (shuffleOn) accent else Color.White.copy(alpha = 0.86f),
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        IconButton(onClick = { viewModel.toggleRepeat() }, modifier = Modifier.size(44.dp)) {
+            Icon(
+                if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                contentDescription = stringResource(Res.string.repeat),
+                tint = if (repeatMode != 0) accent else Color.White.copy(alpha = 0.86f),
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        IconButton(onClick = { viewModel.setQueueVisible(!queueVisible) }, modifier = Modifier.size(44.dp)) {
+            Icon(
+                MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                contentDescription = stringResource(Res.string.queue),
+                tint = if (queueVisible) accent else Color.White.copy(alpha = 0.86f),
+                modifier = Modifier.size(24.dp),
+            )
+        }
     }
     Spacer(Modifier.height(10.dp))
 }
@@ -697,6 +705,7 @@ private fun CompactArtworkRow(
 }
 
 @Composable
+@Suppress("unused")
 private fun AppleUtilityButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
@@ -745,7 +754,7 @@ private fun AppleDragHandle() {
  */
 @Composable
 private fun AppleSkipGlyph(direction: Int, tint: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(width = 40.dp, height = 30.dp)) {
+    Canvas(modifier.size(width = 26.dp, height = 20.dp)) {
         val stroke = size.height * 0.34f
         val half = size.height * 0.5f
         val step = size.width * 0.42f
@@ -819,7 +828,7 @@ private fun AppleScrubber(
                 color = Color.White.copy(alpha = 0.62f),
             )
             Text(
-                "-" + appleClock((durationMs - positionMs).coerceAtLeast(0L)),
+                appleClock(durationMs),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                 color = Color.White.copy(alpha = 0.62f),
             )
