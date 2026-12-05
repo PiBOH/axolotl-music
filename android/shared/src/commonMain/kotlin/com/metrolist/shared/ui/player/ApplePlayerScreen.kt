@@ -39,6 +39,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.metrolist.shared.ui.glass.ContinuousCornerShape
 import com.metrolist.shared.ui.glass.SquirclePillShape
+import com.metrolist.shared.ui.glass.IosMenuPopover
+import com.metrolist.shared.ui.glass.IosMenuRow
+import com.metrolist.shared.ui.glass.IosMenuSeparator
 import com.metrolist.shared.ui.glass.liquidGlass
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -422,24 +425,28 @@ private fun TitleRow(
                     tint = Color.White,
                 )
             }
-            DropdownMenu(expanded = menuExpanded, onDismissRequest = { onMenuChange(false) }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.lyrics)) },
+            IosMenuPopover(item = if (menuExpanded) Unit else null, onDismiss = { onMenuChange(false) }) {
+                IosMenuRow(
+                    label = stringResource(Res.string.lyrics),
+                    icon = MetrolistIcons.Outlined.Lyrics,
                     onClick = {
                         onMenuChange(false)
                         viewModel.setLyricsVisible(true)
                     },
                 )
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.queue)) },
+                IosMenuRow(
+                    label = stringResource(Res.string.queue),
+                    icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
                     onClick = {
                         onMenuChange(false)
                         viewModel.setQueueVisible(true)
                     },
                 )
+                if (albumId != null || artistId != null) IosMenuSeparator()
                 albumId?.let { id ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.album)) },
+                    IosMenuRow(
+                        label = stringResource(Res.string.album),
+                        icon = null,
                         onClick = {
                             onMenuChange(false)
                             onNavigateToAlbum(id)
@@ -447,8 +454,9 @@ private fun TitleRow(
                     )
                 }
                 artistId?.let { id ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.artist)) },
+                    IosMenuRow(
+                        label = stringResource(Res.string.artist),
+                        icon = null,
                         onClick = {
                             onMenuChange(false)
                             onNavigateToArtist(id)

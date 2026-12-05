@@ -49,13 +49,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.glass.ContinuousCornerShape
+import com.metrolist.shared.ui.glass.SquirclePillShape
+import com.metrolist.shared.ui.glass.liquidGlass
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
 private val FloatingBarHeight = 64.dp
 private val FloatingItemHeight = 48.dp
 private val FloatingBarShadow = 6.dp
-private val NavSpring = spring<Float>(dampingRatio = 0.9f, stiffness = 700f)
+private val NavSpring = spring<Float>(dampingRatio = 0.72f, stiffness = 320f)
 
 @Composable
 internal fun <T> FloatingNavigation(
@@ -118,12 +121,16 @@ private fun <T> FloatingNavigationBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
-            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = FloatingBarShadow,
+        Box(
+            modifier = Modifier
+                .wrapContentWidth()
+                .height(FloatingBarHeight)
+                .clip(SquirclePillShape())
+                .liquidGlass(
+                    SquirclePillShape(),
+                    fallbackColor = MaterialTheme.colorScheme.surfaceContainer,
+                    tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f),
+                ),
         ) {
             Row(
                 modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
@@ -189,9 +196,9 @@ private fun <T> FloatingNavigationItem(
         modifier =
             modifier
                 .height(FloatingItemHeight)
-                .clip(CircleShape)
+                .clip(ContinuousCornerShape(24.dp))
                 .background(indicator)
-                .focusOutline(CircleShape)
+                .focusOutline(ContinuousCornerShape(24.dp))
                 .selectable(
                     selected = selected,
                     onClick = onClick,
