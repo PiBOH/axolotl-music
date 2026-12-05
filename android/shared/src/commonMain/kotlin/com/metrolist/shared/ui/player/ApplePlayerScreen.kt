@@ -37,6 +37,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.height as layoutHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.metrolist.shared.ui.glass.ContinuousCornerShape
+import com.metrolist.shared.ui.glass.SquirclePillShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -229,7 +231,7 @@ fun ApplePlayerScreen(
                                     url = item.thumbnail,
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(52.dp).clip(RoundedCornerShape(8.dp)),
+                                    modifier = Modifier.size(52.dp).clip(ContinuousCornerShape(8.dp)),
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
@@ -580,7 +582,7 @@ private fun AppleControls(
             modifier =
                 Modifier
                     .height(44.dp)
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(ContinuousCornerShape(22.dp))
                     .background(Color.White.copy(alpha = 0.12f)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -648,7 +650,7 @@ private fun CompactArtworkRow(
             url = thumbnail,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(46.dp).clip(RoundedCornerShape(8.dp)),
+            modifier = Modifier.size(46.dp).clip(ContinuousCornerShape(8.dp)),
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {

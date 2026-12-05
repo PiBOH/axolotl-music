@@ -35,6 +35,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.metrolist.shared.ui.glass.ContinuousCornerShape
+import com.metrolist.shared.ui.glass.SquirclePillShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -578,7 +580,7 @@ fun AppleMiniPlayer(
             modifier
                 .fillMaxWidth()
                 .height(72.dp)
-                .clip(CircleShape)
+                .clip(SquirclePillShape())
                 .background(Color.Black.copy(alpha = 0.9f))
                 .clickable(onClick = onExpand),
     ) {
@@ -589,7 +591,7 @@ fun AppleMiniPlayer(
             AsyncImage(
                 url = song.previewThumbnailUrl,
                 contentDescription = null,
-                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(8.dp)),
+                modifier = Modifier.size(52.dp).clip(ContinuousCornerShape(8.dp)),
                 contentScale = ContentScale.Crop,
             )
             Spacer(Modifier.width(13.dp))

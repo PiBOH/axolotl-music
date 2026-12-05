@@ -43,7 +43,15 @@ fun segmentedGroupShape(
     val spec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
     val top by animateDpAsState(if (isFirst || pressed) outer else inner, spec, label = "segmentTop")
     val bottom by animateDpAsState(if (isLast || pressed) outer else inner, spec, label = "segmentBottom")
-    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+    // A spatial spring can interpolate past its target; a negative radius throws while the layer is built.
+    val topRadius = top.coerceAtLeast(0.dp)
+    val bottomRadius = bottom.coerceAtLeast(0.dp)
+    return RoundedCornerShape(
+        topStart = topRadius,
+        topEnd = topRadius,
+        bottomStart = bottomRadius,
+        bottomEnd = bottomRadius,
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

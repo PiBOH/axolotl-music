@@ -5,16 +5,16 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.metrolist.shared.ui.haptics.HapticEvent
-import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
 
+/**
+ * The settings switch, drawn as the iOS capsule it is in Apple Music v17.
+ *
+ * This stays the one name every settings row already calls, so the switch a row
+ * gets is decided here and nowhere else; [IosSwitch] owns the physics and the
+ * haptic.
+ */
 @Composable
 fun ExpressiveSwitch(
     checked: Boolean,
@@ -22,32 +22,10 @@ fun ExpressiveSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val haptics = rememberMetrolistHaptics()
-    Switch(
+    IosSwitch(
         checked = checked,
-        onCheckedChange =
-            onCheckedChange?.let { onChange ->
-                { value ->
-                    haptics.toggle(value)
-                    onChange(value)
-                }
-            },
+        onCheckedChange = onCheckedChange,
         modifier = modifier,
         enabled = enabled,
-        thumbContent = {
-            if (checked) {
-                Icon(
-                    imageVector = MetrolistIcons.Filled.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                )
-            } else {
-                Icon(
-                    imageVector = MetrolistIcons.Filled.Close,
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                )
-            }
-        },
     )
 }
