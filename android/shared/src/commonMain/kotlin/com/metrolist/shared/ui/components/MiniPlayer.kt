@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.metrolist.shared.ui.glass.ContinuousCornerShape
 import com.metrolist.shared.ui.glass.SquirclePillShape
+import com.metrolist.shared.ui.glass.liquidGlass
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -581,7 +582,11 @@ fun AppleMiniPlayer(
                 .fillMaxWidth()
                 .height(72.dp)
                 .clip(SquirclePillShape())
-                .background(Color.Black.copy(alpha = 0.9f))
+                .liquidGlass(
+                    SquirclePillShape(),
+                    fallbackColor = Color.Black.copy(alpha = 0.9f),
+                    tint = Color.Black.copy(alpha = 0.62f),
+                )
                 .clickable(onClick = onExpand),
     ) {
         Row(

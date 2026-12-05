@@ -39,6 +39,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.metrolist.shared.ui.glass.ContinuousCornerShape
 import com.metrolist.shared.ui.glass.SquirclePillShape
+import com.metrolist.shared.ui.glass.liquidGlass
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -583,7 +584,11 @@ private fun AppleControls(
                 Modifier
                     .height(44.dp)
                     .clip(ContinuousCornerShape(22.dp))
-                    .background(Color.White.copy(alpha = 0.12f)),
+                    .liquidGlass(
+                        ContinuousCornerShape(22.dp),
+                        fallbackColor = Color.White.copy(alpha = 0.12f),
+                        tint = Color.White.copy(alpha = 0.12f),
+                    ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = { viewModel.toggleShuffle() }, modifier = Modifier.size(46.dp)) {
