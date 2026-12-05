@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -172,10 +174,12 @@ fun MiniPlayer(
             song = song,
             isPlaying = isPlaying,
             isLoading = isLoading,
+            positionMs = positionMs,
+            durationMs = durationMs,
             onTogglePlay = onTogglePlay,
             onSkipNext = onSkipNext,
             onExpand = onExpand,
-            modifier = modifier.padding(horizontal = 12.dp),
+            modifier = modifier.padding(horizontal = 10.dp),
         )
         return
     }
@@ -556,68 +560,113 @@ fun AppleMiniPlayer(
     song: SongItem,
     isPlaying: Boolean,
     isLoading: Boolean,
+    positionMs: () -> Long,
+    durationMs: Long,
     onTogglePlay: () -> Unit,
     onSkipNext: () -> Unit,
     onExpand: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // The Apple mini player is a dark, full-width bar over the page: artwork on
-    // the left, two lines of text, bare play and skip glyphs on the right.
-    Row(
+    // The Apple mini player is the reference's pill: a dark, fully rounded bar
+    // over the page, artwork on the left, two lines of text, the bare pause and
+    // the rounded double skip on the right, and the thin progress line along the
+    // bottom edge that tells how far the track has come.
+    val progressFraction =
+        if (durationMs > 0L && !song.isLive) (positionMs().toFloat() / durationMs).coerceIn(0f, 1f) else 0f
+    Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(66.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color.Black.copy(alpha = 0.82f))
-                .clickable(onClick = onExpand)
-                .padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+                .height(72.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.9f))
+                .clickable(onClick = onExpand),
     ) {
-        AsyncImage(
-            url = song.previewThumbnailUrl,
-            contentDescription = null,
-            modifier = Modifier.size(54.dp).clip(RoundedCornerShape(9.dp)),
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = song.title,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+        Row(
+            modifier = Modifier.fillMaxSize().padding(start = 7.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AsyncImage(
+                url = song.previewThumbnailUrl,
+                contentDescription = null,
+                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop,
             )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = song.artists.joinToString(", ") { it.name },
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
-                color = Color.White.copy(alpha = 0.62f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        IconButton(onClick = onTogglePlay, modifier = Modifier.size(44.dp)) {
-            if (isLoading) {
-                LoadingIndicator(modifier = Modifier.size(20.dp))
-            } else {
-                Icon(
-                    imageVector = if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(30.dp),
+            Spacer(Modifier.width(13.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = song.title,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 17.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(1.dp))
+                Text(
+                    text = song.artists.joinToString(", ") { it.name },
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
+                    color = Color.White.copy(alpha = 0.66f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
+            IconButton(onClick = onTogglePlay, modifier = Modifier.size(44.dp)) {
+                if (isLoading) {
+                    LoadingIndicator(modifier = Modifier.size(20.dp), color = Color.White)
+                } else {
+                    Icon(
+                        imageVector = if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                        contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
+                        tint = Color.White,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
+            }
+            IconButton(onClick = onSkipNext, modifier = Modifier.size(46.dp)) {
+                AppleSkipNextGlyph(tint = Color.White)
+            }
         }
-        IconButton(onClick = onSkipNext, modifier = Modifier.size(44.dp)) {
-            Icon(
-                imageVector = MetrolistIcons.Rounded.SkipNext,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(26.dp),
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 26.dp, vertical = 5.dp)
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .clip(RoundedCornerShape(1.dp))
+                    .background(Color.White.copy(alpha = 0.16f)),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(progressFraction)
+                    .fillMaxHeight()
+                    .background(Color.White.copy(alpha = 0.92f)),
             )
         }
-        Spacer(Modifier.width(2.dp))
+    }
+}
+
+/** The mini player's skip glyph: two chevrons with the reference's soft tips. */
+@Composable
+private fun AppleSkipNextGlyph(tint: Color) {
+    Canvas(Modifier.size(width = 30.dp, height = 22.dp)) {
+        val stroke = size.height * 0.32f
+        val half = size.height * 0.5f
+        val step = size.width * 0.42f
+        repeat(2) { index ->
+            val baseX = index * step
+            val path =
+                Path().apply {
+                    moveTo(baseX, 0f)
+                    lineTo(baseX + size.width * 0.34f, half)
+                    lineTo(baseX, size.height)
+                }
+            drawPath(
+                path = path,
+                color = tint,
+                style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
     }
 }

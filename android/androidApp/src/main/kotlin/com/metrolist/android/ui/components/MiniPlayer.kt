@@ -291,6 +291,8 @@ fun MiniPlayer(
             song = song,
             isPlaying = isPlaying,
             isLoading = isPlaybackLoading,
+            positionMs = { playerConnection.currentPosition.value },
+            durationMs = duration,
             onTogglePlay = { playerConnection.togglePlayPause() },
             onSkipNext = { playerConnection.skipToNext() },
             onExpand = onExpand,

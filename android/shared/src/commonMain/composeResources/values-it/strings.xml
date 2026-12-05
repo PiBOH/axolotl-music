@@ -555,6 +555,7 @@
     <string name="player_type">Tipo lettore</string>
     <string name="player_type_modern">Moderno</string>
     <string name="player_type_apple">Apple Music</string>
+    <string name="player_type_apple_v17">Apple Music v17</string>
     <string name="wrapped_style">Stile Wrapped</string>
     <string name="wrapped_style_metrolist">Metrolist</string>
     <string name="wrapped_style_apple">Apple Replay</string>

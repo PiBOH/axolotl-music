@@ -623,7 +623,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     SettingsChoice(PlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
                     SettingsChoice(PlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
                     SettingsChoice(PlayerType.CLASSIC.name, stringResource(Res.string.player_type_classic)),
-                    SettingsChoice(PlayerType.APPLE.name, stringResource(Res.string.player_type_apple)),
+                    SettingsChoice(PlayerType.APPLE.name, stringResource(Res.string.player_type_apple_v17)),
                 )
             }
         val selectedPlayerType =
