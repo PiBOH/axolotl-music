@@ -1,39 +1,25 @@
 name: Deploy Website (GitHub Pages)
 
-# `site/build.py` generates the site from this branch and then checks its own
-# output (every page, the stylesheet, the Terms link, the versions, no
-# placeholder link); this workflow builds it and publishes the build twice,
-# because the two places that matter read different things:
-#
-#   * `gh-pages` holds exactly the built output, force-pushed from the build —
-#     the branch a reader can inspect, and what a repository configured as
-#     "Deploy from a branch: gh-pages" serves;
-#   * the Pages artifact is what the repository as configured today serves
-#     (`build_type=workflow`), so the live site is always this same build.
-#
-# A failure in the build or its check fails the run: there is no
-# `continue-on-error` on the build, on the branch push or on the deploy.
+# The site is authored on `gh-pages`: the pages, the stylesheet, the script and
+# `data/releases.json` live there, and `deploy.yml` on that branch publishes
+# them on every push. This workflow is the second way in — on demand and on the
+# hourly tick — so a release that only moved the Releases API still reaches the
+# live site when nothing was pushed. It no longer builds anything and no longer
+# force-pushes `gh-pages`, so a scheduled run cannot overwrite the branch.
 
 on:
   workflow_dispatch:
   schedule:
-    # Hourly, so a new release changes the download list even when nothing is
-    # pushed: the release data comes from the Releases API at build time.
+    # Hourly, so a new release reaches the download list even when nothing is
+    # pushed anywhere.
     - cron: '5 * * * *'
   push:
     branches: [ axolotl-music-de ]
     paths:
-      - 'site/**'
-      - 'version.txt'
-      - 'README.md'
-      - 'INSTALL-GUIDE.md'
-      - 'CHANGELOG.md'
-      - 'CHANGELOG.dev.md'
-      - 'contributorsde.json'
       - '.github/workflows/pages-deploy.yml'
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -44,43 +30,27 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build, publish and deploy
+    name: Publish the site
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout the site source
+      - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          fetch-depth: 0
 
-      - name: Build the site
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 site/build.py --out _site
-
-      - name: Publish the build to gh-pages
-        # The branch is the record of what was built: its tree is `_site`, with
-        # no history of its own, so a rebuild is one commit, never a merge.
+      - name: Take the published tree from gh-pages
         run: |
           set -euo pipefail
-          cd _site
-          git init -q
-          git checkout -q -b gh-pages
-          git config user.name 'github-actions[bot]'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -q -m "site: build ${GITHUB_SHA}"
-          git push -q --force \
-            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          git fetch -q origin gh-pages
+          mkdir -p _site
+          git archive origin/gh-pages | tar -x -C _site
+          test -f _site/index.html
+          test -f _site/assets/style.css
 
-      - name: Upload the build
+      - name: Upload the site
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
