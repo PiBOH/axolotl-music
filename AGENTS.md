@@ -731,7 +731,13 @@ message, a release note or the chat is a citation that does not exist.
   `ApplePlayerScreen` (`shared/ui/player/ApplePlayerScreen.kt`), drawn from
   scratch in the reference's shape: full-bleed artwork, title and artist with an
   overflow circle, one lyric line, a thin scrubber with both times, a wide
-  transport row, a volume bar and a utility row. It drives the same
+  transport row, a volume bar and a utility row. It enters with the artwork
+  growing into place, follows a downward drag and closes past 80 dp or a fast
+  flick (measured on the reference: 44 dp springs back, 91 dp closes), and its
+  queue opens *inside* the player — the artwork collapsing to a compact row,
+  a *Coda* heading with the item count, the list, then the unchanged controls.
+  Title and artist are one line each everywhere (player, queue row, mini bar),
+  so a long name ellipsises instead of wrapping. It drives the same
   `PlayerViewModel` and `PlayerSession` as the Metrolist player, so there is no
   second playback. `MiniPlayerType.APPLE` is its mini player, and it is the
   *shared* `AppleMiniPlayer` row in `shared/ui/components/MiniPlayer.kt` that the
