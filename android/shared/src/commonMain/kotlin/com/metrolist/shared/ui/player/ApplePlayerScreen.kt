@@ -1,118 +1,134 @@
-/*
- * Metrolist Project (C) 2026
- * Licensed under GPL-3.0 | See git history for contributors
- */
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.metrolist.shared.ui.player
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.height as layoutHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.metrolist.shared.ui.glass.ContinuousCornerShape
-import com.metrolist.shared.ui.glass.SquirclePillShape
-import com.metrolist.shared.ui.glass.IosMenuPopover
-import com.metrolist.shared.ui.glass.IosMenuRow
-import com.metrolist.shared.ui.glass.IosMenuSeparator
-import com.metrolist.shared.ui.glass.liquidGlass
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.album
-import com.metrolist.shared.generated.resources.artist
+import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.lyrics
 import com.metrolist.shared.generated.resources.more
+import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
+import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.queue
-import com.metrolist.shared.generated.resources.repeat
-import com.metrolist.shared.generated.resources.shuffle
-import com.metrolist.shared.generated.resources.up_next
+import com.metrolist.shared.generated.resources.v17_devices
+import com.metrolist.shared.generated.resources.v17_playing_from
+import com.metrolist.shared.generated.resources.v17_this_phone
+import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.generated.resources.volume
+import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.playback.LocalPlayerSession
+import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
+import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.viewmodels.PlayerViewModel
+import kotlin.math.sqrt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-// Measured on the reference: a 44 dp drag springs back, a 91 dp drag closes.
-private val AppleDismissThreshold = 80.dp
-private val AppleDismissVelocity = 1200f
-
 /**
- * The alternate full player, in the Apple Music 17 shape: the artwork runs edge
- * to edge behind the status bar, the queue line sits over it, and the controls
- * live on the blurred field below — a one-line title with its overflow circle,
- * the artist, one lyric line, a thin scrubber with both times, a bare-glyph
- * transport row, a volume bar and an accent-tinted utility row.
+ * Axolotl Project (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
  *
- * It enters with the artwork growing into place, follows a downward drag and
- * lets go past a threshold, or springs back under it, and the queue opens as a
- * list inside the player with a compact copy of the artwork row on top, which
- * is the shape the reference uses.
+ * The alternate player, drawn from the layout this project measured on a
+ * reference player and then rebuilt here in our own composables.
+ *
+ * The sleeve is the screen: it is crisp in the upper half and, below it, the
+ * same sleeve under a frosted glass whose blur grows from just above the title
+ * to its maximum just above the inline lyric line, so the artwork dissolves
+ * into its own colour. Every control sits in one bottom-anchored column — a
+ * one-line title with the star and the overflow circle beside it, the artist,
+ * the inline lyric line, a 6 dp scrubber with both times, the filled and
+ * lightly rounded transport glyphs, a 6 dp volume bar that is the phone's own
+ * media stream, the lyrics / devices / queue row and the name of the output
+ * below it. Nothing is a card and nothing is inset: the only margins are the
+ * 30 dp the text and the bars share.
+ *
+ * The three modes replace that column, they do not stack on it: the lyrics open
+ * as a page with a compact artwork row on top, and the queue opens as the
+ * queue itself, which already carries its own header, selection, reorder and
+ * AutoPlay line. Both drive the same session, so there is no second playback.
+ *
+ * A downward drag clamps at the top, follows the finger and lets go past 80 dp
+ * or a fast flick; under that it springs back.
  */
 @Composable
 fun ApplePlayerScreen(
@@ -124,761 +140,1049 @@ fun ApplePlayerScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val session = LocalPlayerSession.current
+    val platform = LocalPlayerPlatform.current
     val position by session?.currentPosition?.collectAsState() ?: remember { mutableStateOf(0L) }
     val duration by session?.duration?.collectAsState() ?: remember { mutableStateOf(0L) }
-    val volume by session?.volume?.collectAsState() ?: remember { mutableStateOf(1f) }
+    val isPlaying by session?.isPlaying?.collectAsState() ?: remember { mutableStateOf(false) }
+    val isLoading by session?.isPlaybackLoading?.collectAsState() ?: remember { mutableStateOf(false) }
     val song = uiState.currentSong
-    val dominant = uiState.dominantColor
-    var menuExpanded by remember { mutableStateOf(false) }
+    // The inline lyric line is part of this screen, so the words are fetched
+    // here instead of waiting for the lyrics page to be opened.
+    LaunchedEffect(song?.id) {
+        song?.let { viewModel.loadLyrics(it) }
+    }
+    val accent = MaterialTheme.colorScheme.primary
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val dismissThresholdPx = with(density) { AppleDismissThreshold.toPx() }
-    val offset = remember { Animatable(0f) }
-    val entry = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { entry.animateTo(1f, spring(dampingRatio = 0.78f, stiffness = 380f)) }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize().background(Color.Black)) {
-        val screenHeightPx = with(density) { maxHeight.toPx() }
-        val artworkHeight = maxHeight * 0.52f
-        val queueVisible = uiState.isQueueVisible
-        if (song?.thumbnail != null) {
-            AsyncImage(
-                url = song.thumbnail,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.22f },
+    NavigationBackHandler(enabled = uiState.isLyricsExpanded) { viewModel.setLyricsExpanded(false) }
+
+    var menuOpen by remember { mutableStateOf(false) }
+    var devicesOpen by remember { mutableStateOf(false) }
+    var output by remember { mutableStateOf<String?>(null) }
+
+    val mode =
+        when {
+            uiState.isQueueVisible -> V17Mode.Queue
+            uiState.isLyricsExpanded -> V17Mode.Lyrics
+            else -> V17Mode.Player
+        }
+
+    // The entry grows the sleeve into place once, then the player is still.
+    var entry by remember { mutableFloatStateOf(AppleV17.EntryScale) }
+    LaunchedEffect(Unit) {
+        animate(AppleV17.EntryScale, 1f, animationSpec = spring(dampingRatio = 0.78f, stiffness = 380f)) { value, _ ->
+            entry = value
+        }
+    }
+    var drag by remember { mutableFloatStateOf(0f) }
+    var heightPx by remember { mutableIntStateOf(1) }
+    val dismissThresholdPx = with(density) { AppleV17.DismissThreshold.toPx() }
+    val dimmed = !isPlaying || isLoading
+
+    Box(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .onSizeChanged { heightPx = it.height }
+                .background(Color.Black)
+                .graphicsLayer {
+                    translationY = drag
+                    val progress = entry
+                    scaleX = progress
+                    scaleY = progress
+                    alpha = ((1f - drag / heightPx * 0.5f)).coerceIn(0.4f, 1f)
+                }.pointerInput(mode) {
+                    if (mode != V17Mode.Player) return@pointerInput
+                    val tracker = VelocityTracker()
+                    detectVerticalDragGestures(
+                        onDragStart = { tracker.resetTracking() },
+                        onDragCancel = {
+                            scope.launch {
+                                animate(drag, 0f, animationSpec = spring(dampingRatio = 0.7f, stiffness = 420f)) { v, _ ->
+                                    drag = v
+                                }
+                            }
+                        },
+                        onDragEnd = {
+                            val velocity = tracker.calculateVelocity().y
+                            scope.launch {
+                                if (drag > dismissThresholdPx || velocity > AppleV17.DismissVelocity) {
+                                    animate(
+                                        drag,
+                                        heightPx.toFloat(),
+                                        animationSpec = tween(180, easing = FastOutSlowInEasing),
+                                    ) { v, _ -> drag = v }
+                                    drag = 0f
+                                    onClose()
+                                } else {
+                                    animate(drag, 0f, animationSpec = spring(dampingRatio = 0.7f, stiffness = 420f)) { v, _ ->
+                                        drag = v
+                                    }
+                                }
+                            }
+                        },
+                        onVerticalDrag = { change, delta ->
+                            tracker.addPosition(change.uptimeMillis, change.position)
+                            change.consume()
+                            drag = (drag + delta).coerceAtLeast(0f)
+                        },
+                    )
+                },
+    ) {
+        // The colour under everything is the track's own, so a missing cover
+        // still reads as the song.
+        Box(Modifier.fillMaxSize().background(uiState.dominantColor))
+        song?.thumbnail?.let { V17Backdrop(it) }
+
+        AnimatedContent(
+            targetState = mode,
+            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
+            label = "v17Mode",
+            modifier = Modifier.fillMaxSize(),
+        ) { current ->
+            when (current) {
+                V17Mode.Queue ->
+                    QueueScreen(
+                        onClose = { viewModel.setQueueVisible(false) },
+                        onNavigateToAlbum = onNavigateToAlbum,
+                        onNavigateToArtist = onNavigateToArtist,
+                        viewModel = viewModel,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                V17Mode.Lyrics ->
+                    V17Lyrics(
+                        viewModel = viewModel,
+                        title = song?.title.orEmpty(),
+                        artist = song?.artists?.joinToString(", ") { it.name }.orEmpty(),
+                        artwork = song?.thumbnail,
+                        onClose = { viewModel.setLyricsExpanded(false) },
+                        onMore = { menuOpen = true },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                V17Mode.Player ->
+                    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                        val queueTitle = uiState.queueTitle
+                        if (!queueTitle.isNullOrBlank()) {
+                            Text(
+                                text = stringResource(Res.string.v17_playing_from, queueTitle),
+                                color = Color.White.copy(alpha = 0.62f),
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .padding(top = 16.dp, start = AppleV17.Margin, end = AppleV17.Margin),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                        V17Controls(
+                            viewModel = viewModel,
+                            title = song?.title.orEmpty(),
+                            artist = song?.artists?.joinToString(", ") { it.name }.orEmpty(),
+                            artistId = song?.artists?.firstOrNull()?.id,
+                            songId = song?.id,
+                            position = position,
+                            duration = duration,
+                            isPlaying = isPlaying,
+                            isLoading = isLoading,
+                            isLiked = uiState.isLiked,
+                            accent = accent,
+                            output = output ?: stringResource(Res.string.v17_this_phone),
+                            dimmed = dimmed,
+                            onLike = viewModel::toggleLike,
+                            onMore = { menuOpen = true },
+                            onLyrics = { viewModel.setLyricsExpanded(!uiState.isLyricsExpanded) },
+                            onDevices = { devicesOpen = true },
+                            onQueue = { viewModel.setQueueVisible(!uiState.isQueueVisible) },
+                            onSeek = { fraction -> session?.seekTo((fraction * duration).toLong()) },
+                            onNavigateToArtist = onNavigateToArtist,
+                        )
+                    }
+            }
+        }
+    }
+
+    if (menuOpen) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { menuOpen = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            platform.PlayerMenu(
+                viewModel = viewModel,
+                onDismiss = { menuOpen = false },
+                onNavigateToAlbum = onNavigateToAlbum,
+                onNavigateToArtist = onNavigateToArtist,
+                onNavigateToListenTogether = {},
+                onShowSongDetails = {},
+                extraActions = emptyList<PlayerMenuAction>(),
             )
         }
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            dominant.copy(alpha = 0.55f),
-                            Color.Black.copy(alpha = 0.96f),
-                            Color.Black,
-                        ),
-                    ),
-                ),
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    val drag = offset.value.takeIf { it.isFinite() } ?: 0f
-                    translationY = drag.coerceIn(0f, screenHeightPx)
-                    alpha = (1f - (drag.coerceIn(0f, screenHeightPx) / screenHeightPx) * 0.6f).coerceIn(0.4f, 1f)
-                },
+    }
+
+    if (devicesOpen) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val devices = session?.castDevices?.collectAsState()?.value.orEmpty()
+        ModalBottomSheet(
+            onDismissRequest = { devicesOpen = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
-            Column(Modifier.fillMaxSize()) {
-                if (queueVisible) {
-                    AppleDragHandle()
-                    CompactArtworkRow(
-                        title = song?.title.orEmpty(),
-                        artists = song?.artists?.joinToString(", ") { it.name }.orEmpty(),
-                        thumbnail = song?.thumbnail,
-                        onOpenMenu = { menuExpanded = true },
-                        onDrag = { delta ->
-                            scope.launch { offset.snapTo((offset.value + delta).coerceAtLeast(0f)) }
-                        },
-                        onDragStopped = { velocity ->
-                            if (offset.value > dismissThresholdPx || velocity > AppleDismissVelocity) {
-                                scope.launch {
-                                    offset.animateTo(screenHeightPx, tween(200))
-                                    onClose()
-                                }
-                            } else {
-                                scope.launch {
-                                    offset.animateTo(
-                                        0f,
-                                        spring(
-                                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                                            stiffness = Spring.StiffnessMediumLow,
-                                        ),
-                                    )
-                                }
-                            }
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp)) {
+                Text(
+                    text = stringResource(Res.string.v17_devices),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(8.dp))
+                V17OutputRow(
+                    label = stringResource(Res.string.v17_this_phone),
+                    selected = output == null,
+                    onClick = {
+                        session?.disconnectCast()
+                        output = null
+                        devicesOpen = false
+                    },
+                )
+                devices.forEach { device ->
+                    V17OutputRow(
+                        label = device.name,
+                        selected = output == device.name,
+                        onClick = {
+                            session?.castTo(device)
+                            output = device.name
+                            devicesOpen = false
                         },
                     )
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp)
-                                .padding(top = 10.dp, bottom = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.queue),
-                            color = Color.White,
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(Modifier.weight(1f))
-                        Text(
-                            text = uiState.queueItems.size.toString(),
-                            color = Color.White.copy(alpha = 0.62f),
-                            fontSize = 15.sp,
-                        )
-                    }
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 8.dp),
-                    ) {
-                        items(uiState.queueItems, key = { it.id }) { item ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                AsyncImage(
-                                    url = item.thumbnail,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(52.dp).clip(ContinuousCornerShape(8.dp)),
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        text = item.title,
-                                        color = Color.White,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        text = item.artists,
-                                        color = Color.White.copy(alpha = 0.62f),
-                                        fontSize = 13.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(artworkHeight)
-                            .graphicsLayer {
-                                val scale = 0.82f + 0.18f * entry.value
-                                scaleX = scale
-                                scaleY = scale
-                                translationY = (1f - entry.value) * 120f
-                            },
-                    ) {
-                        AsyncImage(
-                            url = song?.thumbnail,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        0f to Color.Black.copy(alpha = 0.30f),
-                                        0.40f to Color.Transparent,
-                                        0.66f to Color.Black.copy(alpha = 0.30f),
-                                    ),
-                                ),
-                        )
-                        // Soft hand-off into the black body: the cover melts into
-                        // the sheet instead of ending on a straight edge.
-                        Box(
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .height(160.dp)
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f), Color.Black),
-                                    ),
-                                ),
-                        )
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .draggable(
-                                    orientation = Orientation.Vertical,
-                                    state =
-                                        rememberDraggableState { delta ->
-                                            scope.launch { offset.snapTo((offset.value + delta).coerceAtLeast(0f)) }
-                                        },
-                                    onDragStopped = { velocity ->
-                                        if (offset.value > dismissThresholdPx || velocity > AppleDismissVelocity) {
-                                            scope.launch {
-                                                offset.animateTo(screenHeightPx, tween(200))
-                                                onClose()
-                                            }
-                                        } else {
-                                            scope.launch {
-                                                offset.animateTo(
-                                                    0f,
-                                                    spring(
-                                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                        stiffness = Spring.StiffnessMediumLow,
-                                                    ),
-                                                )
-                                            }
-                                        }
-                                    },
-                                ),
-                        )
-                    }
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .navigationBarsPadding()
-                                .padding(horizontal = 20.dp)
-                                .graphicsLayer {
-                                    alpha = entry.value
-                                    translationY = (1f - entry.value) * 26f
-                                },
-                    ) {
-                        Spacer(Modifier.height(14.dp))
-                        TitleRow(
-                            title = song?.title.orEmpty(),
-                            artists = song?.artists?.joinToString(", ") { it.name }.orEmpty(),
-                            artistId = song?.artists?.firstOrNull()?.id,
-                            menuExpanded = menuExpanded,
-                            onMenuChange = { menuExpanded = it },
-                            onNavigateToArtist = onNavigateToArtist,
-                            onNavigateToAlbum = onNavigateToAlbum,
-                            albumId = song?.albumId,
-                            viewModel = viewModel,
-                        )
-                        Spacer(Modifier.weight(1f))
-                        AppleControls(
-                            viewModel = viewModel,
-                            session = session,
-                            position = position,
-                            duration = if (duration > 0L) duration else (song?.duration ?: 0L),
-                            volume = volume,
-                            isPlaying = uiState.isPlaying,
-                            dominant = dominant,
-                            queueVisible = queueVisible,
-                            queueCount = uiState.queueItems.size,
-                            shuffleOn = uiState.isShuffleOn,
-                            repeatMode = uiState.repeatMode,
-                        )
-                    }
-                }
-                if (queueVisible) {
-                    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp)) {
-                        AppleControls(
-                            viewModel = viewModel,
-                            session = session,
-                            position = position,
-                            duration = if (duration > 0L) duration else (song?.duration ?: 0L),
-                            volume = volume,
-                            isPlaying = uiState.isPlaying,
-                            dominant = dominant,
-                            queueVisible = queueVisible,
-                            queueCount = uiState.queueItems.size,
-                            shuffleOn = uiState.isShuffleOn,
-                            repeatMode = uiState.repeatMode,
-                        )
-                    }
                 }
             }
         }
+        LaunchedEffect(Unit) { session?.startCastDiscovery() }
     }
 }
 
+/** The measured stack: every control in one bottom-anchored column. */
 @Composable
-private fun TitleRow(
+private fun V17Controls(
+    viewModel: PlayerViewModel,
     title: String,
-    artists: String,
+    artist: String,
     artistId: String?,
-    albumId: String?,
-    menuExpanded: Boolean,
-    onMenuChange: (Boolean) -> Unit,
-    onNavigateToArtist: (String) -> Unit,
-    onNavigateToAlbum: (String) -> Unit,
-    viewModel: PlayerViewModel,
-) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp, lineHeight = 27.sp),
-        fontWeight = FontWeight.Bold,
-        color = Color.White,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = artists,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
-            color = Color.White.copy(alpha = 0.62f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .padding(top = 2.dp)
-                    .clickable(enabled = artistId != null) { artistId?.let(onNavigateToArtist) },
-        )
-        Spacer(Modifier.width(12.dp))
-        Box {
-            IconButton(
-                onClick = { onMenuChange(true) },
-                modifier =
-                    Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.16f)),
-            ) {
-                Icon(
-                    MetrolistIcons.Filled.MoreHoriz,
-                    contentDescription = stringResource(Res.string.more),
-                    tint = Color.White,
-                )
-            }
-            IosMenuPopover(item = if (menuExpanded) Unit else null, onDismiss = { onMenuChange(false) }) {
-                IosMenuRow(
-                    label = stringResource(Res.string.lyrics),
-                    icon = MetrolistIcons.Outlined.Lyrics,
-                    onClick = {
-                        onMenuChange(false)
-                        viewModel.setLyricsVisible(true)
-                    },
-                )
-                IosMenuRow(
-                    label = stringResource(Res.string.queue),
-                    icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
-                    onClick = {
-                        onMenuChange(false)
-                        viewModel.setQueueVisible(true)
-                    },
-                )
-                if (albumId != null || artistId != null) IosMenuSeparator()
-                albumId?.let { id ->
-                    IosMenuRow(
-                        label = stringResource(Res.string.album),
-                        icon = null,
-                        onClick = {
-                            onMenuChange(false)
-                            onNavigateToAlbum(id)
-                        },
-                    )
-                }
-                artistId?.let { id ->
-                    IosMenuRow(
-                        label = stringResource(Res.string.artist),
-                        icon = null,
-                        onClick = {
-                            onMenuChange(false)
-                            onNavigateToArtist(id)
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-@Suppress("unused")
-private fun LyricLine(text: String, onClick: () -> Unit) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(onClick = onClick)
-                .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val label = text.ifBlank { stringResource(Res.string.lyrics) }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
-            color = Color.White.copy(alpha = if (text.isBlank()) 0.55f else 0.9f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(
-            MetrolistIcons.Outlined.ChevronRight,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.45f),
-            modifier = Modifier.size(20.dp),
-        )
-    }
-}
-
-@Composable
-private fun AppleControls(
-    viewModel: PlayerViewModel,
-    session: com.metrolist.shared.playback.PlayerSession?,
+    songId: String?,
     position: Long,
     duration: Long,
-    volume: Float,
     isPlaying: Boolean,
-    dominant: Color,
-    queueVisible: Boolean,
-    queueCount: Int,
-    shuffleOn: Boolean,
-    repeatMode: Int,
+    isLoading: Boolean,
+    isLiked: Boolean,
+    accent: Color,
+    output: String,
+    dimmed: Boolean,
+    onLike: () -> Unit,
+    onMore: () -> Unit,
+    onLyrics: () -> Unit,
+    onDevices: () -> Unit,
+    onQueue: () -> Unit,
+    onSeek: (Float) -> Unit,
+    onNavigateToArtist: (String) -> Unit,
 ) {
-    // White on black like the reference: the album colour only marks the
-    // active shuffle / repeat / queue, never the progress or the volume.
-    val accent = if (dominant != Color.Unspecified) lerp(dominant, Color.White, 0.32f) else Color.White
-    val pauseDescription = stringResource(Res.string.pause)
-    AppleScrubber(
-        positionMs = position,
-        durationMs = duration,
-        accent = Color.White,
-        onSeek = { session?.seekTo(it) },
-    )
-    Spacer(Modifier.height(14.dp))
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = { session?.skipToPrevious() }, modifier = Modifier.size(48.dp)) {
-            AppleSkipGlyph(direction = -1, tint = Color.White)
-        }
-        IconButton(onClick = { session?.togglePlayPause() }, modifier = Modifier.size(56.dp)) {
-            if (isPlaying) {
-                Canvas(
-                    Modifier
-                        .size(width = 26.dp, height = 28.dp)
-                        .semantics { contentDescription = pauseDescription },
-                ) {
-                    val barWidth = size.width * 0.34f
-                    val radius = CornerRadius(barWidth / 2f, barWidth / 2f)
-                    drawRoundRect(Color.White, size = Size(barWidth, size.height), cornerRadius = radius)
-                    drawRoundRect(
-                        Color.White,
-                        topLeft = Offset(size.width - barWidth, 0f),
-                        size = Size(barWidth, size.height),
-                        cornerRadius = radius,
-                    )
-                }
-            } else {
-                Icon(
-                    MetrolistIcons.Filled.PlayArrow,
-                    contentDescription = stringResource(Res.string.play),
-                    tint = Color.White,
-                    modifier = Modifier.size(36.dp),
-                )
-            }
-        }
-        IconButton(onClick = { session?.skipToNext() }, modifier = Modifier.size(48.dp)) {
-            AppleSkipGlyph(direction = 1, tint = Color.White)
-        }
-    }
-    Spacer(Modifier.height(10.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            MetrolistIcons.AutoMirrored.Filled.VolumeDown,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.55f),
-            modifier = Modifier.size(20.dp),
-        )
-        Box(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            AppleValueBar(
-                fraction = volume.coerceIn(0f, 1f),
-                accent = Color.White.copy(alpha = 0.92f),
-                onChange = { session?.setVolume(it.coerceIn(0f, 1f)) },
-            )
-        }
-        Icon(
-            MetrolistIcons.AutoMirrored.Filled.VolumeUp,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.55f),
-            modifier = Modifier.size(20.dp),
-        )
-    }
-    Spacer(Modifier.height(8.dp))
-    // Bare, evenly spaced glyphs like the reference: lyrics, shuffle, repeat,
-    // queue - no grouped pill any more.
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = { viewModel.setLyricsVisible(true) }, modifier = Modifier.size(44.dp)) {
-            Icon(
-                MetrolistIcons.Outlined.Lyrics,
-                contentDescription = stringResource(Res.string.lyrics),
-                tint = Color.White.copy(alpha = 0.86f),
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        IconButton(onClick = { viewModel.toggleShuffle() }, modifier = Modifier.size(44.dp)) {
-            Icon(
-                MetrolistIcons.Rounded.Shuffle,
-                contentDescription = stringResource(Res.string.shuffle),
-                tint = if (shuffleOn) accent else Color.White.copy(alpha = 0.86f),
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        IconButton(onClick = { viewModel.toggleRepeat() }, modifier = Modifier.size(44.dp)) {
-            Icon(
-                if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
-                contentDescription = stringResource(Res.string.repeat),
-                tint = if (repeatMode != 0) accent else Color.White.copy(alpha = 0.86f),
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        IconButton(onClick = { viewModel.setQueueVisible(!queueVisible) }, modifier = Modifier.size(44.dp)) {
-            Icon(
-                MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
-                contentDescription = stringResource(Res.string.queue),
-                tint = if (queueVisible) accent else Color.White.copy(alpha = 0.86f),
-                modifier = Modifier.size(24.dp),
-            )
-        }
-    }
-    Spacer(Modifier.height(10.dp))
-}
+    val uiState by viewModel.uiState.collectAsState()
+    val session = LocalPlayerSession.current
+    val deviceVolume = session?.deviceVolume
+    val volume by (deviceVolume ?: session?.volume)?.collectAsState() ?: remember { mutableFloatStateOf(1f) }
+    var preview by remember { mutableStateOf<Float?>(null) }
+    val live = if (duration > 0L) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
+    val fraction = preview ?: live
 
-/** The collapsed artwork row the reference shows above the queue list. */
-@Composable
-private fun CompactArtworkRow(
-    title: String,
-    artists: String,
-    thumbnail: String?,
-    onOpenMenu: () -> Unit,
-    onDrag: (Float) -> Unit,
-    onDragStopped: (Float) -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .draggable(
-                    orientation = Orientation.Vertical,
-                    state =
-                        rememberDraggableState { delta ->
-                            onDrag(delta)
-                        },
-                    onDragStopped = { velocity -> onDragStopped(velocity) },
-                ).padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = AppleV17.Margin, vertical = 20.dp),
     ) {
-        AsyncImage(
-            url = thumbnail,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(46.dp).clip(ContinuousCornerShape(8.dp)),
-        )
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 16.sp,
+                fontSize = 21.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
+            Spacer(Modifier.width(8.dp))
+            V17Circle(
+                description = stringResource(Res.string.lyrics),
+                onClick = onLike,
+            ) {
+                Icon(
+                    imageVector = if (isLiked) MetrolistIcons.Default.Star else MetrolistIcons.Outlined.Star,
+                    contentDescription = null,
+                    tint = if (isLiked) accent else Color.White,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            V17Circle(
+                description = stringResource(Res.string.more),
+                onClick = onMore,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Default.MoreVert,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+        }
+
+        if (artist.isNotBlank()) {
+            Spacer(Modifier.height(AppleV17.ArtistGap))
             Text(
-                text = artists,
-                color = Color.White.copy(alpha = 0.6f),
-                fontSize = 13.sp,
+                text = artist,
+                color = Color.White.copy(alpha = 0.72f),
+                fontSize = 14.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier =
+                    Modifier.clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { artistId?.let(onNavigateToArtist) },
+                    ),
             )
         }
-        IconButton(
-            onClick = onOpenMenu,
-            modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)),
+
+        Spacer(Modifier.height(AppleV17.LyricGap))
+        V17InlineLyrics(
+            viewModel = viewModel,
+            lyrics = uiState.lyrics,
+            songId = songId,
+            timingOffsetMs = uiState.lyricsOffsetMs,
+            isPlaying = isPlaying,
+            isBuffering = isLoading,
+            onOpen = onLyrics,
+        )
+
+        Spacer(Modifier.height(AppleV17.ScrubberGap))
+        V17Scrubber(
+            fraction = fraction,
+            accent = accent,
+            enabled = duration > 0L,
+            onScrub = { preview = it },
+            onCommit = {
+                preview?.let(onSeek)
+                preview = null
+            },
+        )
+        Spacer(Modifier.height(AppleV17.TimesGap))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(formatTime((fraction * duration).toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text("-" + formatTime((duration * (1f - fraction)).toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        }
+
+        Spacer(Modifier.height(AppleV17.TransportGap))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = AppleV17.TransportInset),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            V17TransportButton(
+                box = AppleV17.SideBox,
+                description = stringResource(Res.string.previous),
+                onClick = { session?.skipToPrevious() },
+            ) {
+                V17DoubleArrow(mirrored = true)
+            }
+            V17TransportButton(
+                box = AppleV17.PlayBox,
+                description = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
+                onClick = { session?.togglePlayPause() },
+            ) {
+                if (isLoading) {
+                    V17Spinner()
+                } else {
+                    Icon(
+                        imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(AppleV17.PlayGlyph),
+                    )
+                }
+            }
+            V17TransportButton(
+                box = AppleV17.SideBox,
+                description = stringResource(Res.string.next),
+                onClick = { session?.skipToNext() },
+            ) {
+                V17DoubleArrow(mirrored = false)
+            }
+        }
+
+        Spacer(Modifier.height(AppleV17.VolumeGap))
+        Row(
+            modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = if (dimmed) 0.45f else 1f },
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                MetrolistIcons.Filled.MoreHoriz,
-                contentDescription = stringResource(Res.string.more),
-                tint = Color.White,
+                imageVector = MetrolistIcons.AutoMirrored.Filled.VolumeDown,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.72f),
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            V17VolumeBar(
+                value = volume,
+                accent = accent,
+                onChange = { level ->
+                    if (deviceVolume != null) session?.setDeviceVolume(level) else session?.setVolume(level)
+                },
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = MetrolistIcons.AutoMirrored.Filled.VolumeUp,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.72f),
+                modifier = Modifier.size(16.dp),
             )
         }
-    }
-}
 
-@Composable
-@Suppress("unused")
-private fun AppleUtilityButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    tint: Color,
-    background: Color = Color.Transparent,
-    onClick: () -> Unit,
-) {
-    IconButton(onClick = onClick, modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(background)) {
-        Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(26.dp))
-    }
-}
+        Spacer(Modifier.height(AppleV17.ActionsGap))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = AppleV17.TransportInset),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            V17Action(
+                description = stringResource(Res.string.lyrics),
+                active = false,
+                enabled = true,
+                onClick = onLyrics,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Default.Lyrics,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(AppleV17.ActionGlyph),
+                )
+            }
+            V17Action(
+                description = stringResource(Res.string.v17_devices),
+                active = false,
+                enabled = true,
+                onClick = onDevices,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Default.Devices,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(AppleV17.ActionGlyph),
+                )
+            }
+            V17Action(
+                description = stringResource(Res.string.queue),
+                active = true,
+                enabled = true,
+                onClick = onQueue,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(AppleV17.ActionGlyph),
+                )
+            }
+        }
 
-/** The queue line over the artwork: the player's own breadcrumb, small and dim. */
-@Composable
-internal fun AppleQueueLine(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
-        color = Color.White.copy(alpha = 0.72f),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier.statusBarsPadding().padding(top = 12.dp),
-    )
-}
-
-/** The reference's drag handle: a short grey pill above the artwork row. */
-@Composable
-private fun AppleDragHandle() {
-    Row(
-        modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(top = 8.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Box(
-            Modifier
-                .width(40.dp)
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(Color.White.copy(alpha = 0.34f)),
+        Spacer(Modifier.height(AppleV17.OutputGap))
+        Text(
+            text = output,
+            color = Color.White.copy(alpha = 0.5f),
+            fontSize = 12.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
         )
     }
 }
 
 /**
- * The transport glyph the reference uses: two chevrons with rounded tips, one
- * direction, drawn rather than taken from a font so the sweep matches.
+ * The inline lyric line: the words being sung, in the reference's single slot,
+ * faded on a change and tapped to open the full lyrics page. The slot keeps its
+ * height when a track has no timed words, so the column never jumps.
  */
 @Composable
-private fun AppleSkipGlyph(direction: Int, tint: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(width = 26.dp, height = 20.dp)) {
-        val stroke = size.height * 0.34f
-        val half = size.height * 0.5f
-        val step = size.width * 0.42f
-        repeat(2) { index ->
-            val baseX = if (direction > 0) index * step else size.width - index * step
-            val tipX = baseX + if (direction > 0) size.width * 0.34f else -size.width * 0.34f
-            val path =
-                Path().apply {
-                    moveTo(baseX, 0f)
-                    lineTo(tipX, half)
-                    lineTo(baseX, size.height)
-                }
-            drawPath(
-                path = path,
-                color = tint,
-                style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
+private fun V17InlineLyrics(
+    viewModel: PlayerViewModel,
+    lyrics: List<LyricsEntry>,
+    songId: String?,
+    timingOffsetMs: Int,
+    isPlaying: Boolean,
+    isBuffering: Boolean,
+    onOpen: () -> Unit,
+) {
+    val timed = remember(lyrics) { LyricsUtils.hasPlaybackTiming(lyrics) }
+    if (!timed) {
+        Spacer(Modifier.height(AppleV17.LyricLine))
+        return
+    }
+    val positionState =
+        rememberCaptionLyricsPositionState(
+            lyrics = lyrics,
+            isPlaying = isPlaying,
+            songId = songId,
+            timingOffsetMs = timingOffsetMs,
+            isCasting = false,
+            currentPositionFlow = viewModel.currentPosition,
+            positionReader = viewModel::currentPositionMs,
+            enabled = LocalPlayerPositionActive.current,
+            isBuffering = isBuffering,
+            finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
+            playbackSpeed = viewModel.playbackSpeed.collectAsState().value,
+        )
+    val sung = remember(lyrics) { lyrics.filter { !it.isBackground && it.text.isNotBlank() } }
+    val line by remember(lyrics, sung, positionState) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            val index = LyricsUtils.findCurrentLineIndex(lyrics, positionState.value)
+            val current = lyrics.getOrNull(index)?.takeIf { !it.isBackground && it.text.isNotBlank() }
+            // Before the first line the slot shows the words that are about to start.
+            current ?: if (index < 0) sung.firstOrNull() else null
         }
+    }
+    AnimatedContent(
+        targetState = line?.text,
+        transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(220)) },
+        contentAlignment = Alignment.CenterStart,
+        label = "v17InlineLyric",
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(AppleV17.LyricLine)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onOpen,
+                ),
+    ) { text ->
+        Text(
+            text = text.orEmpty(),
+            color = Color.White.copy(alpha = 0.62f),
+            fontSize = 15.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
-/** A thin track that fills as it plays and seeks where it is dragged or tapped. */
+/**
+ * The measured backdrop: the sleeve crisp in the upper half, then the same
+ * sleeve under a frosted glass whose blur grows from just above the title to
+ * its maximum just above the inline lyric line, and stays there to the bottom.
+ */
 @Composable
-private fun AppleScrubber(
-    positionMs: Long,
-    durationMs: Long,
-    accent: Color,
-    onSeek: (Long) -> Unit,
-) {
-    val fraction = if (durationMs > 0L) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
-    Column(Modifier.fillMaxWidth()) {
+private fun V17Backdrop(url: String) {
+    Box(Modifier.fillMaxSize()) {
+        // The blurred sleeve is the colour the glass sits on.
+        AsyncImage(
+            url = url,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().blur(AppleV17.WashBlur).graphicsLayer { alpha = 0.94f },
+        )
+        V17GlassBand(url = url, blur = AppleV17.GlassFirst, from = 0.38f, to = 0.48f)
+        V17GlassBand(url = url, blur = AppleV17.GlassLast, from = 0.44f, to = 0.54f)
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.40f),
+                    0.42f to Color.Black.copy(alpha = 0.32f),
+                    0.72f to Color.Black.copy(alpha = 0.38f),
+                    1f to Color.Black.copy(alpha = 0.56f),
+                ),
+            ),
+        )
+        // The crisp sleeve, its lower edge dissolving into the glass.
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 22.dp)
-                    .pointerInput(durationMs) {
-                        detectTapGestures { offset ->
-                            if (durationMs > 0L) onSeek((offset.x / size.width * durationMs).toLong())
-                        }
-                    }.pointerInput(durationMs) {
-                        detectHorizontalDragGestures { change, _ ->
-                            if (durationMs > 0L) {
-                                onSeek(
-                                    (change.position.x / size.width * durationMs).toLong().coerceIn(0L, durationMs),
-                                )
-                            }
-                        }
+                    .fillMaxHeight(0.42f)
+                    .align(Alignment.TopCenter)
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush =
+                                Brush.verticalGradient(
+                                    0f to Color.Black,
+                                    0.55f to Color.Black,
+                                    1f to Color.Transparent,
+                                ),
+                            blendMode = BlendMode.DstIn,
+                        )
                     },
-            contentAlignment = Alignment.CenterStart,
         ) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.White.copy(alpha = 0.28f)),
-            )
-            Box(
-                Modifier
-                    .fillMaxWidth(fraction)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(accent),
-            )
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(
-                appleClock(positionMs),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                color = Color.White.copy(alpha = 0.62f),
-            )
-            Text(
-                appleClock(durationMs),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                color = Color.White.copy(alpha = 0.62f),
+            AsyncImage(
+                url = url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }
 }
 
-/** A plain value track, used for the volume row. */
+/** One slice of the frosted glass: the sleeve at [blur], held from [to] down. */
 @Composable
-private fun AppleValueBar(
-    fraction: Float,
-    accent: Color,
-    onChange: (Float) -> Unit,
+private fun V17GlassBand(
+    url: String,
+    blur: Dp,
+    from: Float,
+    to: Float,
 ) {
     Box(
         modifier =
             Modifier
-                .fillMaxWidth()
-                .heightIn(min = 22.dp)
-                .pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        onChange((offset.x / size.width).coerceIn(0f, 1f))
-                    }
-                }.pointerInput(Unit) {
-                    detectHorizontalDragGestures { change, _ ->
-                        onChange((change.position.x / size.width).coerceIn(0f, 1f))
-                    }
+                .fillMaxSize()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush =
+                            Brush.verticalGradient(
+                                0f to Color.Transparent,
+                                from to Color.Transparent,
+                                to to Color.Black,
+                                1f to Color.Black,
+                            ),
+                        blendMode = BlendMode.DstIn,
+                    )
                 },
+    ) {
+        AsyncImage(
+            url = url,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().blur(blur),
+        )
+    }
+}
+
+/** The lyrics page: a compact artwork row, then the lyrics themselves. */
+@Composable
+private fun V17Lyrics(
+    viewModel: PlayerViewModel,
+    title: String,
+    artist: String,
+    artwork: String?,
+    onClose: () -> Unit,
+    onMore: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    Column(modifier.fillMaxSize().statusBarsPadding()) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 18.dp, end = AppleV17.Margin, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            V17Action(
+                description = stringResource(Res.string.close),
+                active = false,
+                enabled = true,
+                onClick = onClose,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Rounded.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            if (artwork != null) {
+                AsyncImage(
+                    url = artwork,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(22.dp).clip(RoundedCornerShape(4.dp)),
+                )
+                Spacer(Modifier.width(10.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = Color.White,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = artist,
+                    color = Color.White.copy(alpha = 0.6f),
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            V17Circle(description = stringResource(Res.string.more), onClick = onMore) {
+                Icon(
+                    imageVector = MetrolistIcons.Default.MoreVert,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+        }
+        LyricsViewWithPosition(
+            viewModel = viewModel,
+            lyrics = uiState.lyrics,
+            songwriters = uiState.lyricsSongwriters,
+            agents = uiState.lyricsAgents,
+            provider = uiState.lyricsProvider,
+            timingOffsetMs = uiState.lyricsOffsetMs,
+            onSeek = viewModel::seekToPosition,
+            isLoading = uiState.isLyricsLoading,
+            textColor = Color.White,
+            isCasting = false,
+            isBuffering = false,
+            modifier = Modifier.fillMaxWidth().weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun V17Circle(
+    description: String,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.9f else 1f, tween(120), label = "v17Circle")
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            Modifier
+                .size(AppleV17.CircleButton)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }.clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.14f))
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                .semanticsDescription(description),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun V17TransportButton(
+    box: androidx.compose.ui.unit.Dp,
+    description: String,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.88f else 1f, tween(120), label = "v17Transport")
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            Modifier
+                .size(box)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }.clip(CircleShape)
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                .semanticsDescription(description),
+    ) {
+        content()
+    }
+}
+
+/**
+ * The transport arrow: two filled triangles with rounded corners that touch at
+ * their tips, at the reference's own 47 × 26 dp. The Material glyph leaves a
+ * gap between its halves that the reference does not draw.
+ */
+@Composable
+private fun V17DoubleArrow(mirrored: Boolean) {
+    Canvas(
+        modifier =
+            Modifier
+                .size(AppleV17.ArrowWidth, AppleV17.ArrowHeight)
+                .graphicsLayer { scaleX = if (mirrored) -1f else 1f },
+    ) {
+        val triangle = size.width / 2f
+        val radius = size.height * 0.14f
+        drawPath(arrowTriangle(0f, triangle, size.height, radius), Color.White)
+        drawPath(arrowTriangle(triangle, triangle, size.height, radius), Color.White)
+    }
+}
+
+private fun arrowTriangle(
+    left: Float,
+    width: Float,
+    height: Float,
+    radius: Float,
+): Path {
+    val ax = left
+    val ay = 0f
+    val bx = left
+    val by = height
+    val cx = left + width
+    val cy = height / 2f
+    fun unit(
+        dx: Float,
+        dy: Float,
+    ): Offset {
+        val length = sqrt(dx * dx + dy * dy)
+        return Offset(dx / length, dy / length)
+    }
+
+    val aToB = unit(bx - ax, by - ay)
+    val aToC = unit(cx - ax, cy - ay)
+    val bToA = unit(ax - bx, ay - by)
+    val bToC = unit(cx - bx, cy - by)
+    val cToA = unit(ax - cx, ay - cy)
+    val cToB = unit(bx - cx, by - cy)
+    return Path().apply {
+        moveTo(ax + aToB.x * radius, ay + aToB.y * radius)
+        quadraticBezierTo(ax, ay, ax + aToC.x * radius, ay + aToC.y * radius)
+        lineTo(cx + cToA.x * radius, cy + cToA.y * radius)
+        quadraticBezierTo(cx, cy, cx + cToB.x * radius, cy + cToB.y * radius)
+        lineTo(bx + bToC.x * radius, by + bToC.y * radius)
+        quadraticBezierTo(bx, by, bx + bToA.x * radius, by + bToA.y * radius)
+        close()
+    }
+}
+
+@Composable
+private fun V17Action(
+    description: String,
+    active: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.88f else 1f, tween(120), label = "v17Action")
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            Modifier
+                .size(AppleV17.ActionBox)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    alpha = if (enabled || active) 1f else 0.4f
+                }.clip(CircleShape)
+                .clickable(
+                    enabled = enabled,
+                    interactionSource = interaction,
+                    indication = null,
+                    onClick = onClick,
+                ).semanticsDescription(description),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun V17OutputRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(onClick = onClick)
+                .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            fontSize = 15.sp,
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (selected) {
+            Icon(
+                imageVector = MetrolistIcons.Default.Devices,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+/** The volume bar: accent fill over an accent track, dragged and tapped. */
+@Composable
+private fun V17VolumeBar(
+    value: Float,
+    accent: Color,
+    onChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var widthPx by remember { mutableIntStateOf(1) }
+    val corner = RoundedCornerShape(AppleV17.VolumeHeight / 2)
+    Box(
         contentAlignment = Alignment.CenterStart,
+        modifier =
+            modifier
+                .height(16.dp)
+                .onSizeChanged { widthPx = it.width }
+                .pointerInput(widthPx) {
+                    detectTapGestures { offset -> onChange((offset.x / widthPx).coerceIn(0f, 1f)) }
+                }.pointerInput(widthPx) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset -> onChange((offset.x / widthPx).coerceIn(0f, 1f)) },
+                        onHorizontalDrag = { change, _ ->
+                            change.consume()
+                            onChange((change.position.x / widthPx).coerceIn(0f, 1f))
+                        },
+                    )
+                },
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(Color.White.copy(alpha = 0.28f)),
+                .height(AppleV17.VolumeHeight)
+                .clip(corner)
+                .background(accent.copy(alpha = 0.38f)),
         )
         Box(
             Modifier
-                .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp))
+                .fillMaxWidth(value.coerceIn(0f, 1f))
+                .height(AppleV17.VolumeHeight)
+                .clip(corner)
                 .background(accent),
         )
     }
 }
 
-private fun appleClock(ms: Long): String {
-    val totalSeconds = (ms / 1000L).coerceAtLeast(0L)
-    val minutes = totalSeconds / 60L
-    val seconds = totalSeconds % 60L
-    return "$minutes:${seconds.toString().padStart(2, '0')}"
+@Composable
+private fun V17Scrubber(
+    fraction: Float,
+    accent: Color,
+    enabled: Boolean,
+    onScrub: (Float) -> Unit,
+    onCommit: () -> Unit,
+) {
+    var widthPx by remember { mutableIntStateOf(1) }
+    val corner = RoundedCornerShape(AppleV17.ScrubberHeight / 2)
+    Box(
+        contentAlignment = Alignment.CenterStart,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(28.dp)
+                .onSizeChanged { widthPx = it.width }
+                .pointerInput(enabled, widthPx) {
+                    if (!enabled) return@pointerInput
+                    detectTapGestures { offset ->
+                        onScrub((offset.x / widthPx).coerceIn(0f, 1f))
+                        onCommit()
+                    }
+                }.pointerInput(enabled, widthPx) {
+                    if (!enabled) return@pointerInput
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset -> onScrub((offset.x / widthPx).coerceIn(0f, 1f)) },
+                        onDragEnd = { onCommit() },
+                        onDragCancel = { onCommit() },
+                        onHorizontalDrag = { change, _ ->
+                            change.consume()
+                            onScrub((change.position.x / widthPx).coerceIn(0f, 1f))
+                        },
+                    )
+                },
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(AppleV17.ScrubberHeight)
+                .clip(corner)
+                .background(accent.copy(alpha = 0.38f)),
+        )
+        Box(
+            Modifier
+                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                .height(AppleV17.ScrubberHeight)
+                .clip(corner)
+                .background(accent),
+        )
+    }
+}
+
+@Composable
+private fun V17Spinner() {
+    androidx.compose.material3.CircularProgressIndicator(
+        color = Color.White,
+        strokeWidth = 2.dp,
+        modifier = Modifier.size(34.dp),
+    )
+}
+
+private fun Modifier.semanticsDescription(description: String): Modifier =
+    this.semantics { contentDescription = description }
+
+private fun formatTime(ms: Long): String {
+    if (ms <= 0L) return "0:00"
+    val total = ms / 1000
+    val minutes = total / 60
+    val seconds = total % 60
+    return "$minutes:" + seconds.toString().padStart(2, '0')
+}
+
+private enum class V17Mode { Player, Lyrics, Queue }
+
+/** The measured tokens, in one place. */
+private object AppleV17 {
+    val Margin = 30.dp
+    val ArtistGap = 10.dp
+    val LyricGap = 12.dp
+    val LyricLine = 22.dp
+    val ScrubberGap = 26.dp
+    val TimesGap = 22.dp
+    val TransportGap = 8.dp
+    val VolumeGap = 29.dp
+    val ActionsGap = 10.dp
+    val OutputGap = 9.dp
+    val TransportInset = 47.dp
+    val SideBox = 53.dp
+    val PlayBox = 74.dp
+    val ArrowWidth = 47.dp
+    val ArrowHeight = 26.dp
+    val PlayGlyph = 88.dp
+    val WashBlur = 18.dp
+    val GlassFirst = 40.dp
+    val GlassLast = 80.dp
+    val ScrubberHeight = 6.dp
+    val VolumeHeight = 6.dp
+    val ActionBox = 48.dp
+    val ActionGlyph = 24.dp
+    val CircleButton = 34.dp
+    val DismissThreshold = 80.dp
+    const val DismissVelocity = 1200f
+    const val EntryScale = 0.86f
 }

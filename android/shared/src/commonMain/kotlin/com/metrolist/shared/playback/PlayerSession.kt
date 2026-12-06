@@ -18,6 +18,9 @@ interface PlayerSession {
     val isReconnecting: StateFlow<Boolean>
     val isPlaybackLoading: StateFlow<Boolean>
     val volume: StateFlow<Float>
+
+    /** The phone's own media stream, where the volume slider and Android's keys are one value. */
+    val deviceVolume: StateFlow<Float>? get() = null
     val playbackSpeedFlow: StateFlow<Float>
     val currentPosition: StateFlow<Long>
     val bufferedPosition: StateFlow<Long>
@@ -59,6 +62,8 @@ interface PlayerSession {
     }
 
     fun setVolume(volume: Float)
+
+    fun setDeviceVolume(volume: Float) = Unit
 
     fun setPlaybackSpeed(speed: Float)
 

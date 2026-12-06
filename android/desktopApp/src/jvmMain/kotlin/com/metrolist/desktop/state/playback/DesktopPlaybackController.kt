@@ -22,6 +22,8 @@ class DesktopPlaybackController(
     scope: CoroutineScope,
 ) : PlaybackController {
     override val playbackVolume = PlayerState.volumeState
+
+    override fun setVolume(volume: Float) = PlayerState.setVolumeLevel(volume)
     override val playbackCommandGeneration: Long get() = PlayerState.explicitPlaybackGeneration
     override val playbackCommands = PlayerState.playbackCommands
     private val wrappedSharedPlayback =

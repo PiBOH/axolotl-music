@@ -4,8 +4,14 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.database.ContentObserver
+import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.provider.Settings as AndroidSettings
 import android.widget.Toast
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.media3.common.Player
@@ -46,6 +52,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.normalizePlaybackTempo
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -252,6 +259,37 @@ class PlayerConnection(
 
     private val _volume = MutableStateFlow(1f)
     override val volume: StateFlow<Float> = _volume.asStateFlow()
+
+    private val audioManager = context.getSystemService(AudioManager::class.java)
+
+    private val _deviceVolume = MutableStateFlow(deviceVolumeFraction())
+
+    /** The phone's media stream, so the player's slider and the volume keys are one value. */
+    override val deviceVolume: StateFlow<Float> = _deviceVolume.asStateFlow()
+
+    private val deviceVolumeObserver =
+        object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(
+                selfChange: Boolean,
+                uri: Uri?,
+            ) {
+                _deviceVolume.value = deviceVolumeFraction()
+            }
+        }
+
+    private fun deviceVolumeFraction(): Float {
+        val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        if (max <= 0) return 0f
+        return (audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max).coerceIn(0f, 1f)
+    }
+
+    override fun setDeviceVolume(volume: Float) {
+        val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        if (max <= 0) return
+        val level = (volume.coerceIn(0f, 1f) * max).roundToInt().coerceIn(0, max)
+        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0)
+        _deviceVolume.value = deviceVolumeFraction()
+    }
 
     private val _playbackSpeedFlow = MutableStateFlow(1f)
     override val playbackSpeedFlow: StateFlow<Float> = _playbackSpeedFlow.asStateFlow()
@@ -477,6 +515,12 @@ class PlayerConnection(
         }
 
     init {
+        context.contentResolver.registerContentObserver(
+            AndroidSettings.System.CONTENT_URI,
+            true,
+            deviceVolumeObserver,
+        )
+        _deviceVolume.value = deviceVolumeFraction()
         scope.launch {
             AndroidDeviceConnect.manager.state.collect { state ->
                 if (state.peers.any { it.state == DeviceConnectManager.PeerState.CONNECTED }) ensureConnected()

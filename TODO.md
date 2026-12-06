@@ -114,6 +114,19 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       `DeviceSyncSink` port and `DeviceSyncApplierTest` (queue, index, exact
       `userSeek`, an older `updatedAt` ignored, nothing plays while resolving,
       the echo of our own push dropped).
+- [x] Rebuild the Apple Music v17 player to its measured geometry: full-bleed
+      artwork, one single-line title with the star, a 7 dp scrubber with a drag
+      preview, the 53/74/53 dp transport, the 48 dp utility row, the lyrics and
+      the queue as modes of the same sheet, the platform player menu and the
+      device panel over the real cast state. Verified on a phone.
+- [x] Bind the v17 volume bar to Android's media stream: `deviceVolume` /
+      `setDeviceVolume` on `PlayerSession` and `PlaybackController`, implemented
+      by `PlayerConnection` over `AudioManager.STREAM_MUSIC` with a
+      `ContentObserver`, so the 6 dp bar and the hardware volume keys are one
+      value; the player-gain path stays for desktop and iOS.
+- [x] Make the v17 player fetch its own lyrics, so the inline line is not empty
+      until the lyrics page has been opened.
+- [ ] Align the mini player's skip glyphs with the player's filled double arrows.
 - [ ] Carry the peer's volume, repeat mode and shuffle with the snapshot
       instead of leaving the phone's own.
 

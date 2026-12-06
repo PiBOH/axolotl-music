@@ -124,6 +124,8 @@ internal class IosPlaybackController(
     override val supportsVideoPlayback = true
     override val supportsCasting = false
     override val playbackVolume = player.volume
+
+    override fun setVolume(volume: Float) = player.setVolume((volume.coerceIn(0f, 1f) * 100f).toInt())
     override val canSkipNext: Boolean
         get() = !guestLocked && state.value.canSkipNext(allowSuggestions = !isFiniteQueue || canAutoLoadMore)
     override val canSkipPrevious: Boolean

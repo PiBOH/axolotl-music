@@ -46,12 +46,6 @@
       "group": "developer"
     },
     {
-      "username": "PiBOH",
-      "name": "AxolotlDH P ASHOKAN",
-      "description": "Created the Android app that Axolotl Music is based on, and keeps the project — and its developer — in line.",
-      "group": "developer"
-    },
-    {
       "username": "Ansu216",
       "description": "Always available to help those in need in the Telegram channel, even without a PC.",
       "group": "supporter"
@@ -66,12 +60,6 @@
       "name": "AdithyanSM",
       "description": "Contributes massively by testing Axolotl Music on Fedora linux.",
       "group": "supporter"
-    },
-    {
-      "username": "dumbshrn",
-      "name": "Sharon Thomas",
-      "description": "Created the foundation of the new UX — without him, this would not exist.",
-      "group": "contributor"
     }
   ]
 }

@@ -68,6 +68,9 @@ interface PlaybackController {
     val state: StateFlow<PlaybackUiState>
     val wrappedSoundtrackAllowed: Flow<Boolean> get() = flowOf(false)
     val playbackVolume: StateFlow<Float>? get() = null
+
+    /** The phone's own media stream, where the volume slider and Android's keys are one value. */
+    val deviceVolume: StateFlow<Float>? get() = null
     val playbackCommandGeneration: Long get() = 0L
     val playbackCommands: Flow<Long> get() = flowOf(0L)
     val listState: Flow<PlaybackListState> get() = state.listStates()
@@ -150,6 +153,10 @@ interface PlaybackController {
     fun skipToPrevious()
 
     fun setPlaybackSpeed(speed: Float)
+
+    fun setVolume(volume: Float) = Unit
+
+    fun setDeviceVolume(volume: Float) = Unit
 
     fun setPlaybackPitch(pitch: Float) = Unit
 

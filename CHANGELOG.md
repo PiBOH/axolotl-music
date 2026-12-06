@@ -1,3 +1,20 @@
+## [14.0.1.12_DE-2.0.0-beta7] - 2026-12-06
+
+### ✨ Added
+
+- [APK] **The Apple Music v17 player is rewritten to the layout it names.**
+- [APK] **Its three modes are the same player.**
+- [APK] **The overflow and the devices entry are real.**
+
+### 🔧 Changed
+
+- [APK] **No volume bar in the v17 player.**
+
+### 🐛 Fixed
+
+- [APK] **The utility row stayed dead while paused.**
+- [APK] **The lyrics could not be left except by closing the player.**
+
 ## [6.0.8.11_DE-2.0.0-beta7] - 2026-12-02
 
 ### ✨ Added

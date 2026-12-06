@@ -21,6 +21,10 @@ class AndroidPlaybackController(
     scope: CoroutineScope,
 ) : PlaybackController {
     override val playbackVolume = connection.volume
+
+    override val deviceVolume = connection.deviceVolume
+    override fun setVolume(volume: Float) = connection.setVolume(volume)
+    override fun setDeviceVolume(volume: Float) = connection.setDeviceVolume(volume)
     override val playbackCommandGeneration: Long get() = connection.playbackCommandGeneration
     override val playbackCommands = connection.playbackCommands
     override val wrappedSoundtrackAllowed =

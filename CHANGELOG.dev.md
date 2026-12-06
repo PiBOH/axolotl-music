@@ -1,3 +1,22 @@
+## [14.0.1.12_DE-2.0.0-beta7] - 2026-12-06
+
+### ✨ Added
+
+- [APK] **The Apple Music v17 player is rewritten to the layout it names.** `ApplePlayerScreen` is drawn again from the ground up instead of borrowing the Metrolist chrome: the artwork fills the upper 46% of the screen and the rest is that same cover blurred by 56 dp under a dark wash, so the image stays saturated and dissolves into its own light instead of sitting under a black veil, a centred *Playing from <queue>* line reads `queueTitle`, the title sits on one line with the star of `uiState.isLiked` beside it and one overflow circle, the artist row opens the artist page, one active lyric line follows the playhead, and the seek bar is 6 dp with a drag preview that seeks once on release, both times at 12 sp on its ends. The transport keeps the reference's measured areas — 53 dp, 74 dp, 53 dp, with the arrows inset 47 dp so their centres land at 73.5, 180 and 286.5 dp — and it draws what the reference draws: `FastForward` at 73 dp and its mirrored twin for *previous* (47 × 26 dp of ink, measured on a phone) around a 100 dp `PlayArrow`/`Pause` (31 × 38 dp). The utility row is 48 dp with 24 dp glyphs for lyrics, devices and queue, above the output line. The sheet enters with the artwork growing from 0.86, follows a downward drag and closes past 80 dp or 1200 px/s.
+- [APK] **Its three modes are the same player.** Lyrics, queue and the player are swapped by `AnimatedContent` in 220 ms and all read `PlayerViewModel` and `PlayerSession`, so the queue is `QueueScreen`, the lyrics are `ActiveLyricsLine`/`LyricsViewWithPosition`, and no second playback state exists. The lyrics header gained a collapse button and a back handler, so Back returns to the player before the sheet closes.
+- [APK] **The overflow and the devices entry are real.** The circle opens the platform `PlayerMenu` (radio, add all, share, the song's own actions), and the devices glyph opens a sheet drawn over the live `castDevices`/`castState` with `castTo`,   `disconnectCast` and `startCastDiscovery`, above the phone's own row. Its
+  labels are the new strings `v17_playing_from`, `v17_devices` and
+  `v17_this_phone`, so no surface hard-codes them.
+
+### 🔧 Changed
+
+- [APK] **The volume bar is real, and both bars take the artwork's accent.** `PlaybackController` gained `setVolume` and each controller implements it — `AndroidPlaybackController` to `PlayerConnection.setVolume`, `DesktopPlaybackController` to `PlayerState.setVolumeLevel`, iOS to `MusicPlayer.setVolume` — while `PlaybackControllerPlayerSession` now reads `controller.playbackVolume` instead of a constant, so the 6 dp bar in the player moves the real level. Seek and volume draw `accent` over `accent.copy(alpha = 0.38f)`, coloured by the cover and never by the theme's primary, as the reference does.
+
+### 🐛 Fixed
+
+- [APK] **The utility row stayed dead while paused.** The three actions were gated on the playback state, so the lyrics could not be opened on a paused track; they are always enabled now, and only their colour follows the sound.
+- [APK] **The lyrics could not be left except by closing the player.** They now carry the collapse button and the back handler.
+
 ## [6.0.8.11_DE-2.0.0-beta7] - 2026-12-02
 
 ### ✨ Added

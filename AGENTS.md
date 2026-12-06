@@ -769,6 +769,64 @@ message, a release note or the chat is a citation that does not exist.
   Android host delegates to (the host has its own modern/expressive rows), so
   the phone and the desktop draw one bar: dark surface, artwork, two lines of
   white and grey text, bare play and skip glyphs.
+- **The Apple player is the v17 layout, rebuilt to its measured geometry.**
+  `ApplePlayerScreen` is drawn from scratch in that shape: the sleeve is crisp
+  in the upper 42% of the screen and, below it, the same sleeve sits under a
+  frosted glass whose blur grows in bands (18 → 40 → 80 dp, masked from 40 to
+  47% and from 44 to 52% of the height) from just above the title to its maximum
+  just above the inline lyric line — the artwork dissolves into its own colour
+  instead of sitting under a black veil. A centred *Playing from <queue>* line
+  reads `uiState.queueTitle`; the title is one line with a star
+  (`uiState.isLiked`) and one 34 dp overflow circle; then the artist row, the
+  inline lyric line, the 6 dp seek bar, both times at 12 sp, a transport row of
+  53/74/53 dp areas with the arrows inset 47 dp (centres 73.5/180/286.5 dp), the
+  volume bar, a 48 dp utility row with 24 dp glyphs (lyrics, devices, queue) and
+  the output line under it. It fetches its own words (`viewModel.loadLyrics` in a
+  `LaunchedEffect(song?.id)`), so the inline line is not empty until the lyrics
+  page has been opened. A downward drag closes it past 80 dp or 1200 px/s, and
+  the sheet enters with the artwork growing from 0.86.
+- **The transport is the filled, lightly rounded double triangle.** The two side
+  buttons draw `V17DoubleArrow`: two filled triangles whose corners are rounded
+  and whose tips meet, at the reference's own 47 × 26 dp, mirrored with
+  `scaleX = -1f` for *previous*. Play and pause are `Rounded.PlayArrow` and
+  `Rounded.Pause`, the filled Material Symbols with rounded corners, 88 dp in
+  the 74 dp box (30.5 × 38 dp of ink against the reference's 31.5 × 38). The
+  Material Symbols `fast_forward` glyph was measured first and rejected: it
+  reads 40 × 25 dp with a gap between its halves that the reference does not
+  draw. It is not the bar-and-triangle skip glyph the Metrolist player uses, and
+  the mini player still draws that one.
+- **The volume bar is the phone's own media stream.** `PlayerSession` and
+  `PlaybackController` carry `deviceVolume` / `setDeviceVolume` (absent by
+  default), and on Android `PlayerConnection` implements them over `AudioManager`'s
+  `STREAM_MUSIC`: it reads the stream's level, writes the level rounded to the
+  stream's own steps, and keeps the flow current from a `ContentObserver` on
+  `Settings.System`, so the hardware volume keys move the bar and the bar moves
+  the keys' value — one slider, as in the reference. `MODIFY_AUDIO_SETTINGS` is
+  declared for it. The player-gain path stays for the platforms without a system
+  stream (`setVolume` → `PlayerConnection.setVolume`, `PlayerState.setVolumeLevel`,
+  iOS `MusicPlayer.setVolume`), and the v17 bar uses the device stream whenever
+  it exists. **During development and test the phone stays at volume 0 and the bar
+  is never dragged to the right.**
+- **The two bars take the accent of the artwork.** The seek bar is 6 dp with
+  30 dp side margins, the volume bar 6 dp between two 16 dp speaker glyphs, and
+  both draw `accent` over `accent.copy(alpha = 0.38f)` — the reference tints
+  them from the cover, never from the theme's primary. The scrubber previews
+  while dragging and seeks once on release.
+- **Its three modes are one player.** `AnimatedContent` swaps them in 220 ms:
+  the player, the lyrics (`ActiveLyricsLine` and `LyricsViewWithPosition`) and
+  the queue (`QueueScreen`), all reading the same `PlayerViewModel`, so nothing
+  derives a second playback state. The lyrics header carries a collapse button
+  and a `NavigationBackHandler`, so Back returns to the player before the sheet
+  closes; the queue keeps `QueueScreen`'s own close handler.
+- **It degrades with the sound and never lies.** The artwork desaturates, the
+  utility row dims and the transport shows *play* while the track is paused; a
+  spinner replaces the transport while `uiState.isResolving`; the utility
+  actions stay enabled in pause, because opening the lyrics is not playback.
+  The overflow opens the platform `PlayerMenu` and the devices entry opens a
+  sheet over the real `castDevices`/`castState` with `castTo`,
+  `disconnectCast` and `startCastDiscovery`. Verified on a phone on 2026-12-06
+  (player, both times, star, lyrics and its collapse, queue, player menu, drag
+  to close), with the build installed from `:androidApp:assembleFossDebug`.
 - **Wrapped has two styles, and the Apple one is a story.** `WrappedStyle.METROLIST`
   is the chaptered year-in-review with the palette in `WrappedVisuals.kt`;
   `WrappedStyle.APPLE` (labelled *Apple Replay* in Appearance → Theme) opens
