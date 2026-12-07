@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.database.ContentObserver
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
@@ -193,6 +195,19 @@ internal data class QueueUndo(
         }
 }
 
+// What the phone is most likely writing the music to, best first.
+private val AudioOutputPriority =
+    listOf(
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_USB_DEVICE,
+        AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+        AudioDeviceInfo.TYPE_HEARING_AID,
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER,
+    )
+
 class PlayerConnection(
     private val context: Context,
     private val scope: CoroutineScope,
@@ -289,6 +304,32 @@ class PlayerConnection(
         val level = (volume.coerceIn(0f, 1f) * max).roundToInt().coerceIn(0, max)
         audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0)
         _deviceVolume.value = deviceVolumeFraction()
+    }
+
+    private val _audioOutputName = MutableStateFlow(currentAudioOutputName())
+
+    /** The device the phone writes the music to: its speaker, its headset or its car. */
+    override val audioOutputName: StateFlow<String?> = _audioOutputName.asStateFlow()
+
+    private val audioDeviceCallback =
+        object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+                _audioOutputName.value = currentAudioOutputName()
+            }
+
+            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+                _audioOutputName.value = currentAudioOutputName()
+            }
+        }
+
+    private fun currentAudioOutputName(): String? {
+        val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        val device =
+            AudioOutputPriority.firstNotNullOfOrNull { type ->
+                outputs.firstOrNull { it.type == type }
+            }
+        val name = device?.productName?.toString()?.trim().orEmpty()
+        return name.takeIf { it.isNotBlank() }
     }
 
     private val _playbackSpeedFlow = MutableStateFlow(1f)
@@ -521,6 +562,8 @@ class PlayerConnection(
             deviceVolumeObserver,
         )
         _deviceVolume.value = deviceVolumeFraction()
+        audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
+        _audioOutputName.value = currentAudioOutputName()
         scope.launch {
             AndroidDeviceConnect.manager.state.collect { state ->
                 if (state.peers.any { it.state == DeviceConnectManager.PeerState.CONNECTED }) ensureConnected()

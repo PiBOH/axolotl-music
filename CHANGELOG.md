@@ -8,10 +8,15 @@
 
 ### 🔧 Changed
 
-- [APK] **No volume bar in the v17 player.**
+- [APK] **The volume bar is Android's own media volume.**
+- [APK] **The v17 rhythm is the reference's measured ruler.**
+- [APK] **The bottom row is the phone's real output.**
+- [BOT] **The nightlies have their own branch and their own bot.**
+- [APK] **The settings switches are Material 3 again.**
 
 ### 🐛 Fixed
 
+- [APK] **The inline lyric line was empty until the lyrics page had been opened.**
 - [APK] **The utility row stayed dead while paused.**
 - [APK] **The lyrics could not be left except by closing the player.**
 

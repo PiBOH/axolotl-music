@@ -1,0 +1,247 @@
+name: Nightly APK
+
+# The nightly build of the Android edition: the same two signed APKs the release
+# carries, built from `axolotl-music-apk` every 24 hours and on demand, published
+# on the `apk-nightly` branch.
+#
+# This is `build-apk.yml` grown a nightly tail, not a second build: the JDK gate,
+# the SDK preparation, the signing through the release keystore and the
+# `aapt2`/`apksigner` check are the release workflow's own steps, so a nightly
+# cannot be built or named differently from a release APK. What changes is where
+# it goes: the stable release waits for `auto-release.yml` and a tag, while this
+# workflow replaces the `apk-nightly` branch on every run, and that branch is what
+# the app's nightly updates and PiBOH/axolotlmusicnightly_bot read.
+#
+# The branch is a build artefact, never an edited copy: one commit per run,
+# carrying both APKs and `nightly.json` (version, version code, channel, commit,
+# build time, size and SHA-256 of each APK). No tag, no GitHub release and no
+# desktop asset is made here.
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - axolotl-music-apk
+    paths:
+      - 'android/**'
+      - 'version.txt'
+      - '.github/workflows/nightly-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-nightly
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: Nightly APK (${{ matrix.flavor }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [gms, foss]
+    steps:
+      - name: Check out the Android branch
+        uses: actions/checkout@v4
+        with:
+          ref: axolotl-music-apk
+          path: apk
+
+      # `android/build.gradle.kts` refuses to configure below Java 25.0.5.1
+      # (CVE-2026-114938), so the exact GA is fetched from Adoptium.
+      - name: Install Java 25.0.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          JDK_DIR="$RUNNER_TEMP/jdk-25.0.5.1+2"
+          curl -fsSL \
+            "https://api.adoptium.net/v3/binary/version/jdk-25.0.5.1%2B2/linux/x64/jdk/hotspot/normal/eclipse" \
+            -o "$RUNNER_TEMP/jdk25.tar.gz"
+          mkdir -p "$JDK_DIR"
+          tar -xzf "$RUNNER_TEMP/jdk25.tar.gz" -C "$JDK_DIR" --strip-components=1
+          "$JDK_DIR/bin/java" -version
+          echo "JAVA_HOME=$JDK_DIR" >> "$GITHUB_ENV"
+          echo "$JDK_DIR/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare the Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          test -d "$SDK_ROOT" || { echo "no Android SDK at $SDK_ROOT" >&2; exit 1; }
+          if [ ! -w "$SDK_ROOT" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$SDK_ROOT"
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          CMDLINE_BIN="$(ls -d "$SDK_ROOT"/cmdline-tools/*/bin 2>/dev/null | sort -V | tail -1)"
+          test -n "$CMDLINE_BIN" || { echo "no cmdline-tools under $SDK_ROOT" >&2; exit 1; }
+          echo "CMDLINE_BIN=$CMDLINE_BIN" >> "$GITHUB_ENV"
+          "$CMDLINE_BIN/sdkmanager" --version
+          # `yes` dies with SIGPIPE once sdkmanager has read every prompt.
+          set +o pipefail
+          yes | "$CMDLINE_BIN/sdkmanager" --licenses > /dev/null
+          set -o pipefail
+
+      - name: Read the APK version
+        id: version
+        shell: bash
+        working-directory: apk
+        run: |
+          set -euo pipefail
+          NAME="$(grep -v '^#' version.txt | sed -n '1p' | tr -d '\r\n' | xargs)"
+          CODE="$(grep -v '^#' version.txt | sed -n '2p' | tr -d '\r\n' | xargs)"
+          CHANNEL="$(grep -v '^#' version.txt | sed -n '3p' | tr -d '\r\n' | xargs)"
+          if [[ ! "$NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "version.txt line 1 is not an x.y.z.w version: '$NAME'" >&2
+            exit 1
+          fi
+          if [[ ! "$CODE" =~ ^[0-9]+$ ]]; then
+            echo "version.txt line 2 is not a version code: '$CODE'" >&2
+            exit 1
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Build ${{ matrix.flavor }}
+        shell: bash
+        working-directory: apk/android
+        env:
+          FLAVOR_CAPITALIZED: ${{ matrix.flavor == 'gms' && 'Gms' || 'Foss' }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${KEYSTORE_BASE64:-}" ]]; then
+            echo "KEYSTORE_BASE64 is not set: a nightly APK must be signed." >&2
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/axolotl-release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          export KEYSTORE_PATH
+          test -s "$KEYSTORE_PATH" || { echo "the decoded keystore is empty" >&2; exit 1; }
+          chmod +x gradlew
+          ./gradlew ":androidApp:assemble${FLAVOR_CAPITALIZED}Release" \
+            --console=plain --no-configuration-cache --stacktrace
+
+      - name: Check the built APK
+        shell: bash
+        working-directory: apk/android
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          NAME: ${{ steps.version.outputs.name }}
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          AAPT2="${BUILD_TOOLS}aapt2"
+          APKSIGNER="${BUILD_TOOLS}apksigner"
+          OUT_DIR="$GITHUB_WORKSPACE/apk-out"
+          mkdir -p "$OUT_DIR"
+          src="androidApp/build/outputs/apk/$FLAVOR/release/androidApp-$FLAVOR-release.apk"
+          test -f "$src" || { echo "missing $src" >&2; exit 1; }
+          out="$OUT_DIR/AxolotlMusic-$NAME-nightly-$FLAVOR.apk"
+          cp "$src" "$out"
+          badge="$("$AAPT2" dump badging "$out" 2>/dev/null | head -1)"
+          echo "$FLAVOR: $badge"
+          grep -q "name='com.piboh.axolotl'" <<< "$badge" || { echo "$FLAVOR: wrong package" >&2; exit 1; }
+          grep -q "versionName='$NAME'" <<< "$badge" || { echo "$FLAVOR: versionName is not $NAME" >&2; exit 1; }
+          grep -q "versionCode='$CODE'" <<< "$badge" || { echo "$FLAVOR: versionCode is not $CODE" >&2; exit 1; }
+          "$APKSIGNER" verify --print-certs "$out" | head -3
+          ls -l "$out"
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-${{ matrix.flavor }}
+          path: apk-out/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  # One commit on `apk-nightly`, replaced whole on every run: both APKs and the
+  # record of the build they came from. The app's nightly updates and the
+  # nightly bot read this branch.
+  publish:
+    name: Publish the nightly branch
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the Android branch
+        uses: actions/checkout@v4
+        with:
+          ref: axolotl-music-apk
+
+      - name: Read the APK version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          NAME="$(grep -v '^#' version.txt | sed -n '1p' | tr -d '\r\n' | xargs)"
+          CODE="$(grep -v '^#' version.txt | sed -n '2p' | tr -d '\r\n' | xargs)"
+          CHANNEL="$(grep -v '^#' version.txt | sed -n '3p' | tr -d '\r\n' | xargs)"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nightly-*
+          merge-multiple: true
+          path: nightly
+
+      - name: Write the nightly record
+        shell: bash
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          CODE: ${{ steps.version.outputs.code }}
+          CHANNEL: ${{ steps.version.outputs.channel }}
+          BUILT_AT: ${{ steps.version.outputs.built_at }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path("nightly")
+          apks = [
+              {
+                  "name": apk.name,
+                  "size": apk.stat().st_size,
+                  "sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
+              }
+              for apk in sorted(root.glob("*.apk"))
+          ]
+          record = {
+              "version": os.environ["NAME"],
+              "versionCode": int(os.environ["CODE"]),
+              "channel": os.environ["CHANNEL"],
+              "commit": os.environ["GITHUB_SHA"],
+              "builtAt": os.environ["BUILT_AT"],
+              "apks": apks,
+          }
+          (root / "nightly.json").write_text(json.dumps(record, indent=2) + "\n")
+          print(json.dumps(record, indent=2))
+          PY
+
+      - name: Replace the apk-nightly branch
+        shell: bash
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+        run: |
+          set -euo pipefail
+          cd nightly
+          git init -q -b apk-nightly
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "nightly: $NAME (${{ github.sha }})"
+          git push --force \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:apk-nightly

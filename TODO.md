@@ -126,6 +126,17 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       value; the player-gain path stays for desktop and iOS.
 - [x] Make the v17 player fetch its own lyrics, so the inline line is not empty
       until the lyrics page has been opened.
+- [x] Match the v17 rhythm to the reference's measured ruler (seek 484, times
+      499.5, transport 570, volume 644, utility 687, output 734 dp).
+- [x] Make the bottom row the phone's real output (`audioOutputName` from
+      `AudioManager`'s devices, tapped into the output sheet) instead of a fixed
+      label.
+- [x] Draw the settings switches with Material 3's own `Switch`; delete the
+      imported iOS capsule (`IosSwitch.kt`).
+- [x] Publish nightlies: `.github/workflows/apk-nightly.yml` replaces the
+      `apk-nightly` branch every 24 hours with both signed APKs and
+      `nightly.json`, and `PiBOH/axolotlmusicnightly_bot` posts them every 24
+      hours and on demand.
 - [ ] Align the mini player's skip glyphs with the player's filled double arrows.
 - [ ] Carry the peer's volume, repeat mode and shuffle with the snapshot
       instead of leaving the phone's own.

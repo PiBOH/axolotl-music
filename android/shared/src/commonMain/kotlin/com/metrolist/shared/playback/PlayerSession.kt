@@ -21,6 +21,9 @@ interface PlayerSession {
 
     /** The phone's own media stream, where the volume slider and Android's keys are one value. */
     val deviceVolume: StateFlow<Float>? get() = null
+
+    /** The output the phone is playing through, when the platform can name it. */
+    val audioOutputName: StateFlow<String?>? get() = null
     val playbackSpeedFlow: StateFlow<Float>
     val currentPosition: StateFlow<Long>
     val bufferedPosition: StateFlow<Long>

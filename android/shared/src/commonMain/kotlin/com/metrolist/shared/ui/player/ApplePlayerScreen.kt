@@ -160,6 +160,10 @@ fun ApplePlayerScreen(
     var menuOpen by remember { mutableStateOf(false) }
     var devicesOpen by remember { mutableStateOf(false) }
     var output by remember { mutableStateOf<String?>(null) }
+    // The real route the phone plays through, so the bottom row is not a label
+    // that says the same thing whatever is connected.
+    val deviceOutputName = session?.audioOutputName
+    val deviceOutput by deviceOutputName?.collectAsState() ?: remember { mutableStateOf<String?>(null) }
 
     val mode =
         when {
@@ -291,7 +295,7 @@ fun ApplePlayerScreen(
                             isLoading = isLoading,
                             isLiked = uiState.isLiked,
                             accent = accent,
-                            output = output ?: stringResource(Res.string.v17_this_phone),
+                            output = output ?: deviceOutput?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.v17_this_phone),
                             dimmed = dimmed,
                             onLike = viewModel::toggleLike,
                             onMore = { menuOpen = true },
@@ -601,15 +605,43 @@ private fun V17Controls(
         }
 
         Spacer(Modifier.height(AppleV17.OutputGap))
-        Text(
-            text = output,
-            color = Color.White.copy(alpha = 0.5f),
-            fontSize = 12.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
-        )
+        // The output the phone is writing to, and the way to change it.
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onDevices,
+                    ).semanticsDescription(stringResource(Res.string.v17_devices))
+                    .padding(vertical = 2.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = MetrolistIcons.AutoMirrored.Filled.VolumeUp,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.5f),
+                modifier = Modifier.size(13.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = output,
+                color = Color.White.copy(alpha = 0.5f),
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.width(4.dp))
+            Icon(
+                imageVector = MetrolistIcons.Rounded.KeyboardArrowDown,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.5f),
+                modifier = Modifier.size(13.dp),
+            )
+        }
     }
 }
 
@@ -1160,12 +1192,12 @@ private enum class V17Mode { Player, Lyrics, Queue }
 private object AppleV17 {
     val Margin = 30.dp
     val ArtistGap = 10.dp
-    val LyricGap = 12.dp
+    val LyricGap = 33.dp
     val LyricLine = 22.dp
-    val ScrubberGap = 26.dp
-    val TimesGap = 22.dp
+    val ScrubberGap = 3.dp
+    val TimesGap = 6.dp
     val TransportGap = 8.dp
-    val VolumeGap = 29.dp
+    val VolumeGap = 32.dp
     val ActionsGap = 10.dp
     val OutputGap = 9.dp
     val TransportInset = 47.dp
