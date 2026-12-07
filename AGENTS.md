@@ -3,22 +3,26 @@
 Instructions for AI coding agents working in this repository.
 
 
-## HARD RULE — original work only
+## HARD RULE — Original work only
 
-**No file in this repository may copy, port, translate, decompile or otherwise
-reuse any part of another music player** — its source code, resources, strings,
-assets, UI, database schema, artwork or naming. Not now, and not in any future
+**No file in this repository may copy, port, translate, decompile, or otherwise
+reuse any part of another music player** — including its source code, resources, strings,
+assets, UI (except as noted below), database schema, artwork, or naming. Not now, and not in any future
 change.
 
-This is a copyright matter, not a style preference. A previous mobile edition of
-this project was removed for exactly this reason and is not coming back: do not
-restore it from an old copy, a stash, a fork, a backup folder or a search result,
-do not "port", "cherry-pick" or "sync with upstream", and do not recreate the
+This is a strict copyright requirement, not a style preference. A previous mobile edition of
+this project was removed for this exact reason and is not coming back: do not
+restore it from an old copy, a stash, a fork, a backup folder, or a search result; do not
+"port," "cherry-pick," or "sync with upstream"; and do not recreate the
 retired branches.
 
-If a task looks like it needs code from another player, do not use it: implement
-the behaviour from public APIs and documentation, or stop and say the task needs
-an original implementation.
+If a task appears to require code from another player, stop and ask the user for explicit permission
+before copying anything. If permission is granted, you may use the code and must document the
+authorization in this file. Otherwise, do not use it: implement the behavior from public APIs and
+official documentation, or report that the task requires an original implementation.
+
+Exceptions: Copying Apple-style icons from other players, such as BitChord, is permitted.
+Exceptions: Build something from any type of scratch is permitted.
 
 **Where this rule applies.** There are two editions in this repository and the
 rule covers both:
@@ -104,18 +108,43 @@ introduce Android or platform desktop dependencies there, or you break the build
 
 ## 3. Code conventions and development guidelines
 
+### Skills — look for one before starting a task
+
+- **Before the first file of a task is read, search the skill ecosystem for one
+  that covers it**: `npx skills find <keywords of the objective>` (the
+  leaderboard at <https://skills.sh/> lists the most installed ones) and, when a
+  matching skill exists, load it and follow it. Re-deriving knowledge a skill
+  already carries is not a virtue.
+- Skills live outside the tracked tree: `npx skills add <owner/repo@skill> -g -y`
+  installs them for the user, and a project-local copy belongs in the ignored
+  `.agents/skills/`. A third-party skill is never committed, quoted into a
+  source file or shipped in a release.
+- **A skill is knowledge, never permission.** Nothing it says overrides the HARD
+  RULE at the top of this file, the version scheme, the attribution rules or the
+  security rules: a skill that proposes copying another player's code, assets,
+  strings or screens — including "clone this app 1:1" recipes — is not used for
+  that part of the task, and the work is done from public documentation instead.
+- Installed for this project's goals (2026-12-05): `vercel-labs/skills@find-skills`
+  to discover the rest, `emilkowalski/skills@apple-design` and
+  `emilkowalski/skills@improve-animations` for fluid motion (springs, velocity,
+  interruptibility), `arvindrk/extract-design-system` to pull spacing, radii and
+  type out of a reference, and `android/skills@jetpack-compose-performance` for
+  the cost of a Compose recomposition. They apply to the surfaces this project
+  draws in the Apple shape (the v17 player, the mini player, Replay); they are
+  not a licence to import the reference's code.
+
 ### Branches — one development branch
 
 - `axolotl-music-de` (default) — program code, docs, `version.txt`, workflows,
   releases. It is the desktop line under its current name: every link,
   workflow and release points here, and the site is built from it.
-- **`gh-pages` is the site, and it is the only thing that writes it.** The
-  pages, `assets/`, `data/releases.json`, the mark and the branch's own
-  `README.md` live on `gh-pages`; `deploy.yml` there publishes the branch on
-  every push, and `update-releases.yml` there refreshes the release data when it
-  is dispatched. Nothing on another branch builds, copies or force-pushes that
-  tree, and this branch holds no copy of the site: no `site/`, no generator, no
-  deploy workflow.
+- **`gh-pages` is the published build, never an edited copy.** The website is
+  generated from `axolotl-music-de` by `site/build.py`, and `pages-deploy.yml`
+  publishes that one build twice: it force-pushes the built `_site` tree to
+  `gh-pages` (the inspectable record, and what a branch-configured Pages would
+  serve) and deploys the same tree as the Pages artifact. Never edit a file on
+  `gh-pages` and never commit a built page on any other branch; change
+  `site/build.py` and let the workflow rebuild it.
 - `axolotl-music-apk` — the Android app. It is a clone of Metrolist (its
   original developer authorized it) plus this project's device-sync feature, and
   it carries no desktop code; `axolotl-music-de` never holds an Android build.
@@ -155,10 +184,12 @@ introduce Android or platform desktop dependencies there, or you break the build
   shared JVM modules is released with a commit message starting with `v` plus the
   full version from `version.txt`: `v<prefix>_DE-<de>[-<channel>]: <short
   description>`. Documentation-only changes (README, AGENTS.md, CHANGELOG.md,
-  TODO.md) do not take the `v` prefix.
-- **Website changes are silent**: a commit on `gh-pages` is mentioned nowhere
-  else — no changelog entry, no TODO item, no release note. The site redeploys
-  by itself when it lands.
+  TODO.md, `site/`) do not take the `v` prefix, and neither does a commit on
+  `gh-pages`, which the workflow writes from the build.
+- **Website changes are silent**: a commit that only touches `site/`,
+  `.github/workflows/pages-deploy.yml` or the copy the generator reads is not
+  mentioned anywhere else — no changelog entry, no TODO item, no release note.
+  The site redeploys by itself.
 
 ### Versioning
 
@@ -258,7 +289,13 @@ code in the built APK are always the file's.
   `mipmap-anydpi` layer-lists for older launchers. A new variant is added in one
   change: the generator's `VARIANTS`, the `AppIcon` enum in `IconUtils.kt`, the
   `activity-alias` in `AndroidManifest.xml` and its label in
-  `shared/src/commonMain/composeResources/values/strings.xml`.
+  `shared/src/commonMain/composeResources/values/strings.xml`. The same run
+  writes the Android TV banner (`mipmap-xhdpi/tv_banner.png`), the nine iOS
+  alternate icons (`*.appiconset/AppIcon.png`, opaque because iOS forbids
+  transparency), the Flatpak set (`android/flatpak/com.piboh.axolotl.desktop
+  .{png,svg}`), the four `android/assets/app-icons/gradient/*.svg` sources and
+  the JVM desktop module's `logo.ico`/`logo.icns`, so no image in the Android
+  tree comes from anywhere else.
 - The script only reads `icon_dark.png` and only writes inside
   `android/androidApp/src/main/res/` and the other generated paths it names;
   `desktop/icons/` is never edited from this branch, and the master itself is
@@ -292,12 +329,26 @@ code in the built APK are always the file's.
   and Metrolist's donation action: `cd android && ./gradlew
   :androidApp:testFossDebugUnitTest --tests
   "com.metrolist.android.settings.SettingsRenderCheckTest"`.
-- **A settings category opens on its sections.** `SettingsPageList` in
-  `android/shared` draws a page with several sections as a sub-menu and the
-  section's rows behind it, with Back closing the section before the page;
-  the render check opens every section of every registry category. The
-  desktop settings keep their own v1.55 sub-menu screens in
-  `presentation/screens/settings/`.
+- **The reference's page map, read on the device (2026-12-04).** Every root
+  category was opened on the phone and recorded, so a later change compares
+  against the shape that exists rather than a guess: *Account* (profile, Sync
+  Library Now, Integrations → General/Discord/Last.fm/Spotify), *Appearance*
+  inline with Theme, App Font and Mini-player rows and Player background style,
+  Thumbnail corner radius, Player button colours, Mini player swipe
+  sensitivity, Default open tab, Grid cell size, Display density as dialogs or
+  pages of their own, *Player and audio* (Audio quality, JioSaavn Settings,
+  SponsorBlock, Motion Artwork — and no equalizer row), *Content* inline
+  (General, Data Saver, Artist page), *AI Lyrics Translation* inline,
+  *Privacy* inline (Listen history, Search history, Misc), *Listening summary*
+  and *Storage* and *Backup and restore* as their own screens, *About*. The
+  reference's root has no Device Sync entry: that page is this app's.
+- **A settings category opens on its settings.** `SettingsPageList` in
+  `android/shared` draws every section of a page inline, one under the other,
+  each under its small heading, and Back closes the page in one step. That is
+  the shape the reference shows (Appearance: Theme, then Mini-player, on the
+  same scroll); the render check reaches every row of every section by
+  scrolling the page. The desktop settings keep their own v1.55 sub-menu
+  screens in `presentation/screens/settings/`.
 - **No credential reaches a push.** `python scripts/secret_scan.py` reads the
   tracked files and exits 1 on a key, token or webhook; the one allowlisted
   value is the public YouTube web client key of the imported Android tree,
@@ -491,71 +542,79 @@ code in the built APK are always the file's.
   by pairing against the live relay; a protocol change that was only compiled is
   not a verified change.
 
-### Website — authored on `gh-pages`, published from there
+### Website — generated from the repository, mandatory
 
-The site at <https://piboh.github.io/axolotl-music/> is **written on the
-`gh-pages` branch and nowhere else**. The eight pages (`index`, `features`,
-`download`, `changelog`, `install`, `errors`, `licenses`, `terms`, plus `404`),
-`assets/style.css`, `assets/app.js`, the mark, the font, `data/releases.json`,
-`.nojekyll` and the branch's own `README.md` all live there. There is no
-generator and no build step, and this branch holds no copy of the site.
+The site at <https://piboh.github.io/axolotl-music/> is **built, never
+hand-written**, and these rules are part of the project, not advice:
 
-- **One writer.** A single workflow runs on `gh-pages`: `deploy.yml` rebuilds
-  `data/releases.json` with `scripts/build-manifest.py`, uploads the branch as the
-  Pages artifact, deploys it, and commits the refreshed data back there. It runs
-  on every push and on demand, and it is the only thing that publishes the site.
-  A change committed on `gh-pages` stays until someone changes it there.
-- **A `schedule` trigger exists only on the default branch**, so this branch has
-  no cron: the data is refreshed on every deploy instead, and both data-driven
-  pages fall back to the Releases API on their own when the file is missing. No
-  cron is moved to another branch to work around this, because that branch would
-  then have to write to the site.
-- **Nothing outside `gh-pages` publishes.** Pages serves from GitHub Actions
-  (`build_type=workflow`) and the `github-pages` environment allows deployments
-  from `axolotl-music-de` and `gh-pages`; a deploy that fails with "Fetching
-  artifact metadata failed" is re-run, not rebuilt somewhere else, and a copy of
-  a page is never hand-uploaded.
-- **The branch's `README.md` is the map**: the file list, the two workflows,
-  `python3 -m http.server` to preview it, and how to add a page (copy the head,
-  the top bar and the footer of a neighbour, add the link, commit).
-- **The rules the site is held to** are written there and are part of the
-  project: colour is a role from the token block at the top of `style.css` (a
-  literal colour further down works in one theme and breaks the other), both
-  themes come from the same variables, every path is relative, there is no
-  bundler, and no sentence carries a long dash.
-- **Layout**: home (hero, the four surfaces, the platform list, release notes,
-  the questions), features, download (every asset with its size and SHA-256,
-  desktop and Android apart), changelog on one page with a month filter,
-  install, errors (the index read from `ERRORS.md` in the repository), licenses,
-  terms and the 404 page. Adding a page means adding it to the navigation and
-  the footer of every page, and to the errors index if it explains a failure.
+- `site/build.py` is the only authoring surface: `site/assets/` holds the
+  stylesheet and the script, everything else is generated into `_site/`, which
+  is ignored by git. Never edit a file under `_site/` — it is deleted and
+  rewritten on every build — and never commit a built page.
 - **Every fact on the site comes from the repository or from the release.**
   Versions and channels from `version.txt` (lines 1-3 the APK, 4-6 the desktop
   edition), release notes from `CHANGELOG.dev.md` and `CHANGELOG.md`, features
   from the `README.md` feature table, install steps from `INSTALL-GUIDE.md`,
   credits from `contributorsde.json` and
-  `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`, the error codes
-  from `ERRORS.md`, and the download list from the latest published release
-  through `data/releases.json`. A version typed into a page by hand, a hardcoded
-  asset list or a size copied by hand is a defect.
-- **The showcase and the questions need no framework.** Tabs are
-  `role="tab"`/`role="tabpanel"` switched by the stylesheet and a dozen lines of
-  `app.js`; the questions are one accordion, one open at a time, with the answer
-  growing to its measured height and the mark turning a half turn into a cross.
+  `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`, and
+  the download list from the latest published release through the Releases API.
+  A version number typed into an HTML file, a hardcoded asset list or a size
+  copied by hand is a defect: fix the generator, not the page.
+- **The build is part of the pipeline and stays green.** `pages-deploy.yml`
+  builds the site from `axolotl-music-de` on every change to a file the site
+  reads, after every successful release, and on demand; it then checks the
+  output (desktop version and channel, APK version, all pages, every changelog
+  entry) before publishing. A red run is fixed, never skipped: no `continue-on-error`,
+  no `if: always()` on the deploy, no removing a check to make it pass.
+- Layout follows the sections the site already has: home (hero, stats, the
+  showcase tabs, four feature cards, the downloads for Windows, macOS, Linux and
+  Android, and *What changed*), features, download (every asset with its size
+  and SHA-256), changelog with one page per month, install, licenses, **terms**
+  and the 404 page. Adding a page means adding it to `NAV`, to the pages dict and
+  to the build check in the same change, so the deployed site is verified, not
+  assumed.
+- **The showcase is interactive without a framework.** One tab per README block,
+  `role="tab"`/`role="tabpanel"`, switched by the stylesheet and a dozen lines in
+  `app.js`, with the arrow keys moving between tabs. It renders the repository's
+  own feature list; nothing about it is a screenshot or a placeholder.
 - **Both themes, from the same variables.** Dark is the stylesheet's default, a
-  `prefers-color-scheme: light` block serves a light system with no script, and
-  the switch in the top bar overrides and remembers the choice in
-  `localStorage`.
-- **The footer carries the project's identity.** Developer PiBOH, GitHub,
-  Releases, Troubleshooting, Community (Telegram), Licenses and Terms, plus
-  *Support the upstream authors*, which stays the upstream project's link.
-- **`terms.html` is a real page**: the licence, where the downloads come from
-  and how to verify them, the third-party services the app can connect to, what
-  the site stores (only the chosen theme), and where to report a problem.
+  `prefers-color-scheme: light` block serves a light system with no script at all,
+  and the *Theme* button in the top bar overrides and remembers the choice in
+  `localStorage`. A colour written outside the variable block is a defect: it
+  works in one theme and breaks in the other.
+- **The footer carries the project's identity, not only the repository.**
+  Developer PiBOH, GitHub, Releases, Community (discussions), the website itself,
+  *Support Metrolist* (the donation link, which stays Metrolist's), Licenses and
+  Terms. The site never uses another player's name as its own.
+- **`terms.html` is a real page**, generated like the rest: the licence of the
+  software, where the downloads come from and how to verify them, the
+  third-party services the app can connect to, what the site stores (only the
+  chosen theme), and where to report a problem. It is linked from the footer of
+  every page and from the top bar.
 - The site is **read-only towards the release**: it links to assets, it never
-  uploads, re-tags or edits one.
-- The logo comes from the repository's own artwork; the site work never touches
-  `desktop/icons/`.
+  uploads, re-tags or edits one, and it never attaches an asset to a release.
+- The logo and the favicon are copied at build time from
+  `desktop/icons/logo_axolotl.png` and `logo_axolotl.ico`. The site work never
+  edits, renames or regenerates anything in `desktop/icons/`.
+- Pages serves from **GitHub Actions** (`build_type=workflow`); the artifact is
+  what the live site is, and `gh-pages` carries the identical tree. If the deploy
+  fails with "Get Pages site failed", the Pages source or the `pages: write` /
+  `id-token: write` permissions are wrong — fix the setting, do not hand-upload a
+  copy.
+- **The build checks its own output.** `python3 site/build.py --out _site` exits
+  1 when a page is missing, a page lost its stylesheet link, a link is `href="#"`,
+  the home page does not reach `terms.html`, or a version from `version.txt` is
+  absent. The check runs inside the build, so the workflow gets it for free and
+  the run fails instead of publishing a page that cannot be used.
+
+### The website lives in the desktop branch
+
+`site/` exists only on `axolotl-music-de`: that branch builds the site with
+`python3 site/build.py --out _site` and `pages-deploy.yml` publishes that build
+to `gh-pages` and as the Pages artifact at
+<https://piboh.github.io/axolotl-music/>. Nothing here is edited for a release:
+the download list and both versions come from the Releases API and `version.txt`
+at build time, so a new APK reaches the site and the changelog by existing.
 
 ### Relay and Render
 
@@ -684,12 +743,116 @@ message, a release note or the chat is a citation that does not exist.
   other mobile targets render the same settings. Android-only pages (storage,
   backup, updates, Android Auto, devtools, benchmark, integrations) are hosts in
   `androidApp/src/main/kotlin/com/metrolist/android/ui/screens/settings/`.
-- The root is the four groups of the owner's earlier edition, in its order:
-  *General* (updates, Android Auto, supported links), *Appearance* (appearance,
-  lyrics, player & audio, **device sync**, content, equalizer), *Privacy*
-  (privacy, storage) and *About* (backup and restore, about, devtools). A group
-  is drawn only when the host offers one of its pages, so there is no empty
-  header, and a new page joins a group instead of becoming a new root section.
+- The root is one list of cards in the reference edition's order, with the
+  rows that only this app has folded into the card they belong to: app update
+  and the platform integrations, then appearance, lyrics, player and audio,
+  **device sync**, content and equalizer, then translation and privacy, storage
+  and backup, and about last (devtools joins it when it is unlocked). A card is
+  drawn only when the host offers one of its pages, so there is no empty card,
+  and a new page joins an existing card instead of becoming a new root section.
+  The cards carry no heading text and their rows are joined into one rounded
+  surface with hairline dividers, as the reference draws them.
+- **The root offers no launcher-icon picker.** The app ships one mark, the dark
+  master `icon_dark.png`, so the theme section lists no *App icon* row: the
+  generator still writes the monochrome layer and the alternate backgrounds,
+  but the launcher always uses the master itself, never a recoloured copy.
+- **The player has an alternate Apple Music layout.** `PlayerType.APPLE` opens
+  `ApplePlayerScreen` (`shared/ui/player/ApplePlayerScreen.kt`), drawn from
+  scratch in the reference's shape: full-bleed artwork, title and artist with an
+  overflow circle, one lyric line, a thin scrubber with both times, a wide
+  transport row, a volume bar and a utility row. It enters with the artwork
+  growing into place, follows a downward drag and closes past 80 dp or a fast
+  flick (measured on the reference: 44 dp springs back, 91 dp closes), and its
+  queue opens *inside* the player — the artwork collapsing to a compact row,
+  a *Coda* heading with the item count, the list, then the unchanged controls.
+  Title and artist are one line each everywhere (player, queue row, mini bar),
+  so a long name ellipsises instead of wrapping. It drives the same
+  `PlayerViewModel` and `PlayerSession` as the Metrolist player, so there is no
+  second playback. `MiniPlayerType.APPLE` is its mini player, and it is the
+  *shared* `AppleMiniPlayer` row in `shared/ui/components/MiniPlayer.kt` that the
+  Android host delegates to (the host has its own modern/expressive rows), so
+  the phone and the desktop draw one bar: dark surface, artwork, two lines of
+  white and grey text, bare play and skip glyphs.
+- **The Apple player is the v17 layout, rebuilt to its measured geometry.**
+  `ApplePlayerScreen` is drawn from scratch in that shape: the sleeve is crisp
+  in the upper 42% of the screen and, below it, the same sleeve sits under a
+  frosted glass whose blur grows in bands (18 → 40 → 80 dp, masked from 40 to
+  47% and from 44 to 52% of the height) from just above the title to its maximum
+  just above the inline lyric line — the artwork dissolves into its own colour
+  instead of sitting under a black veil. A centred *Playing from <queue>* line
+  reads `uiState.queueTitle`; the title is one line with a star
+  (`uiState.isLiked`) and one 34 dp overflow circle; then the artist row, the
+  inline lyric line, the 6 dp seek bar, both times at 12 sp, a transport row of
+  53/74/53 dp areas with the arrows inset 47 dp (centres 73.5/180/286.5 dp), the
+  volume bar, a 48 dp utility row with 24 dp glyphs (lyrics, devices, queue) and
+  the output line under it. It fetches its own words (`viewModel.loadLyrics` in a
+  `LaunchedEffect(song?.id)`), so the inline line is not empty until the lyrics
+  page has been opened. A downward drag closes it past 80 dp or 1200 px/s, and
+  the sheet enters with the artwork growing from 0.86.
+- **The transport is the filled, lightly rounded double triangle.** The two side
+  buttons draw `V17DoubleArrow`: two filled triangles whose corners are rounded
+  and whose tips meet, at the reference's own 47 × 26 dp, mirrored with
+  `scaleX = -1f` for *previous*. Play and pause are `Rounded.PlayArrow` and
+  `Rounded.Pause`, the filled Material Symbols with rounded corners, 88 dp in
+  the 74 dp box (30.5 × 38 dp of ink against the reference's 31.5 × 38). The
+  Material Symbols `fast_forward` glyph was measured first and rejected: it
+  reads 40 × 25 dp with a gap between its halves that the reference does not
+  draw. It is not the bar-and-triangle skip glyph the Metrolist player uses, and
+  the mini player still draws that one.
+- **The volume bar is the phone's own media stream.** `PlayerSession` and
+  `PlaybackController` carry `deviceVolume` / `setDeviceVolume` (absent by
+  default), and on Android `PlayerConnection` implements them over `AudioManager`'s
+  `STREAM_MUSIC`: it reads the stream's level, writes the level rounded to the
+  stream's own steps, and keeps the flow current from a `ContentObserver` on
+  `Settings.System`, so the hardware volume keys move the bar and the bar moves
+  the keys' value — one slider, as in the reference. `MODIFY_AUDIO_SETTINGS` is
+  declared for it. The player-gain path stays for the platforms without a system
+  stream (`setVolume` → `PlayerConnection.setVolume`, `PlayerState.setVolumeLevel`,
+  iOS `MusicPlayer.setVolume`), and the v17 bar uses the device stream whenever
+  it exists. **During development and test the phone stays at volume 0 and the bar
+  is never dragged to the right.**
+- **The two bars take the accent of the artwork.** The seek bar is 6 dp with
+  30 dp side margins, the volume bar 6 dp between two 16 dp speaker glyphs, and
+  both draw `accent` over `accent.copy(alpha = 0.38f)` — the reference tints
+  them from the cover, never from the theme's primary. The scrubber previews
+  while dragging and seeks once on release.
+- **Its three modes are one player.** `AnimatedContent` swaps them in 220 ms:
+  the player, the lyrics (`ActiveLyricsLine` and `LyricsViewWithPosition`) and
+  the queue (`QueueScreen`), all reading the same `PlayerViewModel`, so nothing
+  derives a second playback state. The lyrics header carries a collapse button
+  and a `NavigationBackHandler`, so Back returns to the player before the sheet
+  closes; the queue keeps `QueueScreen`'s own close handler.
+- **It degrades with the sound and never lies.** The artwork desaturates, the
+  utility row dims and the transport shows *play* while the track is paused; a
+  spinner replaces the transport while `uiState.isResolving`; the utility
+  actions stay enabled in pause, because opening the lyrics is not playback.
+  The overflow opens the platform `PlayerMenu` and the devices entry opens a
+  sheet over the real `castDevices`/`castState` with `castTo`,
+  `disconnectCast` and `startCastDiscovery`. Verified on a phone on 2026-12-06
+  (player, both times, star, lyrics and its collapse, queue, player menu, drag
+  to close), with the build installed from `:androidApp:assembleFossDebug`.
+- **Wrapped has two styles, and the Apple one is a story.** `WrappedStyle.METROLIST`
+  is the chaptered year-in-review with the palette in `WrappedVisuals.kt`;
+  `WrappedStyle.APPLE` (labelled *Apple Replay* in Appearance → Theme) opens
+  `AppleReplayStory` (`shared/ui/wrapped/AppleReplayStory.kt`), a nine-second
+  per-card story over the same yearly snapshot: segmented progress, the opening
+  year card, busiest day, golden hour, artist and song reveals, exploration
+  counters and the closing summary, with the left third going back and the rest
+  moving on. Both read `HistoryStatisticsSnapshot`, so the numbers always agree.
+- **A row that opens a page in the reference opens a page here.** Appearance
+  keeps only rows that lead somewhere: *Theme & Colors* (`SettingsPageId.THEME_COLORS`,
+  with the theme mode, palette, theme color, Material You, UI enhancements and
+  Wrapped style), *Fonts*, *Player style*, *Artwork* and *Mini-player*, each a
+  page with its own title and one Back. A row the reference opens as a dialog
+  uses this app's dialog too — the mini-player swipe sensitivity is a slider
+  dialog (`slider(`), not an inline slider — and a choice row keeps its
+  choice dialog. *Player and audio* follows the same rule: *SponsorBlock* is
+  a page (`SPONSOR_BLOCK`) that holds its switch, while *Audio quality*
+  stays the choice dialog the reference opens. The reference rows with no
+  counterpart preference here — JioSaavn Settings, the Motion artwork source
+  and the video SponsorBlock categories — are not invented. The render check
+  opens *Theme & Colors* from Appearance and *SponsorBlock* from Player, and
+  fails if their controls are drawn inline in the parent again.
 - **The order of the rows is the reference edition's, where the reference lists
   the row.** `SettingsLayout.kt` holds both tables: the sections of every page
   and the rows inside every section, so no page keeps a private list. The row
@@ -777,13 +940,16 @@ same standard the desktop settings are held to.
 - **Composed, not merely compiled.** `SettingsRenderCheckTest`
   (`androidApp/src/test/kotlin/com/metrolist/android/settings/`) renders the real
   `SharedSettingsScreen` and the real `AboutScreen` on Robolectric's native
-  graphics and asserts on the result: the four root groups (General, Appearance,
-  Privacy, About) are on screen, every
+  graphics and asserts on the result: the root cards' first rows (updates,
+  appearance, player, device sync, content, privacy, storage, about) are on
+  screen in that order, every
   row the viewport draws whole has a non-zero box and visible ink in its icon
   gutter (the row's left 48 dp, compared against the row's own container colour,
-  so a tint equal to the surface fails), every registry category opens its
-  sub-menu and each of those sections composes its rows and returns to the menu
-  on Back, and each host-provided category composes its page. About must
+  so a tint equal to the surface fails), every registry category draws all of
+  its sections' rows inline in one scroll and no section heading doubles as a
+  row that opens a section, Appearance opens *Theme & Colors* as its own page
+  (and the theme rows are no longer inline in Appearance), and each
+  host-provided category composes its page. About must
   display the developer, website, repository and community entries — the last
   one labelled with the Telegram brand it opens — call back with
   `https://github.com/PiBOH` when the developer entry is clicked, keep
@@ -799,17 +965,16 @@ same standard the desktop settings are held to.
   (`testOptions.unitTests.isIncludeAndroidResources`).
 - **A row the viewport clips is not sampled**, so a sliver cannot be read as a
   missing icon; the check reads only the rows the screen draws whole.
-- **A category is a sub-menu, not a wall of switches.** A registry page with
-  more than one section opens on those sections: one row each, title and
-  description, chevron. The section's real rows sit one tap behind it, the top
-  bar carries the section title there, and its back arrow returns to the menu
-  before it closes the page. A page with a single section, and every
-  host-provided page (`custom = true`: storage, backup, updates, Android Auto,
-  supported links, integrations, device sync), is drawn as it always was. A
-  search result opens the section that holds its row, so nothing is lost behind
-  the extra step — that is `openGroupId` in `SettingsPageList`.
+- **A category is one page of sections, not a menu of them.** A registry page
+  with several sections draws those sections inline: the section heading
+  (`SettingsItemGroup`, small grey text), then that section's card of rows, then
+  the next heading. There is no intermediate row per section, the title stays
+  the category's, and Back closes the page in one step. A search result scrolls
+  straight to its row. Every host-provided page (`custom = true`: storage,
+  backup, updates, Android Auto, supported links, integrations, device sync)
+  keeps its own layout.
 - **The layout follows the owner's earlier edition, the code is this
-  repository's.** The category → sub-menu → settings shape was rebuilt from the
+  repository's.** The category → inline sections → settings shape was rebuilt from the
   owner's own earlier player (`vivizzz007/vivi-music`, the DE 1.56.0-beta1 tree
   kept outside this repository in the owner's workspace), expressed in the
   registry's own types and Axolotl's theme roles. No file of that tree is copied
