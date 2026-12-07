@@ -1,3 +1,10 @@
+## [14.0.1.16_DE-2.0.0-beta7] - 2026-12-08
+
+### 🔧 Changed
+
+- [APK] **Nightly updates come from the `apk-nightly` branch, where the nightlies are.**
+- [APK] **Every build carries the last pass, not only the debug one.**
+
 ## [14.0.1.15_DE-2.0.0-beta7] - 2026-12-07
 
 ### 🐛 Fixed

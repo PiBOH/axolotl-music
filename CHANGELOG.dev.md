@@ -1,3 +1,10 @@
+## [14.0.1.16_DE-2.0.0-beta7] - 2026-12-08
+
+### 🔧 Changed
+
+- [APK] **Nightly updates come from the `apk-nightly` branch, where the nightlies are.** The update check asked GitHub for a `nightly` *release*, which this repository never makes: nightlies live on `apk-nightly` as both signed APKs plus a `nightly.json`. The manager now reads that record from the branch, shapes it as the release it already knows how to verify (the version and code it carries, the commit it came from, and every APK with its size and SHA-256), and downloads the APK from the same branch. Nothing else changes: the digest and signing-key checks, the flavor pick, the channel rule and the crash recovery all run exactly as before, so a nightly installed from the branch updates itself the same way a release does.
+- [APK] **Every build carries the last pass, not only the debug one.** The v17 player's marks, its thin volume slider, the 34 dp discs and the lower title pair are in the shared module, so the signed `gms` and `foss` APKs of 14.0.1.15 built by `nightly-apk.yml` (`AxolotlMusic-14.0.1.15-nightly-{gms,foss}.apk`, 16.6 MB each, both verified by `aapt2`/`apksigner` in the run) carry them as the debug APK on the phone does.
+
 ## [14.0.1.15_DE-2.0.0-beta7] - 2026-12-07
 
 ### 🐛 Fixed

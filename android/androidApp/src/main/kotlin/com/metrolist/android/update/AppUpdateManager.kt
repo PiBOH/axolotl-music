@@ -96,6 +96,24 @@ data class GitHubReleaseAsset(
     @SerialName("browser_download_url") val downloadUrl: String,
 )
 
+/** `apk-nightly`'s `nightly.json`: the version it carries and the APKs it holds. */
+@Serializable
+private data class NightlyIndex(
+    val version: String,
+    val versionCode: Int = 0,
+    val channel: String = "",
+    val commit: String = "",
+    val builtAt: String = "",
+    val apks: List<NightlyApk> = emptyList(),
+)
+
+@Serializable
+private data class NightlyApk(
+    val name: String,
+    val size: Long = 0,
+    val sha256: String = "",
+)
+
 sealed interface AppUpdateState {
     data object Idle : AppUpdateState
 
@@ -132,7 +150,12 @@ enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
 object AppUpdateManager {
     const val CHANNEL_ID = "updates"
     private const val RELEASES_URL = "https://api.github.com/repos/PiBOH/axolotl-music/releases?per_page=50"
-    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/PiBOH/axolotl-music/releases/tags/$NIGHTLY_TAG"
+    // The nightly is a branch, not a release: `nightly-apk.yml` replaces
+    // `apk-nightly` on every run with both signed APKs and this record.
+    private const val NIGHTLY_INDEX_URL =
+        "https://raw.githubusercontent.com/PiBOH/axolotl-music/apk-nightly/nightly.json"
+    private const val NIGHTLY_ASSET_URL =
+        "https://raw.githubusercontent.com/PiBOH/axolotl-music/apk-nightly/"
     private const val NOTIFICATION_ID = 1400
     private const val MAX_APK_BYTES = 512L * 1024 * 1024
     private const val MIN_FREE_SPACE_BYTES = 16L * 1024 * 1024
@@ -253,7 +276,7 @@ object AppUpdateManager {
                         publicReleases.firstOrNull { release ->
                             (crashRecovery || release.isPublishedStable) &&
                                 compareVersions(release.version, currentVersion) > 0
-                        } ?: allReleases.firstOrNull(GitHubRelease::isNightly)?.takeIf { nightly ->
+                        } ?: runCatching { fetchNightlyRelease() }.getOrNull()?.takeIf { nightly ->
                             // A crash offers the nightly even on the stable channel, since it may already carry the fix.
                             (crashRecovery || followsNightlyUpdates(Settings.shared.updateChannel, currentVersion)) &&
                                 isNewNightly(nightly, confirm = !crashRecovery)
@@ -285,22 +308,51 @@ object AppUpdateManager {
         downloadOnce(context, fresh, crashRecovery, skipVerification)
     }
 
+    /**
+     * Reads `apk-nightly`'s own record and shapes it as the release the rest of
+     * this manager already knows how to verify and install: the branch has no
+     * GitHub release, but it has both signed APKs, their sizes and their
+     * SHA-256, and the commit the build came from.
+     */
     private fun fetchNightlyRelease(): GitHubRelease? {
         val request =
             Request
                 .Builder()
-                .url(NIGHTLY_RELEASE_URL)
-                .header("Accept", "application/vnd.github+json")
-                .header("X-GitHub-Api-Version", "2022-11-28")
+                .url(NIGHTLY_INDEX_URL)
+                .header("Accept", "application/json")
                 .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
                 .build()
-        return client
-            .newCall(request)
-            .execute()
-            .use { response ->
-                check(response.isSuccessful) { "GitHub returned ${response.code}" }
-                json.decodeFromString<GitHubRelease>(checkNotNull(response.body).string())
-            }.takeIf(GitHubRelease::isNightly)
+        val index =
+            client
+                .newCall(request)
+                .execute()
+                .use { response ->
+                    check(response.isSuccessful) { "GitHub returned ${response.code}" }
+                    json.decodeFromString<NightlyIndex>(checkNotNull(response.body).string())
+                }
+        val assets =
+            index.apks
+                .filter { it.name.endsWith(".apk", ignoreCase = true) }
+                .map { apk ->
+                    GitHubReleaseAsset(
+                        name = apk.name,
+                        state = "uploaded",
+                        size = apk.size,
+                        digest = apk.sha256.takeIf { it.isNotBlank() }?.let { "sha256:$it" },
+                        downloadUrl = NIGHTLY_ASSET_URL + apk.name,
+                    )
+                }
+        if (assets.isEmpty()) return null
+        return GitHubRelease(
+            tagName = NIGHTLY_TAG,
+            name = "Nightly ${index.version}",
+            draft = false,
+            prerelease = true,
+            publishedAt = index.builtAt.takeIf { it.isNotBlank() },
+            htmlUrl = "https://github.com/PiBOH/axolotl-music/tree/apk-nightly",
+            targetCommit = index.commit.takeIf { it.isNotBlank() },
+            assets = assets,
+        )
     }
 
     /** Returns true when the package did not match the release's size or digest. */

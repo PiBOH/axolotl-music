@@ -161,6 +161,9 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       `apk-nightly` branch every 24 hours with both signed APKs and
       `nightly.json`, and `PiBOH/axolotlmusicnightly_bot` posts them every 24
       hours and on demand.
+- [x] Point the nightly update check at the `apk-nightly` branch: read its
+      `nightly.json` (version, code, commit, both APKs with size and SHA-256) and
+      download from the branch instead of looking for a `nightly` release tag.
 - [ ] Align the mini player's skip glyphs with the player's filled double arrows.
 - [ ] Carry the peer's volume, repeat mode and shuffle with the snapshot
       instead of leaving the phone's own.
