@@ -22,6 +22,7 @@ authorization in this file. Otherwise, do not use it: implement the behavior fro
 official documentation, or report that the task requires an original implementation.
 
 Exceptions: Copying Apple-style icons from other players, such as BitChord, is permitted.
+Exceptions: Build something from any type of scratch is permitted.
 
 **Where this rule applies.** There are two editions in this repository and the
 rule covers both:

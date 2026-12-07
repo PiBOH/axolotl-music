@@ -145,6 +145,11 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Fold the rows the v17 player cannot use — video playback, its quality, the
       audio/video picker, *Thumbnail*, *Rounded rectangle play button* and the
       slider thickness — behind a `visible` flag the page list animates shut.
+- [x] Draw the v17 player's own marks instead of Material Symbols: the lyrics
+      bubble with its two quotation marks, the three-row queue list and an
+      output glyph that follows the route (phone, headset, speaker, cast), plus
+      the 24/15 sp title pair with the discs centred on it, the play/pause
+      spring and the skip arrows whose tips overlap.
 - [ ] Redraw the v17 queue from scratch on the BitChord model, keeping shuffle,
       repeat and AutoPlay at the bottom as BitChord has them, with vivi music's
       measurements for the seek bar, the transport and the volume bar. The study

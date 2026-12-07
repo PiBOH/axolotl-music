@@ -23,6 +23,14 @@ distributed under the GPL-3.0 Metrolist already carries.
 | --- | --- | --- |
 | Metrolist (`android/`) | mostafaalagamy & contributors · `https://github.com/mostafaalagamy/Metrolist` | GPL-3.0 |
 
+The Apple-style player marks (the lyrics bubble, its quotation marks and the
+three-row queue list) of `V17AppleGlyphs` on the Android branch are adopted from
+BitChord at the owner's request, and its marks are GPL-3.0 like this project:
+
+| Component | Source / Repository | License |
+| --- | --- | --- |
+| BitChord icon set (`V17AppleGlyphs`) | Kushagra Singh & contributors · `https://github.com/kushagrasinghx/BitChord` | GPL-3.0 |
+
 Bundled fonts:
 
 | Asset | Source | License |

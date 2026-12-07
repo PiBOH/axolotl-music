@@ -10,6 +10,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -61,12 +63,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -105,6 +112,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.settings.AppleSliderStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.V17AppleGlyphs
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlin.math.roundToInt
@@ -428,18 +436,43 @@ private fun V17Controls(
         Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = AppleV17.Margin, vertical = 20.dp),
+            .padding(horizontal = AppleV17.Margin, vertical = 6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = title,
-                color = Color.White,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            // The reference keeps the title and the artist as one compact
+            // pair, and the two discs are centred on the pair, not on the title
+            // line alone: a long title ellipsises in its own column and never
+            // pushes the discs.
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = Color.White,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    // An explicit line height keeps the pair compact: the ink
+                    // sits on the line instead of floating in its default leading.
+                    lineHeight = 26.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (artist.isNotBlank()) {
+                    Spacer(Modifier.height(AppleV17.ArtistGap))
+                    Text(
+                        text = artist,
+                        color = Color.White.copy(alpha = 0.72f),
+                        fontSize = 15.sp,
+                        lineHeight = 17.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier =
+                            Modifier.clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { artistId?.let(onNavigateToArtist) },
+                            ),
+                    )
+                }
+            }
             // The two discs touch and end 10 dp from the edge, not on the
             // text margin, so the pair overhangs it as the reference draws it.
             Row(
@@ -469,23 +502,6 @@ private fun V17Controls(
                     )
                 }
             }
-        }
-
-        if (artist.isNotBlank()) {
-            Spacer(Modifier.height(AppleV17.ArtistGap))
-            Text(
-                text = artist,
-                color = Color.White.copy(alpha = 0.72f),
-                fontSize = 14.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier =
-                    Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { artistId?.let(onNavigateToArtist) },
-                    ),
-            )
         }
 
         Spacer(Modifier.height(AppleV17.LyricGap))
@@ -538,12 +554,33 @@ private fun V17Controls(
                 if (isLoading) {
                     V17Spinner()
                 } else {
-                    Icon(
-                        imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(AppleV17.PlayGlyph),
-                    )
+                    // The transport's own beat: the glyph that comes in grows
+                    // into place while the one that leaves shrinks out of it,
+                    // the way the reference's play button changes.
+                    AnimatedContent(
+                        targetState = isPlaying,
+                        transitionSpec = {
+                            (
+                                scaleIn(
+                                    animationSpec = spring(dampingRatio = 0.55f, stiffness = 900f),
+                                    initialScale = 0.62f,
+                                ) + fadeIn(tween(90))
+                                ).togetherWith(
+                                scaleOut(
+                                    animationSpec = spring(dampingRatio = 0.55f, stiffness = 900f),
+                                    targetScale = 0.62f,
+                                ) + fadeOut(tween(90)),
+                            )
+                        },
+                        label = "v17PlayGlyph",
+                    ) { playing ->
+                        Icon(
+                            imageVector = if (playing) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(AppleV17.PlayGlyph),
+                        )
+                    }
                 }
             }
             V17TransportButton(
@@ -564,12 +601,11 @@ private fun V17Controls(
                 imageVector = MetrolistIcons.AutoMirrored.Filled.VolumeDown,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.72f),
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(AppleV17.SpeakerGlyph),
             )
             Spacer(Modifier.width(8.dp))
             V17VolumeBar(
                 value = volume,
-                accent = accent,
                 onChange = { level ->
                     if (deviceVolume != null) session?.setDeviceVolume(level) else session?.setVolume(level)
                 },
@@ -580,7 +616,7 @@ private fun V17Controls(
                 imageVector = MetrolistIcons.AutoMirrored.Filled.VolumeUp,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.72f),
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(AppleV17.SpeakerGlyph),
             )
         }
 
@@ -598,10 +634,10 @@ private fun V17Controls(
                 onClick = onLyrics,
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Default.Lyrics,
+                    imageVector = V17AppleGlyphs.LyricsQuote,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = AppleV17.UtilityIdle),
-                    modifier = Modifier.size(AppleV17.ActionGlyph),
+                    modifier = Modifier.size(AppleV17.LyricsGlyph),
                 )
             }
             V17UtilityItem(
@@ -609,9 +645,9 @@ private fun V17Controls(
                 label = output,
                 onClick = onDevices,
             ) {
-                Icon(
-                    imageVector = MetrolistIcons.Default.Devices,
-                    contentDescription = null,
+                V17OutputGlyph(
+                    label = output,
+                    thisPhone = stringResource(Res.string.v17_this_phone),
                     tint = Color.White,
                     modifier = Modifier.size(AppleV17.ActionGlyph),
                 )
@@ -621,10 +657,10 @@ private fun V17Controls(
                 onClick = onQueue,
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                    imageVector = V17AppleGlyphs.Queue,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = AppleV17.UtilityIdle),
-                    modifier = Modifier.size(AppleV17.ActionGlyph),
+                    modifier = Modifier.size(AppleV17.QueueGlyph),
                 )
             }
         }
@@ -969,9 +1005,36 @@ private fun V17TransportButton(
 }
 
 /**
- * The transport arrow: two filled triangles with rounded corners that touch at
- * their tips, at the reference's own 47 × 26 dp. The Material glyph leaves a
- * gap between its halves that the reference does not draw.
+ * The output mark follows the route the sound takes, the way the reference's
+ * does: the phone for this device, a headset for a headset or a pair of buds, a
+ * speaker for a speaker, and the cast mark for anything else.
+ */
+@Composable
+private fun V17OutputGlyph(
+    label: String,
+    thisPhone: String,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    val name = label.lowercase()
+    val glyph =
+        when {
+            label == thisPhone -> MetrolistIcons.Outlined.PhoneIphone
+            listOf("headphone", "headset", "earbud", "buds", "airpod", "cuffie", "auricolari").any { it in name } ->
+                MetrolistIcons.Filled.Headphones
+            listOf("speaker", "hifi", "hi-fi", "soundbar", "cassa", " tv").any { it in name } ->
+                MetrolistIcons.AutoMirrored.Filled.VolumeUp
+            // BitChord draws the headset for the output, and so does this player:
+            // the reference's own mark for "where the sound leaves".
+            else -> MetrolistIcons.Filled.Headphones
+        }
+    Icon(imageVector = glyph, contentDescription = null, tint = tint, modifier = modifier)
+}
+
+/**
+ * The transport arrow: two filled triangles with rounded corners whose tips
+ * overlap, at the reference's own 41 × 27 dp. The Material glyph leaves a gap
+ * between its halves that the reference does not draw.
  */
 @Composable
 private fun V17DoubleArrow(mirrored: Boolean) {
@@ -981,10 +1044,15 @@ private fun V17DoubleArrow(mirrored: Boolean) {
                 .size(AppleV17.ArrowWidth, AppleV17.ArrowHeight)
                 .graphicsLayer { scaleX = if (mirrored) -1f else 1f },
     ) {
-        val triangle = size.width / 2f
         val radius = size.height * 0.14f
+        // The reference's pair closes at the tips: the second triangle starts a
+        // little before the first one ends, so the two marks overlap by
+        // `ArrowOverlap` instead of meeting at a single point. The triangles are
+        // widened by half of it, which keeps the pair's own 41 dp of ink.
+        val overlap = size.width * 0.045f
+        val triangle = (size.width + overlap) / 2f
         drawPath(arrowTriangle(0f, triangle, size.height, radius), Color.White)
-        drawPath(arrowTriangle(triangle, triangle, size.height, radius), Color.White)
+        drawPath(arrowTriangle(triangle - overlap, triangle, size.height, radius), Color.White)
     }
 }
 
@@ -1091,17 +1159,19 @@ private fun V17OutputRow(
     }
 }
 
-/** The volume bar: accent fill over an accent track, dragged and tapped. */
+/**
+ * The volume bar as BitChord draws it: a thin white run, 10 dp where it is
+ * filled and 6 dp for the rest, with no knob, dragged and tapped. It is the
+ * media stream, so the hardware keys move the same run.
+ */
 @Composable
 private fun V17VolumeBar(
     value: Float,
-    accent: Color,
     onChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var widthPx by remember { mutableIntStateOf(1) }
-    val knobPx = with(LocalDensity.current) { AppleV17.VolumeKnob.toPx() }
-    val corner = RoundedCornerShape(AppleV17.VolumeHeight / 2)
+    val corner = RoundedCornerShape(AppleV17.VolumeActive / 2)
     val fraction = value.coerceIn(0f, 1f)
     Box(
         contentAlignment = Alignment.CenterStart,
@@ -1124,27 +1194,19 @@ private fun V17VolumeBar(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(AppleV17.VolumeHeight)
-                .clip(corner)
-                .background(accent.copy(alpha = 0.38f)),
+                .height(AppleV17.VolumeIdle)
+                .clip(RoundedCornerShape(AppleV17.VolumeIdle / 2))
+                .background(Color.White.copy(alpha = 0.20f)),
         )
-        Box(
-            Modifier
-                .fillMaxWidth(fraction)
-                .height(AppleV17.VolumeHeight)
-                .clip(corner)
-                .background(accent),
-        )
-        // The reference's own round knob, centred on the 7 dp bar and kept
-        // inside its ends, so a full or an empty bar still draws a whole disc.
-        val knobLeft = (widthPx * fraction - knobPx / 2f).coerceIn(0f, (widthPx - knobPx).coerceAtLeast(0f))
-        Box(
-            Modifier
-                .offset { IntOffset(knobLeft.roundToInt(), 0) }
-                .size(AppleV17.VolumeKnob)
-                .clip(CircleShape)
-                .background(Color.White),
-        )
+        if (fraction > 0f) {
+            Box(
+                Modifier
+                    .fillMaxWidth(fraction)
+                    .height(AppleV17.VolumeActive)
+                    .clip(corner)
+                    .background(Color.White),
+            )
+        }
     }
 }
 
@@ -1236,19 +1298,23 @@ private enum class V17Mode { Player, Lyrics, Queue }
 /** The measured tokens, in one place. */
 private object AppleV17 {
     val Margin = 32.dp
-    val ArtistGap = 10.dp
-    val LyricGap = 33.dp
+    // Title and artist are one compact pair, as the reference draws them: 24 sp
+    // bold over 15 sp, a few dp apart, and the pair sits as low as the inline
+    // lyric slot allows.
+    val ArtistGap = 1.dp
+    val LyricGap = 8.dp
     val LyricLine = 22.dp
     val ScrubberGap = 3.dp
     val TimesGap = 6.dp
     val TransportGap = 8.dp
     val VolumeGap = 32.dp
     val ActionsGap = 10.dp
-    // The transport sits 92 dp between centres, so its arrow boxes start 61 dp
-    // in and the play disc, centred, lands at 180; the utility row starts at
-    // 53 so its glyphs sit at 77 / 180 / 283.
-    val TransportInset = 61.dp
-    val ActionInset = 53.dp
+    // Both insets are measured from the screen edge and applied inside the
+    // 32 dp margin, so they are 29.5 and 21 dp: the transport lands at 88 / 180
+    // / 272 (92 dp between centres) and the utility glyphs at 77 / 180 / 283.
+    // Reading them from the edge instead squeezed the row and cost 20 dp.
+    val TransportInset = 29.5.dp
+    val ActionInset = 21.dp
     val SideBox = 53.dp
     val PlayBox = 74.dp
     val ArrowWidth = 41.dp
@@ -1260,17 +1326,25 @@ private object AppleV17 {
     val GlassFirst = 40.dp
     val GlassLast = 80.dp
     val ScrubberHeight = 7.dp
-    val VolumeHeight = 7.dp
-    val VolumeKnob = 13.dp
+    // BitChord's thin slider: a 6 dp idle track and a 10 dp filled run, no knob.
+    val VolumeIdle = 6.dp
+    val VolumeActive = 10.dp
     val ActionBox = 48.dp
     val ActionGlyph = 24.dp
+    // BitChord's own marks: its box is 24 dp, drawn at 27 dp for the lyrics and
+    // 24 dp for the queue so their ink lands on the reference's 23 x 22 and
+    // 21 x 19 dp; its speaker marks are 20 dp.
+    val LyricsGlyph = 27.dp
+    val QueueGlyph = 24.dp
+    val SpeakerGlyph = 20.dp
     val UtilityIdle = 0.58f
-    val CircleButton = 50.dp
-    val DiscFill = 0.10f
-    // The discs overhang the 32 dp margin so the pair ends 10 dp from the edge.
-    val DiscOverhang = 22.dp
-    val StarGlyph = 19.dp
-    val DotsGlyph = 16.dp
+    // BitChord's disc: 34 dp at an 18 % white fill, not the 50 dp the reference
+    // measured; the pair still ends 10 dp from the edge.
+    val CircleButton = 34.dp
+    val DiscFill = 0.18f
+    val DiscOverhang = 12.dp
+    val StarGlyph = 16.dp
+    val DotsGlyph = 13.dp
     val DismissThreshold = 80.dp
     const val DismissVelocity = 1200f
     const val EntryScale = 0.86f

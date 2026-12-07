@@ -1,3 +1,16 @@
+## [14.0.1.15_DE-2.0.0-beta7] - 2026-12-07
+
+### 🐛 Fixed
+
+- [APK] **The v17 transport and utility row sit where they were measured.**
+
+### 🔧 Changed
+
+- [APK] **The v17 player wears the reference's own marks.**
+- [APK] **The title block is one compact pair, it sits lower, and the discs hang off it.**
+- [BOT] **The nightly APK builds on every change, every 3 hours and on demand.**
+- [APK] **The transport moves like the reference's.**
+
 ## [14.0.1.14_DE-2.0.0-beta7] - 2026-12-07
 
 ### 🔧 Changed

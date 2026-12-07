@@ -1,8 +1,8 @@
 name: Nightly APK
 
 # The nightly build of the Android edition: the same two signed APKs the release
-# carries, built from `axolotl-music-apk` every 24 hours and on demand, published
-# on the `apk-nightly` branch.
+# carries, built from `axolotl-music-apk` on every change that is not a docs-only
+# one, every 3 hours and on demand, published on the `apk-nightly` branch.
 #
 # This is `build-apk.yml` grown a nightly tail, not a second build: the JDK gate,
 # the SDK preparation, the signing through the release keystore and the
@@ -19,15 +19,17 @@ name: Nightly APK
 
 on:
   schedule:
-    - cron: '0 4 * * *'
+    - cron: '0 */3 * * *'
   workflow_dispatch:
   push:
     branches:
       - axolotl-music-apk
-    paths:
-      - 'android/**'
-      - 'version.txt'
-      - '.github/workflows/nightly-apk.yml'
+    # Every change that is not documentation: a docs-only commit (README,
+    # AGENTS.md, CHANGELOG, TODO, the guides, v17.md, the licences) builds
+    # nothing, while any other change to the branch does.
+    paths-ignore:
+      - '**/*.md'
+      - 'licenses/**'
 
 permissions:
   contents: write
