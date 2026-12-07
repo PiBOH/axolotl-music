@@ -29,10 +29,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,9 +78,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.lyrics
 import com.metrolist.shared.generated.resources.more
@@ -100,6 +104,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.viewmodels.PlayerViewModel
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -115,17 +120,21 @@ import org.jetbrains.compose.resources.stringResource
  * same sleeve under a frosted glass whose blur grows from just above the title
  * to its maximum just above the inline lyric line, so the artwork dissolves
  * into its own colour. Every control sits in one bottom-anchored column — a
- * one-line title with the star and the overflow circle beside it, the artist,
- * the inline lyric line, a 6 dp scrubber with both times, the filled and
- * lightly rounded transport glyphs, a 6 dp volume bar that is the phone's own
- * media stream, the lyrics / devices / queue row and the name of the output
- * below it. Nothing is a card and nothing is inset: the only margins are the
- * 30 dp the text and the bars share.
+ * one-line title with the star and the overflow disc beside it, the artist,
+ * the inline lyric line, a 7 dp scrubber with both times, the filled and
+ * lightly rounded transport glyphs, a 7 dp volume bar with a round knob that is
+ * the phone's own media stream, and the utility row: the output device in the
+ * middle, the only white one, with its name under it, the lyrics and the queue
+ * grey at its sides. Nothing is a card: the text and the bars share the
+ * reference's 32 dp margin, and the two discs overhang it so the pair ends
+ * 10 dp from the edge, the way the reference draws them.
  *
  * The three modes replace that column, they do not stack on it: the lyrics open
- * as a page with a compact artwork row on top, and the queue opens as the
- * queue itself, which already carries its own header, selection, reorder and
- * AutoPlay line. Both drive the same session, so there is no second playback.
+ * as a page with a compact artwork row on top, and the queue opens as the shared
+ * QueueScreen, which already carries its own header, selection, reorder and
+ * shuffle / repeat / AutoPlay bar. The queue itself is not redrawn on this
+ * reference yet. All three drive the same session, so there is no second
+ * playback.
  *
  * A downward drag clamps at the top, follows the finger and lets go past 80 dp
  * or a fast flick; under that it springs back.
@@ -419,29 +428,34 @@ private fun V17Controls(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(8.dp))
-            V17Circle(
-                description = stringResource(Res.string.lyrics),
-                onClick = onLike,
+            // The two discs touch and end 10 dp from the edge, not on the
+            // text margin, so the pair overhangs it as the reference draws it.
+            Row(
+                modifier = Modifier.offset(x = AppleV17.DiscOverhang),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = if (isLiked) MetrolistIcons.Default.Star else MetrolistIcons.Outlined.Star,
-                    contentDescription = null,
-                    tint = if (isLiked) accent else Color.White,
-                    modifier = Modifier.size(19.dp),
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            V17Circle(
-                description = stringResource(Res.string.more),
-                onClick = onMore,
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Default.MoreVert,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(19.dp),
-                )
+                V17Circle(
+                    description = stringResource(Res.string.action_like),
+                    onClick = onLike,
+                ) {
+                    Icon(
+                        imageVector = if (isLiked) MetrolistIcons.Default.Star else MetrolistIcons.Outlined.Star,
+                        contentDescription = null,
+                        tint = if (isLiked) accent else Color.White,
+                        modifier = Modifier.size(AppleV17.StarGlyph),
+                    )
+                }
+                V17Circle(
+                    description = stringResource(Res.string.more),
+                    onClick = onMore,
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Default.MoreVert,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(AppleV17.DotsGlyph),
+                    )
+                }
             }
         }
 
@@ -558,89 +572,48 @@ private fun V17Controls(
         }
 
         Spacer(Modifier.height(AppleV17.ActionsGap))
+        // The reference's utility row: the output device is the item in the
+        // middle and the only white one, its name under it; the lyrics and the
+        // queue are grey at its sides. No pill, no second icon, nothing below.
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = AppleV17.TransportInset),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = AppleV17.ActionInset),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
-            V17Action(
+            V17UtilityItem(
                 description = stringResource(Res.string.lyrics),
-                active = false,
-                enabled = true,
                 onClick = onLyrics,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Default.Lyrics,
                     contentDescription = null,
-                    tint = accent,
+                    tint = Color.White.copy(alpha = AppleV17.UtilityIdle),
                     modifier = Modifier.size(AppleV17.ActionGlyph),
                 )
             }
-            V17Action(
+            V17UtilityItem(
                 description = stringResource(Res.string.v17_devices),
-                active = false,
-                enabled = true,
+                label = output,
                 onClick = onDevices,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Default.Devices,
                     contentDescription = null,
-                    tint = accent,
+                    tint = Color.White,
                     modifier = Modifier.size(AppleV17.ActionGlyph),
                 )
             }
-            V17Action(
+            V17UtilityItem(
                 description = stringResource(Res.string.queue),
-                active = true,
-                enabled = true,
                 onClick = onQueue,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.AutoMirrored.Filled.QueueMusic,
                     contentDescription = null,
-                    tint = accent,
+                    tint = Color.White.copy(alpha = AppleV17.UtilityIdle),
                     modifier = Modifier.size(AppleV17.ActionGlyph),
                 )
             }
-        }
-
-        Spacer(Modifier.height(AppleV17.OutputGap))
-        // The output the phone is writing to, and the way to change it.
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onDevices,
-                    ).semanticsDescription(stringResource(Res.string.v17_devices))
-                    .padding(vertical = 2.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = MetrolistIcons.AutoMirrored.Filled.VolumeUp,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.5f),
-                modifier = Modifier.size(13.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = output,
-                color = Color.White.copy(alpha = 0.5f),
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.width(4.dp))
-            Icon(
-                imageVector = MetrolistIcons.Rounded.KeyboardArrowDown,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.5f),
-                modifier = Modifier.size(13.dp),
-            )
         }
     }
 }
@@ -911,11 +884,48 @@ private fun V17Circle(
                     scaleX = scale
                     scaleY = scale
                 }.clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.14f))
+                .background(Color.White.copy(alpha = AppleV17.DiscFill))
                 .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 .semanticsDescription(description),
     ) {
         content()
+    }
+}
+
+/** One item of the utility row: a 48 dp disc and, for the device, its name. */
+@Composable
+private fun V17UtilityItem(
+    description: String,
+    onClick: () -> Unit,
+    label: String? = null,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier =
+            Modifier
+                .widthIn(min = AppleV17.ActionBox, max = 112.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onClick,
+                ).semanticsDescription(description),
+    ) {
+        Box(modifier = Modifier.size(AppleV17.ActionBox), contentAlignment = Alignment.Center) {
+            content()
+        }
+        if (label != null) {
+            Text(
+                text = label,
+                color = Color.White.copy(alpha = 0.92f),
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -1077,7 +1087,9 @@ private fun V17VolumeBar(
     modifier: Modifier = Modifier,
 ) {
     var widthPx by remember { mutableIntStateOf(1) }
+    val knobPx = with(LocalDensity.current) { AppleV17.VolumeKnob.toPx() }
     val corner = RoundedCornerShape(AppleV17.VolumeHeight / 2)
+    val fraction = value.coerceIn(0f, 1f)
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier =
@@ -1105,10 +1117,20 @@ private fun V17VolumeBar(
         )
         Box(
             Modifier
-                .fillMaxWidth(value.coerceIn(0f, 1f))
+                .fillMaxWidth(fraction)
                 .height(AppleV17.VolumeHeight)
                 .clip(corner)
                 .background(accent),
+        )
+        // The reference's own round knob, centred on the 7 dp bar and kept
+        // inside its ends, so a full or an empty bar still draws a whole disc.
+        val knobLeft = (widthPx * fraction - knobPx / 2f).coerceIn(0f, (widthPx - knobPx).coerceAtLeast(0f))
+        Box(
+            Modifier
+                .offset { IntOffset(knobLeft.roundToInt(), 0) }
+                .size(AppleV17.VolumeKnob)
+                .clip(CircleShape)
+                .background(Color.White),
         )
     }
 }
@@ -1190,7 +1212,7 @@ private enum class V17Mode { Player, Lyrics, Queue }
 
 /** The measured tokens, in one place. */
 private object AppleV17 {
-    val Margin = 30.dp
+    val Margin = 32.dp
     val ArtistGap = 10.dp
     val LyricGap = 33.dp
     val LyricLine = 22.dp
@@ -1199,21 +1221,33 @@ private object AppleV17 {
     val TransportGap = 8.dp
     val VolumeGap = 32.dp
     val ActionsGap = 10.dp
-    val OutputGap = 9.dp
-    val TransportInset = 47.dp
+    // The transport sits 92 dp between centres, so its arrow boxes start 61 dp
+    // in and the play disc, centred, lands at 180; the utility row starts at
+    // 53 so its glyphs sit at 77 / 180 / 283.
+    val TransportInset = 61.dp
+    val ActionInset = 53.dp
     val SideBox = 53.dp
     val PlayBox = 74.dp
-    val ArrowWidth = 47.dp
-    val ArrowHeight = 26.dp
-    val PlayGlyph = 88.dp
+    val ArrowWidth = 41.dp
+    val ArrowHeight = 27.dp
+    // The glyph's own ink is 42 % of its box, so 74 dp draws the reference's
+    // 31 x 38 dp play mark instead of the 36.5 dp an 88 dp box drew.
+    val PlayGlyph = 74.dp
     val WashBlur = 18.dp
     val GlassFirst = 40.dp
     val GlassLast = 80.dp
-    val ScrubberHeight = 6.dp
-    val VolumeHeight = 6.dp
+    val ScrubberHeight = 7.dp
+    val VolumeHeight = 7.dp
+    val VolumeKnob = 13.dp
     val ActionBox = 48.dp
     val ActionGlyph = 24.dp
-    val CircleButton = 34.dp
+    val UtilityIdle = 0.58f
+    val CircleButton = 50.dp
+    val DiscFill = 0.10f
+    // The discs overhang the 32 dp margin so the pair ends 10 dp from the edge.
+    val DiscOverhang = 22.dp
+    val StarGlyph = 19.dp
+    val DotsGlyph = 16.dp
     val DismissThreshold = 80.dp
     const val DismissVelocity = 1200f
     const val EntryScale = 0.86f

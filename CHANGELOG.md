@@ -1,3 +1,11 @@
+## [14.0.1.13_DE-2.0.0-beta7] - 2026-12-07
+
+### 🔧 Changed
+
+- [APK] **The v17 player now wears vivi music's own ruler.**
+- [APK] **The utility row is the reference's, and the line under it is gone.**
+- [APK] **The queue was left as it is, on purpose.**
+
 ## [14.0.1.12_DE-2.0.0-beta7] - 2026-12-06
 
 ### ✨ Added

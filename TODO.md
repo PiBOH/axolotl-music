@@ -131,6 +131,19 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Make the bottom row the phone's real output (`audioOutputName` from
       `AudioManager`'s devices, tapped into the output sheet) instead of a fixed
       label.
+- [x] Re-measure the v17 player on vivi music's Apple player and apply it:
+      32 dp margin, 7 dp seek and volume bars with a 13 dp round knob on the
+      volume, 50 dp star/overflow discs at a 10 % fill ending 10 dp from the
+      edge, the transport 92 dp between centres (41 x 27 arrows, a 31 x 38 play
+      mark out of a 74 dp box).
+- [x] Draw the utility row the reference's way: the output device in the middle
+      and the only white one with its name under it, the lyrics and the queue
+      grey, and no output pill below it.
+- [ ] Redraw the v17 queue from scratch on the BitChord model, keeping shuffle,
+      repeat and AutoPlay at the bottom as BitChord has them, with vivi music's
+      measurements for the seek bar, the transport and the volume bar. The study
+      comes before the code, and the shared `QueueScreen` stays in place until
+      it does.
 - [x] Draw the settings switches with Material 3's own `Switch`; delete the
       imported iOS capsule (`IosSwitch.kt`).
 - [x] Publish nightlies: `.github/workflows/apk-nightly.yml` replaces the
