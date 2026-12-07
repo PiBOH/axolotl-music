@@ -3,22 +3,25 @@
 Instructions for AI coding agents working in this repository.
 
 
-## HARD RULE — original work only
+## HARD RULE — Original work only
 
-**No file in this repository may copy, port, translate, decompile or otherwise
-reuse any part of another music player** — its source code, resources, strings,
-assets, UI, database schema, artwork or naming. Not now, and not in any future
+**No file in this repository may copy, port, translate, decompile, or otherwise
+reuse any part of another music player** — including its source code, resources, strings,
+assets, UI (except as noted below), database schema, artwork, or naming. Not now, and not in any future
 change.
 
-This is a copyright matter, not a style preference. A previous mobile edition of
-this project was removed for exactly this reason and is not coming back: do not
-restore it from an old copy, a stash, a fork, a backup folder or a search result,
-do not "port", "cherry-pick" or "sync with upstream", and do not recreate the
+This is a strict copyright requirement, not a style preference. A previous mobile edition of
+this project was removed for this exact reason and is not coming back: do not
+restore it from an old copy, a stash, a fork, a backup folder, or a search result; do not
+"port," "cherry-pick," or "sync with upstream"; and do not recreate the
 retired branches.
 
-If a task looks like it needs code from another player, do not use it: implement
-the behaviour from public APIs and documentation, or stop and say the task needs
-an original implementation.
+If a task appears to require code from another player, stop and ask the user for explicit permission
+before copying anything. If permission is granted, you may use the code and must document the
+authorization in this file. Otherwise, do not use it: implement the behavior from public APIs and
+official documentation, or report that the task requires an original implementation.
+
+Exceptions: Copying Apple-style icons from other players, such as BitChord, is permitted.
 
 **Where this rule applies.** There are two editions in this repository and the
 rule covers both:
