@@ -29,6 +29,7 @@ import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.WrappedStyle
+import com.metrolist.shared.settings.AppleSliderStyle
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.settings.ThemeMode
 import com.metrolist.shared.settings.ThemePaletteStyle
@@ -632,6 +633,19 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             } else {
                 settings.playerType
             }
+        // The v17 player is drawn on its own measured ruler: it has no video, no
+        // thumbnail switch and no rounded play button to offer, so those rows fold
+        // away while it is the chosen player, and its seek bar offers the two slim
+        // picks, stored apart so every player keeps the one chosen while it was open.
+        val isV17Player = selectedPlayerType == PlayerType.APPLE
+        val appleSliderChoices =
+            listOf(
+                SettingsChoice(AppleSliderStyle.SLIM.name, stringResource(Res.string.slim)),
+                SettingsChoice(AppleSliderStyle.SLIM_BUFFERED.name, stringResource(Res.string.slider_slim_buffered)),
+            )
+        val selectedAppleSliderStyle =
+            settings.applePlayerSliderStyle.takeIf { style -> appleSliderChoices.any { it.id == style.name } }
+                ?: AppleSliderStyle.SLIM
         val playerBackgroundChoices =
             buildList {
                 add(SettingsChoice(PlayerBackgroundStyle.BLURRED_ARTWORK.name, stringResource(Res.string.blurred_artwork)))
@@ -664,12 +678,13 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         enabled = settings.castEnabled,
                         description = stringResource(Res.string.settings_player_control_summary),
                     ) { settings.showPlayerCastButton = it }
-                    videoPlaybackSettings(host)
+                    videoPlaybackSettings(host, visible = !isV17Player)
                     switch(
                         id = "showPlayerVideoButton",
                         title = stringResource(Res.string.show_player_video_button),
                         checked = settings.showPlayerVideoButton,
                         enabled = settings.musicVideoPlaybackEnabled,
+                        visible = !isV17Player,
                         description = stringResource(Res.string.settings_player_control_summary),
                     ) { settings.showPlayerVideoButton = it }
                 }
@@ -681,6 +696,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         valueLabel = thumbnailChoices.first { it.id == selectedThumbnailStyle.name }.label,
                         choices = thumbnailChoices,
                         selectedChoiceId = selectedThumbnailStyle.name,
+                        visible = !isV17Player,
                         description = stringResource(Res.string.settings_thumbnail_shape_summary),
                     ) { selected ->
                         val style = PlayerThumbnailStyle.valueOf(selected)
@@ -708,6 +724,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     id = "roundedPlayButton",
                     title = stringResource(Res.string.use_rounded_rect_play_button),
                     checked = settings.useRoundedRectPlayButton,
+                    visible = !isV17Player,
                 ) { settings.useRoundedRectPlayButton = it }
                 if (host.platform == SettingsPlatform.DESKTOP) {
                     switch(
@@ -737,21 +754,33 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 choice(
                     id = "sliderStyle",
                     title = stringResource(Res.string.slider_style),
-                    valueLabel = sliderChoices.first { it.id == selectedSliderStyle.name }.label,
-                    choices = sliderChoices,
-                    selectedChoiceId = selectedSliderStyle.name,
+                    valueLabel =
+                        if (isV17Player) {
+                            appleSliderChoices.first { it.id == selectedAppleSliderStyle.name }.label
+                        } else {
+                            sliderChoices.first { it.id == selectedSliderStyle.name }.label
+                        },
+                    choices = if (isV17Player) appleSliderChoices else sliderChoices,
+                    selectedChoiceId = if (isV17Player) selectedAppleSliderStyle.name else selectedSliderStyle.name,
                 ) { selected ->
-                    val newStyle =
-                        when (SliderStyle.valueOf(selected)) {
-                            SliderStyle.WAVY -> SliderStyle.LINEAR_WAVY
-                            SliderStyle.SLIM -> SliderStyle.LINEAR
-                            else -> SliderStyle.valueOf(selected)
-                        }
-                    settings.sliderStyle = newStyle
+                    if (isV17Player) {
+                        settings.applePlayerSliderStyle = AppleSliderStyle.valueOf(selected)
+                    } else {
+                        val newStyle =
+                            when (SliderStyle.valueOf(selected)) {
+                                SliderStyle.WAVY -> SliderStyle.LINEAR_WAVY
+                                SliderStyle.SLIM -> SliderStyle.LINEAR
+                                else -> SliderStyle.valueOf(selected)
+                            }
+                        settings.sliderStyle = newStyle
+                    }
                 }
+                // The v17 bar is the measured 7 dp line, so the thickness slider
+                // has nothing to move while that player is the chosen one.
                 inlineSlider(
                     id = "sliderThickness",
                     enabled = !selectedSliderStyle.isStock,
+                    visible = !isV17Player,
                     title = stringResource(Res.string.slider_track_thickness),
                     valueLabel = settings.sliderTrackThicknessDp.roundToInt().toString(),
                     value = settings.sliderTrackThicknessDp.coerceIn(2f, 10f),
@@ -1033,7 +1062,10 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
 }
 
 @Composable
-private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(host: SharedSettingsHost) {
+private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(
+    host: SharedSettingsHost,
+    visible: Boolean = true,
+) {
     val settings = Settings.shared
     val musicVideoQualityChoices =
         MusicVideoQuality.entries.map { quality ->
@@ -1051,6 +1083,7 @@ private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(host: SharedSetti
         title = stringResource(Res.string.play_music_videos),
         description = stringResource(Res.string.play_music_videos_description),
         checked = settings.musicVideoPlaybackEnabled,
+        visible = visible,
     ) { enabled ->
         settings.musicVideoPlaybackEnabled = enabled
         host.onSettingChanged(SettingsChangeEffect.VIDEO_PLAYBACK, enabled)
@@ -1063,6 +1096,7 @@ private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(host: SharedSetti
         choices = musicVideoQualityChoices,
         selectedChoiceId = settings.musicVideoQuality.name,
         enabled = settings.musicVideoPlaybackEnabled,
+        visible = visible,
     ) { choiceId ->
         runCatching { MusicVideoQuality.valueOf(choiceId) }.getOrNull()?.let {
             settings.musicVideoQuality = it

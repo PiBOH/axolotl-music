@@ -1,3 +1,10 @@
+## [14.0.1.14_DE-2.0.0-beta7] - 2026-12-07
+
+### 🔧 Changed
+
+- [APK] **The v17 player has its own seek style.**
+- [APK] **Rows the v17 player has no use for fold away.**
+
 ## [14.0.1.13_DE-2.0.0-beta7] - 2026-12-07
 
 ### 🔧 Changed

@@ -1782,6 +1782,8 @@
     <string name="wavy">Wavy</string>
     <!-- Translators: Option or section label for slim in the settings. -->
     <string name="slim">Slim</string>
+    <!-- Translators: Slim slider style that also shades the part of the song already buffered. -->
+    <string name="slider_slim_buffered">Slim with buffer</string>
     <!-- Translators: Option or section label for slider track thickness in the settings. -->
     <string name="slider_track_thickness">Slider thickness</string>
     <!-- Translators: Label for speed in the playback. -->

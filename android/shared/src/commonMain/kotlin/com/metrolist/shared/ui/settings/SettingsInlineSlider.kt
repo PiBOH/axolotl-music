@@ -51,9 +51,10 @@ internal fun SettingsGroupRegistryBuilder.inlineSlider(
     steps: Int,
     description: String? = null,
     enabled: Boolean = true,
+    visible: Boolean = true,
     onValueChange: (Float) -> Unit,
 ) {
-    custom(id, title, description, enabled) { onSettingValueChanged ->
+    custom(id, title, description, enabled, visible) { onSettingValueChanged ->
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

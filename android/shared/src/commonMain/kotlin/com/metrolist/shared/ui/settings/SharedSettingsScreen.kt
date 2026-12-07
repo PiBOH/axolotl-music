@@ -765,8 +765,13 @@ private fun SettingsPageList(
                     contentType = { group.items[it].control },
                 ) { index ->
                     val item = group.items[index]
+                    // A folded row keeps its place in the list, so it can shrink
+                    // shut and open again instead of vanishing between frames;
+                    // the card's rounded ends follow the rows that remain.
+                    val shownBefore = group.items.take(index).count { it.visible }
+                    val shownCount = group.items.count { it.visible }
                     AnimatedVisibility(
-                        visible = mainSwitch?.checked != false || groupIndex == 0,
+                        visible = (mainSwitch?.checked != false || groupIndex == 0) && item.visible,
                         enter = expandVertically() + fadeIn(),
                         exit = shrinkVertically() + fadeOut(),
                     ) {
@@ -782,8 +787,8 @@ private fun SettingsPageList(
                                     } else {
                                         item.copy(enabled = false)
                                     },
-                                first = index == 0,
-                                last = index == group.items.lastIndex,
+                                first = shownBefore == 0,
+                                last = shownBefore == shownCount - 1,
                                 highlighted = item.id == highlightedItemId,
                                 onSettingValueChanged = onSettingValueChanged,
                                 onClick = {
@@ -1124,11 +1129,12 @@ internal fun SettingsItemGroup(
             modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
-            group.items.forEachIndexed { index, item ->
+            val shownItems = group.items.filter { it.visible }
+            shownItems.forEachIndexed { index, item ->
                 SettingsItemRow(
                     item = if (group.enabled) item else item.copy(enabled = false),
                     first = index == 0,
-                    last = index == group.items.lastIndex,
+                    last = index == shownItems.lastIndex,
                     highlighted = item.id == highlightedItemId,
                     onSettingValueChanged = onSettingValueChanged,
                     onClick = { onItemClick(item) },

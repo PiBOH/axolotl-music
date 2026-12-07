@@ -1,3 +1,10 @@
+## [14.0.1.14_DE-2.0.0-beta7] - 2026-12-07
+
+### 🔧 Changed
+
+- [APK] **The v17 player has its own seek style.** While *Apple Music v17* is the chosen player, *Slider style* offers only the two slim picks — *Slim* and *Slim with buffer* — because that player draws the measured 7 dp line and has no thumb to style. The pick is stored in `applePlayerSliderStyle`, a preference of its own, so each player keeps the style chosen while it was open: Modern, Vintage and Classic still read `sliderStyle`, and v17 reads its own and never overwrites theirs. *Slim with buffer* shades the part already played: the player collects the session's `bufferedPosition` and draws the buffered run as 32 % white on the same 7 dp track, behind the accent fill.
+- [APK] **Rows the v17 player has no use for fold away.** *Play music videos*, *Music video quality*, *Audio/video picker*, *Thumbnail*, *Rounded rectangle play button* and *Slider thickness* stay in the registry but collapse while v17 is the chosen player, and open again when another one is picked. `SettingsItemRegistration` gained a `visible` flag, the page list folds it with the same `expandVertically` / `shrinkVertically` pair it already uses for the groups behind a main switch, and the card's rounded ends follow the rows that remain. The stored values are untouched: switching back shows the same switches they had.
+
 ## [14.0.1.13_DE-2.0.0-beta7] - 2026-12-07
 
 ### 🔧 Changed

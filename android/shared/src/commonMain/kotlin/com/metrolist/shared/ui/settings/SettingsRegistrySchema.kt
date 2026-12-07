@@ -175,6 +175,8 @@ data class SettingsItemRegistration(
     val description: String? = null,
     val control: SettingsControl,
     val enabled: Boolean = true,
+    /** False keeps the row registered but folds it away, so it can animate shut. */
+    val visible: Boolean = true,
     val checked: Boolean? = null,
     val valueLabel: String? = null,
     val choices: List<SettingsChoice> = emptyList(),
@@ -279,6 +281,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         description: String? = null,
         checked: Boolean,
         enabled: Boolean = true,
+        visible: Boolean = true,
         annotatedDescription: AnnotatedString? = null,
         onCheckedChange: (Boolean) -> Unit,
     ) {
@@ -289,6 +292,7 @@ class SettingsGroupRegistryBuilder internal constructor(
                 description = description,
                 control = SettingsControl.SWITCH,
                 enabled = enabled,
+                visible = visible,
                 checked = checked,
                 annotatedDescription = annotatedDescription,
                 onCheckedChange = onCheckedChange,
@@ -323,6 +327,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         choices: List<SettingsChoice>,
         selectedChoiceId: String,
         enabled: Boolean = true,
+        visible: Boolean = true,
         onChoiceSelected: (String) -> Unit,
     ) {
         items +=
@@ -332,6 +337,7 @@ class SettingsGroupRegistryBuilder internal constructor(
                 description = description,
                 control = SettingsControl.CHOICE,
                 enabled = enabled,
+                visible = visible,
                 valueLabel = valueLabel,
                 choices = choices,
                 selectedChoiceId = selectedChoiceId,
@@ -442,6 +448,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         title: String,
         description: String? = null,
         enabled: Boolean = true,
+        visible: Boolean = true,
         content: @Composable (onSettingValueChanged: () -> Unit) -> Unit,
     ) {
         items +=
@@ -451,6 +458,7 @@ class SettingsGroupRegistryBuilder internal constructor(
                 description = description,
                 control = SettingsControl.CUSTOM,
                 enabled = enabled,
+                visible = visible,
                 customContent = content,
             )
     }

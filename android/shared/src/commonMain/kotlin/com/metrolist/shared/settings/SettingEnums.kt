@@ -57,6 +57,15 @@ enum class SliderStyle {
     val isStock: Boolean get() = this == DEFAULT || this == DEFAULT_BUFFERED
 }
 
+/**
+ * The v17 player's two seek styles. It draws a measured 7 dp line with no thumb,
+ * so the only difference it offers is whether the buffered run is shaded.
+ */
+enum class AppleSliderStyle {
+    SLIM,
+    SLIM_BUFFERED,
+}
+
 enum class PlayerThumbnailStyle {
     COMPACT,
     FULLSCREEN,

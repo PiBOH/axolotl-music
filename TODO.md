@@ -139,6 +139,12 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Draw the utility row the reference's way: the output device in the middle
       and the only white one with its name under it, the lyrics and the queue
       grey, and no output pill below it.
+- [x] Give the v17 player its own seek style, stored apart from the other
+      players' (`applePlayerSliderStyle`), offering only *Slim* and *Slim with
+      buffer*, with the buffered run drawn from the session's `bufferedPosition`.
+- [x] Fold the rows the v17 player cannot use — video playback, its quality, the
+      audio/video picker, *Thumbnail*, *Rounded rectangle play button* and the
+      slider thickness — behind a `visible` flag the page list animates shut.
 - [ ] Redraw the v17 queue from scratch on the BitChord model, keeping shuffle,
       repeat and AutoPlay at the bottom as BitChord has them, with vivi music's
       measurements for the seek bar, the transport and the volume bar. The study

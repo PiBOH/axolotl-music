@@ -50,6 +50,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -101,6 +102,8 @@ import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.settings.AppleSliderStyle
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -408,6 +411,15 @@ private fun V17Controls(
     val session = LocalPlayerSession.current
     val deviceVolume = session?.deviceVolume
     val volume by (deviceVolume ?: session?.volume)?.collectAsState() ?: remember { mutableFloatStateOf(1f) }
+    val bufferedPosition by session?.bufferedPosition?.collectAsState() ?: remember { mutableLongStateOf(0L) }
+    // The v17 player's own seek style: the measured slim line, with or without
+    // the buffered run shaded behind the part already played.
+    val bufferedRun =
+        if (duration > 0L && Settings.shared.applePlayerSliderStyle == AppleSliderStyle.SLIM_BUFFERED) {
+            (bufferedPosition.toFloat() / duration).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
     var preview by remember { mutableStateOf<Float?>(null) }
     val live = if (duration > 0L) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
     val fraction = preview ?: live
@@ -490,6 +502,7 @@ private fun V17Controls(
         Spacer(Modifier.height(AppleV17.ScrubberGap))
         V17Scrubber(
             fraction = fraction,
+            bufferedFraction = bufferedRun,
             accent = accent,
             enabled = duration > 0L,
             onScrub = { preview = it },
@@ -1138,6 +1151,7 @@ private fun V17VolumeBar(
 @Composable
 private fun V17Scrubber(
     fraction: Float,
+    bufferedFraction: Float,
     accent: Color,
     enabled: Boolean,
     onScrub: (Float) -> Unit,
@@ -1178,6 +1192,15 @@ private fun V17Scrubber(
                 .clip(corner)
                 .background(accent.copy(alpha = 0.38f)),
         )
+        if (bufferedFraction > fraction) {
+            Box(
+                Modifier
+                    .fillMaxWidth(bufferedFraction.coerceIn(0f, 1f))
+                    .height(AppleV17.ScrubberHeight)
+                    .clip(corner)
+                    .background(Color.White.copy(alpha = 0.32f)),
+            )
+        }
         Box(
             Modifier
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
