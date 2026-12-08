@@ -92,4 +92,153 @@ object V17AppleGlyphs {
             }
         }.build()
     }
+
+    /**
+     * The shuffle: two strands crossing, the lower one broken around the
+     * crossing, each with its arrow head. BitChord's own drawing.
+     */
+    val Shuffle: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "v17_shuffle",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(3.4f, 7.4f)
+                lineTo(7f, 7.4f)
+                lineTo(16.6f, 16.6f)
+                lineTo(20.6f, 16.6f)
+                moveTo(18.1f, 14.1f)
+                lineTo(20.6f, 16.6f)
+                lineTo(18.1f, 19.1f)
+                moveTo(3.4f, 16.6f)
+                lineTo(7f, 16.6f)
+                lineTo(9.8f, 13.9f)
+                moveTo(13.9f, 10.1f)
+                lineTo(16.6f, 7.4f)
+                lineTo(20.6f, 7.4f)
+                moveTo(18.1f, 4.9f)
+                lineTo(20.6f, 7.4f)
+                lineTo(18.1f, 9.9f)
+            }
+        }.build()
+    }
+
+    /**
+     * Play and pause, at Convx's own proportions, measured off a 720 x 1612
+     * capture: the pause is two 12 x 36 dp bars 6.5 dp apart (29.5 dp of ink in
+     * a 36 dp box) and the play is the triangle that fills the same box. Both
+     * are filled and stroked with a round join, which is what softens the
+     * corners the way the reference's own marks are softened.
+     */
+    val Play: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "v17_play",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = stroke,
+                stroke = stroke,
+                strokeLineWidth = 1.6f,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(4.8f, 1.4f)
+                lineTo(22.6f, 12f)
+                lineTo(4.8f, 22.6f)
+                close()
+            }
+        }.build()
+    }
+
+    val Pause: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "v17_pause",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = stroke,
+                stroke = stroke,
+                strokeLineWidth = 1.2f,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                for (x in listOf(2.6f, 14.6f)) {
+                    moveTo(x, 1.2f)
+                    lineTo(x + 7.4f, 1.2f)
+                    lineTo(x + 7.4f, 22.8f)
+                    lineTo(x, 22.8f)
+                    close()
+                }
+            }
+        }.build()
+    }
+
+    /** The chevron BitChord puts after the inline lyric line. */
+    val Chevron: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "v17_chevron",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2.1f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(9.4f, 6.4f)
+                lineTo(15f, 12f)
+                lineTo(9.4f, 17.6f)
+            }
+        }.build()
+    }
+
+    /**
+     * The repeat: two straight runs joined by semicircles, the arrow heads flat
+     * at the ends of the straights. BitChord's own drawing; its one-song state
+     * carries a "1" label instead of a second glyph, as it does there.
+     */
+    val Repeat: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "v17_repeat",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(8.6f, 7.6f)
+                lineTo(15.4f, 7.6f)
+                arcToRelative(4.4f, 4.4f, 0f, isMoreThanHalf = false, isPositiveArc = true, 0f, 8.8f)
+                lineTo(8.6f, 16.4f)
+                arcToRelative(4.4f, 4.4f, 0f, isMoreThanHalf = false, isPositiveArc = true, 0f, -8.8f)
+                close()
+                moveTo(13.5f, 5.7f)
+                lineTo(15.4f, 7.6f)
+                lineTo(13.5f, 9.5f)
+                moveTo(10.5f, 14.5f)
+                lineTo(8.6f, 16.4f)
+                lineTo(10.5f, 18.3f)
+            }
+        }.build()
+    }
 }

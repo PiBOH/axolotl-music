@@ -1,3 +1,29 @@
+## [14.0.1.18_DE-2.0.0-beta7] - 2026-12-08
+
+### ✨ Added
+
+- [APK] **The v17 player says what it is playing.**
+- [APK] **Every queue row carries its star.**
+
+### 🔧 Changed
+
+- [APK] **The background is vivi music's blur, not a frosted band.**
+- [APK] **The transport marks are Convx's own, at its own size.**
+- [APK] **The inline lyric line is BitChord's.**
+- [APK] **The bottom actions mark the page that is open.**
+- [APK] **The lyrics page leads with the sleeve at 40 dp.**
+
+## [14.0.1.17_DE-2.0.0-beta7] - 2026-12-08
+
+### ✨ Added
+
+- [APK] **The v17 player has its own queue, drawn from scratch.**
+- [APK] **The queue's measurements are Convx's, read off the device.**
+- [APK] **Two more marks are BitChord's.**
+
+### 🔧 Changed
+
+- [APK] **A queue row's artwork is its drag handle.**
 ## [14.0.1.16_DE-2.0.0-beta7] - 2026-12-08
 
 ### 🔧 Changed

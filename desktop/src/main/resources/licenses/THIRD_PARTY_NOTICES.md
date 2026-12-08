@@ -31,6 +31,15 @@ BitChord at the owner's request, and its marks are GPL-3.0 like this project:
 | --- | --- | --- |
 | BitChord icon set (`V17AppleGlyphs`) | Kushagra Singh & contributors · `https://github.com/kushagrasinghx/BitChord` | GPL-3.0 |
 
+The v17 player's transport and pause marks — the overlapping double triangles
+and the two rounded bars of `V17AppleGlyphs` — are copied from Convx at the
+owner's request, at the sizes measured on it: 39.5 x 22.5 dp for the skip mark
+and two 12 x 36 dp bars for the pause.
+
+| Component | Source / Repository | License |
+| --- | --- | --- |
+| Convx transport marks (`V17AppleGlyphs`) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | see repository |
+
 Bundled fonts:
 
 | Asset | Source | License |

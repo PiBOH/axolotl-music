@@ -1,3 +1,29 @@
+## [14.0.1.18_DE-2.0.0-beta7] - 2026-12-08
+
+### ✨ Added
+
+- [APK] **The v17 player says what it is playing.** Convx draws the stream's own codec and rate in a small pill between the elapsed and remaining times, and this player now does the same: the pill reads `AAC · 128 kbps`, `OPUS · 160 kbps` or `FLAC` from the resolved `PlaybackResource` (its mime type, codecs and bitrate), and falls back to the itag's own codec and rate when a stream is resolved without that metadata. A track that is not resolved yet shows no pill rather than an empty one.
+- [APK] **Every queue row carries its star.** Convx puts a like beside the overflow dots on each row; the v17 queue now does too, so a song is one tap to like from the queue instead of two, and the header's disc is the same star rather than a heart.
+
+### 🔧 Changed
+
+- [APK] **The background is vivi music's blur, not a frosted band.** The player's sleeve is now drawn once at full bleed, zoomed a fifth past the frame so the blur has no edges, blurred at 44 dp and held under a black gradient from 30 % at the top to 62 % at the bottom. The crisp upper half and the two frosted slices it used are gone, so the artwork is colour rather than a picture behind the controls — and the queue and lyrics pages, which share the backdrop, read the same way.
+- [APK] **The transport marks are Convx's own, at its own size.** The skip is `◀◀` / `▶▶` as the reference draws it — two filled triangles with soft corners overlapping at their tips, 39.5 x 22.5 dp, with no bar behind them — and pause is its two 12 x 36 dp bars 6.5 dp apart. Both are copied into `V17AppleGlyphs` at the owner's request and credited in `THIRD_PARTY_NOTICES.md`, replacing the Material glyphs and the 41 dp pair this player carried before.
+- [APK] **The inline lyric line is BitChord's.** A note glyph leads the words and a chevron closes them, because the whole lyrics page is one tap away, and the line keeps its 22 dp slot so the column never jumps.
+- [APK] **The bottom actions mark the page that is open.** The lyrics and the queue sit in a rounded square that fills at 17 % white while their page is up, as BitChord's own action row does; the output device, in the middle with its name under it, stays bare.
+- [APK] **The lyrics page leads with the sleeve at 40 dp**, BitChord's size for the compact header, instead of the 22 dp thumbnail it carried before.
+
+## [14.0.1.17_DE-2.0.0-beta7] - 2026-12-08
+
+### ✨ Added
+
+- [APK] **The v17 player has its own queue, drawn from scratch.** `V17Queue` replaces the shared `QueueScreen` inside the Apple Music v17 player: a 49.5 x 4.5 dp handle pill, the 56 dp header with the artwork, the title, the artist and the two 31 dp discs, four 68 x 31 dp action pills (shuffle, repeat, sleep timer, queue lock) at an 11.5 dp gap, a *Playing next* heading at 22 sp bold over the queue's own source line with *Clear* and the lock disc on the same band, then 58.5 dp rows of a 44 dp thumb, a 16 sp bold title and a 13 sp `artist • time` line, flush and without a card, with the playing row a full-bleed band and a live equaliser where its artwork would be. `Coda` and its plain list are gone.
+- [APK] **The queue's measurements are Convx's, read off the device.** `com.convx.music` was installed on the 720 x 1612 phone and its queue captured at full resolution: it draws the same parts as vivi music at about three quarters the size (58.5 dp rows against 76, 44 dp thumbs against 56, pills against 60 dp circles), which is the weight the owner had asked for after the first pass. The study, with both references side by side, is §10 of `v17.md`; nothing of either app's code, assets or strings entered the repository.
+- [APK] **Two more marks are BitChord's.** The shuffle and the repeat of the queue's pills are adopted from BitChord's icon set into `V17AppleGlyphs` — not redrawn — and the one-song repeat is BitChord's own `1` label on the same loop. The sleep timer keeps Material's bedtime glyph, which is this app's own control.
+
+### 🔧 Changed
+
+- [APK] **A queue row's artwork is its drag handle**, so reordering never competes with playing a song with a handle slot the 28.5 dp gutter does not have, and removing a song is a named action in the row's overflow instead of a hidden swipe. The removals still offer the same *Undo* snackbar, and `Clear` empties the queue through the same path.
 ## [14.0.1.16_DE-2.0.0-beta7] - 2026-12-08
 
 ### 🔧 Changed

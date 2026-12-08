@@ -492,6 +492,7 @@
     <string name="audio_quality_low">Low</string>
     <!-- Translators: Name of the player’s upcoming-track queue. -->
     <string name="queue">Queue</string>
+    <string name="v17_playing_next">Playing next</string>
     <string name="v17_playing_from">Playing from %1$s</string>
     <string name="v17_devices">Devices</string>
     <string name="v17_this_phone">This phone</string>

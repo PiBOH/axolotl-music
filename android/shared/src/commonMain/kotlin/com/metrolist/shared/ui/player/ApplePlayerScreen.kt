@@ -110,6 +110,7 @@ import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionSt
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.settings.AppleSliderStyle
+import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.V17AppleGlyphs
@@ -141,11 +142,9 @@ import org.jetbrains.compose.resources.stringResource
  * 10 dp from the edge, the way the reference draws them.
  *
  * The three modes replace that column, they do not stack on it: the lyrics open
- * as a page with a compact artwork row on top, and the queue opens as the shared
- * QueueScreen, which already carries its own header, selection, reorder and
- * shuffle / repeat / AutoPlay bar. The queue itself is not redrawn on this
- * reference yet. All three drive the same session, so there is no second
- * playback.
+ * as a page with a compact artwork row on top, and the queue is its own screen
+ * (V17Queue), drawn on BitChord's model at the measurements read off the
+ * reference. All three drive the same session, so there is no second playback.
  *
  * A downward drag clamps at the top, follows the finger and lets go past 80 dp
  * or a fast flick; under that it springs back.
@@ -267,11 +266,11 @@ fun ApplePlayerScreen(
         ) { current ->
             when (current) {
                 V17Mode.Queue ->
-                    QueueScreen(
+                    V17Queue(
+                        viewModel = viewModel,
                         onClose = { viewModel.setQueueVisible(false) },
                         onNavigateToAlbum = onNavigateToAlbum,
                         onNavigateToArtist = onNavigateToArtist,
-                        viewModel = viewModel,
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -420,6 +419,10 @@ private fun V17Controls(
     val deviceVolume = session?.deviceVolume
     val volume by (deviceVolume ?: session?.volume)?.collectAsState() ?: remember { mutableFloatStateOf(1f) }
     val bufferedPosition by session?.bufferedPosition?.collectAsState() ?: remember { mutableLongStateOf(0L) }
+    // The stream that is actually playing, for the quality pill under the scrubber.
+    val playbackResource by
+        session?.currentPlaybackResource?.collectAsState()
+            ?: remember { mutableStateOf<PlaybackResource?>(null) }
     // The v17 player's own seek style: the measured slim line, with or without
     // the buffered run shaded behind the part already played.
     val bufferedRun =
@@ -528,9 +531,14 @@ private fun V17Controls(
             },
         )
         Spacer(Modifier.height(AppleV17.TimesGap))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(formatTime((fraction * duration).toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
-            Text("-" + formatTime((duration * (1f - fraction)).toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        // Convx keeps what has played and what is left at the ends and the
+        // stream's own quality in a small pill between them, under the scrubber.
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(formatTime((fraction * duration).toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                Text("-" + formatTime((duration * (1f - fraction)).toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            }
+            qualityLabel(playbackResource)?.let { V17QualityBadge(it) }
         }
 
         Spacer(Modifier.height(AppleV17.TransportGap))
@@ -544,7 +552,7 @@ private fun V17Controls(
                 description = stringResource(Res.string.previous),
                 onClick = { session?.skipToPrevious() },
             ) {
-                V17DoubleArrow(mirrored = true)
+                V17EndArrow(leading = true)
             }
             V17TransportButton(
                 box = AppleV17.PlayBox,
@@ -575,10 +583,10 @@ private fun V17Controls(
                         label = "v17PlayGlyph",
                     ) { playing ->
                         Icon(
-                            imageVector = if (playing) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                            imageVector = if (playing) V17AppleGlyphs.Pause else V17AppleGlyphs.Play,
                             contentDescription = null,
                             tint = Color.White,
-                            modifier = Modifier.size(AppleV17.PlayGlyph),
+                            modifier = Modifier.size(AppleV17.PlayMark),
                         )
                     }
                 }
@@ -588,7 +596,7 @@ private fun V17Controls(
                 description = stringResource(Res.string.next),
                 onClick = { session?.skipToNext() },
             ) {
-                V17DoubleArrow(mirrored = false)
+                V17EndArrow(leading = false)
             }
         }
 
@@ -632,6 +640,7 @@ private fun V17Controls(
             V17UtilityItem(
                 description = stringResource(Res.string.lyrics),
                 onClick = onLyrics,
+                active = uiState.isLyricsExpanded,
             ) {
                 Icon(
                     imageVector = V17AppleGlyphs.LyricsQuote,
@@ -655,6 +664,7 @@ private fun V17Controls(
             V17UtilityItem(
                 description = stringResource(Res.string.queue),
                 onClick = onQueue,
+                active = uiState.isQueueVisible,
             ) {
                 Icon(
                     imageVector = V17AppleGlyphs.Queue,
@@ -725,110 +735,123 @@ private fun V17InlineLyrics(
                     onClick = onOpen,
                 ),
     ) { text ->
-        Text(
-            text = text.orEmpty(),
-            color = Color.White.copy(alpha = 0.62f),
-            fontSize = 15.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-/**
- * The measured backdrop: the sleeve crisp in the upper half, then the same
- * sleeve under a frosted glass whose blur grows from just above the title to
- * its maximum just above the inline lyric line, and stays there to the bottom.
- */
-@Composable
-private fun V17Backdrop(url: String) {
-    Box(Modifier.fillMaxSize()) {
-        // The blurred sleeve is the colour the glass sits on.
-        AsyncImage(
-            url = url,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().blur(AppleV17.WashBlur).graphicsLayer { alpha = 0.94f },
-        )
-        V17GlassBand(url = url, blur = AppleV17.GlassFirst, from = 0.38f, to = 0.48f)
-        V17GlassBand(url = url, blur = AppleV17.GlassLast, from = 0.44f, to = 0.54f)
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to Color.Black.copy(alpha = 0.40f),
-                    0.42f to Color.Black.copy(alpha = 0.32f),
-                    0.72f to Color.Black.copy(alpha = 0.38f),
-                    1f to Color.Black.copy(alpha = 0.56f),
-                ),
-            ),
-        )
-        // The crisp sleeve, its lower edge dissolving into the glass.
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.42f)
-                    .align(Alignment.TopCenter)
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        drawRect(
-                            brush =
-                                Brush.verticalGradient(
-                                    0f to Color.Black,
-                                    0.55f to Color.Black,
-                                    1f to Color.Transparent,
-                                ),
-                            blendMode = BlendMode.DstIn,
-                        )
-                    },
-        ) {
-            AsyncImage(
-                url = url,
+        // BitChord's inline line: a note, the words, and a chevron that says the
+        // whole page is one tap away.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = MetrolistIcons.Rounded.MusicNote,
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                tint = Color.White.copy(alpha = 0.55f),
+                modifier = Modifier.size(15.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = text.orEmpty(),
+                color = Color.White.copy(alpha = 0.62f),
+                fontSize = 15.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                imageVector = V17AppleGlyphs.Chevron,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.45f),
+                modifier = Modifier.size(14.dp),
             )
         }
     }
 }
 
-/** One slice of the frosted glass: the sleeve at [blur], held from [to] down. */
+/**
+ * The backdrop vivi music draws: the track's own sleeve at full bleed, blurred
+ * hard and slightly oversized so no soft edge shows at the frame, then a dark
+ * gradient over it so white text keeps its contrast from the status bar to the
+ * last bar of the volume control. There is no crisp copy anywhere on the
+ * screen: the artwork *is* the colour.
+ */
 @Composable
-private fun V17GlassBand(
-    url: String,
-    blur: Dp,
-    from: Float,
-    to: Float,
-) {
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush =
-                            Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                from to Color.Transparent,
-                                to to Color.Black,
-                                1f to Color.Black,
-                            ),
-                        blendMode = BlendMode.DstIn,
-                    )
-                },
-    ) {
+private fun V17Backdrop(url: String) {
+    Box(Modifier.fillMaxSize()) {
         AsyncImage(
             url = url,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().blur(blur),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = AppleV17.BackdropZoom
+                        scaleY = AppleV17.BackdropZoom
+                    }.blur(AppleV17.BackdropBlur),
+        )
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.30f),
+                    0.45f to Color.Black.copy(alpha = 0.44f),
+                    1f to Color.Black.copy(alpha = 0.62f),
+                ),
+            ),
         )
     }
 }
+
+/** The stream's own quality, in Convx's pill under the scrubber: codec and rate. */
+@Composable
+private fun V17QualityBadge(label: String) {
+    Text(
+        text = label,
+        color = Color.White.copy(alpha = 0.80f),
+        fontSize = 10.sp,
+        maxLines = 1,
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .background(Color.White.copy(alpha = 0.14f))
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+    )
+}
+
+/**
+ * Codec and bitrate of the stream that is playing, read off the resolved
+ * resource: `AAC · 128 kbps`, `OPUS · 160 kbps`. Null when the player has not
+ * resolved one yet, so the pill is absent rather than empty.
+ */
+private fun qualityLabel(resource: PlaybackResource?): String? {
+    val current = resource ?: return null
+    val codec =
+        when {
+            current.codecs.orEmpty().startsWith("mp4a", true) ||
+                current.mimeType.orEmpty().contains("mp4", true) -> "AAC"
+            current.codecs.orEmpty().startsWith("opus", true) ||
+                current.mimeType.orEmpty().contains("webm", true) -> "OPUS"
+            current.mimeType.orEmpty().contains("flac", true) -> "FLAC"
+            current.mimeType.orEmpty().contains("mpeg", true) -> "MP3"
+            else -> null
+        }
+    val kbps = current.bitrate?.takeIf { it > 0 }?.let { it / 1000 }
+    return listOfNotNull(codec, kbps?.takeIf { it > 0 }?.let { "$it kbps" })
+        .joinToString(" · ")
+        .takeIf { it.isNotBlank() }
+        // A stream resolved without its own metadata still names its format in
+        // the itag, which is where these rates come from.
+        ?: V17ItagQuality[current.itag]
+}
+
+/** The YouTube audio itags, at the codec and rate each one is encoded at. */
+private val V17ItagQuality =
+    mapOf(
+        139 to "AAC · 48 kbps",
+        140 to "AAC · 128 kbps",
+        141 to "AAC · 256 kbps",
+        233 to "AAC · 32 kbps",
+        234 to "AAC · 96 kbps",
+        249 to "OPUS · 50 kbps",
+        250 to "OPUS · 70 kbps",
+        251 to "OPUS · 160 kbps",
+    )
 
 /** The lyrics page: a compact artwork row, then the lyrics themselves. */
 @Composable
@@ -868,7 +891,7 @@ private fun V17Lyrics(
                     url = artwork,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(22.dp).clip(RoundedCornerShape(4.dp)),
+                    modifier = Modifier.size(AppleV17.LyricsArtwork).clip(RoundedCornerShape(6.dp)),
                 )
                 Spacer(Modifier.width(10.dp))
             }
@@ -947,6 +970,7 @@ private fun V17UtilityItem(
     description: String,
     onClick: () -> Unit,
     label: String? = null,
+    active: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Column(
@@ -954,7 +978,10 @@ private fun V17UtilityItem(
         modifier =
             Modifier
                 .widthIn(min = AppleV17.ActionBox, max = 112.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(AppleV17.UtilityRadius))
+                // BitChord marks the open page with a filled rounded square behind
+                // its glyph; the closed ones stay bare on the sleeve.
+                .background(Color.White.copy(alpha = if (active) AppleV17.UtilityActive else 0f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -1032,24 +1059,22 @@ private fun V17OutputGlyph(
 }
 
 /**
- * The transport arrow: two filled triangles with rounded corners whose tips
- * overlap, at the reference's own 41 × 27 dp. The Material glyph leaves a gap
- * between its halves that the reference does not draw.
+ * Convx's skip mark, copied at its own size: two filled triangles with soft
+ * corners at 39.5 x 22.5 dp, the second starting before the first ends so the
+ * two overlap, and nothing else — the reference draws no bar behind them. The
+ * same drawing is mirrored for the previous track, so the pair can never drift
+ * apart.
  */
 @Composable
-private fun V17DoubleArrow(mirrored: Boolean) {
+private fun V17EndArrow(leading: Boolean) {
     Canvas(
         modifier =
             Modifier
                 .size(AppleV17.ArrowWidth, AppleV17.ArrowHeight)
-                .graphicsLayer { scaleX = if (mirrored) -1f else 1f },
+                .graphicsLayer { scaleX = if (leading) -1f else 1f },
     ) {
-        val radius = size.height * 0.14f
-        // The reference's pair closes at the tips: the second triangle starts a
-        // little before the first one ends, so the two marks overlap by
-        // `ArrowOverlap` instead of meeting at a single point. The triangles are
-        // widened by half of it, which keeps the pair's own 41 dp of ink.
-        val overlap = size.width * 0.045f
+        val radius = size.height * 0.10f
+        val overlap = size.width * 0.055f
         val triangle = (size.width + overlap) / 2f
         drawPath(arrowTriangle(0f, triangle, size.height, radius), Color.White)
         drawPath(arrowTriangle(triangle - overlap, triangle, size.height, radius), Color.White)
@@ -1317,14 +1342,16 @@ private object AppleV17 {
     val ActionInset = 21.dp
     val SideBox = 53.dp
     val PlayBox = 74.dp
-    val ArrowWidth = 41.dp
-    val ArrowHeight = 27.dp
-    // The glyph's own ink is 42 % of its box, so 74 dp draws the reference's
-    // 31 x 38 dp play mark instead of the 36.5 dp an 88 dp box drew.
-    val PlayGlyph = 74.dp
-    val WashBlur = 18.dp
-    val GlassFirst = 40.dp
-    val GlassLast = 80.dp
+    // Convx's transport, measured: the skip mark is 39.5 x 22.5 dp and the
+    // play/pause fills a 36 dp box (two 12 dp bars 6.5 dp apart).
+    val ArrowWidth = 39.5.dp
+    val ArrowHeight = 22.5.dp
+    // vivi's backdrop: the sleeve at full bleed, zoomed a fifth past the frame
+    // so the blur has no edges, and blurred hard enough to read as colour.
+    val BackdropBlur = 44.dp
+    const val BackdropZoom = 1.22f
+    val PlayMark = 36.dp
+
     val ScrubberHeight = 7.dp
     // BitChord's thin slider: a 6 dp idle track and a 10 dp filled run, no knob.
     val VolumeIdle = 6.dp
@@ -1338,11 +1365,15 @@ private object AppleV17 {
     val QueueGlyph = 24.dp
     val SpeakerGlyph = 20.dp
     val UtilityIdle = 0.58f
+    val UtilityRadius = 16.dp
+    const val UtilityActive = 0.17f
     // BitChord's disc: 34 dp at an 18 % white fill, not the 50 dp the reference
     // measured; the pair still ends 10 dp from the edge.
     val CircleButton = 34.dp
     val DiscFill = 0.18f
     val DiscOverhang = 12.dp
+    // BitChord's lyrics page leads with the sleeve at 40 dp beside the song.
+    val LyricsArtwork = 40.dp
     val StarGlyph = 16.dp
     val DotsGlyph = 13.dp
     val DismissThreshold = 80.dp

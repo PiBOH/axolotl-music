@@ -150,11 +150,16 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       output glyph that follows the route (phone, headset, speaker, cast), plus
       the 24/15 sp title pair with the discs centred on it, the play/pause
       spring and the skip arrows whose tips overlap.
-- [ ] Redraw the v17 queue from scratch on the BitChord model, keeping shuffle,
-      repeat and AutoPlay at the bottom as BitChord has them, with vivi music's
-      measurements for the seek bar, the transport and the volume bar. The study
-      comes before the code, and the shared `QueueScreen` stays in place until
-      it does.
+- [x] Redraw the v17 queue from scratch on the BitChord model: `V17Queue`
+      replaces the shared `QueueScreen` in the v17 player, with shuffle, repeat,
+      the sleep timer and the queue lock as four pills, a row's artwork as its
+      drag handle, the overflow as a named menu, and Convx's measurements (58.5
+      dp rows, 44 dp thumbs, 68 x 31 dp pills) taken off the phone.
+- [x] Give the v17 player the three references' own surfaces: vivi music's
+      full-bleed blurred backdrop, Convx's `|◀◀`/`▶▶|` skip marks and codec pill
+      under the scrubber, and BitChord's filled triangle and pause bars, note and
+      chevron on the inline lyric line, and the filled action that marks the open
+      page. The queue's rows carry Convx's star beside the overflow dots.
 - [x] Draw the settings switches with Material 3's own `Switch`; delete the
       imported iOS capsule (`IosSwitch.kt`).
 - [x] Publish nightlies: `.github/workflows/apk-nightly.yml` replaces the
