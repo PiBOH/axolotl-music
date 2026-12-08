@@ -25,12 +25,13 @@ data class UserSettings(
     // The imported mobile chain fetches online lyrics by default; the switch in
     // Settings still turns it off and the sources below decide who is asked.
     val fetchOnlineLyrics: Boolean = true,
-    // Online lyrics sources, in the app's priority order.
+    // Online lyrics sources, in the app's priority order: LrcLib, the source the
+    // desktop player this UI follows uses, comes before the extra providers.
     val lyricsProviders: List<String> = listOf(
+        "LrcLib",
         "YouLyPlus",
         "Paxsenix",
         "BetterLyrics",
-        "LrcLib",
         "Kugou",
         "Unison",
         "SimpMusic"

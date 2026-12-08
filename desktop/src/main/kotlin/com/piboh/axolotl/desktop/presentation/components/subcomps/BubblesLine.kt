@@ -1,3 +1,5 @@
+// Ported from PixelPlayer Desktop (`adlifarizi/PixelPlayerDesktop`, GPL-3.0) with the
+// owner's authorization recorded in `AGENTS.md`; see `licenses/THIRD_PARTY_NOTICES.md`.
 package com.piboh.axolotl.desktop.presentation.components.subcomps
 
 import kotlin.math.PI
@@ -32,7 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
@@ -57,35 +58,6 @@ fun BubblesLine(
         exit = fadeOut(tween(250)) + shrinkVertically(tween(250)),
         modifier = modifier
     ) {
-        val shouldAnimate = isPlaying && !isMinimized
-        var bubbleProgress by remember { mutableFloatStateOf(0f) }
-
-        LaunchedEffect(shouldAnimate) {
-            if (!shouldAnimate) return@LaunchedEffect
-            var last = System.nanoTime()
-            val speed = 1f / 3.5f
-            while (true) {
-                delay(33L)
-                val now = System.nanoTime()
-                val dt = (now - last) / 1_000_000_000f
-                bubbleProgress = (bubbleProgress + dt * speed) % 1f
-                last = now
-            }
-        }
-
-        val density = LocalDensity.current
-        val bubbleRadius = remember(density) { with(density) { 4.5f.dp.toPx() } }
-
-        val cachedMorphPaths = remember(bubbleRadius) {
-            val (noteNodes, curveCount) = createVectorNotePathNodes(targetSize = bubbleRadius * 2.8f)
-            val circleNodes = createCirclePathNodes(radius = bubbleRadius, curveCount = curveCount)
-            val steps = 16
-            List(steps + 1) { step ->
-                val frac = step.toFloat() / steps
-                lerpPath(circleNodes, noteNodes, frac).toPath(Path())
-            }
-        }
-
         val contentAlignment = when (alignment.lowercase()) {
             "center" -> Alignment.Center
             "right" -> Alignment.CenterEnd
@@ -100,41 +72,90 @@ fun BubblesLine(
                 .padding(vertical = 8.dp, horizontal = 10.dp),
             contentAlignment = contentAlignment
         ) {
-            Canvas(
-                modifier = Modifier
-                    .size(160.dp, 44.dp)
-                    .graphicsLayer { }
-            ) {
-                val animatedValue = bubbleProgress
-                val bubbleCount = 3
-                val bubbleColor = color.copy(alpha = 0.85f)
-                val bounceAmplitude = 9.dp.toPx()
+            BouncingNotes(
+                color = color,
+                isPlaying = isPlaying,
+                isMinimized = isMinimized
+            )
+        }
+    }
+}
 
-                for (i in 0 until bubbleCount) {
-                    val progress = (animatedValue + i * (1f / bubbleCount)) % 1f
-                    
-                    val sinVal = sin(progress * 2 * PI).toFloat()
-                    val yOffset = sinVal * bounceAmplitude
+/**
+ * The three notes that rise and fall, the way the desktop player draws a
+ * stretch of a track that carries no words: notes turn into circles at the top
+ * of the bounce and back into notes on the way down.
+ *
+ * A lyric list with no text at all (an instrumental) shows this too, so a song
+ * without lyrics does not read as a broken screen.
+ */
+@Composable
+fun BouncingNotes(
+    color: Color,
+    isPlaying: Boolean = true,
+    modifier: Modifier = Modifier,
+    isMinimized: Boolean = LocalWindowMinimized.current
+) {
+    val shouldAnimate = isPlaying && !isMinimized
+    var bubbleProgress by remember { mutableFloatStateOf(0f) }
 
-                    val morphProgress = when {
-                        progress in 0f..0.25f -> progress / 0.25f
-                        progress in 0.25f..0.5f -> 1.0f - (progress - 0.25f) / 0.25f
-                        else -> 0f
-                    }.coerceIn(0f, 1f)
+    LaunchedEffect(shouldAnimate) {
+        if (!shouldAnimate) return@LaunchedEffect
+        var last = System.nanoTime()
+        val speed = 1f / 3.5f
+        while (true) {
+            delay(33L)
+            val now = System.nanoTime()
+            val dt = (now - last) / 1_000_000_000f
+            bubbleProgress = (bubbleProgress + dt * speed) % 1f
+            last = now
+        }
+    }
 
-                    val morphIndex = (morphProgress * 16f).roundToInt().coerceIn(0, 16)
-                    val morphedPath = cachedMorphPaths[morphIndex]
+    val density = LocalDensity.current
+    val bubbleRadius = remember(density) { with(density) { 4.5f.dp.toPx() } }
 
-                    val xPos = (size.width / (bubbleCount + 1)) * (i + 1)
-                    val yPos = size.height / 2 + yOffset
+    val cachedMorphPaths = remember(bubbleRadius) {
+        val (noteNodes, curveCount) = createVectorNotePathNodes(targetSize = bubbleRadius * 2.8f)
+        val circleNodes = createCirclePathNodes(radius = bubbleRadius, curveCount = curveCount)
+        val steps = 16
+        List(steps + 1) { step ->
+            val frac = step.toFloat() / steps
+            lerpPath(circleNodes, noteNodes, frac).toPath(Path())
+        }
+    }
 
-                    translate(left = xPos, top = yPos) {
-                        drawPath(
-                            path = morphedPath,
-                            color = bubbleColor
-                        )
-                    }
-                }
+    Canvas(
+        modifier = modifier.size(160.dp, 44.dp)
+    ) {
+        val animatedValue = bubbleProgress
+        val bubbleCount = 3
+        val bubbleColor = color.copy(alpha = 0.85f)
+        val bounceAmplitude = 9.dp.toPx()
+
+        for (i in 0 until bubbleCount) {
+            val progress = (animatedValue + i * (1f / bubbleCount)) % 1f
+
+            val sinVal = sin(progress * 2 * PI).toFloat()
+            val yOffset = sinVal * bounceAmplitude
+
+            val morphProgress = when {
+                progress in 0f..0.25f -> progress / 0.25f
+                progress in 0.25f..0.5f -> 1.0f - (progress - 0.25f) / 0.25f
+                else -> 0f
+            }.coerceIn(0f, 1f)
+
+            val morphIndex = (morphProgress * 16f).roundToInt().coerceIn(0, 16)
+            val morphedPath = cachedMorphPaths[morphIndex]
+
+            val xPos = (size.width / (bubbleCount + 1)) * (i + 1)
+            val yPos = size.height / 2 + yOffset
+
+            translate(left = xPos, top = yPos) {
+                drawPath(
+                    path = morphedPath,
+                    color = bubbleColor
+                )
             }
         }
     }

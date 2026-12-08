@@ -33,6 +33,11 @@ class SettingsRepositoryImpl(
     }
 ) : SettingsRepository {
 
+    private companion object {
+        /** The only online lyrics source the upstream desktop player ships. */
+        const val UPSTREAM_LYRICS_SOURCE = "LrcLib"
+    }
+
     private val mutex = Mutex()
     private val _settingsFlow: MutableStateFlow<UserSettings>
 
@@ -576,7 +581,7 @@ class SettingsRepositoryImpl(
                 // the migration already ran, so turning the switch off stays off.
                 val defaultSettings = UserSettings(
                     musicDirectories = DesktopPathProvider.defaultMusicDirectories,
-                    lyricsSourcesMigration = 1
+                    lyricsSourcesMigration = 2
                 )
                 saveSettingsToDiskSync(defaultSettings)
                 defaultSettings
@@ -584,7 +589,7 @@ class SettingsRepositoryImpl(
         } catch (e: Exception) {
             UserSettings(
                 musicDirectories = DesktopPathProvider.defaultMusicDirectories,
-                lyricsSourcesMigration = 1
+                lyricsSourcesMigration = 2
             )
         }
     }
@@ -599,20 +604,44 @@ class SettingsRepositoryImpl(
      * The change is one-time: [UserSettings.lyricsSourcesMigration] records that it
      * ran, so a user who turns the switch off afterwards keeps it off. The source
      * order the user chose is kept; only an empty list is filled from the default.
+     *
+     * Migration 2 moves LrcLib to the front of the chain that a profile already
+     * carries: it is the only online source the desktop player this UI follows
+     * ships, and the extra sources this repository adds stay behind it. A list the
+     * user reordered keeps its relative order, LrcLib just comes first.
      */
     private fun migrateLyricsSources(loaded: UserSettings): UserSettings {
-        if (loaded.lyricsSourcesMigration >= 1) return loaded
-        val migrated = loaded.copy(
-            fetchOnlineLyrics = true,
-            lyricsProviders = loaded.lyricsProviders.ifEmpty { UserSettings().lyricsProviders },
-            lyricsSourcesMigration = 1
-        )
-        println(
-            "[settings] lyrics migration 1: fetchOnlineLyrics ${loaded.fetchOnlineLyrics} -> true, " +
-                "providers=${migrated.lyricsProviders.joinToString()} (${settingsFile.absolutePath})"
-        )
-        saveSettingsToDiskSync(migrated)
+        var migrated = loaded
+        if (migrated.lyricsSourcesMigration < 1) {
+            migrated = migrated.copy(
+                fetchOnlineLyrics = true,
+                lyricsProviders = migrated.lyricsProviders.ifEmpty { UserSettings().lyricsProviders },
+                lyricsSourcesMigration = 1
+            )
+            println(
+                "[settings] lyrics migration 1: fetchOnlineLyrics ${loaded.fetchOnlineLyrics} -> true, " +
+                    "providers=${migrated.lyricsProviders.joinToString()} (${settingsFile.absolutePath})"
+            )
+        }
+        if (migrated.lyricsSourcesMigration < 2) {
+            migrated = migrated.copy(
+                lyricsProviders = preferUpstreamLyricsSource(migrated.lyricsProviders),
+                lyricsSourcesMigration = 2
+            )
+            println(
+                "[settings] lyrics migration 2: providers=${migrated.lyricsProviders.joinToString()} " +
+                    "(${settingsFile.absolutePath})"
+            )
+        }
+        if (migrated != loaded) saveSettingsToDiskSync(migrated)
         return migrated
+    }
+
+    /** LrcLib first, the rest of the list untouched and in the user's order. */
+    private fun preferUpstreamLyricsSource(providers: List<String>): List<String> {
+        if (providers.firstOrNull() == UPSTREAM_LYRICS_SOURCE) return providers
+        if (UPSTREAM_LYRICS_SOURCE !in providers) return providers
+        return listOf(UPSTREAM_LYRICS_SOURCE) + providers.filter { it != UPSTREAM_LYRICS_SOURCE }
     }
 
     private suspend fun saveSettingsToDisk(settings: UserSettings) = withContext(ioDispatcher) {

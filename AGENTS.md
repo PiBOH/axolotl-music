@@ -24,6 +24,11 @@ official documentation, or report that the task requires an original implementat
 Exceptions: **Primary Icon & Animation Source (`cosmictaserdev-creator/Convx`):** Reusing Apple-style icons and their animations from `cosmictaserdev-creator/Convx` is **permitted**.
 Exceptions: **Fallback Icon Source (`BitChord`):** Reusing Apple-style icons from `BitChord` is **permitted ONLY as a fallback** when `cosmictaserdev-creator/Convx` lacks the required icon or animation.
 Exceptions: **Apple Wrapped Style**: copying source code of `BitChord`'s wrapped style is permitted only from release https://github.com/kushagrasinghx/BitChord/releases/tag/v1.10.1
+Exceptions: **Desktop lyrics system (`adlifarizi/PixelPlayerDesktop`, GPL-3.0):** the owner
+authorized reuse of that project's lyrics system on 8 Dec 2026, because the desktop edition's UI
+is based on it — the lyrics model, the LRC/TTML parsers, word sync, the lyrics view and the
+instrumental notes animation. Every file taken from it is credited in
+`desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`.
 Exceptions: Build something from any type of scratch is permitted.
 
 **Where this rule applies.** There are two editions in this repository and the

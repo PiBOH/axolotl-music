@@ -27,13 +27,18 @@ class SettingsLyricsMigrationTest {
     private fun repository() = SettingsRepositoryImpl(settingsFile = file, json = json)
 
     /** A file written by a build that did not know the migration marker. */
-    private fun legacyProfile(fetchOnlineLyrics: Boolean, providers: List<String>? = null) {
+    private fun legacyProfile(
+        fetchOnlineLyrics: Boolean,
+        providers: List<String>? = null,
+        migration: Int? = null
+    ) {
         val providersJson = providers?.joinToString(prefix = "[", postfix = "]") { "\"$it\"" }
         file.writeText(
             buildString {
                 append("{\n")
                 append("  \"fetchOnlineLyrics\": $fetchOnlineLyrics")
                 if (providersJson != null) append(",\n  \"lyricsProviders\": $providersJson")
+                if (migration != null) append(",\n  \"lyricsSourcesMigration\": $migration")
                 append("\n}\n")
             }
         )
@@ -46,11 +51,11 @@ class SettingsLyricsMigrationTest {
         val loaded = runBlocking { repository().getSettings() }
 
         assertTrue(loaded.fetchOnlineLyrics)
-        assertEquals(1, loaded.lyricsSourcesMigration)
+        assertEquals(2, loaded.lyricsSourcesMigration)
         assertEquals(listOf("LrcLib", "YouLyPlus"), loaded.lyricsProviders)
         val onDisk = file.readText()
         assertTrue("\"fetchOnlineLyrics\": true" in onDisk)
-        assertTrue("\"lyricsSourcesMigration\": 1" in onDisk)
+        assertTrue("\"lyricsSourcesMigration\": 2" in onDisk)
     }
 
     @Test
@@ -60,7 +65,25 @@ class SettingsLyricsMigrationTest {
         val loaded = runBlocking { repository().getSettings() }
 
         assertEquals(7, loaded.lyricsProviders.size)
-        assertEquals("YouLyPlus", loaded.lyricsProviders.first())
+        assertEquals("LrcLib", loaded.lyricsProviders.first())
+    }
+
+    /** The upstream player's source comes first, the rest keeps the user's order. */
+    @Test
+    fun theUpstreamSourceMovesToTheFrontOfAnExistingChain() {
+        legacyProfile(
+            fetchOnlineLyrics = true,
+            providers = listOf("YouLyPlus", "Kugou", "LrcLib", "SimpMusic"),
+            migration = 1
+        )
+
+        val loaded = runBlocking { repository().getSettings() }
+
+        assertEquals(
+            listOf("LrcLib", "YouLyPlus", "Kugou", "SimpMusic"),
+            loaded.lyricsProviders
+        )
+        assertEquals(2, loaded.lyricsSourcesMigration)
     }
 
     @Test
@@ -72,6 +95,6 @@ class SettingsLyricsMigrationTest {
         val reopened = runBlocking { repository().getSettings() }
 
         assertEquals(false, reopened.fetchOnlineLyrics)
-        assertEquals(1, reopened.lyricsSourcesMigration)
+        assertEquals(2, reopened.lyricsSourcesMigration)
     }
 }

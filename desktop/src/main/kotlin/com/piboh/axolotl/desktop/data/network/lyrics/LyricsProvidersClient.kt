@@ -28,12 +28,19 @@ class LyricsProvidersClient(
     data class ProviderResult(val source: String, val text: String)
 
     companion object {
-        /** The mobile registry's default order, without the providers this module does not ship. */
+        /**
+         * The desktop edition's sources: PixelPlayer's own source first, then ours.
+         *
+         * LrcLib is the only online source PixelPlayer Desktop ships, so it is asked
+         * before the extra providers this repository adds — a track PixelPlayer would
+         * have found lyrics for gets the same answer here, and the rest of the list is
+         * the fallback that PixelPlayer does not have.
+         */
         val DEFAULT_ORDER = listOf(
+            "LrcLib",
             "YouLyPlus",
             "Paxsenix",
             "BetterLyrics",
-            "LrcLib",
             "Kugou",
             "Unison",
             "SimpMusic"

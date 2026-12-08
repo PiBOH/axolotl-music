@@ -54,10 +54,10 @@ import com.piboh.axolotl.desktop.data.model.Lyrics
 import com.piboh.axolotl.desktop.data.model.SyncedLine
 import com.piboh.axolotl.desktop.data.model.SyncedWord
 import com.piboh.axolotl.desktop.generated.resources.Res
-import com.piboh.axolotl.desktop.generated.resources.ic_lyrics
 import com.piboh.axolotl.desktop.generated.resources.ic_rounded_search
 import com.piboh.axolotl.desktop.presentation.components.ContainedLoadingIndicator
 import com.piboh.axolotl.desktop.presentation.components.LocalWindowMinimized
+import com.piboh.axolotl.desktop.presentation.components.subcomps.BouncingNotes
 import com.piboh.axolotl.desktop.presentation.components.subcomps.BubblesLine
 import com.piboh.axolotl.desktop.utils.MultiLangRomanizer
 
@@ -122,11 +122,11 @@ fun LyricsView(
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_lyrics),
-                    contentDescription = null,
-                    tint = colors.onSurfaceVariant.copy(alpha = 0.35f),
-                    modifier = Modifier.size(56.dp)
+                // A song with no words at all — an instrumental — draws the notes
+                // the way a lyric break does, instead of a dead icon.
+                BouncingNotes(
+                    color = colors.primary,
+                    isPlaying = isPlaying
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(

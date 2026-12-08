@@ -646,10 +646,10 @@ fun SettingsCategoryDetail(
                 item {
                     val enabledLyricsProviders by viewModel.lyricsProviders.collectAsState()
                     val providers = listOf(
+                        Triple("LrcLib", "LrcLib", "Community synced and plain lyrics."),
                         Triple("YouLyPlus", "YouLyPlus", "Apple Music and Spotify mirrors."),
                         Triple("Paxsenix", "PaxSenix", "Multi-source synced lyrics."),
                         Triple("BetterLyrics", "Better Lyrics", "Word-by-word TTML lyrics."),
-                        Triple("LrcLib", "LrcLib", "Community synced and plain lyrics."),
                         Triple("Kugou", "KuGou", "Synced lyrics from the KuGou catalogue."),
                         Triple("Unison", "Unison", "Community lyrics with word timing."),
                         Triple("SimpMusic", "SimpMusic", "YouTube Music lyrics by video id.")
