@@ -23,6 +23,7 @@ official documentation, or report that the task requires an original implementat
 
 Exceptions: **Primary Icon & Animation Source (`cosmictaserdev-creator/Convx`):** Reusing Apple-style icons and their animations from `cosmictaserdev-creator/Convx` is **permitted**.
 Exceptions: **Fallback Icon Source (`BitChord`):** Reusing Apple-style icons from `BitChord` is **permitted ONLY as a fallback** when `cosmictaserdev-creator/Convx` lacks the required icon or animation.
+Exceptions: **Apple Wrapped Style**: copying source code of `BitChord`'s wrapped style is permitted only from release https://github.com/kushagrasinghx/BitChord/releases/tag/v1.10.1
 Exceptions: Build something from any type of scratch is permitted.
 
 **Where this rule applies.** There are two editions in this repository and the
