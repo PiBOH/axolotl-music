@@ -23,14 +23,12 @@ import kotlinx.coroutines.withTimeout
 import com.piboh.axolotl.desktop.presentation.screens.LibrarySubDetail
 import com.piboh.axolotl.desktop.presentation.screens.SettingsScreen
 import com.piboh.axolotl.desktop.presentation.screens.settings.Legacy155Actions
-import com.piboh.axolotl.desktop.presentation.screens.settings.Legacy155HomeEntries
 import com.piboh.axolotl.desktop.presentation.screens.settings.LegacyKind
 import com.piboh.axolotl.desktop.presentation.screens.settings.isLegacy155
 import com.piboh.axolotl.desktop.presentation.screens.settings.legacyPageFor
 import com.piboh.axolotl.desktop.presentation.screens.settings.SettingsSection
 import com.piboh.axolotl.desktop.data.youtube.BrowserCookies
 import com.piboh.axolotl.desktop.data.youtube.YouTubeAccount
-import com.piboh.axolotl.desktop.presentation.screens.settings.Legacy155AccountPage
 import com.piboh.axolotl.desktop.presentation.screens.settings.Legacy155SpotifyPage
 import com.piboh.axolotl.desktop.presentation.screens.settings.Spotify155
 import com.piboh.axolotl.desktop.presentation.viewmodel.YouTubeAccountUiState
@@ -116,16 +114,14 @@ class SettingsSurfacesTest {
                 // A custom page is opened from its native category, not from
                 // the root, and its back action returns to that category.
                 sectionState.value = null
-                waitForText("Playback")
-                onNodeWithText("Playback").performScrollTo().performClick()
-                waitForText("Audio Output Device")
+                waitForText("Keyboard Shortcuts")
+                onNodeWithText("Keyboard Shortcuts").performScrollTo().performClick()
                 onNode(hasScrollAction()).performScrollToNode(hasText("MORE SETTINGS"))
-                onNode(hasScrollAction()).performScrollToNode(hasText("Lyrics"))
-                onNodeWithText("Lyrics").performClick()
+                onNode(hasScrollAction()).performScrollToNode(hasText("Desktop features"))
+                onNodeWithText("Desktop features").performClick()
                 onNodeWithTag("legacy155-page").assertExists()
-                waitForText("Animation style")
                 onNodeWithContentDescription("Back").performClick()
-                waitForText("Playback")
+                waitForText("Keyboard Shortcuts")
 
                 // Back on the root, the duplicate pages are deliberately
                 // absent: the native category already carries their options.
@@ -172,7 +168,7 @@ class SettingsSurfacesTest {
     @Test
     fun every155PageHasControlsAndTheOriginalDropdownSets() {
         val pages = SettingsSection.entries.filter { it.isLegacy155 }
-        assertEquals(29, pages.size, "the full 1.55 tree is present")
+        assertEquals(15, pages.size, "only the 1.55 pages the navigation still reaches")
         pages.forEach { section ->
             val spec = legacyPageFor(section)
             assertTrue(spec.sections.isNotEmpty(), "${section.name} has no section")
@@ -185,35 +181,28 @@ class SettingsSurfacesTest {
             }
             // About is read-only information; every other page must write a real
             // setting, so no page can quietly become a placeholder.
-            if (section != SettingsSection.V155_ABOUT) {
-                assertTrue(
-                    spec.sections.flatMap { it.options }.any { it.kind != LegacyKind.TEXT },
-                    "${section.name} has no switch, dropdown, slider or action",
-                )
-            }
+            assertTrue(
+                spec.sections.flatMap { it.options }.any { it.kind != LegacyKind.TEXT },
+                "${section.name} has no switch, dropdown, slider or action",
+            )
         }
 
         fun choices(section: SettingsSection, key: String): Set<String> =
             legacyPageFor(section).sections.flatMap { it.options }
                 .first { it.key == key }.choices.map { it.first }.toSet()
 
-        assertEquals(setOf("AUTO", "APPLE_MUSIC", "AxolotlMUSIC", "TIDAL"), choices(SettingsSection.V155_CANVAS, "canvasSource"))
-        assertEquals(setOf("system", "google_sans", "sans_flex", "outfit", "plus_jakarta_sans", "custom"), choices(SettingsSection.V155_FONT, "selectedFont"))
-        assertEquals(setOf("classic", "new", "expressive", "expressive_translucent"), choices(SettingsSection.V155_PLAYER_DESIGN, "playerDesign"))
-        assertEquals(setOf("canvas", "gradient", "blur", "glow", "apple_music", "live_mesh", "visualizer"), choices(SettingsSection.V155_PLAYER_DESIGN, "playerBackground"))
-        assertEquals(setOf("classic", "new", "apple"), choices(SettingsSection.V155_PLAYER_DESIGN, "miniPlayerDesign"))
-        assertEquals(setOf("follow_theme", "gradient", "blur", "glow_motion", "live_mesh"), choices(SettingsSection.V155_PLAYER_DESIGN, "miniPlayerBackgroundStyle"))
-        assertEquals(setOf("slim", "squiggly", "wavy"), choices(SettingsSection.V155_PLAYER_DESIGN, "sliderStyle"))
-        assertEquals(setOf("off", "fade", "slide"), choices(SettingsSection.V155_TRANSITIONS, "screenTransition"))
-        assertEquals(setOf("NONE", "FADE", "GLOW", "SLIDE", "KARAOKE", "APPLE", "APPLE_V2", "AxolotlMUSIC_1", "LYRICS_V2", "METRO_LYRICS", "ALPHA"), choices(SettingsSection.V155_LYRICS, "lyricsAnimationStyle"))
-        assertEquals(setOf("LEFT", "CENTER", "RIGHT"), choices(SettingsSection.V155_LYRICS, "lyricsTextPosition"))
+        assertEquals(setOf("left", "center", "right"), choices(SettingsSection.V155_LYRICS, "lyricsAlignment"))
+        assertEquals(setOf("small", "medium", "large"), choices(SettingsSection.V155_LYRICS, "lyricsTextSize"))
+        assertEquals(
+            setOf("lyricsAlignment", "lyricsTextSize", "showLyricsRomanization", "romanize"),
+            legacyPageFor(SettingsSection.V155_LYRICS).sections.flatMap { it.options }.map { it.key }.toSet(),
+            "the Lyrics page exposes only the options the engine reads",
+        )
         assertEquals(setOf("OpenRouter", "OpenAI", "Perplexity", "Claude", "Gemini", "XAi", "Mistral", "DeepL", "Custom"), choices(SettingsSection.V155_AI, "aiProvider"))
         assertEquals(setOf("Literal", "Transcribed"), choices(SettingsSection.V155_AI, "translateMode"))
         assertEquals(setOf("0", "6", "12", "24", "72", "168"), choices(SettingsSection.V155_UPDATES, "updateCheckIntervalHours"))
         assertEquals(setOf("fork", "original"), choices(SettingsSection.V155_UPDATES, "updateSource"))
         assertEquals(setOf("3", "5", "10", "15", "30"), choices(SettingsSection.V155_NOTIFICATIONS, "inAppNotificationDurationSeconds"))
-        assertEquals(13, choices(SettingsSection.V155_DENSITY, "densityScale").size)
-        assertEquals(4, choices(SettingsSection.V155_DENSITY, "gridItemSize").size)
 
         // The language and country lists are the 1.55 maps, not a shortlist.
         assertEquals(48, choices(SettingsSection.V155_LANGUAGE, "language").size)
@@ -309,114 +298,6 @@ class SettingsSurfacesTest {
     }
 
     @Test
-    fun importedPagesInvokeTheRealActionsInsteadOfOnlyShowingText() {
-        val harness = DesktopUiHarness()
-        try {
-            runBlocking {
-                harness.musicDao.recordSongPlayed(
-                    DesktopUiHarness.song(
-                        id = "wrapped-real",
-                        title = "Wrapped Real Track",
-                        lastPlayedTimestamp = System.currentTimeMillis(),
-                        path = "C:/fixture/wrapped-real.mp3"
-                    ),
-                    durationMs = 120_000L
-                )
-                harness.statsStateHolder.refreshStats()
-            }
-            runComposeUiTest {
-                val sectionState = mutableStateOf<SettingsSection?>(SettingsSection.V155_ACCOUNT)
-                val actions = RecordingActions()
-                openSettings(harness, sectionState, actions)
-
-                waitForText("YouTube Music")
-                onNodeWithText("Sign in").performScrollTo().performClick()
-                onNodeWithText("Find a signed-in browser").performScrollTo().performClick()
-                assertTrue(actions.calls.contains("signInYouTube"))
-                assertTrue(actions.calls.contains("detectProfiles"))
-
-                sectionState.value = SettingsSection.V155_BACKUP
-                waitForText("FULL DEVICE BACKUP")
-                onNodeWithTag("legacy-backup-export").performScrollTo().performClick()
-                onNodeWithTag("legacy-backup-restore").performScrollTo().performClick()
-                assertTrue(actions.calls.containsAll(listOf("exportFullBackup", "restoreFullBackup")))
-
-                sectionState.value = SettingsSection.V155_STORAGE
-                waitForText("CACHES")
-                onNodeWithTag("legacy-clear-audio").performScrollTo().performClick()
-                onNodeWithTag("legacy-clear-lyrics").performScrollTo().performClick()
-                onNodeWithTag("legacy-delete-installers").performScrollTo().performClick()
-                assertTrue(actions.calls.containsAll(listOf("clearAudioCache", "clearLyricsCache", "deleteInstallers")))
-
-                sectionState.value = SettingsSection.V155_SPOTIFY
-                waitForText("SPOTIFY ACCOUNT")
-                onNodeWithTag("legacy-spotify-spdc").performScrollTo().performTextInput("cookie")
-                onNodeWithTag("legacy-spotify-connect").performScrollTo().performClick()
-                assertEquals("connectSpotify", actions.calls.last())
-                assertEquals("cookie" to "", actions.lastSpotify)
-
-                sectionState.value = SettingsSection.V155_WRAPPED
-                onNodeWithTag("legacy-wrapped-card").assertExists()
-                waitForText("Total Plays")
-                onNodeWithText("Wrapped Real Track").assertExists()
-                onNodeWithText("No listening activity in this range yet.").assertDoesNotExist()
-                onNodeWithTag("legacy-wrapped-range-MONTH").performScrollTo().performClick()
-                waitUntil(timeoutMillis = 5_000) {
-                    harness.viewModel.selectedStatsRange.value == StatsTimeRange.MONTH
-                }
-
-                println("[UI] Settings surfaces: ${actions.calls} real actions invoked")
-            }
-        } finally {
-            harness.close()
-        }
-    }
-
-    @Test
-    fun accountPageRoutesSignInRefreshSwitchRemoveAndSignOut() {
-        val actions = RecordingActions()
-        val state = YouTubeAccountUiState(
-            isSignedIn = true,
-            status = YouTubeSessionStatus.EXPIRED,
-            activeAccountId = "active",
-            accounts = listOf(
-                YouTubeAccount.Summary("active", "Active account", "active@example.com", null, null, true),
-                YouTubeAccount.Summary("other", "Other account", "other@example.com", null, null, false),
-            ),
-            profiles = listOf(
-                BrowserCookies.Profile(
-                    browser = "Firefox",
-                    profile = "default",
-                    family = BrowserCookies.Family.FIREFOX,
-                    database = java.nio.file.Path.of("C:/fixture/cookies.sqlite"),
-                )
-            ),
-        )
-        runComposeUiTest {
-            setContent {
-                AxolotlTheme {
-                    Legacy155AccountPage(state = state, actions = actions)
-                }
-            }
-            onNodeWithText("Sign out").performClick()
-            onNodeWithText("Check the session again").performClick()
-            onNodeWithText("Switch").performClick()
-            onNodeWithContentDescription("Remove account").performClick()
-            onNodeWithText("Add account").performClick()
-            onNodeWithText("Find a signed-in browser").performClick()
-            onNodeWithText("Firefox · default").performClick()
-
-            assertTrue(actions.calls.contains("signOutYouTube"))
-            assertTrue(actions.calls.contains("refreshYouTube"))
-            assertTrue(actions.calls.contains("switchAccount"))
-            assertTrue(actions.calls.contains("removeAccount"))
-            assertTrue(actions.calls.contains("signInYouTube"))
-            assertTrue(actions.calls.contains("detectProfiles"))
-            assertTrue(actions.calls.contains("useProfile"))
-        }
-    }
-
-    @Test
     fun spotifyPageRoutesConnectRefreshImportAndDisconnect() {
         val actions = RecordingActions()
         val state = Spotify155.State(
@@ -442,93 +323,6 @@ class SettingsSurfacesTest {
             assertTrue(actions.imported.orEmpty().isNotEmpty())
             assertTrue(actions.imported.orEmpty().contains(Spotify155.LIKED_SOURCE))
             assertTrue(actions.imported.orEmpty().contains("playlist-1"))
-        }
-    }
-
-    @Test
-    fun storageAndBackupControlsWriteTheRealManagers() {
-        val harness = DesktopUiHarness()
-        val cacheFile = java.io.File(harness.tempDir, "audio-cache/preload.audio").apply {
-            parentFile?.mkdirs()
-            writeText("cached audio")
-        }
-        try {
-            runComposeUiTest {
-                val sectionState = mutableStateOf<SettingsSection?>(SettingsSection.V155_STORAGE)
-                openSettings(harness, sectionState)
-
-                waitForText("CACHES")
-                onNodeWithTag("legacy-audio-cache-enabled").performClick()
-                waitUntil(timeoutMillis = 5_000) {
-                    !harness.viewModel.audioCacheEnabled.value &&
-                        !harness.viewModel.userSettings.value.audioCacheEnabled
-                }
-                onNodeWithTag("legacy-clear-audio").performScrollTo().performClick()
-                waitUntil(timeoutMillis = 5_000) { !cacheFile.exists() }
-
-                sectionState.value = SettingsSection.V155_BACKUP
-                waitForText("AUTOMATIC BACKUP")
-                onNodeWithTag("legacy-auto-backup").performClick()
-                waitUntil(timeoutMillis = 5_000) {
-                    !harness.viewModel.userSettings.value.autoBackupEnabled
-                }
-                onNodeWithTag("legacy-backup-before-update").performClick()
-                waitUntil(timeoutMillis = 5_000) {
-                    !harness.viewModel.userSettings.value.backupBeforeUpdate
-                }
-            }
-        } finally {
-            harness.close()
-        }
-    }
-
-    @Test
-    fun backupActionExportsAndRestoresTheRealFullBackup() {
-        val harness = DesktopUiHarness()
-        try {
-            val storeFile = java.io.File(harness.tempDir, "device-sync.json")
-            val target = java.io.File(harness.tempDir, "roundtrip.${FullBackup.EXTENSION}")
-            val actions = DefaultLegacy155Actions(
-                viewModel = harness.viewModel,
-                scope = harness.scope,
-                store = harness.store,
-                storeFile = storeFile,
-                exportPicker = { _, onPicked -> onPicked(target) },
-                restorePicker = { onPicked -> onPicked(target) },
-            )
-            runBlocking {
-                harness.store.update("settings-test") { state ->
-                    state.copy(
-                        songs = state.songs + DesktopUiHarness.song(
-                            id = "backup-real",
-                            title = "Backup Real Track",
-                            lastPlayedTimestamp = System.currentTimeMillis(),
-                            path = "C:/fixture/backup-real.mp3"
-                        )
-                    )
-                }
-                val before = harness.store.load().songs.size
-                actions.exportFullBackup()
-                withTimeout(10_000) {
-                    while (!target.isFile) kotlinx.coroutines.delay(20)
-                }
-                assertTrue(target.isFile)
-
-                harness.store.update("settings-test") { state ->
-                    state.copy(songs = emptyList())
-                }
-                assertEquals(0, harness.store.load().songs.size)
-
-                actions.restoreFullBackup()
-                withTimeout(10_000) {
-                    while (harness.store.load().songs.size != before) {
-                        kotlinx.coroutines.delay(20)
-                    }
-                }
-                assertEquals(before, harness.store.load().songs.size)
-            }
-        } finally {
-            harness.close()
         }
     }
 

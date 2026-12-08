@@ -56,43 +56,6 @@ import com.piboh.axolotl.desktop.presentation.viewmodel.PlayerViewModel
 import org.jetbrains.compose.resources.painterResource
 import org.koin.core.context.GlobalContext
 
-/** The 1.55 home, in its original four groups and order. */
-val Legacy155HomeGroups: List<Pair<String, List<SettingsSection>>> = listOf(
-    "CURRENT" to listOf(SettingsSection.CURRENT),
-    "GENERAL" to listOf(
-        SettingsSection.V155_UPDATES,
-        SettingsSection.V155_ACCOUNT,
-        SettingsSection.V155_NOTIFICATIONS,
-    ),
-    "MEDIA & PLAYER" to listOf(
-        SettingsSection.V155_APPEARANCE,
-        SettingsSection.V155_LYRICS,
-        SettingsSection.V155_PLAYER,
-        SettingsSection.V155_DEVICES,
-        SettingsSection.V155_CONTENT,
-        SettingsSection.V155_LANGUAGE,
-    ),
-    "PRIVACY & DATA" to listOf(
-        SettingsSection.V155_AI,
-        SettingsSection.V155_PRIVACY,
-        SettingsSection.V155_STORAGE,
-        SettingsSection.V155_DATA_SAVER,
-    ),
-    "SYSTEM & ABOUT" to listOf(
-        SettingsSection.V155_BACKUP,
-        SettingsSection.V155_WRAPPED,
-        SettingsSection.V155_INTEGRATIONS,
-        SettingsSection.V155_SPOTIFY,
-        SettingsSection.V155_DESKTOP,
-        SettingsSection.V155_SYSTEM,
-        SettingsSection.V155_ABOUT,
-    ),
-)
-
-/** Every home row, in the order the home paints it. */
-val Legacy155HomeEntries: List<SettingsSection>
-    get() = Legacy155HomeGroups.flatMap { it.second }.filter { it != SettingsSection.CURRENT }
-
 enum class LegacyKind { SWITCH, DROPDOWN, TEXT, SLIDER, ACTION }
 
 /**
@@ -491,18 +454,6 @@ fun legacyPageFor(section: SettingsSection): LegacyPageSpec = when (section) {
             txt("updateLastCheck", "Last check", "At the next start", "Read-only status."),
         ),
     )
-    SettingsSection.V155_ACCOUNT -> page(
-        "Account", "YouTube Music account",
-        group(
-            "YOUTUBE MUSIC",
-            txt("accountName", "Account", "Not signed in", "The active YouTube Music identity."),
-            txt("accountEmail", "Email", "", "Shown only when the account exposes it."),
-        ),
-        group(
-            "SYNC",
-            sw("syncPlaylistsWithYoutube", "Sync playlists with YouTube", "Keep account playlists and the local library together.", true),
-        ),
-    )
     SettingsSection.V155_NOTIFICATIONS -> page(
         "Notifications", "Mode, duration and history",
         group(
@@ -523,63 +474,14 @@ fun legacyPageFor(section: SettingsSection): LegacyPageSpec = when (section) {
             sw("saveNotificationHistory", "Save notification history", "Keep the records in Settings.", true),
         ),
     )
-    SettingsSection.V155_APPEARANCE -> page(
-        "Appearance", "Theme, player, canvas, font and layout",
-        group(
-            "APPEARANCE",
-            go("theme", "Theme", "Mode, accent and palette", SettingsSection.V155_THEME),
-            go("playerDesign", "Player & mini-player design", "Player, mini player and slider", SettingsSection.V155_PLAYER_DESIGN),
-            go("canvas", "Canvas", "Animated artwork behind the player", SettingsSection.V155_CANVAS),
-            go("font", "App font", "App font and lyrics", SettingsSection.V155_FONT),
-            go("density", "Density & grid", "Interface scale and grid size", SettingsSection.V155_DENSITY),
-            go("transitions", "Screen transitions", "Fade, slide or off", SettingsSection.V155_TRANSITIONS),
-            go("intro", "Intro", "The splash shown before the shell", SettingsSection.INTRO),
-        ),
-        group(
-            "UI",
-            sw("animationsEnabled", "Animations", "Play the interface animations.", true),
-            dd(
-                "animationSpeed", "Animation speed",
-                listOf("fast" to "Fast", "normal" to "Normal", "slow" to "Slow"),
-                "normal",
-            ),
-            sw("nativeTitleBar", "Native title bar", "Use the window's own title bar."),
-            sw("showRightSidebar", "Right panel", "Show the Now Playing column when the window is wide enough.", true),
-        ),
-    )
+    // Only the options the desktop lyrics engine actually reads: alignment,
+    // text size and the romanized line. The 1.55 style, glow, blur, font and
+    // thumbnail switches wrote preferences the player never read, so they are
+    // gone instead of pretending to change the animation.
     SettingsSection.V155_LYRICS -> page(
-        "Lyrics", "Style, position and romanization",
+        "Lyrics", "Alignment, size and romanization",
         group(
             "DISPLAY",
-            sw("syncedLyrics", "Synced lyrics", "Highlight the line that is playing.", true),
-            dd(
-                "lyricsAnimationStyle", "Animation style",
-                listOf(
-                    "NONE" to "None",
-                    "FADE" to "Fade",
-                    "GLOW" to "Glow",
-                    "SLIDE" to "Slide",
-                    "KARAOKE" to "Karaoke",
-                    "APPLE" to "Apple Music",
-                    "APPLE_V2" to "Apple Music v2",
-                    "AxolotlMUSIC_1" to "Classic 1.55",
-                    "LYRICS_V2" to "Lyrics v2",
-                    "METRO_LYRICS" to "Metro",
-                    "ALPHA" to "Alpha",
-                ),
-                "AxolotlMUSIC_1",
-            ),
-            sw("lyricsGlowEffect", "Glow", "Glow the active line.", true),
-            sw("lyricsAppleMusicBlur", "Apple Music blur", "Blur the inactive lines in the classic style."),
-            sw("lyricsStandardBlur", "Standard blur", "Blur the inactive lines in the standard style."),
-        ),
-        group(
-            "POSITION & TYPE",
-            dd(
-                "lyricsTextPosition", "Text position",
-                listOf("LEFT" to "Left", "CENTER" to "Center", "RIGHT" to "Right"),
-                "CENTER",
-            ),
             dd(
                 "lyricsAlignment", "Alignment",
                 listOf("left" to "Left", "center" to "Center", "right" to "Right"),
@@ -592,79 +494,13 @@ fun legacyPageFor(section: SettingsSection): LegacyPageSpec = when (section) {
                 "medium",
                 common = LegacyCommon.LYRICS_TEXT_SIZE,
             ),
-            sl("lyricsLineSpacing", "Line spacing", 1f..2f, 10, 1.35f),
-            sw("lyricsUseAppFont", "Use the app font", "Draw lyrics with the selected app font.", true),
-        ),
-        group(
-            "INTERACTION",
-            sw("lyricsClickToSeek", "Click to seek", "A lyric line seeks the player.", true),
-            sw("lyricsAutoScroll", "Auto-scroll", "Follow the active line.", true),
-            sw("lyricsThumbnailPlayPause", "Thumbnail play/pause", "Tap the artwork to play or pause."),
             sw("showLyricsRomanization", "Romanization", "Show the romanized line under the original.", true, LegacyCommon.SHOW_ROMANIZATION),
+        ),
+        group(
+            "ROMANIZATION",
             go("romanize", "Romanization languages", "Choose the scripts that are romanized", SettingsSection.V155_ROMANIZE),
-            sw("translateLyrics", "Translate lyrics", "Use the AI translation on the lyrics screen."),
         ),
     )
-    SettingsSection.V155_PLAYER -> page(
-        "Player & audio", "Queue, crossfade, quality and equalizer",
-        group(
-            "PLAYER",
-            go("playerDesign", "Player & mini-player design", "Player, mini player and slider", SettingsSection.V155_PLAYER_DESIGN),
-            go("equalizerScreen", "Equalizer", "Profiles, bands and preamp", SettingsSection.V155_EQUALIZER),
-            dd(
-                "audioQuality", "Audio quality",
-                listOf("auto" to "Auto", "high" to "High (256 kbps)", "low" to "Low (128 kbps)"),
-                "auto",
-                common = LegacyCommon.AUDIO_QUALITY,
-            ),
-        ),
-        group(
-            "CROSSFADE",
-            sw("crossfade", "Crossfade", "Blend the end of one track into the next.", false, LegacyCommon.CROSSFADE),
-            sw("disableCrossfadeGapless", "Disable gapless", "Do not join tracks that are meant to be gapless."),
-            sl("crossfadeDurationSeconds", "Crossfade duration", 1f..12f, 10, 3f, "Seconds.", LegacyCommon.CROSSFADE_DURATION),
-        ),
-        group(
-            "HISTORY",
-            sl("historyDurationSeconds", "History duration", 1f..100f, 98, 30f, "Seconds before a play is recorded."),
-        ),
-        group(
-            "PLAYBACK",
-            sw("autoPlayNext", "Autoplay next", "Continue with a related track when the queue ends.", true),
-            sw("rememberShuffleRepeat", "Remember shuffle and repeat", "Restore both modes on the next start."),
-            sw("persistentQueue", "Persistent queue", "Restore the queue on the next start.", true),
-            sw("autoLoadMore", "Load more", "Ask the catalogue for more when the queue runs low.", true),
-            sw("preventDuplicateTracksInQueue", "Prevent duplicates", "Do not add a track the queue already holds."),
-            sw("autoSkipNextOnError", "Skip on error", "Move to the next track when the stream fails."),
-            sw("persistentShuffle", "Persistent shuffle", "Keep shuffle on across restarts."),
-            sw("progressiveSeek", "Progressive seek", "Seek while the bar is still being dragged."),
-            sw("autoDownloadOnLike", "Download on like", "Cache a track when it is liked."),
-            sw("skipSilence", "Skip silence", "Jump over silent passages."),
-            sw("skipSilenceInstant", "Instantly skip silence", "Skip silence without the short analysis."),
-        ),
-        group(
-            "MISC",
-            sw("pauseWhenMediaMuted", "Pause when media is muted", "Pause when the system volume is muted."),
-            sw("keepScreenOnWhenPlayerExpanded", "Keep the screen on", "While the player is expanded."),
-        ),
-        group(
-            "CACHE",
-            sl("streamCacheMinutes", "Stream cache", 10f..61f, 50, 10f, "Minutes; 61 keeps the resolved URL forever."),
-        ),
-    )
-    SettingsSection.V155_DEVICES -> page(
-        "Device sync", "Pairing and volume sync",
-        group(
-            "THIS DEVICE",
-            txt("deviceName", "Device name", "Desktop", "The name the other device sees."),
-            txt("pairId", "Pairing", "Not paired", "The pairing identity."),
-            sw("syncVolumeOverlay", "Sync app volume", "The phone follows this window's volume.", true),
-            sw("syncNativeVolume", "Sync system volume", "The phone follows the OS volume.", true),
-            sw("listenTogetherSyncVolume", "Sync Listen Together volume", "Apply the room volume.", true),
-            sw("listenTogetherSmartResync", "Smart resync", "Recover a room after a short disconnection.", true),
-        ),
-    )
-
     SettingsSection.V155_CONTENT -> page(
         "Content", "Language, country and filters",
         group(
@@ -751,22 +587,6 @@ fun legacyPageFor(section: SettingsSection): LegacyPageSpec = when (section) {
             txt("clearSearchHistory", "Search history", "Managed from the search bar", "The 1.55 clear action removes the saved searches."),
         ),
     )
-    SettingsSection.V155_STORAGE -> page(
-        "Storage", "Caches and library folders",
-        group(
-            "CACHES",
-            sl("albumArtCacheLimitMb", "Album art cache", 50f..1000f, 19, 200f, "Megabytes.", LegacyCommon.ALBUM_ART_CACHE),
-            sl("audioCacheLimitMb", "Audio cache", 0f..4096f, 16, 1024f, "Megabytes."),
-            sw("audioCacheEnabled", "Keep audio cache", "Store played catalogue tracks.", true, LegacyCommon.AUDIO_CACHE),
-        ),
-        group(
-            "LIBRARY",
-            txt("musicDirectories", "Music folders", "Configured in Music Management", "The local library roots."),
-            sw("autoScanLrcFiles", "Auto-scan lyric files", "Assign .lrc and .ttml files beside a track."),
-            txt("librarySize", "Library", "Read from Music Management", "Songs, albums and playlists."),
-        ),
-    )
-
     SettingsSection.V155_DATA_SAVER -> page(
         "Data saver", "Less data and canvas backups",
         group(
@@ -782,21 +602,6 @@ fun legacyPageFor(section: SettingsSection): LegacyPageSpec = when (section) {
             txt("dataSaverHighQualityImages", "High-quality images", "Off while data saver is on"),
         ),
     )
-    SettingsSection.V155_BACKUP -> page(
-        "Backup & restore", "Automatic backups and restore",
-        group(
-            "AUTOMATIC BACKUPS",
-            sw("autoBackupEnabled", "Automatic backups", "Write a full backup once a week.", true),
-            sw("autoBackupWeekly", "Weekly backup", "One backup every seven days.", true),
-            sw("backupBeforeUpdate", "Before an update", "Back up before downloading an installer.", true),
-            txt("lastAutoBackupAt", "Last automatic backup", "Never", "Read-only status."),
-        ),
-        group(
-            "MANUAL",
-            txt("backupFile", "Backup file", ".axolotl.lbkp", "The full backup written by the 1.55 surface."),
-        ),
-    )
-
     SettingsSection.V155_WRAPPED -> page(
         "Wrapped", "Your listening year",
         group(
@@ -852,164 +657,6 @@ fun legacyPageFor(section: SettingsSection): LegacyPageSpec = when (section) {
         ),
     )
 
-    SettingsSection.V155_ABOUT -> page(
-        "About", "Version, contributors and licenses",
-        group(
-            "ABOUT",
-            txt("appVersion", "Version", BuildConfig.APP_VERSION_NAME, "Read-only status."),
-            txt("officialSite", "Website", "https://piboh.github.io/axolotl-music/", "Read-only status."),
-            txt("repository", "Repository", "https://github.com/PiBOH/axolotl-music", "Read-only status."),
-        ),
-    )
-
-    SettingsSection.V155_THEME -> page(
-        "Theme", "Mode, accent and palette",
-        group(
-            "MODE",
-            dd("themeMode", "Theme mode", themeChoices, "dark"),
-            sw("darkMode", "Dark theme", "Use the dark Material 3 scheme.", true, LegacyCommon.DARK_MODE),
-            sw("pureBlack", "Pure black", "Use black surfaces in the dark theme."),
-        ),
-        group(
-            "COLOUR",
-            sw("dynamicColor", "Dynamic color", "Tint the interface from the artwork.", true, LegacyCommon.DYNAMIC_COLOR),
-            dd("albumArtPaletteStyle", "Album art palette", paletteChoices, "tonal_spot", common = LegacyCommon.PALETTE_STYLE),
-            sl("accentIntensity", "Accent intensity", 0f..1f, 10, 1f),
-            txt("accentColor", "Accent", "From the artwork", "Read-only preview."),
-        ),
-    )
-    SettingsSection.V155_FONT -> page(
-        "App font", "App font and lyrics",
-        group(
-            "APP FONT",
-            dd(
-                "selectedFont", "App font",
-                listOf(
-                    "system" to "System",
-                    "google_sans" to "Google Sans",
-                    "sans_flex" to "Sans Flex",
-                    "outfit" to "Outfit",
-                    "plus_jakarta_sans" to "Plus Jakarta Sans",
-                    "custom" to "Custom font",
-                ),
-                "system",
-            ),
-            txt("customFontPath", "Custom font", "", "Path to a .ttf or .otf file."),
-            sw("lyricsUseAppFont", "Use the app font in lyrics", "Draw lyrics with the same face.", true),
-        ),
-    )
-    SettingsSection.V155_CANVAS -> page(
-        "Canvas", "Animated artwork",
-        group(
-            "CANVAS",
-            sw("canvasEnabled", "Canvas", "Play the animated artwork.", true),
-            dd(
-                "canvasSource", "Canvas source",
-                listOf(
-                    "AUTO" to "Automatic",
-                    "APPLE_MUSIC" to "Apple Music",
-                    "AxolotlMUSIC" to "Axolotl Music",
-                    "TIDAL" to "Tidal",
-                ),
-                "AUTO",
-            ),
-        ),
-    )
-    SettingsSection.V155_PLAYER_DESIGN -> page(
-        "Player & mini-player design", "Player, mini player and slider",
-        group(
-            "PLAYER",
-            dd(
-                "playerDesign", "Player design",
-                listOf(
-                    "classic" to "Classic",
-                    "new" to "New",
-                    "expressive" to "Expressive",
-                    "expressive_translucent" to "Expressive (translucent tab)",
-                ),
-                "classic",
-            ),
-            dd(
-                "playerBackground", "Player background",
-                listOf(
-                    "canvas" to "Canvas",
-                    "gradient" to "Gradient",
-                    "blur" to "Blur",
-                    "glow" to "Glow",
-                    "apple_music" to "Apple Music",
-                    "live_mesh" to "Live mesh",
-                    "visualizer" to "Visualizer",
-                ),
-                "canvas",
-            ),
-            sw("rotatingThumbnail", "Rotating artwork", "Spin the artwork while a track plays."),
-        ),
-        group(
-            "MINI PLAYER",
-            dd(
-                "miniPlayerDesign", "Mini player design",
-                listOf("classic" to "Classic", "new" to "New", "apple" to "Apple"),
-                "classic",
-            ),
-            dd(
-                "miniPlayerBackgroundStyle", "Mini player background",
-                listOf(
-                    "follow_theme" to "Follow theme",
-                    "gradient" to "Gradient",
-                    "blur" to "Blur",
-                    "glow_motion" to "Glow motion",
-                    "live_mesh" to "Live mesh",
-                ),
-                "follow_theme",
-            ),
-            sw("pureBlackMiniPlayer", "Pure black mini player", "Use a black bar in the dark theme."),
-            sw("swipeThumbnail", "Swipe to change song", "Swipe the artwork.", true),
-            sl("swipeSensitivity", "Swipe sensitivity", 0.1f..1f, 9, 0.73f),
-        ),
-        group(
-            "SLIDER",
-            dd(
-                "sliderStyle", "Slider style",
-                listOf("slim" to "Slim", "squiggly" to "Squiggly", "wavy" to "Wavy"),
-                "slim",
-            ),
-        ),
-    )
-    SettingsSection.V155_DENSITY -> page(
-        "Density & grid", "Interface scale and grid size",
-        group(
-            "DENSITY",
-            dd(
-                "densityScale", "Density & grid",
-                listOf(
-                    "2.0" to "200%", "1.8" to "180%", "1.5" to "150%", "1.4" to "140%",
-                    "1.3" to "130%", "1.25" to "125%", "1.2" to "120%", "1.1" to "110%",
-                    "1" to "100%", "0.85" to "85%", "0.75" to "75%", "0.65" to "65%",
-                    "0.55" to "55%",
-                ),
-                "1",
-                common = LegacyCommon.UI_SCALE,
-            ),
-            dd(
-                "gridItemSize", "Grid item size",
-                listOf("140" to "Small", "160" to "Medium", "200" to "Large", "240" to "Extra large"),
-                "160",
-            ),
-        ),
-    )
-
-    SettingsSection.V155_TRANSITIONS -> page(
-        "Screen transitions", "Fade, slide or off",
-        group(
-            "TRANSITION",
-            dd(
-                "screenTransition", "Screen transitions",
-                listOf("off" to "Off", "fade" to "Fade", "slide" to "Slide"),
-                "fade",
-            ),
-        ),
-    )
-
     SettingsSection.V155_ROMANIZE -> page(
         "Romanization", "Per-language lyrics",
         group(
@@ -1048,33 +695,6 @@ fun legacyPageFor(section: SettingsSection): LegacyPageSpec = when (section) {
             sw("detailedStartupLogs", "Detailed startup logs", "Time every startup stage."),
             sw("detailedPlaybackLogging", "Detailed playback logs", "Time every writer pass."),
             sw("superLogsWriter", "Writer logs", "Log every audio writer pass."),
-        ),
-    )
-
-    SettingsSection.V155_EQUALIZER -> page(
-        "Equalizer", "10 bands and presets",
-        group(
-            "EQUALIZER",
-            sw("equalizerEnabled", "Enable equalizer", "Apply the 10-band chain.", false, LegacyCommon.EQUALIZER_ENABLED),
-            dd(
-                "equalizerPreset", "Preset",
-                listOf("flat" to "Flat", "rock" to "Rock", "pop" to "Pop", "jazz" to "Jazz", "classical" to "Classical", "bass" to "Bass boost"),
-                "flat",
-            ),
-            sl("equalizerPreamp", "Preamp", -12f..12f, 24, 0f, "Decibels."),
-        ),
-        group(
-            "BANDS",
-            sl("eq_31", "31 Hz", -12f..12f, 24, 0f),
-            sl("eq_62", "62 Hz", -12f..12f, 24, 0f),
-            sl("eq_125", "125 Hz", -12f..12f, 24, 0f),
-            sl("eq_250", "250 Hz", -12f..12f, 24, 0f),
-            sl("eq_500", "500 Hz", -12f..12f, 24, 0f),
-            sl("eq_1k", "1 kHz", -12f..12f, 24, 0f),
-            sl("eq_2k", "2 kHz", -12f..12f, 24, 0f),
-            sl("eq_4k", "4 kHz", -12f..12f, 24, 0f),
-            sl("eq_8k", "8 kHz", -12f..12f, 24, 0f),
-            sl("eq_16k", "16 kHz", -12f..12f, 24, 0f),
         ),
     )
 
@@ -1131,9 +751,6 @@ fun Legacy155SettingsScreen(
             if (section in Legacy155RealPages) {
                 item(key = "real-${section.name}") {
                     when (section) {
-                        SettingsSection.V155_ACCOUNT -> Legacy155AccountPage(viewModel, pageActions)
-                        SettingsSection.V155_BACKUP -> Legacy155BackupPage(viewModel, pageActions)
-                        SettingsSection.V155_STORAGE -> Legacy155StoragePage(viewModel, pageActions)
                         SettingsSection.V155_UPDATES -> Legacy155UpdatesPage(viewModel)
                         SettingsSection.V155_WRAPPED -> Legacy155WrappedPage(viewModel)
                         SettingsSection.V155_SPOTIFY -> Legacy155SpotifyPage(pageActions)

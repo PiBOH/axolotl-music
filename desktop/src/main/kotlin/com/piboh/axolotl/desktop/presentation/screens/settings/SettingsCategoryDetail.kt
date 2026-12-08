@@ -874,6 +874,25 @@ fun SettingsCategoryDetail(
                         )
                     }
                 }
+
+                item {
+                    // The startup splash is a live feature that lost its only
+                    // entrance with the 1.55 cleanup, so it opens from here.
+                    SettingsSubsection(title = "STARTUP") {
+                        ExpressiveSettingsRow(
+                            title = "Intro splash",
+                            subtitle = "The animated splash shown before the app shell",
+                            leadingIcon = {
+                                Icon(painterResource(Res.drawable.ic_rounded_auto_awesome), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
+                            },
+                            trailingIcon = {
+                                Icon(painterResource(Res.drawable.ic_rounded_chevron_right), null, tint = colors.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(22.dp))
+                            },
+                            shape = getGroupShape(0, 1),
+                            onClick = { onOpenLegacyPage(SettingsSection.INTRO) }
+                        )
+                    }
+                }
             }
 
             SettingsSection.PLAYBACK -> {

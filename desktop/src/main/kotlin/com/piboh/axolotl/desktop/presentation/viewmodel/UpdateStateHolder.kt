@@ -174,12 +174,47 @@ class UpdateStateHolder(
         }
     }
 
-    /** Opens the verified installer with the system's default handler. */
+    /**
+     * Starts the verified installer.
+     *
+     * The setup is executed directly instead of being handed to the shell, so its exit code is the
+     * installer's own and not a file-association guess, and the Windows setup is told to close the
+     * running edition and start it again after the upgrade: without that, Inno keeps asking to close
+     * a running app it cannot stop by itself and the update stays downloaded but not installed.
+     */
     fun installUpdate() {
         val ready = _downloadState.value as? UpdateDownloadState.Ready ?: return
+        val installer = ready.file
         runCatching {
-            if (!Desktop.isDesktopSupported()) error("This system cannot open the installer.")
-            Desktop.getDesktop().open(ready.file)
+            check(installer.isFile) { "The downloaded installer is no longer on disk." }
+            val os = System.getProperty("os.name").orEmpty().lowercase()
+            val process =
+                if (os.contains("win")) {
+                    ProcessBuilder(
+                        installer.absolutePath,
+                        "/CLOSEAPPLICATIONS",
+                        "/RESTARTAPPLICATIONS",
+                        "/NORESTART"
+                    )
+                        .directory(installer.absoluteFile.parentFile)
+                        .start()
+                } else {
+                    if (!Desktop.isDesktopSupported()) error("This system cannot open the installer.")
+                    Desktop.getDesktop().open(installer)
+                    null
+                }
+            process?.let { started ->
+                // A setup that dies immediately never showed a window: report that instead of
+                // leaving the dialog on "ready to install" forever.
+                coroutineScope.launch {
+                    val exit = started.waitFor()
+                    if (exit != 0 && _downloadState.value is UpdateDownloadState.Ready) {
+                        _downloadState.value = UpdateDownloadState.Failed(
+                            "The installer exited with code $exit before upgrading the app."
+                        )
+                    }
+                }
+            }
         }.onFailure { error ->
             _downloadState.value = UpdateDownloadState.Failed(error.message ?: "The installer could not be opened.")
         }

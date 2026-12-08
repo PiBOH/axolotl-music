@@ -119,41 +119,17 @@ enum class SettingsSection(
         subtitle = "Check for a new version, read the changelog and download the installer",
         icon = Res.drawable.ic_rounded_refresh
     ),
-    V155_ACCOUNT(
-        id = "v155_account",
-        title = "Account",
-        subtitle = "YouTube Music account",
-        icon = Res.drawable.ic_rounded_account_circle
-    ),
     V155_NOTIFICATIONS(
         id = "v155_notifications",
         title = "Notifications",
         subtitle = "Mode, history and widgets",
         icon = Res.drawable.ic_rounded_schedule
     ),
-    V155_APPEARANCE(
-        id = "v155_appearance",
-        title = "Appearance",
-        subtitle = "Theme, font, canvas and player design",
-        icon = Res.drawable.ic_rounded_palette
-    ),
     V155_LYRICS(
         id = "v155_lyrics",
         title = "Lyrics",
         subtitle = "Style, position and romanization",
         icon = Res.drawable.ic_lyrics
-    ),
-    V155_PLAYER(
-        id = "v155_player",
-        title = "Player & audio",
-        subtitle = "Queue, crossfade, quality and equalizer",
-        icon = Res.drawable.ic_rounded_music_note
-    ),
-    V155_DEVICES(
-        id = "v155_devices",
-        title = "Device sync",
-        subtitle = "Pairing and volume sync",
-        icon = Res.drawable.ic_rounded_sync
     ),
     V155_CONTENT(
         id = "v155_content",
@@ -179,23 +155,11 @@ enum class SettingsSection(
         subtitle = "History, search and sign-out",
         icon = Res.drawable.ic_outlined_security
     ),
-    V155_STORAGE(
-        id = "v155_storage",
-        title = "Storage",
-        subtitle = "Caches and library folders",
-        icon = Res.drawable.ic_rounded_dataset
-    ),
     V155_DATA_SAVER(
         id = "v155_data_saver",
         title = "Data saver",
         subtitle = "Less data and canvas backups",
         icon = Res.drawable.ic_outlined_bolt
-    ),
-    V155_BACKUP(
-        id = "v155_backup",
-        title = "Backup & restore",
-        subtitle = "Automatic backups and restore",
-        icon = Res.drawable.ic_rounded_settings_backup_restore
     ),
     V155_WRAPPED(
         id = "v155_wrapped",
@@ -227,48 +191,6 @@ enum class SettingsSection(
         subtitle = "Performance, developer tools and intro",
         icon = Res.drawable.ic_rounded_settings
     ),
-    V155_ABOUT(
-        id = "v155_about",
-        title = "About",
-        subtitle = "Version, contributors and licenses",
-        icon = Res.drawable.ic_rounded_info
-    ),
-    V155_THEME(
-        id = "v155_theme",
-        title = "Theme",
-        subtitle = "Mode, accent and palette",
-        icon = Res.drawable.ic_rounded_dark_mode
-    ),
-    V155_FONT(
-        id = "v155_font",
-        title = "Font",
-        subtitle = "App font and lyrics",
-        icon = Res.drawable.ic_rounded_font_download
-    ),
-    V155_CANVAS(
-        id = "v155_canvas",
-        title = "Canvas",
-        subtitle = "Animated artwork",
-        icon = Res.drawable.ic_rounded_image
-    ),
-    V155_PLAYER_DESIGN(
-        id = "v155_player_design",
-        title = "Player design",
-        subtitle = "Player, mini player and slider",
-        icon = Res.drawable.ic_rounded_layers
-    ),
-    V155_DENSITY(
-        id = "v155_density",
-        title = "Density & grid",
-        subtitle = "Interface scale and grid size",
-        icon = Res.drawable.ic_rounded_tune
-    ),
-    V155_TRANSITIONS(
-        id = "v155_transitions",
-        title = "Screen transitions",
-        subtitle = "Fade, slide or off",
-        icon = Res.drawable.ic_rounded_schedule
-    ),
     V155_ROMANIZE(
         id = "v155_romanize",
         title = "Romanization",
@@ -280,12 +202,6 @@ enum class SettingsSection(
         title = "Developer options",
         subtitle = "Heap, overlays and logs",
         icon = Res.drawable.ic_rounded_code
-    ),
-    V155_EQUALIZER(
-        id = "v155_equalizer",
-        title = "Equalizer",
-        subtitle = "10 bands and presets",
-        icon = Res.drawable.ic_rounded_graphic_eq
     ),
     // The 1.56 settings hub, moved into a submenu of the imported 1.55 home.
     CURRENT(

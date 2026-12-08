@@ -1,3 +1,17 @@
+## [14.0.1.19_DE-2.0.0-beta9] - 2026-12-08
+
+### 🔧 Changed
+
+- [DE] **The Lyrics page exposes only what the player reads.**
+- [DE] **Seventeen unreachable 1.55 pages are deleted, and Intro is native again.**
+- [DE] **The beta9 Windows package carries the release.**
+- [APK] **The Device Sync page is the QR scanner.**
+
+### 🐛 Fixed
+
+- [DE] **The downloaded Windows setup is executed instead of handed to the shell.**
+- [APK] **An update that downloaded now reaches the installer.**
+
 ## [6.0.8.11_DE-2.0.0-beta7] - 2026-12-02
 
 ### ✨ Added
