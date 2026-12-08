@@ -4,6 +4,7 @@
 
 - [DE] **The Lyrics page exposes only what the player reads.**
 - [DE] **Seventeen unreachable 1.55 pages are deleted, and Intro is native again.**
+- [DE] **The macOS job bundles libmpv again, and still refuses a Homebrew path.**
 - [DE] **The beta9 Windows package carries the release.**
 - [APK] **The Device Sync page is the QR scanner.**
 

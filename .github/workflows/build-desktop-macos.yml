@@ -77,12 +77,38 @@ jobs:
           DEST="desktop/app-resources/macos/mpv"
           mkdir -p "$DEST"
           LIB="$(brew --prefix mpv)/lib/libmpv.2.dylib"
+          if [ ! -f "$LIB" ]; then
+            echo "mpv did not install $LIB" >&2
+            ls -la "$(brew --prefix mpv)/lib" >&2
+            exit 1
+          fi
           cp "$LIB" "$DEST/"
           dylibbundler -of -b -x "$DEST/$(basename "$LIB")" -d "$DEST" -p "@loader_path/"
-          # Every dependency now points inside the folder; a leftover Homebrew path
-          # would only work on a machine that has brew.
-          if otool -L "$DEST"/*.dylib | grep -E '/opt/homebrew|/usr/local/opt'; then
-            echo "libmpv still references a Homebrew path" >&2
+          # `otool -L` prints the library's own install name on its first line; that
+          # name is a label, not a dependency, and dylibbundler leaves it pointing at
+          # Homebrew. Rewrite every id to @loader_path and re-sign it, because
+          # install_name_tool drops the signature dylibbundler just wrote.
+          for lib in "$DEST"/*.dylib; do
+            install_name_tool -id "@loader_path/$(basename "$lib")" "$lib"
+            codesign --force --preserve-metadata=entitlements,requirements,flags,runtime --sign - "$lib"
+          done
+          # Neither a dependency nor an id may name a Homebrew path: those only work
+          # on a machine that has brew.
+          status=0
+          for lib in "$DEST"/*.dylib; do
+            if otool -L "$lib" | tail -n +2 | grep -E '/opt/homebrew|/usr/local/opt'; then
+              echo "$lib still depends on a Homebrew path" >&2
+              status=1
+            fi
+            install_id="$(otool -D "$lib" | tail -n +2)"
+            case "$install_id" in
+              /*)
+                echo "$lib still has the absolute install name $install_id" >&2
+                status=1
+                ;;
+            esac
+          done
+          if [ "$status" -ne 0 ]; then
             exit 1
           fi
           ls -la "$DEST"
