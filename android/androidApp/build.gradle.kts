@@ -504,6 +504,10 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
 
+    // The QR scanner the phone pairs the desktop with: a self-contained
+    // activity, so the app keeps no camera code of its own.
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
     implementation(libs.media3.common)
     implementation(libs.media3.exoplayer)
     implementation(project(":opusDecoder"))

@@ -559,12 +559,17 @@ object AppUpdateManager {
             }
             val installer = context.packageManager.packageInstaller
             var sessionId = -1
+            // A silent session is only legal when this build is the installer of record for itself.
+            // Asking for it anywhere else makes commit() fail with no prompt, which is an update that
+            // downloads and then never installs.
+            val silentInstall =
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && canInstallSilently(context)
             runCatching {
                 val params =
                     PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
                         setAppPackageName(context.packageName)
                         setSize(downloaded.file.length())
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        if (silentInstall) {
                             setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
                         }
                     }
@@ -578,11 +583,14 @@ object AppUpdateManager {
                     }
                     val receiver = if (crashRecovery) CrashUpdateInstallReceiver::class.java else UpdateInstallReceiver::class.java
                     // FLAG_MUTABLE: the installer fills in the status extras.
+                    val callbackIntent =
+                        Intent(context, receiver)
+                            .putExtra(UpdateInstallReceiver.EXTRA_APK_PATH, downloaded.file.absolutePath)
                     val callback =
                         PendingIntent.getBroadcast(
                             context,
                             sessionId,
-                            Intent(context, receiver),
+                            callbackIntent,
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
                         )
                     session.commit(callback.intentSender)
@@ -595,6 +603,10 @@ object AppUpdateManager {
                     if (downloaded.file.isFile) downloaded.copy(installing = false) else AppUpdateState.Available(downloaded.release)
             }.isSuccess
         }
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun canInstallSilently(context: Context): Boolean =
+        context.packageManager.canRequestPackageInstalls() && ownsUpdates(context)
 
     internal fun onInstallFinished(success: Boolean) {
         val current = mutableState.value as? AppUpdateState.Downloaded ?: return

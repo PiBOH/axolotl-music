@@ -10,6 +10,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
@@ -63,6 +64,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -898,20 +901,71 @@ private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
         }
     }
 
+/**
+ * The five collections have covers of their own, one colour each, drawn here
+ * instead of shipped as one shared image: the artwork is a gradient tile with
+ * the collection's white icon, the way the reference player draws Liked,
+ * Downloaded, Top 100, Cached and Uploaded. A cover the user picked still wins.
+ */
+private class AutoPlaylistCover(
+    val icon: ImageVector,
+    val gradient: List<Color>,
+)
+
+private val autoPlaylistCovers =
+    mapOf(
+        "liked" to AutoPlaylistCover(MetrolistIcons.Filled.Favorite, listOf(Color(0xFFFF5C8A), Color(0xFFC2185B))),
+        "downloaded" to AutoPlaylistCover(MetrolistIcons.Outlined.Download, listOf(Color(0xFF3AA8F5), Color(0xFF1565C0))),
+        "top100" to
+            AutoPlaylistCover(
+                MetrolistIcons.AutoMirrored.Outlined.TrendingUp,
+                listOf(Color(0xFFFFB03A), Color(0xFFF4511E)),
+            ),
+        "cached" to AutoPlaylistCover(MetrolistIcons.Outlined.Cached, listOf(Color(0xFF35D6B8), Color(0xFF00897B))),
+        "uploaded" to
+            AutoPlaylistCover(MetrolistIcons.Outlined.CloudUpload, listOf(Color(0xFFA855F7), Color(0xFF6D28D9))),
+    )
+
+@Composable
+private fun autoPlaylistCoverOverlay(
+    type: String,
+): (@Composable BoxScope.() -> Unit)? {
+    if (Settings.shared.collectionCovers[type] != null) return null
+    val cover = autoPlaylistCovers[type] ?: return null
+    return {
+        Box(
+            Modifier
+                .matchParentSize()
+                .background(Brush.linearGradient(cover.gradient)),
+        ) {
+            Icon(
+                imageVector = cover.icon,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.align(Alignment.Center).fillMaxSize(0.42f),
+            )
+        }
+    }
+}
+
 @Composable
 private fun AutoPlaylistItem(
     playlist: LibraryAutoPlaylist,
     isGridView: Boolean,
     artworkModifier: Modifier,
 ) {
+    val customCover = Settings.shared.collectionCovers[playlist.type]
+    val drawnCover = autoPlaylistCovers[playlist.type] != null && customCover == null
+    val overlay = autoPlaylistCoverOverlay(playlist.type)
     if (isGridView) {
         Box(Modifier.fillMaxWidth()) {
             GridCard(
-                cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
+                cover = libraryCover(playlist.type).takeIf { customCover == null && !drawnCover },
                 title = playlist.title,
                 subtitle = playlist.subtitle,
-                thumbnail = Settings.shared.collectionCovers[playlist.type],
-                icon = playlist.icon,
+                thumbnail = customCover,
+                icon = playlist.icon.takeIf { !drawnCover },
+                artworkOverlay = overlay,
                 artworkModifier = artworkModifier,
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp)) }
@@ -919,11 +973,12 @@ private fun AutoPlaylistItem(
     } else {
         Box(Modifier.fillMaxWidth()) {
             ListCard(
-                cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
+                cover = libraryCover(playlist.type).takeIf { customCover == null && !drawnCover },
                 title = playlist.title,
                 subtitle = playlist.subtitle,
-                thumbnail = Settings.shared.collectionCovers[playlist.type],
-                icon = playlist.icon,
+                thumbnail = customCover,
+                icon = playlist.icon.takeIf { !drawnCover },
+                artworkOverlay = overlay,
                 artworkModifier = artworkModifier,
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) }

@@ -1091,6 +1091,10 @@
     <string name="device_sync_unpair_confirm">Forget this pairing on the relay?</string>
     <string name="device_sync_last">Last from %1$s: %2$s</string>
     <string name="device_sync_no_snapshot">No playback received yet</string>
+    <string name="device_sync_scan_title">Scan the desktop</string>
+    <string name="device_sync_scan_hint">On the desktop, open Settings → Device Sync and tap Generate QR Code, then point this camera at it.</string>
+    <string name="device_sync_scan_action">Scan QR code</string>
+    <string name="device_sync_scan_unavailable">This build has no camera scanner.</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->
