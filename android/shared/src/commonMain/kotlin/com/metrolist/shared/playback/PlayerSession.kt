@@ -24,6 +24,13 @@ interface PlayerSession {
 
     /** The output the phone is playing through, when the platform can name it. */
     val audioOutputName: StateFlow<String?>? get() = null
+
+    /**
+     * What that output is — `speaker`, `wired`, `bluetooth`, `usb` — because a
+     * name alone cannot say whether the sound leaves through the phone's own
+     * speaker, a jack or a radio, and the player draws a different mark for each.
+     */
+    val audioOutputKind: StateFlow<String?>? get() = null
     val playbackSpeedFlow: StateFlow<Float>
     val currentPosition: StateFlow<Long>
     val bufferedPosition: StateFlow<Long>

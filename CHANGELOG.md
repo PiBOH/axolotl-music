@@ -1,3 +1,9 @@
+## [14.0.1.19_DE-2.0.0-beta8] - 2026-12-08
+
+### 🔧 Changed
+
+- [APK] **The v17 player's background and quality pill are vivi music's, and its transport is rounded the way BitChord rounds it.**
+
 ## [14.0.1.18_DE-2.0.0-beta7] - 2026-12-08
 
 ### ✨ Added

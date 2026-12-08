@@ -24,6 +24,7 @@ class AndroidPlaybackController(
 
     override val deviceVolume = connection.deviceVolume
     override val audioOutputName = connection.audioOutputName
+    override val audioOutputKind = connection.audioOutputKind
     override fun setVolume(volume: Float) = connection.setVolume(volume)
     override fun setDeviceVolume(volume: Float) = connection.setDeviceVolume(volume)
     override val playbackCommandGeneration: Long get() = connection.playbackCommandGeneration

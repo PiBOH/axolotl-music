@@ -15,6 +15,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -110,7 +111,6 @@ import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionSt
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.settings.AppleSliderStyle
-import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.V17AppleGlyphs
@@ -266,24 +266,33 @@ fun ApplePlayerScreen(
         ) { current ->
             when (current) {
                 V17Mode.Queue ->
-                    V17Queue(
-                        viewModel = viewModel,
-                        onClose = { viewModel.setQueueVisible(false) },
-                        onNavigateToAlbum = onNavigateToAlbum,
-                        onNavigateToArtist = onNavigateToArtist,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    Box(Modifier.fillMaxSize()) {
+                        // The queue and the lyrics are read, not looked at: over the
+                        // clear sleeve they get the same dark ground BitChord puts
+                        // behind its own pages, so a white title is a title.
+                        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = AppleV17.PageScrim)))
+                        V17Queue(
+                            viewModel = viewModel,
+                            onClose = { viewModel.setQueueVisible(false) },
+                            onNavigateToAlbum = onNavigateToAlbum,
+                            onNavigateToArtist = onNavigateToArtist,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
 
                 V17Mode.Lyrics ->
-                    V17Lyrics(
-                        viewModel = viewModel,
-                        title = song?.title.orEmpty(),
-                        artist = song?.artists?.joinToString(", ") { it.name }.orEmpty(),
-                        artwork = song?.thumbnail,
-                        onClose = { viewModel.setLyricsExpanded(false) },
-                        onMore = { menuOpen = true },
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    Box(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = AppleV17.PageScrim)))
+                        V17Lyrics(
+                            viewModel = viewModel,
+                            title = song?.title.orEmpty(),
+                            artist = song?.artists?.joinToString(", ") { it.name }.orEmpty(),
+                            artwork = song?.thumbnail,
+                            onClose = { viewModel.setLyricsExpanded(false) },
+                            onMore = { menuOpen = true },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
 
                 V17Mode.Player ->
                     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -418,11 +427,11 @@ private fun V17Controls(
     val session = LocalPlayerSession.current
     val deviceVolume = session?.deviceVolume
     val volume by (deviceVolume ?: session?.volume)?.collectAsState() ?: remember { mutableFloatStateOf(1f) }
+    // The route the sound takes, so the mark can be the phone, a jack or a
+    // radio rather than the same pair of headphones every time.
+    val deviceKindFlow = session?.audioOutputKind
+    val deviceKind by deviceKindFlow?.collectAsState() ?: remember { mutableStateOf<String?>(null) }
     val bufferedPosition by session?.bufferedPosition?.collectAsState() ?: remember { mutableLongStateOf(0L) }
-    // The stream that is actually playing, for the quality pill under the scrubber.
-    val playbackResource by
-        session?.currentPlaybackResource?.collectAsState()
-            ?: remember { mutableStateOf<PlaybackResource?>(null) }
     // The v17 player's own seek style: the measured slim line, with or without
     // the buffered run shaded behind the part already played.
     val bufferedRun =
@@ -538,7 +547,7 @@ private fun V17Controls(
                 Text(formatTime((fraction * duration).toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
                 Text("-" + formatTime((duration * (1f - fraction)).toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
             }
-            qualityLabel(playbackResource)?.let { V17QualityBadge(it) }
+            V17QualityBadge(Settings.shared.audioQuality.uppercase())
         }
 
         Spacer(Modifier.height(AppleV17.TransportGap))
@@ -656,6 +665,7 @@ private fun V17Controls(
             ) {
                 V17OutputGlyph(
                     label = output,
+                    kind = deviceKind,
                     thisPhone = stringResource(Res.string.v17_this_phone),
                     tint = Color.White,
                     modifier = Modifier.size(AppleV17.ActionGlyph),
@@ -765,11 +775,14 @@ private fun V17InlineLyrics(
 }
 
 /**
- * The backdrop vivi music draws: the track's own sleeve at full bleed, blurred
- * hard and slightly oversized so no soft edge shows at the frame, then a dark
- * gradient over it so white text keeps its contrast from the status bar to the
- * last bar of the volume control. There is no crisp copy anywhere on the
- * screen: the artwork *is* the colour.
+ * vivi music's Apple Music background, copied layer for layer.
+ *
+ * The song's sleeve is drawn twice. Under everything it lies at full bleed,
+ * blurred hard, and it is only colour. Over it a clear copy fills the top
+ * share of the screen and is then masked by a vertical gradient — black down
+ * to 75 %, then a soft 40 %, then nothing — so the artwork dissolves into its
+ * own blur instead of ending on a line. A light gradient over the whole frame
+ * keeps white text legible all the way down.
  */
 @Composable
 private fun V17Backdrop(url: String) {
@@ -787,71 +800,69 @@ private fun V17Backdrop(url: String) {
                     }.blur(AppleV17.BackdropBlur),
         )
         Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(AppleV17.ClearArtworkShare)
+                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush =
+                                Brush.verticalGradient(
+                                    colorStops =
+                                        arrayOf(
+                                            0.00f to Color.Black,
+                                            0.75f to Color.Black,
+                                            0.92f to Color.Black.copy(alpha = 0.4f),
+                                            1.00f to Color.Transparent,
+                                        ),
+                                ),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    },
+        ) {
+            AsyncImage(
+                url = url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
-                    0f to Color.Black.copy(alpha = 0.30f),
-                    0.45f to Color.Black.copy(alpha = 0.44f),
-                    1f to Color.Black.copy(alpha = 0.62f),
+                    0f to Color.Black.copy(alpha = 0.26f),
+                    0.55f to Color.Black.copy(alpha = 0.40f),
+                    1f to Color.Black.copy(alpha = 0.66f),
                 ),
             ),
         )
     }
 }
 
-/** The stream's own quality, in Convx's pill under the scrubber: codec and rate. */
+/**
+ * vivi music's quality badge, in the gap under the scrubber: the quality the
+ * player is set to, upper-cased, in a hairline pill — 4 dp corners, a 0.08
+ * white fill and a 0.12 border, 10 sp semibold with wide letter spacing.
+ */
 @Composable
 private fun V17QualityBadge(label: String) {
     Text(
         text = label,
         color = Color.White.copy(alpha = 0.80f),
         fontSize = 10.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.5.sp,
         maxLines = 1,
         modifier =
             Modifier
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color.White.copy(alpha = 0.14f))
+                .clip(RoundedCornerShape(4.dp))
+                .background(Color.White.copy(alpha = 0.08f))
+                .border(0.5.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(4.dp))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }
-
-/**
- * Codec and bitrate of the stream that is playing, read off the resolved
- * resource: `AAC · 128 kbps`, `OPUS · 160 kbps`. Null when the player has not
- * resolved one yet, so the pill is absent rather than empty.
- */
-private fun qualityLabel(resource: PlaybackResource?): String? {
-    val current = resource ?: return null
-    val codec =
-        when {
-            current.codecs.orEmpty().startsWith("mp4a", true) ||
-                current.mimeType.orEmpty().contains("mp4", true) -> "AAC"
-            current.codecs.orEmpty().startsWith("opus", true) ||
-                current.mimeType.orEmpty().contains("webm", true) -> "OPUS"
-            current.mimeType.orEmpty().contains("flac", true) -> "FLAC"
-            current.mimeType.orEmpty().contains("mpeg", true) -> "MP3"
-            else -> null
-        }
-    val kbps = current.bitrate?.takeIf { it > 0 }?.let { it / 1000 }
-    return listOfNotNull(codec, kbps?.takeIf { it > 0 }?.let { "$it kbps" })
-        .joinToString(" · ")
-        .takeIf { it.isNotBlank() }
-        // A stream resolved without its own metadata still names its format in
-        // the itag, which is where these rates come from.
-        ?: V17ItagQuality[current.itag]
-}
-
-/** The YouTube audio itags, at the codec and rate each one is encoded at. */
-private val V17ItagQuality =
-    mapOf(
-        139 to "AAC · 48 kbps",
-        140 to "AAC · 128 kbps",
-        141 to "AAC · 256 kbps",
-        233 to "AAC · 32 kbps",
-        234 to "AAC · 96 kbps",
-        249 to "OPUS · 50 kbps",
-        250 to "OPUS · 70 kbps",
-        251 to "OPUS · 160 kbps",
-    )
 
 /** The lyrics page: a compact artwork row, then the lyrics themselves. */
 @Composable
@@ -1039,21 +1050,33 @@ private fun V17TransportButton(
 @Composable
 private fun V17OutputGlyph(
     label: String,
+    kind: String?,
     thisPhone: String,
     tint: Color,
     modifier: Modifier = Modifier,
 ) {
     val name = label.lowercase()
+    // The route the platform reports is the truth; the name is only read when
+    // there is no platform to ask, which is the desktop's case.
     val glyph =
-        when {
-            label == thisPhone -> MetrolistIcons.Outlined.PhoneIphone
-            listOf("headphone", "headset", "earbud", "buds", "airpod", "cuffie", "auricolari").any { it in name } ->
-                MetrolistIcons.Filled.Headphones
-            listOf("speaker", "hifi", "hi-fi", "soundbar", "cassa", " tv").any { it in name } ->
-                MetrolistIcons.AutoMirrored.Filled.VolumeUp
-            // BitChord draws the headset for the output, and so does this player:
-            // the reference's own mark for "where the sound leaves".
-            else -> MetrolistIcons.Filled.Headphones
+        when (kind) {
+            "speaker" -> MetrolistIcons.Outlined.PhoneIphone
+            "bluetooth" -> V17AppleGlyphs.Bluetooth
+            "wired",
+            "usb",
+            -> MetrolistIcons.Filled.Headphones
+            else ->
+                when {
+                    label == thisPhone -> MetrolistIcons.Outlined.PhoneIphone
+                    listOf("bluetooth", "airpod", "buds", "earbud").any { it in name } -> V17AppleGlyphs.Bluetooth
+                    listOf("headphone", "headset", "cuffie", "auricolari").any { it in name } ->
+                        MetrolistIcons.Filled.Headphones
+                    listOf("speaker", "hifi", "hi-fi", "soundbar", "cassa", " tv").any { it in name } ->
+                        MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                    // BitChord draws the headset for the output, and so does this
+                    // player: the reference's own mark for "where the sound leaves".
+                    else -> MetrolistIcons.Filled.Headphones
+                }
         }
     Icon(imageVector = glyph, contentDescription = null, tint = tint, modifier = modifier)
 }
@@ -1073,7 +1096,10 @@ private fun V17EndArrow(leading: Boolean) {
                 .size(AppleV17.ArrowWidth, AppleV17.ArrowHeight)
                 .graphicsLayer { scaleX = if (leading) -1f else 1f },
     ) {
-        val radius = size.height * 0.10f
+        // BitChord's own rounding: its skip paths are filled and stroked at 60
+        // of a 960 viewport, so the corners come out at about 6% of the mark's
+        // height — slight, not soft.
+        val radius = size.height * 0.059f
         val overlap = size.width * 0.055f
         val triangle = (size.width + overlap) / 2f
         drawPath(arrowTriangle(0f, triangle, size.height, radius), Color.White)
@@ -1350,6 +1376,11 @@ private object AppleV17 {
     // so the blur has no edges, and blurred hard enough to read as colour.
     val BackdropBlur = 44.dp
     const val BackdropZoom = 1.22f
+    /** How much of the screen the clear sleeve fills before it dissolves. */
+    const val ClearArtworkShare = 0.65f
+
+    /** The ground the queue and the lyrics are read on. */
+    const val PageScrim = 0.72f
     val PlayMark = 36.dp
 
     val ScrubberHeight = 7.dp

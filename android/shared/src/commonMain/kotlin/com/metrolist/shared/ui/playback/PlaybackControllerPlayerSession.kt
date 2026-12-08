@@ -69,6 +69,7 @@ class PlaybackControllerPlayerSession(
     override val volume: StateFlow<Float> = controller.playbackVolume ?: MutableStateFlow(1f).asStateFlow()
     override val deviceVolume: StateFlow<Float>? = controller.deviceVolume
     override val audioOutputName: StateFlow<String?>? = controller.audioOutputName
+    override val audioOutputKind: StateFlow<String?>? = controller.audioOutputKind
     override val playbackSpeedFlow = derive { it.playbackSpeed }
     override val currentPosition = derive { it.positionMs }
     override val bufferedPosition = derive { it.bufferedPositionMs }

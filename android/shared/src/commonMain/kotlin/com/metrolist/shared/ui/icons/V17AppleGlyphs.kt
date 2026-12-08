@@ -134,9 +134,10 @@ object V17AppleGlyphs {
     /**
      * Play and pause, at Convx's own proportions, measured off a 720 x 1612
      * capture: the pause is two 12 x 36 dp bars 6.5 dp apart (29.5 dp of ink in
-     * a 36 dp box) and the play is the triangle that fills the same box. Both
-     * are filled and stroked with a round join, which is what softens the
-     * corners the way the reference's own marks are softened.
+     * a 36 dp box) and the play is the triangle that fills the same box. The
+     * corners are rounded by BitChord's own amount — its transport paths are
+     * filled and stroked at 60 of a 960 viewport, which is a radius of about
+     * 6% of a glyph's height, so the same 2 units are used here.
      */
     val Play: ImageVector by lazy {
         ImageVector.Builder(
@@ -149,12 +150,12 @@ object V17AppleGlyphs {
             path(
                 fill = stroke,
                 stroke = stroke,
-                strokeLineWidth = 1.6f,
+                strokeLineWidth = 2f,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
-                moveTo(4.8f, 1.4f)
-                lineTo(22.6f, 12f)
-                lineTo(4.8f, 22.6f)
+                moveTo(5f, 1.6f)
+                lineTo(22.4f, 12f)
+                lineTo(5f, 22.4f)
                 close()
             }
         }.build()
@@ -171,16 +172,47 @@ object V17AppleGlyphs {
             path(
                 fill = stroke,
                 stroke = stroke,
-                strokeLineWidth = 1.2f,
+                strokeLineWidth = 2f,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
-                for (x in listOf(2.6f, 14.6f)) {
-                    moveTo(x, 1.2f)
-                    lineTo(x + 7.4f, 1.2f)
-                    lineTo(x + 7.4f, 22.8f)
-                    lineTo(x, 22.8f)
+                for (x in listOf(2.6f, 14.93f)) {
+                    moveTo(x, 1f)
+                    lineTo(x + 6f, 1f)
+                    lineTo(x + 6f, 23f)
+                    lineTo(x, 23f)
                     close()
                 }
+            }
+        }.build()
+    }
+
+    /**
+     * The Bluetooth rune, for the output mark: the phone's own speaker and a
+     * pair of headphones each have a shape of their own, and a radio needs one
+     * too. Drawn here rather than borrowed, from the rune's two crossing
+     * diagonals on a single stem.
+     */
+    val Bluetooth: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "v17_bluetooth",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(12f, 2.6f)
+                lineTo(12f, 21.4f)
+                lineTo(17.2f, 16.2f)
+                lineTo(6.8f, 7.8f)
+                moveTo(6.8f, 16.2f)
+                lineTo(17.2f, 7.8f)
+                lineTo(12f, 2.6f)
             }
         }.build()
     }

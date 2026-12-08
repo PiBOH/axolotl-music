@@ -306,30 +306,60 @@ class PlayerConnection(
         _deviceVolume.value = deviceVolumeFraction()
     }
 
-    private val _audioOutputName = MutableStateFlow(currentAudioOutputName())
+    private val initialOutput = currentAudioOutput()
+    private val _audioOutputName = MutableStateFlow(initialOutput.first)
 
     /** The device the phone writes the music to: its speaker, its headset or its car. */
     override val audioOutputName: StateFlow<String?> = _audioOutputName.asStateFlow()
 
+    private val _audioOutputKind = MutableStateFlow(initialOutput.second)
+
+    /** The route itself, so the player can draw the phone, a jack or a radio. */
+    override val audioOutputKind: StateFlow<String?> = _audioOutputKind.asStateFlow()
+
     private val audioDeviceCallback =
         object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
-                _audioOutputName.value = currentAudioOutputName()
+                refreshAudioOutput()
             }
 
             override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
-                _audioOutputName.value = currentAudioOutputName()
+                refreshAudioOutput()
             }
         }
 
-    private fun currentAudioOutputName(): String? {
+    private fun refreshAudioOutput() {
+        val output = currentAudioOutput()
+        _audioOutputName.value = output.first
+        _audioOutputKind.value = output.second
+    }
+
+    private fun currentAudioOutputName(): String? = currentAudioOutput().first
+
+    /** The device the sound leaves by, with the route it leaves by beside it. */
+    private fun currentAudioOutput(): Pair<String?, String?> {
         val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
         val device =
             AudioOutputPriority.firstNotNullOfOrNull { type ->
                 outputs.firstOrNull { it.type == type }
             }
         val name = device?.productName?.toString()?.trim().orEmpty()
-        return name.takeIf { it.isNotBlank() }
+        val kind =
+            when (device?.type) {
+                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+                AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+                -> "bluetooth"
+                AudioDeviceInfo.TYPE_WIRED_HEADSET,
+                AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+                AudioDeviceInfo.TYPE_HEARING_AID,
+                -> "wired"
+                AudioDeviceInfo.TYPE_USB_HEADSET,
+                AudioDeviceInfo.TYPE_USB_DEVICE,
+                -> "usb"
+                AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "speaker"
+                else -> null
+            }
+        return name.takeIf { it.isNotBlank() } to kind
     }
 
     private val _playbackSpeedFlow = MutableStateFlow(1f)
@@ -563,7 +593,7 @@ class PlayerConnection(
         )
         _deviceVolume.value = deviceVolumeFraction()
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
-        _audioOutputName.value = currentAudioOutputName()
+        refreshAudioOutput()
         scope.launch {
             AndroidDeviceConnect.manager.state.collect { state ->
                 if (state.peers.any { it.state == DeviceConnectManager.PeerState.CONNECTED }) ensureConnected()

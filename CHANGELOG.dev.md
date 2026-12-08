@@ -1,3 +1,9 @@
+## [14.0.1.19_DE-2.0.0-beta8] - 2026-12-08
+
+### 🔧 Changed
+
+- [APK] **The v17 player's background and quality pill are vivi music's, and its transport is rounded the way BitChord rounds it.** The screen now draws the sleeve twice, as vivi's Apple Music style does: a hard-blurred copy under everything, and a clear one filling the top 65 % and then dissolved by the same four-stop gradient, so the artwork fades into itself instead of ending on a line. The pill under the scrubber is vivi's own quality badge — 4 dp corners, a 0.08 fill, a 0.12 hairline, 10 sp bold with 1.5 sp letters, showing the quality the player is set to. The skip marks and the play/pause take BitChord's corner rounding (about 6 % of the mark's height, from its 60-of-960 stroke) at Convx's measurements, and the action row's output mark follows the route the phone reports: the phone, a pair of headphones, or a Bluetooth rune, as BitChord's own output sheet does. vivi music joins Convx and BitChord in `THIRD_PARTY_NOTICES.md`.
+
 ## [14.0.1.18_DE-2.0.0-beta7] - 2026-12-08
 
 ### ✨ Added

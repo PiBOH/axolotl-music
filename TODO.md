@@ -156,10 +156,16 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       drag handle, the overflow as a named menu, and Convx's measurements (58.5
       dp rows, 44 dp thumbs, 68 x 31 dp pills) taken off the phone.
 - [x] Give the v17 player the three references' own surfaces: vivi music's
-      full-bleed blurred backdrop, Convx's `|◀◀`/`▶▶|` skip marks and codec pill
-      under the scrubber, and BitChord's filled triangle and pause bars, note and
+      full-bleed blurred backdrop, Convx's bar-less `◀◀`/`▶▶` skip marks and its
+      measurements, and BitChord's filled triangle and pause bars, note and
       chevron on the inline lyric line, and the filled action that marks the open
       page. The queue's rows carry Convx's star beside the overflow dots.
+- [x] Put vivi music's Apple Music background under the v17 player: the sleeve
+      twice, hard-blurred at full bleed and clear over the top 65 %, dissolved by
+      its own four-stop gradient; and its quality badge, the hairline pill under
+      the scrubber with the quality the player is set to. The queue and the lyrics
+      read on a dark scrim, and the output mark follows the route the phone
+      reports — phone, headphones or Bluetooth, as BitChord's output sheet does.
 - [x] Draw the settings switches with Material 3's own `Switch`; delete the
       imported iOS capsule (`IosSwitch.kt`).
 - [x] Publish nightlies: `.github/workflows/apk-nightly.yml` replaces the

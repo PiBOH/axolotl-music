@@ -40,6 +40,15 @@ and two 12 x 36 dp bars for the pause.
 | --- | --- | --- |
 | Convx transport marks (`V17AppleGlyphs`) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | see repository |
 
+The v17 player's Apple Music background and its quality badge are vivi music's
+own: the clear sleeve over its blurred self, masked by the same four-stop
+gradient, and the hairline pill under the scrubber at its own measurements. Its
+transport and action marks are the ones above.
+
+| Component | Source / Repository | License |
+| --- | --- | --- |
+| vivi music Apple background and quality badge | vivizzz007 · `https://github.com/vivizzz007/vivi-music` | GPL-3.0 |
+
 Bundled fonts:
 
 | Asset | Source | License |

@@ -1,9 +1,9 @@
-14.0.1.18
-155018
+14.0.1.19
+155019
 dev
 2.0.0
-471
-beta7
+472
+beta8
 # version.txt - the release metadata, read by the workflows, by
 # desktop/build.gradle.kts and by android/androidApp/build.gradle.kts.
 # Six value lines, then these notes:
