@@ -28,6 +28,9 @@ class LyricsProvidersClient(
     data class ProviderResult(val source: String, val text: String)
 
     companion object {
+        /** The source PixelPlayer Desktop itself ships; the chain always starts here. */
+        const val UPSTREAM_PROVIDER = "LrcLib"
+
         /**
          * The desktop edition's sources: PixelPlayer's own source first, then ours.
          *
@@ -47,6 +50,20 @@ class LyricsProvidersClient(
         )
 
         val DEFAULT_ENABLED: List<String> = DEFAULT_ORDER
+
+        /**
+         * The chain actually walked: the upstream source first, then the enabled
+         * providers in the order the profile saved them, unknown names dropped.
+         * Names the profile does not carry are never added, so turning a provider
+         * off keeps it off.
+         */
+        fun resolveOrder(enabled: List<String>): List<String> {
+            val saved = enabled.ifEmpty { DEFAULT_ENABLED }
+                .filter { it in DEFAULT_ORDER }
+                .distinct()
+            if (UPSTREAM_PROVIDER !in saved) return saved
+            return listOf(UPSTREAM_PROVIDER) + saved.filter { it != UPSTREAM_PROVIDER }
+        }
 
         fun displayName(key: String): String = when (key) {
             "BetterLyrics" -> "Better Lyrics"
@@ -76,8 +93,7 @@ class LyricsProvidersClient(
         enabled: List<String> = DEFAULT_ENABLED
     ): ProviderResult? = withContext(ioDispatcher) {
         if (title.isBlank()) return@withContext null
-        val enabledSet = enabled.toSet()
-        val order = DEFAULT_ORDER.filter { it in enabledSet }
+        val order = resolveOrder(enabled)
         println("[lyrics] chain for \"$title\" / \"$artist\": ${order.joinToString()}")
         for (provider in order) {
             val attempt = runCatching {

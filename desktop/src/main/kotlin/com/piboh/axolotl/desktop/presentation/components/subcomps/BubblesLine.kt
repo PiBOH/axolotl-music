@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
@@ -80,6 +81,9 @@ fun BubblesLine(
         }
     }
 }
+
+/** The semantics tag the notes canvas carries, so a test can find it. */
+const val NOTES_TEST_TAG = "lyric-notes"
 
 /**
  * The three notes that rise and fall, the way the desktop player draws a
@@ -126,7 +130,9 @@ fun BouncingNotes(
     }
 
     Canvas(
-        modifier = modifier.size(160.dp, 44.dp)
+        modifier = modifier
+            .size(160.dp, 44.dp)
+            .testTag(NOTES_TEST_TAG)
     ) {
         val animatedValue = bubbleProgress
         val bubbleCount = 3
