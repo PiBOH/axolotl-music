@@ -65,6 +65,28 @@ jobs:
             -o "$RES_DIR/libaxolotl_media.dylib" desktop/native/AxolotlMediaSession.m
           file "$RES_DIR/libaxolotl_media.dylib"
 
+      # The app image must carry the engine: a Mac with only the .dmg has no
+      # libmpv, and the release used to start without one. dylibbundler copies
+      # libmpv and rewrites every dependency to @loader_path, so the bundle is
+      # self-contained and does not need Homebrew on the user's machine.
+      - name: Bundle libmpv for the app image
+        shell: bash
+        run: |
+          set -euo pipefail
+          brew install mpv dylibbundler
+          DEST="desktop/app-resources/macos/mpv"
+          mkdir -p "$DEST"
+          LIB="$(brew --prefix mpv)/lib/libmpv.2.dylib"
+          cp "$LIB" "$DEST/"
+          dylibbundler -of -b -x "$DEST/$(basename "$LIB")" -d "$DEST" -p "@loader_path/"
+          # Every dependency now points inside the folder; a leftover Homebrew path
+          # would only work on a machine that has brew.
+          if otool -L "$DEST"/*.dylib | grep -E '/opt/homebrew|/usr/local/opt'; then
+            echo "libmpv still references a Homebrew path" >&2
+            exit 1
+          fi
+          ls -la "$DEST"
+
       - name: Package desktop distribution
         shell: bash
         run: ./gradlew :desktop:packageDmg :desktop:packagePkg --no-daemon

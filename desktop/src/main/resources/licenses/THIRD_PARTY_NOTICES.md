@@ -12,6 +12,7 @@ The full text of every license listed here is bundled in `licenses/texts/`.
 | --- | --- | --- |
 | PixelPlayer Contributors | Theo Vilardo & open-source contributors · `https://github.com/PixelPlayerHQ/PixelPlayer` | MIT License |
 | PixelPlayerOSS (Upstream Android) | Theo Vilardo · maintained by lostf1sh · `https://github.com/PixelPlayerHQ/PixelPlayerOSS` | GPL-3.0 |
+| PixelPlayer Desktop (reference for the desktop edition and its lyrics system) | adlifarizi · `https://github.com/adlifarizi/PixelPlayerDesktop` | GPL-3.0 |
 
 Bundled fonts:
 

@@ -256,6 +256,22 @@ fun main(args: Array<String> = emptyArray()) {
         System.err.println("Axolotl Music is already running.")
         exitProcess(0)
     }
+    // libmpv is a hard requirement for the engine: the Koin graph is built inside the
+    // composition, so a machine without the library threw before the window existed
+    // and the process exited with nothing on screen (the macOS report). Ask once,
+    // before any window, and name the install step.
+    com.piboh.axolotl.desktop.data.player.mpv.MpvApi.loadFailure()?.let { problem ->
+        System.err.println(problem)
+        runCatching {
+            javax.swing.JOptionPane.showMessageDialog(
+                null,
+                problem,
+                "Axolotl Music",
+                javax.swing.JOptionPane.ERROR_MESSAGE
+            )
+        }
+        exitProcess(1)
+    }
     val isBenchmark = args.contains("--benchmark-first-frame")
     // Diagnostic frame probe: "--fps-log=<file>" appends one line per second with the
     // frames the window actually produced. It is how a resize gesture is measured.

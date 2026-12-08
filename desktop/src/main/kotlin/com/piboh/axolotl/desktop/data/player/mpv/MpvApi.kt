@@ -81,7 +81,11 @@ interface MpvApi : Library {
                     File("src/main/resources-packaged/linux/mpv"),
                     File("src/main/resources-packaged/macos/mpv"),
                     File("/opt/homebrew/lib"),
-                    File("/usr/local/lib")
+                    File("/usr/local/lib"),
+                    // The keg's own lib directory, where a Homebrew mpv keeps its
+                    // dylibs when the user follows the install instructions.
+                    File("/opt/homebrew/opt/mpv/lib"),
+                    File("/usr/local/opt/mpv/lib")
                 )
 
                 val mpvDir = candidates.firstOrNull { dir ->
@@ -124,6 +128,26 @@ interface MpvApi : Library {
                 val libc = Native.load(libName, LibC::class.java)
                 val lcNumeric = if (isWin || Platform.isMac()) 4 else 1
                 libc.setlocale(lcNumeric, "C")
+            }
+        }
+
+        /**
+         * Why libmpv could not be loaded, or null when it loaded.
+         *
+         * A packaged macOS app used to die inside the composition when the library
+         * was absent, so the user saw no window and no reason. This asks the same
+         * load once, before a window exists, so the entry point can name the fix
+         * instead of exiting silently.
+         */
+        fun loadFailure(): String? = runCatching { INSTANCE }.exceptionOrNull()?.let { error ->
+            buildString {
+                append("Axolotl Music could not start: libmpv, the audio engine, was not found.\n\n")
+                when {
+                    Platform.isMac() -> append("Install it with Homebrew:\n\n    brew install mpv\n\n")
+                    Platform.isLinux() -> append("Install it with your package manager, for example:\n\n    sudo apt install libmpv2 mpv\n\n")
+                    else -> append("Place libmpv-2.dll in the application's resources/mpv folder.\n\n")
+                }
+                append("Details: ").append(error.message ?: error::class.simpleName)
             }
         }
 
