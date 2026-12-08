@@ -104,16 +104,28 @@ class SettingsSurfacesTest {
                 ).forEach { title -> onNodeWithText(title).performScrollTo().assertExists() }
                 onNodeWithText("Current settings").assertDoesNotExist()
 
+                // Appearance carries no 1.55 page: every row of its old
+                // More settings block wrote a preference nothing read.
+                onNodeWithText("Appearance").performScrollTo().performClick()
+                waitForText("Dark Theme")
+                assertTrue(
+                    onAllNodesWithText("MORE SETTINGS").fetchSemanticsNodes().isEmpty(),
+                    "Appearance offers no option without an effect",
+                )
+
                 // A custom page is opened from its native category, not from
                 // the root, and its back action returns to that category.
-                onNodeWithText("Appearance").performScrollTo().performClick()
+                sectionState.value = null
+                waitForText("Playback")
+                onNodeWithText("Playback").performScrollTo().performClick()
+                waitForText("Audio Output Device")
                 onNode(hasScrollAction()).performScrollToNode(hasText("MORE SETTINGS"))
-                onNode(hasScrollAction()).performScrollToNode(hasText("Font"))
-                onNodeWithText("Font").performClick()
+                onNode(hasScrollAction()).performScrollToNode(hasText("Lyrics"))
+                onNodeWithText("Lyrics").performClick()
                 onNodeWithTag("legacy155-page").assertExists()
-                waitForText("App font")
+                waitForText("Animation style")
                 onNodeWithContentDescription("Back").performClick()
-                waitForText("Appearance")
+                waitForText("Playback")
 
                 // Back on the root, the duplicate pages are deliberately
                 // absent: the native category already carries their options.

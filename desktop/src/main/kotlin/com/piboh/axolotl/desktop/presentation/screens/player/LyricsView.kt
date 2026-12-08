@@ -1,16 +1,11 @@
 package com.piboh.axolotl.desktop.presentation.screens.player
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,11 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,26 +26,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.abs
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
 
 import com.piboh.axolotl.desktop.data.model.Lyrics
-import com.piboh.axolotl.desktop.data.model.SyncedLine
-import com.piboh.axolotl.desktop.data.model.SyncedWord
 import com.piboh.axolotl.desktop.generated.resources.Res
 import com.piboh.axolotl.desktop.generated.resources.ic_rounded_search
 import com.piboh.axolotl.desktop.presentation.components.ContainedLoadingIndicator
@@ -89,12 +76,6 @@ fun LyricsView(
         "right" -> Alignment.End
         else -> Alignment.Start
     }
-    val lyricTransformOrigin = when (alignment.lowercase()) {
-        "center" -> TransformOrigin(0.5f, 0.5f)
-        "right" -> TransformOrigin(1f, 0.5f)
-        else -> TransformOrigin(0f, 0.5f)
-    }
-
     if (isLoading) {
         Box(
             modifier = modifier.fillMaxSize().padding(32.dp),
@@ -235,7 +216,6 @@ fun LyricsView(
                 contentType = { _, _ -> "synced_line" }
             ) { index, line ->
                 val isActive = activeIndex >= 0 && index == activeIndex
-                val isPast = activeIndex >= 0 && index < activeIndex
 
                 if (line.line.isBlank()) {
                     BubblesLine(
@@ -246,29 +226,9 @@ fun LyricsView(
                         onSeek = { onSeekToMs(((line.time - syncOffsetMs).toLong()).coerceAtLeast(0L)) }
                     )
                 } else {
-                    val scaleAnim = animateFloatAsState(
-                        targetValue = if (isActive) 1f else 17f / 23f,
-                        animationSpec = spring(stiffness = Spring.StiffnessLow),
-                        label = "lyricScale"
-                    )
-
-                    val alphaAnim = animateFloatAsState(
-                        targetValue = when {
-                            isActive -> 1f
-                            isPast -> 0.85f
-                            else -> 0.38f
-                        },
-                        animationSpec = spring(stiffness = Spring.StiffnessLow),
-                        label = "lyricAlpha"
-                    )
-
-                    val textColor = if (isActive) {
-                        colors.primary
-                    } else if (isPast) {
-                        colors.onSurface
-                    } else {
-                        colors.onSurfaceVariant
-                    }
+                    // The line look, the wipe and the word emphasis all come from
+                    // the Android lyrics engine (see AnimatedLyricLine).
+                    val textColor = if (isActive) colors.primary else colors.onSurface
 
                     val romanization = remember(line, hasKana) {
                         line.romanization?.takeIf { it.isNotBlank() }
@@ -282,38 +242,21 @@ fun LyricsView(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onSeekToMs(((line.time - syncOffsetMs).toLong()).coerceAtLeast(0L)) }
-                            .padding(vertical = 4.dp, horizontal = 10.dp)
-                            .graphicsLayer {
-                                scaleX = scaleAnim.value
-                                scaleY = scaleAnim.value
-                                alpha = alphaAnim.value
-                                transformOrigin = lyricTransformOrigin
-                            },
+                            .padding(vertical = 4.dp, horizontal = 10.dp),
                         horizontalAlignment = horizontalAlignment
                     ) {
-                        if (line.words.isNullOrEmpty() || !isActive) {
-                            if (line.line.isNotBlank()) {
-                                Text(
-                                    text = line.line,
-                                    fontSize = mainFontSize,
-                                    fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.Medium,
-                                    color = textColor,
-                                    textAlign = lyricTextAlign,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                        } else {
-                            WordSyncedLineContent(
+                        if (line.line.isNotBlank()) {
+                            AnimatedLyricLine(
                                 line = line,
                                 isActive = isActive,
-                                isPast = isPast,
-                                positionMs = interpolatedPosition,
+                                distance = if (activeIndex >= 0) abs(index - activeIndex) else 0,
+                                positionProvider = { interpolatedPosition },
                                 nextLineStartMs = syncedLines.getOrNull(index + 1)?.time ?: 0,
-                                alignment = alignment,
-                                activeColor = colors.primary,
-                                inactiveColor = colors.onSurfaceVariant.copy(alpha = 0.55f),
-                                pastColor = colors.onSurface,
-                                fontSize = mainFontSize
+                                isPlaying = isPlaying,
+                                fontSize = mainFontSize,
+                                textAlign = lyricTextAlign,
+                                lineColor = colors.onSurface,
+                                accentColor = colors.primary
                             )
                         }
 
@@ -416,110 +359,4 @@ fun LyricsView(
         }
     }
 }
-}
-
-@Composable
-private fun WordSyncedLineContent(
-    line: SyncedLine,
-    isActive: Boolean,
-    isPast: Boolean,
-    positionMs: Long,
-    nextLineStartMs: Int,
-    alignment: String,
-    activeColor: Color,
-    inactiveColor: Color,
-    pastColor: Color,
-    fontSize: TextUnit = 23.sp,
-    modifier: Modifier = Modifier
-) {
-    val words = line.words ?: return
-    val clusters = remember(words) { clusterSyncedWords(words) }
-    val lineEndTime = remember(line, nextLineStartMs) {
-        resolveLineEndTimeMs(line, nextLineStartMs)
-    }
-
-    val visualStates = if (isActive) {
-        resolveWordVisualStates(
-            words = words,
-            positionMs = positionMs,
-            lineStartTimeMs = line.time.toLong(),
-            lineEndTimeMs = lineEndTime
-        )
-    } else {
-        null
-    }
-
-    FlowRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = when (alignment.lowercase()) {
-            "center" -> Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
-            "right" -> Arrangement.spacedBy(4.dp, Alignment.End)
-            else -> Arrangement.spacedBy(4.dp, Alignment.Start)
-        },
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        clusters.forEach { cluster ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start
-            ) {
-                cluster.words.forEachIndexed { clusterOffset, word ->
-                    val wordIndex = cluster.startIndex + clusterOffset
-                    val visualState = visualStates?.getOrNull(wordIndex)
-                    key("${line.time}_${word.time}_${word.word}_$wordIndex") {
-                        LyricWordSpan(
-                            word = word,
-                            visualState = visualState,
-                            isActive = isActive,
-                            isPast = isPast,
-                            activeColor = activeColor,
-                            inactiveColor = inactiveColor,
-                            pastColor = pastColor,
-                            fontSize = fontSize
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LyricWordSpan(
-    word: SyncedWord,
-    visualState: LyricWordVisualState?,
-    isActive: Boolean,
-    isPast: Boolean,
-    activeColor: Color,
-    inactiveColor: Color,
-    pastColor: Color,
-    fontSize: TextUnit = 23.sp,
-    modifier: Modifier = Modifier
-) {
-    val isHighlighted = if (isActive) {
-        visualState?.phase != LyricWordPhase.Future
-    } else {
-        isPast
-    }
-    val scale = if (isActive && visualState != null) {
-        resolveWordScale(visualState, motionEnabled = true)
-    } else 1f
-
-    val textColor = when {
-        isHighlighted && isActive -> activeColor
-        isPast -> pastColor
-        else -> inactiveColor
-    }
-
-    Text(
-        text = word.word,
-        fontSize = fontSize,
-        fontWeight = FontWeight.ExtraBold,
-        color = textColor,
-        modifier = modifier.graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-            transformOrigin = TransformOrigin(0.5f, 0.5f)
-        }
-    )
 }

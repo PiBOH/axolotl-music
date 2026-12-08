@@ -1578,13 +1578,10 @@ private fun legacyPagesFor(section: SettingsSection): List<SettingsSection> = wh
         SettingsSection.V155_DATA_SAVER,
         SettingsSection.V155_PRIVACY,
     )
-    SettingsSection.APPEARANCE -> listOf(
-        SettingsSection.V155_FONT,
-        SettingsSection.V155_CANVAS,
-        SettingsSection.V155_PLAYER_DESIGN,
-        SettingsSection.V155_TRANSITIONS,
-        SettingsSection.INTRO,
-    )
+    // Appearance has no 1.55 page: the Font, Canvas, Player design, Screen
+    // transitions and Intro pages wrote preferences the desktop never read,
+    // so their rows were removed instead of pretending to change the app.
+    SettingsSection.APPEARANCE -> emptyList()
     SettingsSection.PLAYBACK -> listOf(
         SettingsSection.V155_LYRICS,
         SettingsSection.V155_ROMANIZE,
