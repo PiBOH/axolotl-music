@@ -21,7 +21,8 @@ before copying anything. If permission is granted, you may use the code and must
 authorization in this file. Otherwise, do not use it: implement the behavior from public APIs and
 official documentation, or report that the task requires an original implementation.
 
-Exceptions: Copying Apple-style icons from other players, such as BitChord, is permitted.
+Exceptions: **Primary Icon & Animation Source (`cosmictaserdev-creator/Convx`):** Reusing Apple-style icons and their animations from `cosmictaserdev-creator/Convx` is **permitted**.
+Exceptions: **Fallback Icon Source (`BitChord`):** Reusing Apple-style icons from `BitChord` is **permitted ONLY as a fallback** when `cosmictaserdev-creator/Convx` lacks the required icon or animation.
 Exceptions: Build something from any type of scratch is permitted.
 
 **Where this rule applies.** There are two editions in this repository and the
