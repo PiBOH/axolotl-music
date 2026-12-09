@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
@@ -187,35 +188,49 @@ object V17AppleGlyphs {
     }
 
     /**
-     * The Bluetooth rune, for the output mark: the phone's own speaker and a
-     * pair of headphones each have a shape of their own, and a radio needs one
-     * too. Drawn here rather than borrowed, from the rune's two crossing
-     * diagonals on a single stem.
+     * The two output marks BitChord itself draws, at Material's own geometry:
+     * its rounded Bluetooth rune and its `phone_android` body. Copied verbatim
+     * from the set it uses rather than redrawn, so the row and the reference
+     * cannot disagree about the shape of a radio or a phone.
      */
     val Bluetooth: ImageVector by lazy {
-        ImageVector.Builder(
+        material24(
             name = "v17_bluetooth",
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 24f,
-            viewportHeight = 24f,
-        ).apply {
-            path(
-                stroke = stroke,
-                strokeLineWidth = 2f,
-                strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
-            ) {
-                moveTo(12f, 2.6f)
-                lineTo(12f, 21.4f)
-                lineTo(17.2f, 16.2f)
-                lineTo(6.8f, 7.8f)
-                moveTo(6.8f, 16.2f)
-                lineTo(17.2f, 7.8f)
-                lineTo(12f, 2.6f)
-            }
-        }.build()
+            pathData =
+                "M17 7l-4.29-4.29c-.63-.63-1.71-.19-1.71.7v6.18L7.11 5.7c-.39-.39-1.02-.39-1.41 0" +
+                    "-.39.39-.39 1.02 0 1.41L10.59 12 5.7 16.89c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0" +
+                    "L11 14.41v6.18c0 .89 1.08 1.34 1.71.71L17 17c.39-.39.39-1.02 0-1.41L13.41 12 17 8.42" +
+                    "c.39-.39.39-1.03 0-1.42zm-4-1.17l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z",
+        )
     }
+
+    val PhoneAndroid: ImageVector by lazy {
+        material24(
+            name = "v17_phone_android",
+            pathData =
+                "M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3" +
+                    "zm-2.5 20h-3c-.28 0-.5-.22-.5-.5s.22-.5.5-.5h3c.28 0 .5.22.5.5s-.22.5-.5.5zm3.5-3H7V4h10v14z",
+        )
+    }
+
+    /** A filled mark on Material's 24-unit grid, which is how those two are drawn. */
+    private fun material24(
+        name: String,
+        pathData: String,
+    ): ImageVector =
+        ImageVector
+            .Builder(
+                name = name,
+                defaultWidth = 24.dp,
+                defaultHeight = 24.dp,
+                viewportWidth = 24f,
+                viewportHeight = 24f,
+            ).apply {
+                addPath(
+                    pathData = PathParser().parsePathString(pathData).toNodes(),
+                    fill = stroke,
+                )
+            }.build()
 
     /** The chevron BitChord puts after the inline lyric line. */
     val Chevron: ImageVector by lazy {

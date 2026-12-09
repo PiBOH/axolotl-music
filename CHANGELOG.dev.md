@@ -1,3 +1,12 @@
+## [14.0.1.20_DE-2.0.0-beta8] - 2026-12-09
+
+### 🔧 Changed
+
+- [APK] **The v17 lyrics page is BitChord's panel.** The shared lyrics list is gone from the player: the lines are set at 30 sp extra bold on a 38 sp line, the six rows either side of the one at the playhead sit back by alpha (1, 0.74, 0.6, 0.48, 0.4, 0.34) and a floor of blur (0 to 2.4 dp), both animated over 400 ms, and the list keeps the row being sung in the middle by padding half a viewport above and below it. Tapping any line seeks to it, and the page's dark ground went from 0.72 to 0.86 because the words are read over the clear sleeve.
+- [APK] **The action row is BitChord's, and so are its two last marks.** The lyrics and queue glyphs sit in a 44 dp target with a 26 dp mark, white at 75 % idle and 100 % over a 20 % disc while their page is up, the output device is the 64 dp capsule between them at a 12 % white fill, and the name that used to sit under it is gone — the capsule and its mark say it. The Bluetooth rune and the phone are BitChord's own Material geometry, copied rather than drawn.
+- [APK] **The v17 queue leads with the word Queue.** The track header the previous build put above it is gone, because the row that is playing already names the track, and the modes moved up beside it: shuffle, repeat, the sleep timer and the lock as discs under the title, with *Clear* on the title's own line. The *Playing next* heading keeps its source line and nothing else.
+- [APK] **The quality pill is gone.** The owner asked for vivi music's badge, then for it to be removed: a control that names a setting rather than changing it is not worth the line it takes under the scrubber.
+
 ## [14.0.1.19_DE-2.0.0-beta8] - 2026-12-08
 
 ### 🔧 Changed

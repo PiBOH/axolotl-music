@@ -5,9 +5,11 @@ package com.metrolist.shared.ui.player
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -15,7 +17,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -24,8 +25,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +42,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,6 +102,8 @@ import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.lyrics
 import com.metrolist.shared.generated.resources.more
+import com.metrolist.shared.generated.resources.repeat
+import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
@@ -116,6 +125,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.V17AppleGlyphs
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.viewmodels.PlayerViewModel
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlinx.coroutines.launch
@@ -547,7 +557,6 @@ private fun V17Controls(
                 Text(formatTime((fraction * duration).toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
                 Text("-" + formatTime((duration * (1f - fraction)).toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
             }
-            V17QualityBadge(Settings.shared.audioQuality.uppercase())
         }
 
         Spacer(Modifier.height(AppleV17.TransportGap))
@@ -638,49 +647,91 @@ private fun V17Controls(
         }
 
         Spacer(Modifier.height(AppleV17.ActionsGap))
-        // The reference's utility row: the output device is the item in the
-        // middle and the only white one, its name under it; the lyrics and the
-        // queue are grey at its sides. No pill, no second icon, nothing below.
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = AppleV17.ActionInset),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
+        // BitChord's action row: the lyrics glyph, a capsule and the queue
+        // glyph. The two glyphs part as the capsule grows a segment while the
+        // queue is up, and the capsule carries where the sound is going at rest
+        // and the playback modes once the queue is open, because that is when
+        // they are what you are about to reach for.
+        V17ActionRow(
+            lyricsOpen = uiState.isLyricsExpanded,
+            queueOpen = uiState.isQueueVisible,
+            output = output,
+            deviceKind = deviceKind,
+            onLyrics = onLyrics,
+            onQueue = onQueue,
+            onDevices = onDevices,
+        )
+    }
+}
+
+/**
+ * BitChord's lyrics panel, at its own measurements: the lines are set at 30 sp
+ * extra bold on a 38 sp line, the ones already sung and the ones still to come
+ * sit back from the line being read — alpha and a little blur, both growing
+ * with the distance — and the row at the playhead is the only one at full
+ * brightness. The list keeps that row in the middle by padding half a viewport
+ * above and below it, which is how the reference centres its focus without
+ * measuring a single row, and tapping any line seeks to it.
+ */
+@Composable
+private fun V17LyricsPanel(
+    lyrics: List<LyricsEntry>,
+    positionMs: Long,
+    isLoading: Boolean,
+    onSeek: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (lyrics.isEmpty()) {
+        Box(modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.TopCenter) {
+            Text(
+                text = "…",
+                color = Color.White.copy(alpha = if (isLoading) 0.55f else 0.4f),
+                fontSize = 30.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
+        }
+        return
+    }
+    val listState = rememberLazyListState()
+    val activeIndex = remember(lyrics, positionMs) { lyrics.indexOfLast { it.time <= positionMs } }
+    LaunchedEffect(activeIndex) {
+        if (activeIndex >= 0) listState.animateScrollToItem(activeIndex)
+    }
+    BoxWithConstraints(modifier) {
+        val half = maxHeight / 2
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = half, bottom = half, start = AppleV17.LyricsMargin, end = AppleV17.LyricsMargin),
         ) {
-            V17UtilityItem(
-                description = stringResource(Res.string.lyrics),
-                onClick = onLyrics,
-                active = uiState.isLyricsExpanded,
-            ) {
-                Icon(
-                    imageVector = V17AppleGlyphs.LyricsQuote,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = AppleV17.UtilityIdle),
-                    modifier = Modifier.size(AppleV17.LyricsGlyph),
+            itemsIndexed(items = lyrics, key = { index, line -> "${index}-${line.time}" }) { index, line ->
+                val step = if (activeIndex < 0) 5 else abs(index - activeIndex).coerceAtMost(5)
+                val alpha by animateFloatAsState(
+                    targetValue = AppleV17.LyricFalloffAlpha[step],
+                    tween(400),
+                    label = "v17LyricAlpha",
                 )
-            }
-            V17UtilityItem(
-                description = stringResource(Res.string.v17_devices),
-                label = output,
-                onClick = onDevices,
-            ) {
-                V17OutputGlyph(
-                    label = output,
-                    kind = deviceKind,
-                    thisPhone = stringResource(Res.string.v17_this_phone),
-                    tint = Color.White,
-                    modifier = Modifier.size(AppleV17.ActionGlyph),
+                val lineBlur by animateDpAsState(
+                    targetValue = AppleV17.LyricFalloffBlur[step],
+                    tween(400),
+                    label = "v17LyricBlur",
                 )
-            }
-            V17UtilityItem(
-                description = stringResource(Res.string.queue),
-                onClick = onQueue,
-                active = uiState.isQueueVisible,
-            ) {
-                Icon(
-                    imageVector = V17AppleGlyphs.Queue,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = AppleV17.UtilityIdle),
-                    modifier = Modifier.size(AppleV17.QueueGlyph),
+                Text(
+                    text = line.text.ifBlank { " " },
+                    color = Color.White.copy(alpha = alpha),
+                    fontSize = 30.sp,
+                    lineHeight = 38.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Start,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .blur(lineBlur)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { onSeek(line.time) },
+                            ).padding(vertical = AppleV17.LyricRowGap),
                 )
             }
         }
@@ -841,29 +892,6 @@ private fun V17Backdrop(url: String) {
     }
 }
 
-/**
- * vivi music's quality badge, in the gap under the scrubber: the quality the
- * player is set to, upper-cased, in a hairline pill — 4 dp corners, a 0.08
- * white fill and a 0.12 border, 10 sp semibold with wide letter spacing.
- */
-@Composable
-private fun V17QualityBadge(label: String) {
-    Text(
-        text = label,
-        color = Color.White.copy(alpha = 0.80f),
-        fontSize = 10.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 1.5.sp,
-        maxLines = 1,
-        modifier =
-            Modifier
-                .clip(RoundedCornerShape(4.dp))
-                .background(Color.White.copy(alpha = 0.08f))
-                .border(0.5.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(4.dp))
-                .padding(horizontal = 6.dp, vertical = 2.dp),
-    )
-}
-
 /** The lyrics page: a compact artwork row, then the lyrics themselves. */
 @Composable
 private fun V17Lyrics(
@@ -876,6 +904,9 @@ private fun V17Lyrics(
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val session = LocalPlayerSession.current
+    val positionFlow = session?.currentPosition
+    val positionMs by positionFlow?.collectAsState() ?: remember { mutableLongStateOf(0L) }
     Column(modifier.fillMaxSize().statusBarsPadding()) {
         Row(
             modifier =
@@ -932,18 +963,11 @@ private fun V17Lyrics(
                 )
             }
         }
-        LyricsViewWithPosition(
-            viewModel = viewModel,
+        V17LyricsPanel(
             lyrics = uiState.lyrics,
-            songwriters = uiState.lyricsSongwriters,
-            agents = uiState.lyricsAgents,
-            provider = uiState.lyricsProvider,
-            timingOffsetMs = uiState.lyricsOffsetMs,
-            onSeek = viewModel::seekToPosition,
+            positionMs = positionMs,
             isLoading = uiState.isLyricsLoading,
-            textColor = Color.White,
-            isCasting = false,
-            isBuffering = false,
+            onSeek = viewModel::seekToPosition,
             modifier = Modifier.fillMaxWidth().weight(1f),
         )
     }
@@ -1060,14 +1084,14 @@ private fun V17OutputGlyph(
     // there is no platform to ask, which is the desktop's case.
     val glyph =
         when (kind) {
-            "speaker" -> MetrolistIcons.Outlined.PhoneIphone
+            "speaker" -> V17AppleGlyphs.PhoneAndroid
             "bluetooth" -> V17AppleGlyphs.Bluetooth
             "wired",
             "usb",
             -> MetrolistIcons.Filled.Headphones
             else ->
                 when {
-                    label == thisPhone -> MetrolistIcons.Outlined.PhoneIphone
+                    label == thisPhone -> V17AppleGlyphs.PhoneAndroid
                     listOf("bluetooth", "airpod", "buds", "earbud").any { it in name } -> V17AppleGlyphs.Bluetooth
                     listOf("headphone", "headset", "cuffie", "auricolari").any { it in name } ->
                         MetrolistIcons.Filled.Headphones
@@ -1380,24 +1404,29 @@ private object AppleV17 {
     const val ClearArtworkShare = 0.65f
 
     /** The ground the queue and the lyrics are read on. */
-    const val PageScrim = 0.72f
+    const val PageScrim = 0.86f
     val PlayMark = 36.dp
 
     val ScrubberHeight = 7.dp
     // BitChord's thin slider: a 6 dp idle track and a 10 dp filled run, no knob.
     val VolumeIdle = 6.dp
     val VolumeActive = 10.dp
-    val ActionBox = 48.dp
-    val ActionGlyph = 24.dp
+    // BitChord's own action bar: a 44 dp target, a 26 dp glyph, white at 75 %
+    // idle and 100 % active over a 20 % disc.
+    val ActionBox = 44.dp
+    val ActionGlyph = 26.dp
+    // BitChord's capsule: 44 dp tall, 64 dp a segment, the segments joined by a
+    // hairline rather than a gap so they read as one control.
+    val CapsuleWidth = 64.dp
     // BitChord's own marks: its box is 24 dp, drawn at 27 dp for the lyrics and
     // 24 dp for the queue so their ink lands on the reference's 23 x 22 and
     // 21 x 19 dp; its speaker marks are 20 dp.
-    val LyricsGlyph = 27.dp
-    val QueueGlyph = 24.dp
+    val LyricsGlyph = 26.dp
+    val QueueGlyph = 26.dp
     val SpeakerGlyph = 20.dp
-    val UtilityIdle = 0.58f
-    val UtilityRadius = 16.dp
-    const val UtilityActive = 0.17f
+    val UtilityIdle = 0.75f
+    val UtilityRadius = 22.dp
+    const val UtilityActive = 0.20f
     // BitChord's disc: 34 dp at an 18 % white fill, not the 50 dp the reference
     // measured; the pair still ends 10 dp from the edge.
     val CircleButton = 34.dp
@@ -1405,9 +1434,165 @@ private object AppleV17 {
     val DiscOverhang = 12.dp
     // BitChord's lyrics page leads with the sleeve at 40 dp beside the song.
     val LyricsArtwork = 40.dp
+    // BitChord's lyrics panel: a 30 sp line on a 38 sp box, a 10 dp row gap and
+    // the falloff its phone layout carries for the five rows either side.
+    val LyricsMargin = 32.dp
+    val LyricRowGap = 10.dp
+    val LyricFalloffAlpha = floatArrayOf(1f, 0.74f, 0.6f, 0.48f, 0.4f, 0.34f)
+    val LyricFalloffBlur = arrayOf(0.dp, 1.dp, 1.dp, 1.7.dp, 2.4.dp, 2.4.dp)
     val StarGlyph = 16.dp
     val DotsGlyph = 13.dp
     val DismissThreshold = 80.dp
     const val DismissVelocity = 1200f
     const val EntryScale = 0.86f
+}
+
+/**
+ * BitChord's action row, at its own metrics: a 44 dp glyph at each end, a
+ * capsule of 64 dp segments between them, and the pair of glyphs sliding out
+ * as the capsule gains a segment. The capsule answers where the sound is going
+ * at rest and how the queue is played while the queue is up, which is the one
+ * swap the reference makes here.
+ */
+@Composable
+private fun V17ActionRow(
+    lyricsOpen: Boolean,
+    queueOpen: Boolean,
+    output: String,
+    deviceKind: String?,
+    onLyrics: () -> Unit,
+    onQueue: () -> Unit,
+    onDevices: () -> Unit,
+) {
+    // The capsule keeps the output: this app's queue is a page of its own, so
+    // the playback modes sit with the running order they act on rather than in
+    // a capsule the queue page would cover.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Sized for the wider capsule in both states, so the two glyphs hold
+        // still as it swaps and only part as it grows.
+        val edgeInset =
+            ((maxWidth - AppleV17.ActionBox * 2 - AppleV17.CapsuleWidth * 2) / 4).coerceAtLeast(0.dp)
+        val compactInset =
+            ((maxWidth - AppleV17.ActionBox * 2 - AppleV17.CapsuleWidth) / 4).coerceAtLeast(0.dp)
+        val closeIn = compactInset - edgeInset
+        val compactness by
+            animateFloatAsState(
+                targetValue = if (queueOpen) 0f else 1f,
+                animationSpec = tween(220),
+                label = "v17ActionCompact",
+            )
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = edgeInset),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .offset { IntOffset((closeIn.toPx() * compactness).roundToInt(), 0) },
+            ) {
+                V17ActionGlyph(
+                    description = stringResource(if (lyricsOpen) Res.string.close else Res.string.lyrics),
+                    active = lyricsOpen,
+                    onClick = onLyrics,
+                ) {
+                    Icon(
+                        imageVector = V17AppleGlyphs.LyricsQuote,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = if (lyricsOpen) 1f else AppleV17.UtilityIdle),
+                        modifier = Modifier.size(AppleV17.LyricsGlyph),
+                    )
+                }
+            }
+            V17Capsule {
+                V17CapsuleSegment(
+                    description = stringResource(Res.string.v17_devices),
+                    onClick = onDevices,
+                ) {
+                    V17OutputGlyph(
+                        label = output,
+                        kind = deviceKind,
+                        thisPhone = stringResource(Res.string.v17_this_phone),
+                        tint = Color.White.copy(alpha = AppleV17.UtilityIdle),
+                        modifier = Modifier.size(AppleV17.ActionGlyph),
+                    )
+                }
+            }
+            Box(
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .offset { IntOffset(-(closeIn.toPx() * compactness).roundToInt(), 0) },
+            ) {
+                V17ActionGlyph(
+                    description = stringResource(Res.string.queue),
+                    active = queueOpen,
+                    onClick = onQueue,
+                ) {
+                    Icon(
+                        imageVector = V17AppleGlyphs.Queue,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = if (queueOpen) 1f else AppleV17.UtilityIdle),
+                        modifier = Modifier.size(AppleV17.QueueGlyph),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun V17ActionGlyph(
+    description: String,
+    active: Boolean,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier =
+            Modifier
+                .size(AppleV17.ActionBox)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = if (active) AppleV17.UtilityActive else 0f))
+                .clickable(onClick = onClick)
+                .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun V17Capsule(content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier =
+            Modifier
+                .height(AppleV17.ActionBox)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.12f)),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+@Composable
+private fun V17CapsuleDivider() {
+    Box(Modifier.width(1.dp).fillMaxHeight().background(Color.White.copy(alpha = 0.20f)))
+}
+
+@Composable
+private fun V17CapsuleSegment(
+    description: String,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier =
+            Modifier
+                .width(AppleV17.CapsuleWidth)
+                .fillMaxHeight()
+                .clickable(onClick = onClick)
+                .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
 }

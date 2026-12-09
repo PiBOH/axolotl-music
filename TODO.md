@@ -166,6 +166,13 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       the scrubber with the quality the player is set to. The queue and the lyrics
       read on a dark scrim, and the output mark follows the route the phone
       reports — phone, headphones or Bluetooth, as BitChord's output sheet does.
+- [x] Read BitChord for the lyrics page, the queue and the action row, and
+      rebuild all three: the lyrics at 30 sp extra bold with the six-row alpha and
+      blur falloff around the line at the playhead and half a viewport of padding
+      above and below it, the queue leading with the word *Queue* and the modes as
+      discs under it, and the row at 44 dp targets and a 26 dp mark with the
+      output in a 64 dp capsule. The Bluetooth rune and the phone are BitChord's
+      own Material geometry; vivi music's quality badge is gone.
 - [x] Draw the settings switches with Material 3's own `Switch`; delete the
       imported iOS capsule (`IosSwitch.kt`).
 - [x] Publish nightlies: `.github/workflows/apk-nightly.yml` replaces the
@@ -175,6 +182,9 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Point the nightly update check at the `apk-nightly` branch: read its
       `nightly.json` (version, code, commit, both APKs with size and SHA-256) and
       download from the branch instead of looking for a `nightly` release tag.
+- [~] Rebase the imported tree on Metrolist v14.1.0 and keep only the v17 player,
+      its Apple Music settings and the About screen; device sync stays. Version
+      14.1.0.1, code 157.
 - [ ] Align the mini player's skip glyphs with the player's filled double arrows.
 - [ ] Carry the peer's volume, repeat mode and shuffle with the snapshot
       instead of leaving the phone's own.

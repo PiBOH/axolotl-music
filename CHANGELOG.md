@@ -1,3 +1,12 @@
+## [14.0.1.20_DE-2.0.0-beta8] - 2026-12-09
+
+### 🔧 Changed
+
+- [APK] **The v17 lyrics page is BitChord's panel.**
+- [APK] **The action row is BitChord's, and so are its two last marks.**
+- [APK] **The v17 queue leads with the word Queue.**
+- [APK] **The quality pill is gone.**
+
 ## [14.0.1.19_DE-2.0.0-beta8] - 2026-12-08
 
 ### 🔧 Changed

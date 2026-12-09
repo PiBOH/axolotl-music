@@ -64,6 +64,7 @@ import com.metrolist.shared.generated.resources.clear
 import com.metrolist.shared.generated.resources.lock_queue
 import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.removed_from_queue
+import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.repeat_mode_all
 import com.metrolist.shared.generated.resources.repeat_mode_one
 import com.metrolist.shared.generated.resources.repeat_mode_off
@@ -201,21 +202,17 @@ fun V17Queue(
                 Column(Modifier.fillMaxWidth()) {
                     V17Handle()
                     Spacer(Modifier.height(V17QueueTokens.HeaderGap))
-                    V17QueueHeader(
-                        title = uiState.currentSong?.title.orEmpty(),
-                        artist = uiState.currentSong?.artists?.joinToString(", ") { it.name }.orEmpty(),
-                        artwork = uiState.currentSong?.thumbnail,
-                        isLiked = uiState.isLiked,
-                        onLike = viewModel::toggleLike,
-                        onMore = { menuEntryKey = currentEntryKey?.takeIf { it >= 0 } },
-                    )
-                    Spacer(Modifier.height(V17QueueTokens.ActionsGap))
-                    V17QueueActions(
+                    V17QueueTitle(
+                        isEmpty = order.none { it.canRemove },
+                        isLocked = !isUnlocked,
                         isShuffleOn = uiState.isShuffleOn,
                         repeatMode = uiState.repeatMode,
-                        isLocked = !isUnlocked,
                         onShuffle = { viewModel.toggleShuffle() },
                         onRepeat = { viewModel.toggleRepeat() },
+                        onClear = {
+                            val removable = order.filter { it.canRemove }.mapTo(mutableSetOf(), QueueTrack::entryKey)
+                            if (removable.isNotEmpty()) viewModel.removeQueueEntries(removable)
+                        },
                         onSleepTimer = { sleepTimerOpen = true },
                         onLock = { Settings.shared.isQueueLocked = !Settings.shared.isQueueLocked },
                     )
@@ -223,13 +220,6 @@ fun V17Queue(
                     V17QueueHeading(
                         source = uiState.queueTitle,
                         count = order.count { it.canRemove },
-                        isEmpty = order.none { it.canRemove },
-                        isLocked = !isUnlocked,
-                        onClear = {
-                            val removable = order.filter { it.canRemove }.mapTo(mutableSetOf(), QueueTrack::entryKey)
-                            if (removable.isNotEmpty()) viewModel.removeQueueEntries(removable)
-                        },
-                        onLock = { Settings.shared.isQueueLocked = !Settings.shared.isQueueLocked },
                     )
                 }
             }
@@ -352,65 +342,94 @@ private fun V17Handle() {
     }
 }
 
+/**
+ * BitChord's queue title: the word, the Clear that empties everything the user
+ * put there, and the two discs this app's queue adds — the sleep timer and the
+ * lock. The branch header the previous build carried is gone: the row that is
+ * playing says which track it is, so a header repeating it is one line of the
+ * same thing twice.
+ */
 @Composable
-private fun V17QueueHeader(
-    title: String,
-    artist: String,
-    artwork: String?,
-    isLiked: Boolean,
-    onLike: () -> Unit,
-    onMore: () -> Unit,
+private fun V17QueueTitle(
+    isEmpty: Boolean,
+    isLocked: Boolean,
+    isShuffleOn: Boolean,
+    repeatMode: Int,
+    onShuffle: () -> Unit,
+    onRepeat: () -> Unit,
+    onClear: () -> Unit,
+    onSleepTimer: () -> Unit,
+    onLock: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = V17QueueTokens.Gutter),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AsyncImage(
-            url = artwork,
-            contentDescription = null,
-            modifier =
-                Modifier
-                    .size(V17QueueTokens.HeaderArtwork)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Color.White.copy(alpha = 0.08f)),
-        )
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = V17QueueTokens.Gutter)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = title,
+                text = stringResource(Res.string.queue),
                 color = Color.White,
                 fontSize = 22.sp,
                 lineHeight = 26.sp,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
             Text(
-                text = artist,
-                color = Color.White.copy(alpha = 0.62f),
-                fontSize = 15.sp,
-                lineHeight = 19.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                text = stringResource(Res.string.clear),
+                color = Color.White.copy(alpha = if (isEmpty) 0.3f else 0.72f),
+                fontSize = 14.sp,
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(enabled = !isEmpty, onClick = onClear)
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
             )
         }
-        Spacer(Modifier.width(6.dp))
-        V17Disc(selected = isLiked, onClick = onLike) {
-            Icon(
-                imageVector = if (isLiked) MetrolistIcons.Default.Star else MetrolistIcons.Outlined.Star,
-                contentDescription = stringResource(Res.string.action_like),
-                tint = if (isLiked) MaterialTheme.colorScheme.primary else Color.White,
-                modifier = Modifier.size(V17QueueTokens.DiscGlyph),
-            )
-        }
-        Spacer(Modifier.width(7.dp))
-        V17Disc(selected = false, onClick = onMore) {
-            Icon(
-                imageVector = MetrolistIcons.Rounded.MoreVert,
-                contentDescription = stringResource(Res.string.queue),
-                tint = Color.White,
-                modifier = Modifier.size(V17QueueTokens.DotsGlyph),
-            )
+        Spacer(Modifier.height(8.dp))
+        // The modes: shuffle, repeat, the sleep timer and the lock. They sit at
+        // the head of the queue, which is the list they act on.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            V17Disc(selected = isShuffleOn, onClick = onShuffle) {
+                Icon(
+                    imageVector = V17AppleGlyphs.Shuffle,
+                    contentDescription = stringResource(Res.string.shuffle),
+                    tint = if (isShuffleOn) Color.Black else Color.White,
+                    modifier = Modifier.size(V17QueueTokens.DiscGlyph),
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            V17Disc(selected = repeatMode != 0, onClick = onRepeat) {
+                if (repeatMode == 2) {
+                    Text(
+                        text = "1",
+                        color = Color.Black,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                } else {
+                    Icon(
+                        imageVector = V17AppleGlyphs.Repeat,
+                        contentDescription = stringResource(Res.string.repeat),
+                        tint = if (repeatMode != 0) Color.Black else Color.White,
+                        modifier = Modifier.size(V17QueueTokens.DiscGlyph),
+                    )
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            V17Disc(selected = false, onClick = onSleepTimer) {
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.Bedtime,
+                    contentDescription = stringResource(Res.string.sleep_timer),
+                    tint = Color.White,
+                    modifier = Modifier.size(V17QueueTokens.DiscGlyph),
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            V17Disc(selected = false, onClick = onLock) {
+                Icon(
+                    imageVector = if (isLocked) MetrolistIcons.Rounded.Lock else MetrolistIcons.Rounded.LockOpen,
+                    contentDescription = stringResource(if (isLocked) Res.string.unlock_queue else Res.string.lock_queue),
+                    tint = Color.White,
+                    modifier = Modifier.size(V17QueueTokens.LockGlyph),
+                )
+            }
         }
     }
 }
@@ -529,66 +548,33 @@ private fun V17QueueActions(
     }
 }
 
+/** BitChord's section heading under the title: the label over where it comes from. */
 @Composable
 private fun V17QueueHeading(
     source: String?,
     count: Int,
-    isEmpty: Boolean,
-    isLocked: Boolean,
-    onClear: () -> Unit,
-    onLock: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = V17QueueTokens.Gutter, end = V17QueueTokens.Gutter),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = V17QueueTokens.Gutter),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(Res.string.v17_playing_next),
-                color = Color.White,
-                fontSize = 22.sp,
-                lineHeight = 26.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-            )
-            Text(
-                text =
-                    source?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.v17_playing_from, it) }
-                        ?: V17QueueTokens.countLabel(count),
-                color = Color.White.copy(alpha = 0.55f),
-                fontSize = 15.sp,
-                lineHeight = 19.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
         Text(
-            text = stringResource(Res.string.clear),
-            color = Color.White.copy(alpha = if (isEmpty) 0.3f else 0.72f),
-            fontSize = 14.sp,
-            modifier =
-                Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(enabled = !isEmpty, onClick = onClear)
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            text = stringResource(Res.string.v17_playing_next),
+            color = Color.White,
+            fontSize = 22.sp,
+            lineHeight = 26.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
         )
-        Spacer(Modifier.width(6.dp))
-        Box(
-            modifier =
-                Modifier
-                    .size(V17QueueTokens.LockDisc)
-                    .clip(CircleShape)
-                    .background(if (isLocked) Color.White else Color.White.copy(alpha = 0.14f))
-                    .clickable(onClick = onLock),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = if (isLocked) MetrolistIcons.Rounded.Lock else MetrolistIcons.Rounded.LockOpen,
-                contentDescription = stringResource(if (isLocked) Res.string.unlock_queue else Res.string.lock_queue),
-                tint = if (isLocked) Color.Black else Color.White,
-                modifier = Modifier.size(V17QueueTokens.LockGlyph),
-            )
-        }
+        Text(
+            text =
+                source?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.v17_playing_from, it) }
+                    ?: V17QueueTokens.countLabel(count),
+            color = Color.White.copy(alpha = 0.55f),
+            fontSize = 15.sp,
+            lineHeight = 19.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
