@@ -159,7 +159,14 @@ private object BitchordHost : PlayerHost {
                                 AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> !bluetoothOn && !wiredOn
                                 else -> false
                             },
-                        form = BluetoothForm.UNKNOWN,
+                        form =
+                            if (device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                                device.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+                            ) {
+                                if (isBuds(device.productName?.toString())) BluetoothForm.BUDS else BluetoothForm.HEADPHONES
+                            } else {
+                                BluetoothForm.UNKNOWN
+                            },
                     )
                 }
         }
@@ -284,6 +291,27 @@ private fun PlayerViewModel.QueueItemUiModel.toBitchordSong(): Song =
         thumbnailUrl = thumbnail,
         durationText = duration?.let(::durationText),
     )
+
+/**
+ * Whether a Bluetooth name is a pair of earbuds rather than over-ears.
+ *
+ * The same word list the reference player reads, so a "WF-C510" is drawn as
+ * buds and an "WH-1000XM4" as headphones: the name is all Android gives an app
+ * about the shape of the thing on the other end.
+ */
+private fun isBuds(name: String?): Boolean {
+    val lower = name?.lowercase() ?: return false
+    // Sony names its earbuds WF-… and its over-ears WH-…, and neither word
+    // appears in the name, so the prefix is the only thing to read.
+    if (lower.startsWith("wf-") || lower.startsWith("wf ")) return true
+    if (lower.startsWith("wh-") || lower.startsWith("wh ")) return false
+    return lower.contains("buds") ||
+        lower.contains("airpods") ||
+        lower.contains("earpods") ||
+        lower.contains("earphone") ||
+        lower.contains("freebuds") ||
+        lower.contains("pods")
+}
 
 private fun durationText(ms: Long): String {
     val total = ms / 1000
