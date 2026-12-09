@@ -60,6 +60,7 @@ if (useLocalInnerTubeX) {
     }
 }
 include(":shared")
+include(":bitchordPlayer")
 include(":listenTogetherProto")
 include(":opusDecoder")
 include(":androidApp")

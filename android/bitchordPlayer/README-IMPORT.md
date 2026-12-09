@@ -56,7 +56,17 @@ the app's build is unaffected.
 ## Status
 
 - [x] Verbatim copy of `sharedUi` recorded here, with its license and credit.
-- [ ] Data types the player draws, mapped at the boundary to this app's models.
-- [ ] `PlayerHost` implemented over `PlayerViewModel` / `PlayerSession`.
-- [ ] Module added to `android/settings.gradle.kts` and the player style
-      `APPLE` pointed at `NowPlayingScreen`.
+- [x] Module added to `android/settings.gradle.kts` and built by this app's
+      toolchain: `:bitchordPlayer:compileAndroidMain` is green, with the app's
+      Compose 1.13, Coil 3.6, Haze 1.3 and AGP 9 multiplatform-library plugin.
+- [x] The data types the player draws imported from BitChord's `shared`:
+      `Models.kt` (`Song`), the lyric types, the player settings enums, the
+      queue helpers, `NerdStats`, `StreamFormat`, `SourceTrackKeys`, `LocaleTags`
+      and `CanvasArtwork`. The screens and network providers were not copied.
+- [ ] `PlayerHost` implemented over `PlayerViewModel` / `PlayerSession`: settings,
+      the playhead, the queue, likes, the audio output picker, the party state,
+      artwork and messages. Most members carry defaults, so the first pass is
+      about twenty of them.
+- [ ] The player style `APPLE` pointed at `NowPlayingScreen`, with `Song`
+      built from this app's track at the boundary and lyrics mapped to
+      `LyricLine`.
