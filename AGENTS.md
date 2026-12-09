@@ -24,13 +24,17 @@ official documentation, or report that the task requires an original implementat
 Exceptions: **Primary Icon & Animation Source (`cosmictaserdev-creator/Convx`):** Reusing Apple-style icons and their animations from `cosmictaserdev-creator/Convx` is **permitted**. reusing Convx code Is also permitted.
 Exceptions: **Fallback Icon Source (`BitChord`):** Reusing Apple-style icons from `BitChord` is **permitted ONLY as a fallback** when `cosmictaserdev-creator/Convx` lacks the required icon or animation.
 Exceptions: **Apple Wrapped Style**: copying source code of `BitChord`'s wrapped style is permitted only from release https://github.com/kushagrasinghx/BitChord/releases/tag/v1.10.1
+Exceptions: **Desktop base (`MetrolistGroup/Metrolist`, Metrolist-KMP):** building the desktop edition on the imported Metrolist tree is **permitted** — the owner asked Metrolist's main developer (nyx) and he authorized the rebrand, with the condition that Metrolist's donation links stay. See the authorization record below.
 Exceptions: Build something from any type of scratch is permitted.
 
 **Where this rule applies.** There are two editions in this repository and the
 rule covers both:
 
 - `axolotl-music-de` (default) is **Axolotl Music DE**, the desktop edition for
-  Windows, Linux and macOS. Every file on it is original work.
+  Windows, Linux and macOS. Every file on it is original work, until the
+  authorized Metrolist desktop base lands there: after that it carries
+  Metrolist's files on purpose, with their notices, and nothing else from
+  another player.
 - `axolotl-music-apk` carries the **Android edition**, `Axolotl Music`,
   `com.piboh.axolotl`. It is a declared, authorized fork of **Metrolist** — the
   original developer authorized it and its license permits the fork — so it is
@@ -53,11 +57,29 @@ rule covers both:
   lines it needs and the docs, so the root `./gradlew` still builds there; the
   two editions share through `version.txt`, the release workflow and this file.
 
-The Android import is the one authorized exception, and it is the only one:
-`main` never contains `android/`, and no other branch imports another player —
-a second exception is a decision for the owner, not for an agent. This project's
-own contribution to that import is the device-sync feature and the version rule
-in § Versioning.
+### Authorization record — Metrolist desktop base
+
+- **Who granted it:** nyx, Metrolist's main developer.
+- **Granted to:** this project's owner, on 2026-12-09, and reported by the owner
+  to the agent that recorded it. The permission is between those two people;
+  no file from Metrolist's side is quoted or reproduced here.
+- **Scope:** the rebrand and reuse of the imported Metrolist tree — `android/`
+  here, including `shared/` and `desktopApp/` — as the base of the desktop
+  edition, published as **Axolotl Music**.
+- **Condition (binding):** Metrolist's donation links stay in the app. *Donate*
+  and *Lead Developer* keep their Metrolist URLs, in the Android edition and in
+  the desktop one. The GPL-3.0 notices and the credits stay as well.
+- **Decision that travels with it:** the owner chose that this desktop base
+  **replaces** the current DE. There is one desktop line, not a second app.
+- **Status:** the migration is a plan. Until the change lands, the tree that
+  exists keeps its own rules; the authorization is recorded here first because
+  the HARD RULE requires it before the first line of reused code.
+
+The Android import and this desktop base are the two authorized exceptions, and
+the only two: `main` never contains `android/`, and no other branch imports
+another player — a third exception is a decision for the owner, not for an
+agent. This project's own contribution is the device-sync feature, the version
+rule in § Versioning, and the player work.
 
 ## 1. Project overview
 

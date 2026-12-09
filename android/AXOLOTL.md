@@ -110,3 +110,27 @@ Verified on 29 Nov 2026: `BUILD SUCCESSFUL in 11m 19s`, exit 0, and
 
 Signing for a release build uses the `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`,
 `KEY_ALIAS` and `KEY_PASSWORD` environment variables of the upstream build.
+
+## Desktop base — authorization (2026-12-09)
+
+The owner asked Metrolist's main developer, **nyx**, for permission to build the
+desktop edition on this imported tree. He authorized the rebrand. The record
+lives in the repository's `AGENTS.md`, under *Authorization record — Metrolist
+desktop base*; this section only records the consequences for this tree:
+
+- **Scope:** the reuse covers `shared/` and `desktopApp/`, the Kotlin
+  Multiplatform desktop edition of Metrolist, as the base of Axolotl Music on
+  Windows, Linux and macOS, under this project's name and icon.
+- **Condition:** the donation links stay. *Donate* and *Lead Developer* keep
+  their Metrolist URLs, in the APK and on the desktop. The GPL-3.0 notices and
+  the credits do not move either.
+- **One desktop line.** The owner chose that this base replaces the current
+  desktop edition; it is not a second app, and there is no second set of
+  installers.
+- **Device sync stays.** The client already lives in
+  `shared/src/commonMain/.../devicesync/` on Ktor WebSocket, so the desktop host
+  reuses it together with `DeviceSyncApplyPolicy` and its tests. Our `sync/`
+  module (OkHttp) retires then; the `sync-server` relay and its wire format do
+  not change.
+
+Nothing is migrated yet: this is the authorization and the plan.
