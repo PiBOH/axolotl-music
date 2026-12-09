@@ -4,16 +4,24 @@ import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.metrolist.android.ui.components.AnimatedCoverVideo
+import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.music.bitchord.data.canvas.CanvasArtwork
+import com.music.bitchord.data.canvas.CanvasSource
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.model.LikeStatus
@@ -52,9 +60,9 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * The imported module (see `android/bitchordPlayer`) is the reference's own
  * player code; what it needs from the app it is drawn in is a [PlayerHost], and
- * this is the adapter: the track, its artwork, its lyrics, the real queue and
- * the routes the phone reports. Surfaces this app does not have — cast, the
- * watch, the music video, the canvas, the party — keep the interface's own
+ * this is the adapter: the track, its artwork, its lyrics, the real queue, the
+ * canvas and the routes the phone reports. Surfaces this app does not have —
+ * cast, the watch, the music video, the party — keep the interface's own
  * defaults, so they stay away instead of being drawn inert.
  */
 object BitchordPlayerBridge {
@@ -77,15 +85,53 @@ object BitchordPlayerBridge {
     }
 }
 
+/**
+ * The clip this app has already resolved for the track on screen.
+ *
+ * BitChord's player asks its host for a canvas instead of searching the
+ * providers itself, and this app already has one: `PlayerViewModel` fetches
+ * Spotify Canvas, Apple's motion artwork and the music video's own loop for the
+ * track it is playing. [BitchordNowPlaying] writes the current answer here
+ * before the player composes, and [BitchordHost] hands it back per song.
+ */
+private object BitchordCanvas {
+    @Volatile
+    var clip: PlayerViewModel.CanvasClip? = null
+}
+
 private object BitchordHost : PlayerHost {
     override val settings: PlayerSettingsSource = BitchordSettings
 
-    override fun cachedCanvas(song: Song): CanvasArtwork? = null
+    override fun cachedCanvas(song: Song): CanvasArtwork? =
+        BitchordCanvas.clip?.takeIf { it.songId == song.videoId }?.toCanvasArtwork(song)
 
-    override suspend fun canvasFor(song: Song): CanvasArtwork? = null
+    override suspend fun canvasFor(song: Song): CanvasArtwork? = cachedCanvas(song)
 
+    /**
+     * The app's own decoder: the same ExoPlayer surface the Metrolist player
+     * draws its canvas with, so a clip that plays there plays here.
+     */
     @Composable
-    override fun CanvasVideo(spec: CanvasVideoSpec, modifier: Modifier) = Unit
+    override fun CanvasVideo(spec: CanvasVideoSpec, modifier: Modifier) {
+        // A YouTube canvas arrives as a stream — `sabr-video://` — and its decoder
+        // needs the resource it was resolved from, not only the URL. The clip
+        // handed over for this song carries all of it.
+        val clip = BitchordCanvas.clip?.takeIf { it.url == spec.canvas.url }
+        AnimatedCoverVideo(
+            url = spec.canvas.url,
+            modifier = modifier,
+            headers = clip?.resource?.headers.orEmpty(),
+            playbackResource = clip?.resource,
+            cacheKey = clip?.cacheKey,
+            clips = clip?.clips.orEmpty(),
+            playing = spec.isPlaying,
+            onReadyChanged = { ready -> spec.onRenderedChanged(ready) },
+            onError = { spec.onRenderedChanged(false) },
+        )
+        // A clip this app resolves is square or 3:4, and the player only needs to
+        // know it has one: a square slot keeps the sleeve's own shape.
+        LaunchedEffect(spec.canvas.url) { spec.onAspectRatioChanged(1f) }
+    }
 
     @Composable
     override fun rememberRemoteArtworkUrl(song: Song?): String? = song?.thumbnailUrl
@@ -210,13 +256,22 @@ private object BitchordHost : PlayerHost {
  * setting is wired to `Settings.shared` as it is used.
  */
 private object BitchordSettings : PlayerSettingsSource {
-    override val animatedCanvas: StateFlow<Boolean> = MutableStateFlow(false)
+    /**
+     * On, because the clip is this app's own and the player is the surface it
+     * was fetched for. What the user switched off stays off: the clip is only
+     * handed over while `Settings.shared.isCanvasEnabled` is true.
+     */
+    override val animatedCanvas: StateFlow<Boolean> = MutableStateFlow(true)
     override val audioQualityCellular: StateFlow<AudioQuality> = MutableStateFlow(AudioQuality.entries.first())
     override val audioQualityWifi: StateFlow<AudioQuality> = MutableStateFlow(AudioQuality.entries.first())
     override val canvasOverCellular: StateFlow<Boolean> = MutableStateFlow(false)
+    // The reference player's front screen is the full-bleed banner: the cover
+    // runs edge to edge under the status bar, with the credits over its lower
+    // edge, as in Apple Music.
     override val fullBleedArtwork: StateFlow<Boolean> = MutableStateFlow(true)
     override val showTotalDuration: StateFlow<Boolean> = MutableStateFlow(false)
-    override val hideSongStatus: StateFlow<Boolean> = MutableStateFlow(false)
+    // The reference has no "Playing from …" line above the sleeve.
+    override val hideSongStatus: StateFlow<Boolean> = MutableStateFlow(true)
     override val hideLyricsPreview: StateFlow<Boolean> = MutableStateFlow(false)
     override val showQueueHistory: StateFlow<Boolean> = MutableStateFlow(false)
     override val hideVolumeBar: StateFlow<Boolean> = MutableStateFlow(false)
@@ -268,6 +323,21 @@ private object BitchordAppUi : AppUiHost {
     @Composable
     override fun downloadedIds(): Set<String> = emptySet()
 }
+
+/** This app's resolved clip, in the shape BitChord's player draws it. */
+private fun PlayerViewModel.CanvasClip.toCanvasArtwork(song: Song): CanvasArtwork =
+    CanvasArtwork(
+        url = url,
+        title = song.title,
+        artist = song.artist,
+        album = song.albumName,
+        source =
+            when (source) {
+                CanvasContentSource.SPOTIFY_CANVAS -> CanvasSource.SPOTIFY
+                CanvasContentSource.APPLE_MUSIC -> CanvasSource.APPLE
+                else -> CanvasSource.OTHER
+            },
+    )
 
 /** BitChord's `Song` for one of this app's tracks. */
 private fun PlayerViewModel.SongUiModel.toBitchordSong(): Song =
@@ -342,13 +412,31 @@ fun BitchordNowPlaying(
     val keys = uiState.queueEntryKeys
     val lines = remember(uiState.lyrics) { uiState.lyrics.map { LyricLine(timeMs = it.time, text = it.text) } }
     val positionState by viewModel.currentPosition.collectAsState()
+    // The transport follows the intent to play, not only the renderer: a stream
+    // that is buffering has `isPlaying == false` while the player is still
+    // asking to play, and drawing a play glyph there made a tap on it pause the
+    // track the user was waiting for.
+    val wantsPlayback by viewModel.wantsPlaybackState.collectAsState()
     val position = remember { PlaybackPosition() }
     position.report(positionState, isPlaying = uiState.isPlaying)
     val configuration = LocalConfiguration.current
+    var menuOpen by remember { mutableStateOf(false) }
+    // The view model resolves a canvas only while a player surface says it can
+    // draw one — the Metrolist player announces that from its own screen. This
+    // player is a player surface too, so it announces the same thing for as long
+    // as it is on screen, and the clip is handed over before the player composes
+    // because it asks its host for one rather than searching the providers.
+    DisposableEffect(viewModel) {
+        viewModel.setCanvasVisible(true)
+        onDispose { viewModel.setCanvasVisible(false) }
+    }
+    // The clip is a function of the track and the canvas settings, not of every
+    // frame the player recomposes: resolve it once per song.
+    BitchordCanvas.clip = remember(song) { viewModel.currentCanvasClip() }
 
     NowPlayingScreen(
         song = mapped,
-        isPlaying = uiState.isPlaying,
+        isPlaying = uiState.isPlaying || wantsPlayback,
         isLoading = false,
         position = position,
         durationMs = song.duration ?: 0L,
@@ -392,7 +480,7 @@ fun BitchordNowPlaying(
             }
         },
         onClearQueue = {},
-        onOpenMenu = {},
+        onOpenMenu = { menuOpen = true },
         onOpenAlbum = {},
         onOpenArtist = { _, _ -> },
         onOpenPlaybackSource = {},
@@ -408,4 +496,24 @@ fun BitchordNowPlaying(
         windowHeight = configuration.screenHeightDp.dp,
         modifier = modifier,
     )
+    if (menuOpen) {
+        val menuSong = remember(song) { song.toSongItem() }
+        SongMenu(
+            song = menuSong,
+            isLiked = uiState.isLiked,
+            onDismiss = { menuOpen = false },
+            onStartRadio = {
+                viewModel.startRadio(menuSong)
+                menuOpen = false
+            },
+            onAddToQueue = {
+                viewModel.addToQueue(menuSong)
+                menuOpen = false
+            },
+            onLike = {
+                viewModel.toggleLike()
+                menuOpen = false
+            },
+        )
+    }
 }

@@ -237,7 +237,12 @@ internal const val SEEK_SETTLE_TIMEOUT_MS = 4_000L
 
 private val THUMB_SIZE = 54.dp
 private val HEADER_HEIGHT = 60.dp
-private val ART_TITLE_GAP = 20.dp
+// The reference's title ink sits 24 dp under the sleeve; a 24 sp line carries
+// about 16 dp of its own top padding, so the layout gap is the rest.
+private val ART_TITLE_GAP = 14.dp
+
+/** The sleeve's top edge, under the status bar, as in the reference. */
+private val ART_TOP_INSET = 14.dp
 
 /** How much lower the sleeve's foot (stats, Best Part) sits over full-screen art than on the card. */
 private val BANNER_FOOT_DROP = 26.dp
@@ -292,6 +297,14 @@ private val VERSION_PILL_ART_INSET = 12.dp
  * that was cut off rather than one that ran out.
  */
 private const val HERO_FADE_FRACTION = 0.42f
+
+/**
+ * The share of the player the sharp cover fills, taken from the reference
+ * player this screen follows: its artwork is `fillMaxHeight(0.65f)`, cropped to
+ * the width, with the credits over its lower edge.
+ */
+private const val HERO_ART_SHARE = 0.65f
+
 /** Kept transparent so the cover remains edge-to-edge, while aiding icon contrast. */
 /** A modest floor while a subview replaces the hero with its blurred artwork backdrop. */
 private const val SUBVIEW_STATUS_SCRIM_MIN_ALPHA = 0.40f
@@ -625,6 +638,44 @@ private fun Modifier.artworkBottomFade(shown: () -> Float, fraction: () -> Float
         )
     }
 }
+
+/**
+ * The blurred cover's own bottom edge, feathered into the mesh underneath.
+ *
+ * The reference player's fondo is one blurred sleeve under a gradient; the mesh
+ * is this player's own and it is kept, so the cover is drawn opaque behind the
+ * artwork and gives way to the mesh across the lower third, where the controls
+ * sit. Offscreen, because the mask is a `DstIn` over the image alone: blended
+ * into the player's own canvas it would erase the mesh as well.
+ */
+private val FondoFade = Brush.verticalGradient(
+    0f to Color.Black,
+    0.55f to Color.Black,
+    1f to Color.Transparent,
+)
+
+/**
+ * The reference's own darkening of the blurred cover, measured on its screen
+ * at the left edge: barely anything at the foot of the sleeve, about a tenth
+ * of black across the scrubber, and a little over two fifths by the bottom
+ * bar. It is one gradient across the whole window, never a slab behind the
+ * credits — a slab leaves vertical seams at the text margins.
+ */
+private val PlayerBackdropScrim = Brush.verticalGradient(
+    0f to Color.Transparent,
+    0.46f to Color.Transparent,
+    0.62f to Color.Black.copy(alpha = 0.08f),
+    0.75f to Color.Black.copy(alpha = 0.20f),
+    0.88f to Color.Black.copy(alpha = 0.36f),
+    1f to Color.Black.copy(alpha = 0.44f),
+)
+
+private fun Modifier.fadeIntoMesh(): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            drawRect(brush = FondoFade, blendMode = BlendMode.DstIn)
+        }
 
 /**
  * [content], for as long as [shown] says so.
@@ -1629,10 +1680,18 @@ fun NowPlayingScreen(
     // can land in the middle of the sleeve coming back out of a panel —
     // recomposed this whole screen to run a block that, every time after the
     // first, had nothing left to do.
-    LaunchedEffect(art, coverEntry, canvasRenderedState, artworkGate) {
+    LaunchedEffect(art, coverEntry, canvasRenderedState, artworkGate, spotifyCanvasOnPhone) {
         if (heroSettled) return@LaunchedEffect
         snapshotFlow {
-            autoMixCover.framesFor(coverEntry, artworkGate) != null || art.loaded || canvasRenderedState.value
+            // A Spotify Canvas is the hero here. Waiting for the still first
+            // put the still in the portrait banner for a moment, cropped to
+            // the clip's shape, before the clip had drawn a frame.
+            if (spotifyCanvasOnPhone) {
+                canvasRenderedState.value
+            } else {
+                autoMixCover.framesFor(coverEntry, artworkGate) != null ||
+                    art.loaded || canvasRenderedState.value
+            }
         }.first { it }
         heroSettled = true
         lastHeroSettled = true
@@ -1905,24 +1964,21 @@ fun NowPlayingScreen(
             onOpenOutput = openAudioOutput,
             onListenTogether = onListenTogether,
             onOpenListenTogetherMembers = openListenTogetherMembers,
+            // The device and its name are one item of the bar. With the queue
+            // open the middle is the shuffle / repeat / autoplay capsule, so
+            // the name would belong to a control that is not on screen.
+            deviceCaption = if (!queueOpen) {
+                {
+                    OutputCaption(
+                        accountName = accountName,
+                        onOpenOutput = openAudioOutput,
+                        onOpenMembers = openListenTogetherMembers,
+                    )
+                }
+            } else {
+                null
+            },
         )
-        // Keep the current output caption visible in every state, except on
-        // a phone on its side: its left column is only a phone's width tall,
-        // and the sleeve needs that room more than the caption does. A
-        // tablet's landscape has room for both.
-        if (!(sideways && !fullscreenInPlace)) {
-            Spacer(Modifier.height(18.dp))
-            Box(
-                modifier = Modifier.fillMaxWidth().height(20.dp),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                OutputCaption(
-                    accountName = accountName,
-                    onOpenOutput = openAudioOutput,
-                    onOpenMembers = openListenTogetherMembers,
-                )
-            }
-        }
     }
 
     // The drawers and dialogs the player raises over itself. Mounted beside
@@ -2038,7 +2094,22 @@ fun NowPlayingScreen(
     val currentBlurSnapKey = rememberUpdatedState(blurSnapKey)
     val currentBlurIsOutgoing = rememberUpdatedState(coverEntry == blurMix?.outgoing)
     val directBlur = rememberUpdatedState(ambient.direct != null)
+    // The player's own fondo: the blurred cover with no shade of its own, so the
+    // window-wide scrim below is the only darkening over it.
     val fullArtworkBlurContent = remember {
+        movableContentOf<Modifier> { backdropModifier ->
+            key(currentBlurSnapKey.value) {
+                FullArtworkBlurImage(
+                    currentFullArtworkBlurImage.value, backdropModifier,
+                    currentBlurMix.value, currentBlurIsOutgoing.value,
+                    immediate = directBlur.value,
+                )
+            }
+        }
+    }
+    // The panels' backdrop: the same cover under its own shade, which is what
+    // keeps the lyrics and the queue legible.
+    val panelBlurContent = remember {
         movableContentOf<Modifier> { backdropModifier ->
             key(currentBlurSnapKey.value) {
                 FullArtworkBlurBackdrop(
@@ -2387,7 +2458,7 @@ fun NowPlayingScreen(
                     background = { backgroundModifier ->
                         // The whole screen is the sheets' frost source: there is
                         // no full-bleed banner here to be it instead.
-                        fullArtworkBlurContent(
+                        panelBlurContent(
                             backgroundModifier
                                 .recordBackdrop(backdropLayer)
                                 .hazeSource(playerHaze)
@@ -2731,12 +2802,21 @@ fun NowPlayingScreen(
                 val legacyMeshBackdrop = !tabletArtworkBackdrop && !spotifyCanvasPresentation &&
                     playerTheme == PlayerTheme.LEGACY
                 val artworkMeshBackdrop = !tabletArtworkBackdrop && playerTheme == PlayerTheme.DEFAULT
+                // The blurred cover is the player's own fondo, not only the
+                // panels': the reference player's backdrop is one blurred sleeve
+                // under a gradient, and this is that layer. The mesh stays
+                // mounted beneath it and the cover gives way to it across the
+                // lower third — see [fadeIntoMesh].
+                //
+                // One layer for the player, the lyrics and the queue alike: the
+                // cover is already blurred and cached, so opening a panel costs
+                // no second blur, and the backdrop never changes under the
+                // movement. A Spotify Canvas keeps its own full-screen clip.
                 val fullArtworkBackdropAlpha by animateFloatAsState(
                     targetValue = if (
                         !legacyMeshBackdrop &&
                         (tabletArtworkBackdrop || blurAvailable) &&
-                        (!spotifyCanvasPresentation || lyricsOpen || queueOpen) &&
-                        (!artworkMeshBackdrop || lyricsOpen || queueOpen)
+                        !spotifyCanvasPresentation
                     ) 1f else 0f,
                     animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
                     label = "fullArtworkBackdropCrossfade",
@@ -2797,18 +2877,26 @@ fun NowPlayingScreen(
                                     else -> 0.dp
                                 }
                             },
-                            // Whole until the blurred cover has covered it, rather than
-                            // the two fading through each other and dipping toward the
-                            // black beneath, and out of the frame altogether after that.
-                            alpha = {
-                                if (spotifyCanvasPresentation || fullArtworkBackdropAlpha >= 1f) 0f else 1f
-                            },
+                            // Under the blurred cover, which is opaque from the top
+                            // to past the credits and fades into the mesh only at
+                            // the foot of the player: the mesh is the bottom of the
+                            // fondo, not a layer nobody ever sees.
+                            alpha = { if (spotifyCanvasPresentation) 0f else 1f },
                         )
                     }
                     fullArtworkBlurContent(
                         Modifier
                             .then(if (!frostOff) Modifier.hazeSource(queueHaze, zIndex = -1f) else Modifier)
-                            .graphicsLayer { alpha = fullArtworkBackdropAlpha },
+                            .graphicsLayer { alpha = fullArtworkBackdropAlpha }
+                            .fadeIntoMesh(),
+                    )
+                    // The reference's darkening is one band across the window,
+                    // under the artwork and the credits alike. Drawn over the
+                    // blurred cover and under the whole control column.
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .background(PlayerBackdropScrim),
                     )
                 }
 
@@ -3326,7 +3414,7 @@ fun NowPlayingScreen(
                             .weight(1f)
                             .widthIn(max = PLAYER_MAX_WIDTH)
                             .fillMaxWidth()
-                            .padding(top = ART_BOX_TOP_PAD, bottom = 18.dp),
+                            .padding(top = ART_BOX_TOP_PAD, bottom = 0.dp),
                     ) {
                         if (spotifyCanvasPresentation && playerDeckSettledOpen &&
                             maxHeight != spotifyCanvasExpandedTopHeight
@@ -3356,80 +3444,56 @@ fun NowPlayingScreen(
                         // over once the credits row and the gap above it have had
                         // theirs. Sizing it off the width alone is what pushed the
                         // credits down across the scrubber on anything but a phone.
-                        val wantArt = minOf(maxWidth, roomy - ART_TITLE_GAP - HEADER_HEIGHT)
+                        // The reference's sleeve is the screen's own width — a
+                        // full square, not a card inset in the gutter — while
+                        // the credits stay on the 30 dp text margin under it.
+                        val artWidth = if (playerFillsWindow(windowWidth)) {
+                            maxWidth + PLAYER_GUTTER * 2
+                        } else {
+                            maxWidth
+                        }
+                        // The reference's sleeve starts 14 dp under the status
+                        // bar; this player's sheet puts the artwork block lower
+                        // than that by the strip's own top padding. The block
+                        // therefore runs above its box by this much, and the
+                        // sleeve is allowed to use the room.
+                        val artTopLift = if (playerFillsWindow(windowWidth)) {
+                            topStrip + ART_BOX_TOP_PAD - ART_TOP_INSET
+                        } else {
+                            0.dp
+                        }
+                        val wantArt = minOf(
+                            artWidth,
+                            roomy + artTopLift - ART_TITLE_GAP - HEADER_HEIGHT,
+                        )
                         // Held to what the box has actually got, for the single frame it
                         // takes the gaps below to catch up with a change in their own
                         // height: a sleeve a few dp under for one frame is a better
                         // failure than a credits row overhanging the lyric strip.
-                        val fullArt = minOf(wantArt, maxHeight - ART_TITLE_GAP - HEADER_HEIGHT)
-                            .coerceAtLeast(THUMB_SIZE)
-                        // What's left over once the sleeve, the gap and the credits have
-                        // had theirs. A few dp on a phone; the better part of a
-                        // centimetre on anything taller, and since the group is centred,
-                        // half of it used to land between the credits and the lyric strip
-                        // as one wide hole in the middle of the controls.
-                        val slack = (roomy - wantArt - ART_TITLE_GAP - HEADER_HEIGHT)
-                            .coerceAtLeast(0.dp)
-                        // Handed to the two gaps around the transport row instead, which
-                        // is where a tall screen should be doing its breathing.
+                        val fullArt = minOf(
+                            wantArt,
+                            maxHeight + artTopLift - ART_TITLE_GAP - HEADER_HEIGHT,
+                        ).coerceAtLeast(THUMB_SIZE)
+                        // The controls below hold the reference player's own gaps
+                        // rather than a share of what is left over, so nothing here
+                        // hands them any: the slack stays with the artwork block.
                         //
-                        // Assigned, not added to: [slack] is stated in terms the spread
-                        // cannot move, so this is the whole answer in one step, and it
-                        // gives the room back just as readily when the controls grow
-                        // into it again.
-                        //
-                        // The settled spread is retained while either panel is up. It is
-                        // part of the controls' footprint, not part of the artwork, and
-                        // removing it only for lyrics made the half-player jump shorter
-                        // at the exact moment the sleeve started collapsing.
-                        //
-                        // Granted in whole even pixels, and only when it actually moves.
-                        // This is a measurement feeding the layout it was measured from,
-                        // and [roomy] cancels that by adding the grant back — but only if
-                        // this pass's [maxHeight] already reflects the grant about to be
-                        // written, which needs the Column above to have re-measured the
-                        // controls at that grant already. It doesn't always have: on some
-                        // aspect ratios
-                        // the cancellation lands a pass late, the grant overshoots, the
-                        // next pass corrects past it the other way, and the two chase
-                        // each other through the same handful of values forever instead
-                        // of settling — a full-amplitude standing oscillation, not the
-                        // single-pixel shiver this rounding alone was built to absorb.
-                        // See [granted] below for the fix.
-                        // Do not feed transitional artwork measurements back into the controls.
-                        // The settled player's spread is retained throughout the return animation.
-                        // Spotify's compact Canvas state removes the entire deck, making this
-                        // weighted box much taller. That newly empty space is not control slack:
-                        // recording it here inflated both transport gaps when a queue swipe
-                        // brought the deck back. Only measure while the deck is actually present.
+                        // Spotify's compact Canvas state removes the entire deck, making
+                        // this weighted box much taller. That newly empty space is not
+                        // control slack either. Only measure while the deck is present.
                         val controlDeckIsMeasured = !spotifyCanvasPresentation || playerDeckSettledOpen
                         // The panels asked about first, so a collapse on its way in
                         // — whose sleeve leaves rest on its first frame — isn't
                         // listened for here at all.
                         if (!lyricsOpen && !queueOpen && !queueDragging && collapseAtRest && controlDeckIsMeasured) {
-                            val target = with(density) {
-                                val half = slack
-                                    .coerceAtMost(CONTROL_GAP_SPREAD_MAX * 2)
-                                    .toPx()
-                                    .div(2f)
-                                    .roundToInt()
-                                (half * 2).toDp()
-                            }
-                            // Stepped towards [target] rather than jumped there in one
-                            // grant, so a late cancellation (see above) decays instead of
-                            // standing: still one pass to settle when the cancellation
-                            // does land on time, and a fast-converging approach rather
-                            // than a full-amplitude swing on the passes where it doesn't.
-                            val granted = with(density) {
-                                val steppedPx = (controlSpread.toPx() +
-                                    (target.toPx() - controlSpread.toPx()) * 0.4f)
-                                    .roundToInt()
-                                steppedPx.toDp()
-                            }
-                            if (granted != controlSpread) {
+                            // The reference player's foot is a fixed set of gaps, so
+                            // the slack the artwork block cannot use stays there: the
+                            // credits sit lower, over the artwork's own bottom edge,
+                            // rather than being pushed up by a deck that grew into it.
+                            if (controlSpread != 0.dp) {
                                 SideEffect {
-                                    controlSpread = granted
-                                    lastControlSpread = granted
+                                    controlSpread = 0.dp
+                                    lastControlSpread = 0.dp
                                 }
                             }
                         }
@@ -3437,8 +3501,22 @@ fun NowPlayingScreen(
                         // the pair sits centred while the queue is closed — in whatever
                         // the controls couldn't take, which on all but the tallest
                         // screens is nothing.
-                        val groupTop = (maxHeight - fullArt - ART_TITLE_GAP - HEADER_HEIGHT)
-                            .coerceAtLeast(0.dp) / 2
+                        // The reference's sleeve starts 14 dp under the status
+                        // bar, with its handle over the picture instead of in a
+                        // strip above it. A phone therefore places the block
+                        // against the top, not centred in what the deck leaves.
+                        val groupTop = if (playerFillsWindow(windowWidth)) {
+                            // The reference's sleeve starts ART_TOP_INSET under
+                            // the status bar. The box's own top padding and the
+                            // strip are already inside its base position.
+                            ART_TOP_INSET - topStrip - ART_BOX_TOP_PAD
+                        } else {
+                            (maxHeight - fullArt - ART_TITLE_GAP - HEADER_HEIGHT)
+                                .coerceAtLeast(0.dp) / 2
+                        }
+                        // The credits' own top, in the box's coordinates: the
+                        // sleeve's foot plus the gap the reference leaves there.
+                        val creditsTop = groupTop + fullArt + ART_TITLE_GAP
                         // Functions of the collapse, called at placement and measure
                         // — see [p]. Composition never reads them.
                         fun artSize(): Dp = lerp(fullArt, THUMB_SIZE, p())
@@ -3448,26 +3526,6 @@ fun NowPlayingScreen(
                         // hard against the left edge with the credits beside it.
                         fun artStart(): Dp = lerp((maxWidth - fullArt) / 2, 0.dp, p())
                         fun regularTitleTop(): Dp = lerp(groupTop + fullArt + ART_TITLE_GAP, 0.dp, p())
-                        // Once Spotify's control deck has left, keep the only remaining
-                        // player chrome against the bottom edge instead of stranding it
-                        // where the artwork's title normally sits near mid-screen.
-                        val spotifyTitleRange = if (spotifyCanvasPresentation) {
-                            val expandedTopHeight = spotifyCanvasExpandedTopHeight
-                                .takeIf { it > 0.dp }
-                                ?: maxHeight
-                            val collapsedTitleTop = (
-                                expandedTopHeight + spotifyCanvasDeckHeight - HEADER_HEIGHT
-                            ).coerceAtLeast(0.dp)
-                            collapsedTitleTop
-                        } else {
-                            null
-                        }
-                        fun currentTitleTop(): Dp = spotifyTitleRange?.let { collapsedTitleTop ->
-                            // Read in the placement lambda below. This invalidates only
-                            // placement, not composition or measurement, and keeps the
-                            // credits on the deck's exact reveal frame.
-                            lerp(collapsedTitleTop, regularTitleTop(), playerDeckReveal.value)
-                        } ?: regularTitleTop()
                         // Collapsed, the thumbnail is a music video's own shape at
                         // the header's height, as every list shows one — see
                         // [trackArtSize] — and the credits start past it.
@@ -3479,8 +3537,16 @@ fun NowPlayingScreen(
                         // below it not to move when it appears. Everything between the
                         // screen's top and this box's own top is fixed padding, so it
                         // can simply be added back up rather than measured.
-                        val bannerBottom = statusBarTop + topStrip + ART_BOX_TOP_PAD +
-                            groupTop + fullArt + ART_TITLE_GAP / 2
+                        // The reference player's artwork share: the sharp cover
+                        // fills 65% of the player's height, cropped to its width,
+                        // with the credits over its lower edge. Below it the
+                        // backdrop and the controls.
+                        val bannerBottom = if (heroMode && playerBounds.height > 0) {
+                            with(density) { (playerBounds.height * HERO_ART_SHARE).toDp() }
+                        } else {
+                            statusBarTop + topStrip + ART_BOX_TOP_PAD +
+                                groupTop + fullArt + ART_TITLE_GAP / 2
+                        }
                         // Frozen while lyrics are up. The controls now retain their full
                         // footprint across the transition, so this answer is identical
                         // on both sides; avoiding writes during the panel keeps the
@@ -3645,7 +3711,14 @@ fun NowPlayingScreen(
                         // it docks.
                         fun sleeveShown(): Float = bannerShown() * dockT()
                         fun sleeveCorner(): Dp {
-                            val corner = 8.dp * (1f - sleeveShown())
+                                                                // The open player's sleeve is a full-width
+                                    // square with square corners; the rounded
+                                    // corners belong to the collapsed thumbnail.
+                                    val corner = if (sleeveShown() > 0f) {
+                                        8.dp * (1f - sleeveShown())
+                                    } else {
+                                        8.dp * p()
+                                    }
                             val t = dockT()
                             return if (dock == null || t >= 1f) corner else lerp(dock.miniArtCorner(), corner, t)
                         }
@@ -3750,7 +3823,7 @@ fun NowPlayingScreen(
                                     // collapse, once the dissolve has all but gone. Let
                                     // go of on the way to the mini player, whose cover
                                     // sits flat in its bar.
-                                    shadowElevation = if (coverLoaded()) {
+                                    shadowElevation = if (coverLoaded() && artSize() < maxWidth) {
                                         10.dp.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT()
                                     } else {
                                         0f
@@ -4146,7 +4219,7 @@ fun NowPlayingScreen(
                                     IntOffset(
                                         x = 0,
                                         y = (
-                                            currentTitleTop() -
+                                            creditsTop -
                                                 lerp(0.dp, (HEADER_HEIGHT - THUMB_SIZE) / 2, p())
                                         ).roundToPx(),
                                     )
@@ -4211,7 +4284,8 @@ fun NowPlayingScreen(
                                         MarqueeText(
                                             text = song.title,
                                             style = MaterialTheme.typography.titleLarge.copy(
-                                                fontSize = 20.sp,
+                                                fontSize = 24.sp,
+                                                fontWeight = FontWeight.Bold,
                                             ),
                                             color = Color.White,
                                             enabled = scrolling,
@@ -4233,8 +4307,8 @@ fun NowPlayingScreen(
                                                 artistCredits(song.artist, song.artists, song.artistId)
                                             },
                                             style = MaterialTheme.typography.titleLarge.copy(
-                                                fontWeight = FontWeight.W500,
-                                                fontSize = 20.sp,
+                                                fontWeight = FontWeight.Normal,
+                                                fontSize = 15.sp,
                                             ),
                                             color = artistColor,
                                             enabled = scrolling,
@@ -4247,17 +4321,18 @@ fun NowPlayingScreen(
                                     }
                                 }
                             }
-                            Spacer(Modifier.width(10.dp))
                             // Beside the credits rather than down in the toggle row:
                             // liking is about *this song*, and the row below is about
                             // how the queue plays. Guests get nothing to tap, since
                             // there's no account to record it against — except on a
                             // local file or a finished download, whose star is the
                             // device's own Liked playlist and needs no account.
-                            // One frost behind both discs — see [GlassDiscPair].
-                            GlassDiscPair(
-                                hazeState = playerHaze,
-                                overlayOpen = { overlayOpen.value },
+                            // The reference's pair sits 20 dp off the right
+                            // edge, overhanging the 30 dp text margin. Plain
+                            // discs, no frost: the reference has no glass here.
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.offset(x = 10.dp),
                             ) {
                                 if (signedIn || song.localUri != null) {
                                     val liked = likeStatus == LikeStatus.LIKE
@@ -4269,8 +4344,11 @@ fun NowPlayingScreen(
                                         onClick = onToggleLike,
                                         active = liked,
                                         haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
+                                        size = 40.dp,
+                                        glyphSize = 16.dp,
+                                        restDiscAlpha = 0.10f,
+                                        rim = false,
                                     )
-                                    Spacer(Modifier.width(8.dp))
                                 }
                                 // While the lyrics are up the menu glyph becomes the share
                                 // entry: the same pick mode a long-press on a line opens,
@@ -4312,6 +4390,10 @@ fun NowPlayingScreen(
                                         Haptic.Tap
                                     },
                                     modifier = Modifier.menuAnchor(),
+                                    size = 40.dp,
+                                    glyphSize = 13.dp,
+                                    restDiscAlpha = 0.10f,
+                                    rim = false,
                                 )
                             }
                         }
@@ -4567,50 +4649,12 @@ fun NowPlayingScreen(
                     // loading, "not available", status and blank lines titleMedium's
                     // 24sp, taller again in Devanagari or Thai — so every track change
                     // (sung line → loading line) grew the deck and shrank the sleeve.
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(lyricSlotHeight),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                    if (!lyricsOpen && syncedLyricsEnabled && !hideLyricsPreview) {
-                        CurrentLyricStrip(
-                            lines = lyricsTranslation.displayedLyrics,
-                            trackKey = song.videoId,
-                            playhead = lyricsPlayhead,
-                            isPlaying = isPlaying && position.advancing,
-                            durationMs = durationMs,
-                            lyricsUnavailable = lyricsUnavailable,
-                            loadingText = lyricsLoadingText,
-                            // Still visible over the queue, so still a valid way in:
-                            // opens the same full lyrics panel it always has, closing
-                            // the queue behind it the same way the "Up next" glyph
-                            // closes lyrics behind the queue.
-                            onClick = openLyrics,
-                        )
-                    }
-                    if (!lyricsOpen && !syncedLyricsEnabled) {
-                        Text(
-                            text = "\u00A0",
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .offset(y = 6.dp)
-                                .padding(vertical = 4.dp),
-                        )
-                    }
-                    if (lyricsOpen) {
-                        LyricsStatusWithChange(
-                            status = lyricsTranslation.status,
-                            onStatusClick = { showLyricsProviders = true },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .offset(y = 6.dp)
-                                .padding(vertical = 4.dp),
-                        )
-                    }
-                    }
+                    // The deck is the reference player's own foot, measured off
+                    // its screen on this phone: 24 dp under the track info, the
+                    // scrubber, 24 to the transport, 28 to the volume bar, 42 to
+                    // the action row and 12 under it. The inline lyric line joins
+                    // this block later, where the reference keeps its track info.
+                    Spacer(Modifier.height(24.dp))
                     val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
                     PlayerScrubber(
                         shown = shown,
@@ -4653,23 +4697,19 @@ fun NowPlayingScreen(
                         )
                     }
                     if (!hideVolumeBar) {
-                        // The transport rides midway between the two blocks it
-                        // separates: the scrubber above it, and the volume bar and
-                        // toggle row below, which sit close enough together to read
-                        // as one. Both of its own gaps take half the spread, so on a
-                        // tall screen it holds the centre rather than drifting up
-                        // under the seek bar.
-                        Spacer(Modifier.height(8.dp + controlSpread / 2))
+                        // The reference player's foot. Its drawn rows are 6 dp
+                        // apart between the scrubber and the transport and 15
+                        // between that and the volume bar; the gaps are read
+                        // from the drawn ink, not from the touch boxes.
+                        Spacer(Modifier.height(6.dp))
                         transport()
-                        Spacer(Modifier.height(12.dp + controlSpread / 2))
+                        Spacer(Modifier.height(15.dp))
                         VolumeRow(
                             value = { volume.level.value },
                             onValueChange = onVolumeChange,
                             onValueChangeFinished = onVolumeChangeFinished,
                         )
-                        // The volume slider already has 13dp below its drawn track.
-                        // Balance that invisible inset with the caption gap below the icons.
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(42.dp))
                     } else {
                         // No volume bar: the transport centres itself in the whole run
                         // between the scrubber and the bottom row instead. The run is
@@ -4678,15 +4718,17 @@ fun NowPlayingScreen(
                         // The scrubber draws its times 9dp above their slot, which
                         // leaves that much more visible room above; half of it moves
                         // from the top gap to the bottom one.
-                        val run = 8.dp + 12.dp + 6.dp + controlSpread + VOLUME_ROW_HEIGHT
+                        val run = 6.dp + 15.dp + 42.dp + VOLUME_ROW_HEIGHT
                         val lift = SCRUBBER_LABEL_LIFT / 2
                         Spacer(Modifier.height(run / 2 - lift))
                         transport()
                         Spacer(Modifier.height(run / 2 + lift))
                     }
 
+                    // The action row's own bottom padding in the reference: 12 dp,
+                    // so the icons sit on the foot of the screen and not above it.
                     playerActions()
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(8.dp))
                     }
                     }
                     }

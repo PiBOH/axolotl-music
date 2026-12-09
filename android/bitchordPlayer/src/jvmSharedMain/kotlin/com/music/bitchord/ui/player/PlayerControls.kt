@@ -649,7 +649,10 @@ internal fun TransportRow(
     animationsActive: Boolean = true,
 ) {
     val playSize = if (compact) 58.dp else 74.dp
-    val playTouch = if (compact) 76.dp else 92.dp
+    // The reference's transport row is only as tall as its own ink plus a
+    // normal touch margin; the 92 dp target made the whole bottom block 18 dp
+    // taller than the row it draws, and the whole sleeve paid for it.
+    val playTouch = if (compact) 76.dp else 74.dp
     val skipSize = if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val previousMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
@@ -786,6 +789,12 @@ internal fun PlayerActionRow(
     onListenTogether: () -> Unit,
     /** Opens [ListenTogetherMembersSheet] rather than settings directly. */
     onOpenListenTogetherMembers: () -> Unit,
+    /**
+     * The output device's name, under its glyph, in the room the row already
+     * has. The reference puts the name inside the bottom bar instead of in a
+     * second line below it, so the bar is one row tall instead of two.
+     */
+    deviceCaption: (@Composable () -> Unit)? = null,
 ) {
     val showPartyButton by PlayerSettings.showListenTogetherButton.collectAsStateWithLifecycle()
     val inParty = rememberPartyBadge().inParty
@@ -891,6 +900,7 @@ internal fun PlayerActionRow(
                         onOutput = onOpenOutput,
                         onParty = onListenTogether,
                         onOpenMembers = onOpenListenTogetherMembers,
+                        caption = deviceCaption,
                     )
                 }
             }
@@ -1010,16 +1020,24 @@ internal fun CircleGlyph(
     active: Boolean = false,
     haptic: Haptic = Haptic.Tap,
     modifier: Modifier = Modifier,
+    /** The disc's diameter. The reference's credits use a 40 dp pair. */
+    size: Dp = 34.dp,
+    /** The glyph inside it. */
+    glyphSize: Dp = 19.dp,
+    /** The disc's fill at rest. */
+    restDiscAlpha: Float = CIRCLE_DISC_ALPHA,
+    /** The glass hairline. The reference's credits pair has none. */
+    rim: Boolean = true,
 ) {
     val haptics = rememberHaptics()
     val discAlpha by animateFloatAsState(
-        targetValue = if (active) 0.34f else CIRCLE_DISC_ALPHA,
+        targetValue = if (active) 0.34f else restDiscAlpha,
         label = "glyphDisc",
     )
     val chrome = LocalPlayerChrome.current
     Box(
         modifier = modifier
-            .size(34.dp)
+            .size(size)
             .clip(CircleShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -1040,7 +1058,7 @@ internal fun CircleGlyph(
                 .background(discFill(chrome, discAlpha)),
         )
         // Outside the blend: the rim is light catching the edge, not ink.
-        Box(Modifier.matchParentSize().glassRim(CircleShape))
+        if (rim) Box(Modifier.matchParentSize().glassRim(CircleShape))
         Crossfade(
             targetState = icon,
             animationSpec = tween(durationMillis = 180),
@@ -1050,7 +1068,7 @@ internal fun CircleGlyph(
                 imageVector = glyph,
                 contentDescription = contentDescription,
                 tint = Color.White,
-                modifier = Modifier.size(19.dp),
+                modifier = Modifier.size(glyphSize),
             )
         }
     }
@@ -1095,44 +1113,6 @@ internal fun Modifier.glassFrost(hazeState: HazeState?, flat: Boolean): Modifier
     } else {
         liveMenuFrost(hazeState, MenuFrostDark, alpha = GLASS_SLAB_ALPHA)
     }
-
-/**
- * The star and ⋯ discs beside the credits, behind one frost between them.
- *
- * One blur, cut to both circles, rather than one per disc: the two always move
- * together (a skip's slide, the collapse), and each would otherwise be blurred
- * again on every frame of it, side by side, from the same source.
- */
-@Composable
-internal fun GlassDiscPair(
-    hazeState: HazeState?,
-    /** See [BestPartPill]'s, which goes flat for the same reason. */
-    overlayOpen: () -> Boolean,
-    modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit,
-) {
-    val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val autoMixHold = rememberAutoMixFrostHold()
-    Box(modifier) {
-        Box(
-            Modifier
-                .matchParentSize()
-                .clip(DiscPairShape)
-                .glassFrost(hazeState, flat = reduceDynamicBlur || overlayOpen() || autoMixHold()),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, content = content)
-    }
-}
-
-/**
- * A disc at each end of a row as tall as one: both glyphs, or the ⋯ alone
- * (a row no wider than it is tall) for a guest, who gets no star.
- */
-private val DiscPairShape = GenericShape { size, _ ->
-    val d = size.height
-    addOval(Rect(0f, 0f, d, d))
-    if (size.width >= d * 1.5f) addOval(Rect(size.width - d, 0f, size.width, d))
-}
 
 /**
  * Glass's edge: a hairline rim, brighter along the top where the light would
@@ -1372,6 +1352,8 @@ private fun OutputPartyPill(
     onParty: () -> Unit,
     /** Who's in it, before the settings page — see [ListenTogetherMembersSheet]. */
     onOpenMembers: () -> Unit,
+    /** See [PlayerActionRow.deviceCaption]. */
+    caption: (@Composable () -> Unit)? = null,
 ) {
     val badge = rememberPartyBadge()
     val shown by PlayerSettings.showListenTogetherButton.collectAsStateWithLifecycle()
@@ -1380,13 +1362,17 @@ private fun OutputPartyPill(
     // who's in it. Without it the output glyph stands alone, drawn like the
     // lyrics and queue glyphs either side rather than as half a capsule.
     if (!shown && !badge.inParty) {
-        BottomGlyph(
-            icon = output.icon,
-            iconSize = output.size * (BOTTOM_ICON_SIZE / PILL_OUTPUT_SIZE),
-            contentDescription = stringResource(Res.string.audio_output),
-            onClick = onOutput,
-            vibrant = true,
-        )
+        if (caption == null) {
+            BottomGlyph(
+                icon = output.icon,
+                iconSize = output.size * (BOTTOM_ICON_SIZE / PILL_OUTPUT_SIZE),
+                contentDescription = stringResource(Res.string.audio_output),
+                onClick = onOutput,
+                vibrant = true,
+            )
+        } else {
+            OutputDeviceItem(output = output, onOutput = onOutput, caption = caption)
+        }
         return
     }
     Pill {
@@ -1419,6 +1405,49 @@ private fun OutputPartyPill(
             highlighted = badge.inParty,
             trailingLabel = badge.members.takeIf { badge.inParty }?.toString(),
         )
+    }
+}
+
+/**
+ * The output item when its name sits under it, inside the row's own height.
+ *
+ * The reference draws the device glyph and its name as one item of the bottom
+ * bar: the glyph takes most of the height, the 11 sp name the rest. The whole
+ * item is the tap target, so the name is not a second control.
+ */
+@Composable
+private fun OutputDeviceItem(
+    output: OutputGlyph,
+    onOutput: () -> Unit,
+    caption: @Composable () -> Unit,
+) {
+    val haptics = rememberHaptics()
+    val chrome = LocalPlayerChrome.current
+    val description = stringResource(Res.string.audio_output)
+    Column(
+        modifier = Modifier
+            .width(120.dp)
+            // Four over the glyph row: the glyph plus its name is taller than
+            // the glyph alone, and the name must not be clipped at its foot.
+            .height(BOTTOM_ACTION_SIZE + 4.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) {
+                haptics.play(Haptic.Tap)
+                onOutput()
+            }
+            .semantics { this.contentDescription = description },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            imageVector = output.icon,
+            contentDescription = null,
+            tint = if (chrome) brightRowInk() else Color.White,
+            modifier = Modifier.size(output.size),
+        )
+        caption()
     }
 }
 

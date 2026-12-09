@@ -502,7 +502,9 @@ class Settings(
     var skipSilence by preference(false)
     var skipSilenceInstant by preference(false)
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)
-    var autoSkipNextOnError by preference(false)
+    // A stream that cannot be recovered should not leave the queue silent: the
+    // next track is a better answer than a pause the user did not ask for.
+    var autoSkipNextOnError by preference(true)
     var seekExtraSeconds by preference(false)
     var seekDurationSeconds by preference(SeekDurationSecondsKey, 10)
     var pauseOnMute by preference(PauseOnMuteKey, false)

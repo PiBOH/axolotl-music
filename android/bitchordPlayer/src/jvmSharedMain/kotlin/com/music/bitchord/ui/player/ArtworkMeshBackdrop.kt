@@ -265,6 +265,42 @@ internal fun FullArtworkBlurBackdrop(
     }
 }
 
+/**
+ * The same blurred cover, with no shade of its own.
+ *
+ * The main player draws this one and darkens it with its own gradient across
+ * the whole window — see the player's backdrop scrim — so the two shades do not
+ * stack into a cover nobody can read. The lyrics and the queue keep
+ * [FullArtworkBlurBackdrop], whose shade is what makes their text legible.
+ */
+@Composable
+internal fun FullArtworkBlurImage(
+    image: ImageBitmap?, modifier: Modifier, mix: AutoMixAmbientMix?, currentIsOutgoing: Boolean,
+    immediate: Boolean = false,
+) {
+    Box(modifier = modifier.fillMaxSize().background(FallbackBackdrop)) {
+        val history = remember { BlurLayers() }
+        val heldTarget = remember(mix) {
+            if (mix == null) null else history.target ?: cachedFullArtworkBlur(mix.outgoingUrl)
+                ?: image.takeIf { currentIsOutgoing }
+        }
+        FullBlurTrackFade(if (mix == null) image else heldTarget, history, draw = mix == null, immediate = immediate)
+        if (mix != null) {
+            val held = remember(mix) {
+                history.layers?.map { (bitmap, alpha) -> bitmap to alpha.value }
+                    ?: listOfNotNull((cachedFullArtworkBlur(mix.outgoingUrl)
+                        ?: image.takeIf { currentIsOutgoing })?.let { it to 1f })
+            }
+            held.forEach { (bitmap, opacity) ->
+                FullBlurImage(bitmap, Modifier.fillMaxSize().graphicsLayer { alpha = opacity })
+            }
+            mix.prepared?.blur?.let {
+                FullBlurImage(it, Modifier.fillMaxSize().graphicsLayer { alpha = mix.ease() })
+            }
+        }
+    }
+}
+
 private class BlurLayers {
     var target: ImageBitmap? = null
     var layers: List<Pair<ImageBitmap, State<Float>>>? = null

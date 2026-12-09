@@ -510,7 +510,7 @@ internal fun LandscapeCredits(
         // Same gate as the portrait player's: no account to like against for a
         // guest — but a local file or a finished download is liked on the
         // device, which needs none.
-        GlassDiscPair(hazeState = hazeState, overlayOpen = overlayOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (signedIn || song.localUri != null) {
                 val liked = likeStatus == LikeStatus.LIKE
                 CircleGlyph(
@@ -521,6 +521,7 @@ internal fun LandscapeCredits(
                     onClick = onToggleLike,
                     active = liked,
                     haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
+                    rim = false,
                 )
                 Spacer(Modifier.width(8.dp))
             }
@@ -529,6 +530,7 @@ internal fun LandscapeCredits(
                 contentDescription = stringResource(Res.string.more),
                 onClick = onOpenMenu,
                 modifier = Modifier.menuAnchor(),
+                rim = false,
             )
         }
     }

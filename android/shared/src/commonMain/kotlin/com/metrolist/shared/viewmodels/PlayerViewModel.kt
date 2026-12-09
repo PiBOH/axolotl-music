@@ -193,6 +193,57 @@ class PlayerViewModel(
 
     fun currentPositionMs(): Long = playerConnection.currentPositionMs()
 
+    /**
+     * The canvas clip this app has already resolved for the track on screen.
+     *
+     * The BitChord player (`android/bitchordPlayer`) draws its own artwork and
+     * asks its host for a clip rather than searching the providers itself, so
+     * the clip this app fetched — Spotify Canvas, Apple's motion artwork or the
+     * music video's own loop — is handed over as one value, in the order the
+     * canvas settings put them in. Null while nothing has been resolved, which
+     * is the normal answer for most tracks.
+     */
+    fun currentCanvasClip(): CanvasClip? {
+        val song = _uiState.value.currentSong ?: return null
+        val urls =
+            mapOf(
+                CanvasContentSource.SPOTIFY_CANVAS to song.spotifyAnimatedCoverUrl,
+                CanvasContentSource.APPLE_MUSIC to
+                    (song.appleMusicTallAnimatedCoverUrl ?: song.appleMusicAnimatedCoverUrl),
+                CanvasContentSource.YOUTUBE_MUSIC_VIDEO to song.musicVideoCanvas?.url,
+            )
+        return CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder)
+            .firstNotNullOfOrNull { source ->
+                urls[source]?.takeIf { it.isNotBlank() }?.let { url ->
+                    val video = song.musicVideoCanvas?.takeIf { it.url == url }
+                    CanvasClip(
+                        songId = song.id,
+                        url = url,
+                        source = source,
+                        // A YouTube canvas is a stream, not a file: the player
+                        // that draws it needs the resource it was resolved from,
+                        // its clips and its cache key, exactly as this app's own
+                        // canvas layer hands them over.
+                        resource = video?.resource,
+                        clips = video?.clips.orEmpty(),
+                        cacheKey = video?.cacheKey,
+                        videoBytes = video?.videoBytes,
+                    )
+                }
+            }
+    }
+
+    /** One resolved canvas clip, as a player that draws it needs it. */
+    data class CanvasClip(
+        val songId: String,
+        val url: String,
+        val source: CanvasContentSource,
+        val resource: PlaybackResource? = null,
+        val clips: List<YouTubeCanvasClip> = emptyList(),
+        val cacheKey: String? = null,
+        val videoBytes: ByteArray? = null,
+    )
+
     val currentPosition: StateFlow<Long> = playerConnection.currentPosition
     val bufferedPosition: StateFlow<Long> = playerConnection.bufferedPosition
     val playbackSpeed: StateFlow<Float> = playerConnection.playbackSpeedFlow

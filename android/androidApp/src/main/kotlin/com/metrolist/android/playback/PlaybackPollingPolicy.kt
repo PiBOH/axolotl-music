@@ -41,7 +41,11 @@ internal fun shouldMonitorPlaybackProgress(
     offloadRequested: Boolean,
 ): Boolean =
     playWhenReady && suppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE && !transitionPending &&
-        (playbackState == Player.STATE_READY || (offloadRequested && playbackState == Player.STATE_BUFFERING))
+        // A stream that stalls while buffering is the one case the old policy
+        // left unwatched: the position stops, the player never reaches READY,
+        // and the queue sits silent until the user skips. The watchdog's own
+        // timeout is the bound, so a slow start still gets its time.
+        (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING)
 
 internal fun playbackProgressPositionMs(
     isLive: Boolean,
