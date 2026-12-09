@@ -648,14 +648,21 @@ fun PlayerScreen(
 
     val playerType = Settings.shared.playerType
     if (playerType == PlayerType.APPLE) {
-        // The alternate player keeps its own layout and drives the same session.
-        ApplePlayerScreen(
-            viewModel = viewModel,
-            onClose = onClose,
-            onNavigateToAlbum = onNavigateToAlbum,
-            onNavigateToArtist = onNavigateToArtist,
-            modifier = Modifier.fillMaxSize(),
-        )
+        // The alternate player drives the same session. The Android app installs
+        // the imported BitChord screen through the slot; everywhere else the
+        // in-module layout is what is drawn.
+        val v17 = V17PlayerSlot.content
+        if (v17 != null) {
+            v17(viewModel)
+        } else {
+            ApplePlayerScreen(
+                viewModel = viewModel,
+                onClose = onClose,
+                onNavigateToAlbum = onNavigateToAlbum,
+                onNavigateToArtist = onNavigateToArtist,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         return
     }
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN

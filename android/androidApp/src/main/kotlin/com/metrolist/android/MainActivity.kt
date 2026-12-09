@@ -66,6 +66,8 @@ import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.LibraryFilterType
+import com.metrolist.android.ui.player.BitchordNowPlaying
+import com.metrolist.shared.ui.player.V17PlayerSlot
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.state.GlobalYouTube
@@ -275,6 +277,11 @@ class MainActivity : ComponentActivity() {
     private fun showContent() {
         if (navigationRestoration.shouldResetLibraryFilter(Settings.shared.defaultOpenTab)) {
             Settings.shared.libraryFilter = LibraryFilterType.DEFAULT
+        }
+        // The Apple Music v17 player is BitChord's own screen, imported into
+        // `:bitchordPlayer`; the shared player asks for it here.
+        V17PlayerSlot.content = { viewModel ->
+            BitchordNowPlaying(viewModel = viewModel, onClose = {})
         }
         setContent {
             val systemDensity = LocalDensity.current

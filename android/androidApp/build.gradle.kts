@@ -491,6 +491,7 @@ configurations
 
 dependencies {
     implementation(project(":shared"))
+    implementation(project(":bitchordPlayer"))
 
     implementation(libs.activity)
     implementation(libs.lifecycle.process)
