@@ -1,42 +1,48 @@
 package com.metrolist.android.ui.player
 
+import android.content.Context
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.viewmodels.PlayerViewModel
-import com.music.bitchord.data.model.LikeStatus
-import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.canvas.CanvasArtwork
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.lyrics.LyricsSource
+import com.music.bitchord.data.model.LikeStatus
+import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AudioQuality
-import com.music.bitchord.ui.player.AutoMixArtworkPreferences
-import com.music.bitchord.data.settings.TransitionWindow
+import com.music.bitchord.data.settings.LastPlayerScreen
+import com.music.bitchord.data.settings.LibrarySort
 import com.music.bitchord.data.settings.MixBlend
 import com.music.bitchord.data.settings.MixTransitionView
-import com.music.bitchord.data.settings.LastPlayerScreen
 import com.music.bitchord.data.settings.PlayerTheme
 import com.music.bitchord.data.settings.SmartAnalysis
+import com.music.bitchord.data.settings.TransitionWindow
 import com.music.bitchord.playback.PlaybackPosition
+import com.music.bitchord.ui.AppUi
+import com.music.bitchord.ui.AppUiHost
 import com.music.bitchord.ui.player.AudioOutputDevice
+import com.music.bitchord.ui.player.AudioOutputKind
+import com.music.bitchord.ui.player.AutoMixArtworkPreferences
+import com.music.bitchord.ui.player.BluetoothForm
 import com.music.bitchord.ui.player.CanvasVideoSpec
 import com.music.bitchord.ui.player.LyricsRomanizationResult
 import com.music.bitchord.ui.player.LyricsTranslationResult
-import com.music.bitchord.ui.player.MusicVideoQualityUi
 import com.music.bitchord.ui.player.NowPlayingScreen
 import com.music.bitchord.ui.player.OutputFormatUi
 import com.music.bitchord.ui.player.PartyUi
 import com.music.bitchord.ui.player.PlayerHost
-import com.music.bitchord.ui.AppUi
-import com.music.bitchord.ui.AppUiHost
-import com.music.bitchord.data.settings.LibrarySort
 import com.music.bitchord.ui.player.PlayerPlatform
 import com.music.bitchord.ui.player.PlayerSettingsSource
-import com.music.bitchord.data.canvas.CanvasArtwork
-import com.music.bitchord.playback.AutoMixVisualState
+import com.music.bitchord.ui.player.SystemVolume
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,14 +52,22 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * The imported module (see `android/bitchordPlayer`) is the reference's own
  * player code; what it needs from the app it is drawn in is a [PlayerHost], and
- * this is the narrowest one that lets the whole screen stand up: the track that
- * is playing, its artwork and its lyrics, an empty queue and the transport the
- * user is already pressing. The rest — a real output picker, the party, cast,
- * canvas, video — keeps the interface's own defaults, so those surfaces stay
- * out of the way instead of being drawn inert.
+ * this is the adapter: the track, its artwork, its lyrics, the real queue and
+ * the routes the phone reports. Surfaces this app does not have — cast, the
+ * watch, the music video, the canvas, the party — keep the interface's own
+ * defaults, so they stay away instead of being drawn inert.
  */
 object BitchordPlayerBridge {
     private var installed = false
+
+    /** The application context, for the audio routes the picker lists. */
+    var appContext: Context? = null
+        private set
+
+    fun install(context: Context) {
+        appContext = context.applicationContext
+        install()
+    }
 
     fun install() {
         if (installed) return
@@ -76,7 +90,7 @@ private object BitchordHost : PlayerHost {
     @Composable
     override fun rememberRemoteArtworkUrl(song: Song?): String? = song?.thumbnailUrl
 
-    override val volume: com.music.bitchord.ui.player.SystemVolume = object : com.music.bitchord.ui.player.SystemVolume {
+    override val volume: SystemVolume = object : SystemVolume {
         override val level: StateFlow<Float> = MutableStateFlow(0f)
 
         override fun set(level: Float) = Unit
@@ -84,12 +98,65 @@ private object BitchordHost : PlayerHost {
         override fun refresh() = Unit
     }
 
+    /**
+     * The routes the phone reports for media: the speaker, the jack, a USB DAC
+     * and every paired headset or car the system is willing to speak through.
+     * The active one is not knowable from here — Android does not expose the
+     * current media route to an app that is not the one that opened it — so the
+     * drawer marks none, and BitChord names the route from the queue's own
+     * output where it can.
+     */
     @Composable
-    override fun rememberAudioOutputs(): List<AudioOutputDevice> = emptyList()
+    override fun rememberAudioOutputs(): List<AudioOutputDevice> {
+        val context = LocalContext.current
+        return remember(context) {
+            val manager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return@remember emptyList()
+            manager
+                .getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                .filter { it.isSink }
+                .filter { device ->
+                    device.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER ||
+                        device.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+                        device.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+                        device.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
+                        device.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
+                        device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                        device.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+                }.map { device ->
+                    AudioOutputDevice(
+                        id = device.id,
+                        name = device.productName?.toString()?.takeIf { it.isNotBlank() }.orEmpty(),
+                        kind =
+                            when (device.type) {
+                                AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> AudioOutputKind.PHONE
+                                AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+                                AudioDeviceInfo.TYPE_WIRED_HEADSET,
+                                -> AudioOutputKind.WIRED
+                                AudioDeviceInfo.TYPE_USB_HEADSET,
+                                AudioDeviceInfo.TYPE_USB_DEVICE,
+                                -> AudioOutputKind.USB
+                                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+                                AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+                                -> AudioOutputKind.BLUETOOTH
+                                else -> AudioOutputKind.OTHER
+                            },
+                        // Android picks the route and does not tell an app which
+                        // one it picked; the picker names them, it cannot light one.
+                        isActive = false,
+                        form = BluetoothForm.UNKNOWN,
+                    )
+                }
+        }
+    }
 
     @Composable
     override fun rememberOutputPicker(onOpen: () -> Unit): () -> Unit = onOpen
 
+    /**
+     * The route is the system's: an app can only express a preference through
+     * the player that owns the audio, and this host does not hold it. The picker
+     * therefore names the routes and leaves the choice where Android keeps it.
+     */
     override fun selectAudioOutput(id: Int?) = Unit
 
     override val outputFormat: StateFlow<OutputFormatUi> = MutableStateFlow(OutputFormatUi())
@@ -169,12 +236,7 @@ private object BitchordSettings : PlayerSettingsSource {
     override fun setMixViewOpen(open: Boolean) = Unit
 }
 
-/**
- * What BitChord's pages ask the app around them. The player reads none of it
- * on its own — the swipe preference and the library ordering belong to the
- * pages this app does not draw — but the object is installed because their
- * queue and history read it while the player is up.
- */
+/** What BitChord's shared pages ask the app around them. */
 private object BitchordAppUi : AppUiHost {
     override val swipeToPlayNext: StateFlow<Boolean> = MutableStateFlow(false)
     override val pinnedPlaylists: StateFlow<List<String>> = MutableStateFlow(emptyList())
@@ -185,24 +247,40 @@ private object BitchordAppUi : AppUiHost {
 }
 
 /** BitChord's `Song` for one of this app's tracks. */
-private fun com.metrolist.shared.viewmodels.PlayerViewModel.SongUiModel.toBitchordSong(): Song =
+private fun PlayerViewModel.SongUiModel.toBitchordSong(): Song =
     Song(
         videoId = id,
         title = title,
         artist = artists.joinToString(", ") { it.name },
         thumbnailUrl = thumbnail,
+        durationText = duration?.let(::durationText),
         artistId = artists.firstOrNull()?.id,
         albumId = null,
         albumName = album,
     )
 
+/** BitChord's `Song` for a queue row. */
+private fun PlayerViewModel.QueueItemUiModel.toBitchordSong(): Song =
+    Song(
+        videoId = id,
+        title = title,
+        artist = artists,
+        thumbnailUrl = thumbnail,
+        durationText = duration?.let(::durationText),
+    )
+
+private fun durationText(ms: Long): String {
+    val total = ms / 1000
+    val minutes = total / 60
+    val seconds = total % 60
+    return "$minutes:${seconds.toString().padStart(2, '0')}"
+}
+
 /**
- * The whole player, drawn by `NowPlayingScreen`.
- *
- * The queue is empty on purpose in this pass: the screen, its transport, its
- * artwork, its lyrics and its action row are what is being looked at, and a
- * queue entry would need this app's queue entries mapped before it means
- * anything.
+ * The whole player, drawn by `NowPlayingScreen`, driving this app's session:
+ * the transport, the seek, likes, shuffle and repeat, and the queue it shows
+ * are the ones the rest of the app already uses, so a row tapped here is the
+ * row that starts playing there.
  */
 @Composable
 fun BitchordNowPlaying(
@@ -210,11 +288,14 @@ fun BitchordNowPlaying(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BitchordPlayerBridge.install()
+    val context = LocalContext.current
+    BitchordPlayerBridge.install(context)
     val uiState by viewModel.uiState.collectAsState()
-    val session = com.metrolist.shared.playback.LocalPlayerSession.current
+    val session = LocalPlayerSession.current
     val song = uiState.currentSong ?: return
     val mapped = remember(song) { song.toBitchordSong() }
+    val queue = remember(uiState.queueItems) { uiState.queueItems.map { it.toBitchordSong() } }
+    val keys = uiState.queueEntryKeys
     val lines = remember(uiState.lyrics) { uiState.lyrics.map { LyricLine(timeMs = it.time, text = it.text) } }
     val positionState by viewModel.currentPosition.collectAsState()
     val position = remember { PlaybackPosition() }
@@ -229,10 +310,10 @@ fun BitchordNowPlaying(
         durationMs = song.duration ?: 0L,
         audioVersionSwitching = false,
         qualityUpgraded = false,
-        queue = emptyList(),
-        queueIndex = 0,
-        hasPrevious = true,
-        hasNext = true,
+        queue = queue,
+        queueIndex = uiState.currentQueueIndex.coerceAtLeast(0),
+        hasPrevious = uiState.currentQueueIndex > 0,
+        hasNext = uiState.currentQueueIndex in 0 until queue.lastIndex,
         repeatMode = uiState.repeatMode,
         shuffleEnabled = uiState.isShuffleOn,
         autoplayEnabled = false,
@@ -248,15 +329,24 @@ fun BitchordNowPlaying(
         onBlockedControl = {},
         onSeek = viewModel::seekToPosition,
         onSeekFraction = { fraction ->
-            val duration = song.duration ?: 0L
-            if (duration > 0L) viewModel.seekToPosition((duration * fraction).toLong())
+            val total = song.duration ?: 0L
+            if (total > 0L) viewModel.seekToPosition((total * fraction).toLong())
         },
         onToggleShuffle = viewModel::toggleShuffle,
         onCycleRepeat = viewModel::toggleRepeat,
         onToggleAutoplay = {},
-        onJumpTo = {},
-        onRemoveFromQueue = {},
-        onMoveInQueue = { _, _ -> },
+        onJumpTo = { index -> keys.getOrNull(index)?.let(viewModel::playQueueEntry) },
+        onRemoveFromQueue = { index -> keys.getOrNull(index)?.let(viewModel::removeQueueEntry) },
+        onMoveInQueue = { from, to ->
+            val fromKey = keys.getOrNull(from)
+            val toKey = keys.getOrNull(to)
+            if (fromKey != null && toKey != null && from != to) {
+                val reordered = keys.toMutableList()
+                reordered.removeAt(from)
+                reordered.add(to, fromKey)
+                viewModel.reorderQueueEntries(reordered)
+            }
+        },
         onClearQueue = {},
         onOpenMenu = {},
         onOpenAlbum = {},
