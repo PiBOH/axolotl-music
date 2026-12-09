@@ -30,6 +30,7 @@ BitChord at the owner's request, and its marks are GPL-3.0 like this project:
 | Component | Source / Repository | License |
 | --- | --- | --- |
 | BitChord icon set (`V17AppleGlyphs`) | Kushagra Singh & contributors · `https://github.com/kushagrasinghx/BitChord` | GPL-3.0 |
+| BitChord player UI (`android/bitchordPlayer`, imported verbatim at commit `06b6585`: `NowPlayingScreen`, `PlayerLyrics`, `PlayerControls`, `PlayerQueue`, `PlayerHost`, their icons, chrome and motion) | Kushagra Singh & contributors · `https://github.com/kushagrasinghx/BitChord` | GPL-3.0 |
 
 The v17 player's transport and pause marks — the overlapping double triangles
 and the two rounded bars of `V17AppleGlyphs` — are copied from Convx at the
