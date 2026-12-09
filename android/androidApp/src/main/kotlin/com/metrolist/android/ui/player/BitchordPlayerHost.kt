@@ -111,6 +111,10 @@ private object BitchordHost : PlayerHost {
         val context = LocalContext.current
         return remember(context) {
             val manager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return@remember emptyList()
+            @Suppress("DEPRECATION")
+            val bluetoothOn = manager.isBluetoothA2dpOn
+            @Suppress("DEPRECATION")
+            val wiredOn = manager.isWiredHeadsetOn
             manager
                 .getDevices(AudioManager.GET_DEVICES_OUTPUTS)
                 .filter { it.isSink }
@@ -140,9 +144,21 @@ private object BitchordHost : PlayerHost {
                                 -> AudioOutputKind.BLUETOOTH
                                 else -> AudioOutputKind.OTHER
                             },
-                        // Android picks the route and does not tell an app which
-                        // one it picked; the picker names them, it cannot light one.
-                        isActive = false,
+                        // Android does not hand an app the current media route,
+                        // but the two flags every player of this kind uses do:
+                        // a connected A2DP sink or a plugged jack is the route,
+                        // and the speaker is the route when neither is.
+                        isActive =
+                            when (device.type) {
+                                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+                                AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+                                -> bluetoothOn
+                                AudioDeviceInfo.TYPE_WIRED_HEADSET,
+                                AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+                                -> wiredOn
+                                AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> !bluetoothOn && !wiredOn
+                                else -> false
+                            },
                         form = BluetoothForm.UNKNOWN,
                     )
                 }
