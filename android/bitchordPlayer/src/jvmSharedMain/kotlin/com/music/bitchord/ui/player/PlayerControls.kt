@@ -207,7 +207,7 @@ internal fun PlaybackOriginCaption(
 }
 
 /** How far [PlayerScrubber] draws its times above the slot they are laid out in. */
-internal val SCRUBBER_LABEL_LIFT = 9.dp
+internal val SCRUBBER_LABEL_LIFT = 0.dp
 
 /**
  * The seek bar, with elapsed and remaining either side under it and
@@ -948,8 +948,14 @@ private val BrightChromeInk = Color(0xFFAAAAAA)
 /**
  * The timestamps and the quality badge between them dodged as the bottom row's
  * glyphs are, rather than added in white. False puts them back.
+ *
+ * Off: the times sit on the deck's first row, and the colour dodge reads the
+ * backdrop under each pixel. Over the foot of a bright clip the ink went
+ * bright, and a step lower — where the artwork had already ended — the same
+ * digits came out nearly black, so the bottom half of every timestamp
+ * disappeared along the artwork's edge. Plain white reads on both.
  */
-private const val SCRUBBER_LABELS_DODGED = true
+private const val SCRUBBER_LABELS_DODGED = false
 
 /** The volume bar's two speakers, drawn as the bottom row's glyphs are. */
 @Composable
