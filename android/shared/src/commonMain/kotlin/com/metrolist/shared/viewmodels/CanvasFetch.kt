@@ -6,6 +6,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -21,31 +22,34 @@ internal fun CoroutineScope.launchCanvasFetch(block: suspend CoroutineScope.() -
         }
     }
 
+/**
+ * Asks every catalogue at once and answers with what each one found.
+ *
+ * One slow or broken source must not hold the others back, so each is its own
+ * coroutine and a failure is that source's null rather than the whole lookup's.
+ */
 internal suspend fun loadCanvasSources(
-    spotify: suspend () -> String?,
-    apple: suspend () -> String?,
+    sources: List<Pair<CanvasContentSource, suspend () -> String?>>,
     onResult: (CanvasContentSource, String?) -> Unit,
-): Pair<String?, String?> =
+): Map<CanvasContentSource, String?> =
     coroutineScope {
-        suspend fun load(
-            source: CanvasContentSource,
-            block: suspend () -> String?,
-        ): String? {
-            val result =
-                try {
-                    block()
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    Logger.w("Canvas", "Artwork source lookup failed", error)
-                    null
+        sources
+            .map { (source, block) ->
+                async {
+                    val result =
+                        try {
+                            block()
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            Logger.w("Canvas", "Artwork source lookup failed", error)
+                            null
+                        }
+                    onResult(source, result)
+                    source to result
                 }
-            onResult(source, result)
-            return result
-        }
-        val spotifyResult = async { load(CanvasContentSource.SPOTIFY_CANVAS, spotify) }
-        val appleResult = async { load(CanvasContentSource.APPLE_MUSIC, apple) }
-        spotifyResult.await() to appleResult.await()
+            }.awaitAll()
+            .toMap()
     }
 
 internal suspend fun <T : Any> retryCanvasLookup(load: suspend () -> T?): T? {

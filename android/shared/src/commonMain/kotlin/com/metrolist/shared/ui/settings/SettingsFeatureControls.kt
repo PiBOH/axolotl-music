@@ -183,6 +183,8 @@ private fun canvasContentSourceLabel(source: CanvasContentSource): String =
         CanvasContentSource.SPOTIFY_CANVAS -> stringResource(Res.string.canvas_source_spotify)
         CanvasContentSource.YOUTUBE_MUSIC_VIDEO -> stringResource(Res.string.canvas_source_youtube_music_video)
         CanvasContentSource.APPLE_MUSIC -> stringResource(Res.string.canvas_source_apple_music)
+        CanvasContentSource.VIVIMUSIC -> stringResource(Res.string.canvas_source_vivimusic)
+        CanvasContentSource.TIDAL -> stringResource(Res.string.canvas_source_tidal)
     }
 
 @Composable

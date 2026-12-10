@@ -210,6 +210,8 @@ class PlayerViewModel(
                 CanvasContentSource.SPOTIFY_CANVAS to song.spotifyAnimatedCoverUrl,
                 CanvasContentSource.APPLE_MUSIC to
                     (song.appleMusicTallAnimatedCoverUrl ?: song.appleMusicAnimatedCoverUrl),
+                CanvasContentSource.VIVIMUSIC to song.viviMusicAnimatedCoverUrl,
+                CanvasContentSource.TIDAL to song.tidalAnimatedCoverUrl,
                 CanvasContentSource.YOUTUBE_MUSIC_VIDEO to song.musicVideoCanvas?.url,
             )
         return CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder)
@@ -310,6 +312,14 @@ class PlayerViewModel(
                 _uiState.value.currentSong
                     ?.appleMusicTallAnimatedCoverUrl
                     .takeIf { !isNewSong || sameAlbum }
+            val previousViviMusicAnimatedCoverUrl =
+                _uiState.value.currentSong
+                    ?.viviMusicAnimatedCoverUrl
+                    .takeUnless { isNewSong }
+            val previousTidalAnimatedCoverUrl =
+                _uiState.value.currentSong
+                    ?.tidalAnimatedCoverUrl
+                    .takeUnless { isNewSong }
             val previousMusicVideoCanvas =
                 _uiState.value.currentSong
                     ?.musicVideoCanvas
@@ -343,6 +353,10 @@ class PlayerViewModel(
                                 appleMusicAnimatedCoverUrl = previousAppleMusicAnimatedCoverUrl ?: preloaded?.appleMusicAnimatedCoverUrl,
                                 appleMusicTallAnimatedCoverUrl =
                                     previousAppleMusicTallAnimatedCoverUrl ?: preloaded?.appleMusicTallAnimatedCoverUrl,
+                                viviMusicAnimatedCoverUrl =
+                                    previousViviMusicAnimatedCoverUrl ?: preloaded?.viviMusicAnimatedCoverUrl,
+                                tidalAnimatedCoverUrl =
+                                    previousTidalAnimatedCoverUrl ?: preloaded?.tidalAnimatedCoverUrl,
                                 musicVideoCanvas = previousMusicVideoCanvas ?: preloaded?.musicVideoCanvas,
                                 canvasState = preloaded?.canvasState ?: previousCanvasState,
                                 pendingCanvasSources =
@@ -960,8 +974,23 @@ class PlayerViewModel(
                                         } else {
                                             current.appleMusicAnimatedCoverUrl
                                         },
-                                    appleMusicTallAnimatedCoverUrl =
-                                        if (source == CanvasContentSource.APPLE_MUSIC) tallUrl else current.appleMusicTallAnimatedCoverUrl,
+                                                                        appleMusicTallAnimatedCoverUrl = if (source == CanvasContentSource.APPLE_MUSIC) tallUrl else current.appleMusicTallAnimatedCoverUrl,
+                                    // A later lookup that misses must not wipe a
+                                    // clip this song already has: the same track
+                                    // is asked again once its album arrives, and
+                                    // the second answer can be the empty one.
+                                    viviMusicAnimatedCoverUrl =
+                                        if (source == CanvasContentSource.VIVIMUSIC) {
+                                            url ?: current.viviMusicAnimatedCoverUrl
+                                        } else {
+                                            current.viviMusicAnimatedCoverUrl
+                                        },
+                                    tidalAnimatedCoverUrl =
+                                        if (source == CanvasContentSource.TIDAL) {
+                                            url ?: current.tidalAnimatedCoverUrl
+                                        } else {
+                                            current.tidalAnimatedCoverUrl
+                                        },
                                     canvasState =
                                         if (source == CanvasContentSource.SPOTIFY_CANVAS) {
                                             if (url != null) CanvasArtworkState.AVAILABLE else CanvasArtworkState.UNAVAILABLE
@@ -993,55 +1022,84 @@ class PlayerViewModel(
         val appleId = appleCoverId(song)
         val wantsTall = Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
         var appleTall: String? = null
-        val (spotifyUrl, appleUrl) =
+        val results =
             loadCanvasSources(
-                spotify = {
-                    if (CanvasContentSource.SPOTIFY_CANVAS !in enabledSources) {
-                        null
-                    } else {
-                        withContext(Dispatchers.IO) {
-                            platform.cachedAnimatedCover(songId, CanvasContentSource.SPOTIFY_CANVAS, resolution)
-                                ?: platform.spotifyCanvas(
-                                    title = song.title,
-                                    artist = artist,
-                                    album = song.album?.name,
-                                    durationMs = song.duration.toDurationMillis(),
-                                    primaryArtist = song.artists.firstOrNull()?.name,
-                                )
-                        }
-                    }
-                },
-                apple = {
-                    if (CanvasContentSource.APPLE_MUSIC !in enabledSources) {
-                        null
-                    } else {
-                        withContext(Dispatchers.IO) {
-                            var square = platform.cachedAnimatedCover(appleId, CanvasContentSource.APPLE_MUSIC, resolution)
-                            var tall =
-                                if (wantsTall) {
-                                    platform.cachedAnimatedCover(appleId, CanvasContentSource.APPLE_MUSIC, resolution, tall = true)
-                                } else {
-                                    null
+                sources =
+                    listOf(
+                        CanvasContentSource.SPOTIFY_CANVAS to {
+                            if (CanvasContentSource.SPOTIFY_CANVAS !in enabledSources) {
+                                null
+                            } else {
+                                withContext(Dispatchers.IO) {
+                                    platform.cachedAnimatedCover(songId, CanvasContentSource.SPOTIFY_CANVAS, resolution)
+                                        ?: platform.spotifyCanvas(
+                                            title = song.title,
+                                            artist = artist,
+                                            album = song.album?.name,
+                                            durationMs = song.duration.toDurationMillis(),
+                                            primaryArtist = song.artists.firstOrNull()?.name,
+                                        )
                                 }
-                            if (square == null || (wantsTall && tall == null)) {
-                                val fetched =
-                                    animatedArtworkService.fetchAnimatedCover(
-                                        song.title,
-                                        artist,
-                                        song.album?.name,
-                                        song.artworkExplicitness,
-                                    )
-                                square = square ?: fetched?.url
-                                tall = tall ?: fetched?.tallUrl.takeIf { wantsTall }
                             }
-                            appleTall = tall
-                            square
-                        }
-                    }
-                },
+                        },
+                        CanvasContentSource.APPLE_MUSIC to {
+                            if (CanvasContentSource.APPLE_MUSIC !in enabledSources) {
+                                null
+                            } else {
+                                withContext(Dispatchers.IO) {
+                                    var square = platform.cachedAnimatedCover(appleId, CanvasContentSource.APPLE_MUSIC, resolution)
+                                    var tall =
+                                        if (wantsTall) {
+                                            platform.cachedAnimatedCover(appleId, CanvasContentSource.APPLE_MUSIC, resolution, tall = true)
+                                        } else {
+                                            null
+                                        }
+                                    if (square == null || (wantsTall && tall == null)) {
+                                        val fetched =
+                                            animatedArtworkService.fetchAnimatedCover(
+                                                song.title,
+                                                artist,
+                                                song.album?.name,
+                                                song.artworkExplicitness,
+                                            )
+                                        square = square ?: fetched?.url
+                                        tall = tall ?: fetched?.tallUrl.takeIf { wantsTall }
+                                    }
+                                    appleTall = tall
+                                    square
+                                }
+                            }
+                        },
+                        CanvasContentSource.VIVIMUSIC to {
+                            if (CanvasContentSource.VIVIMUSIC !in enabledSources) {
+                                null
+                            } else {
+                                withContext(Dispatchers.IO) {
+                                    platform.cachedAnimatedCover(songId, CanvasContentSource.VIVIMUSIC, resolution)
+                                        ?: animatedArtworkService.viviMusicCanvas(song.title, artist, song.album?.name)
+                                }
+                            }
+                        },
+                        CanvasContentSource.TIDAL to {
+                            if (CanvasContentSource.TIDAL !in enabledSources) {
+                                null
+                            } else {
+                                withContext(Dispatchers.IO) {
+                                    platform.cachedAnimatedCover(songId, CanvasContentSource.TIDAL, resolution)
+                                        ?: animatedArtworkService.tidalCanvas(song.title, artist, song.album?.name)
+                                }
+                            }
+                        },
+                    ),
                 onResult = { source, url -> onResult(source, url, appleTall.takeIf { source == CanvasContentSource.APPLE_MUSIC }) },
             )
-        return AnimatedCovers(spotifyUrl, appleUrl, appleTall)
+        return AnimatedCovers(
+            spotify = results[CanvasContentSource.SPOTIFY_CANVAS],
+            apple = results[CanvasContentSource.APPLE_MUSIC],
+            appleTall = appleTall,
+            viviMusic = results[CanvasContentSource.VIVIMUSIC],
+            tidal = results[CanvasContentSource.TIDAL],
+        )
     }
 
     private fun appleCoverId(song: SongItem): String = song.album?.id ?: song.id
@@ -1050,6 +1108,8 @@ class PlayerViewModel(
         val spotify: String? = null,
         val apple: String? = null,
         val appleTall: String? = null,
+        val viviMusic: String? = null,
+        val tidal: String? = null,
     )
 
     private suspend fun preloadCanvas(song: SongItem): SongUiModel {
@@ -1079,6 +1139,14 @@ class PlayerViewModel(
                     platform.preloadAnimatedCover(appleCoverId(song), CanvasContentSource.APPLE_MUSIC, it, tall = true)
                 }
             }
+        val viviMusic =
+            covers.viviMusic?.let {
+                withContext(Dispatchers.IO) { platform.preloadAnimatedCover(song.id, CanvasContentSource.VIVIMUSIC, it) }
+            }
+        val tidal =
+            covers.tidal?.let {
+                withContext(Dispatchers.IO) { platform.preloadAnimatedCover(song.id, CanvasContentSource.TIDAL, it) }
+            }
         return SongUiModel(
             id = song.id,
             title = song.title,
@@ -1089,6 +1157,8 @@ class PlayerViewModel(
             spotifyAnimatedCoverUrl = spotify,
             appleMusicAnimatedCoverUrl = apple,
             appleMusicTallAnimatedCoverUrl = appleTall,
+            viviMusicAnimatedCoverUrl = viviMusic,
+            tidalAnimatedCoverUrl = tidal,
             musicVideoCanvas = musicVideo,
             canvasState = if (covers.spotify != null) CanvasArtworkState.AVAILABLE else CanvasArtworkState.UNAVAILABLE,
         )
@@ -2198,6 +2268,8 @@ class PlayerViewModel(
         val spotifyAnimatedCoverUrl: String? = null,
         val appleMusicAnimatedCoverUrl: String? = null,
         val appleMusicTallAnimatedCoverUrl: String? = null,
+        val viviMusicAnimatedCoverUrl: String? = null,
+        val tidalAnimatedCoverUrl: String? = null,
         val musicVideoCanvas: MusicVideoCanvas? = null,
         val canvasState: CanvasArtworkState = CanvasArtworkState.NOT_REQUESTED,
         val pendingCanvasSources: Set<CanvasContentSource> = emptySet(),

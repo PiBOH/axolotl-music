@@ -5128,6 +5128,10 @@
     <string name="canvas_source_youtube_music_video">YouTube music video</string>
     <!-- Translators: Apple Music brand name; keep untranslated. -->
     <string name="canvas_source_apple_music" translatable="false">Apple Music</string>
+    <!-- Translators: ViviMusic brand name; keep untranslated. -->
+    <string name="canvas_source_vivimusic" translatable="false">ViviMusic</string>
+    <!-- Translators: Tidal brand name; keep untranslated. -->
+    <string name="canvas_source_tidal" translatable="false">Tidal</string>
     <string name="tempo_and_pitch">Tempo and pitch</string>
     <string name="playback_pitch">Pitch (semitones)</string>
     <!-- Translators: Option label for linking pitch to playback speed in the settings. -->

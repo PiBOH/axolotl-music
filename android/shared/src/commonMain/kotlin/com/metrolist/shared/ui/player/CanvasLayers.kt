@@ -80,6 +80,8 @@ internal class CanvasLayers {
                 canvasUrl = song.spotifyAnimatedCoverUrl,
                 musicVideoUrl = song.musicVideoCanvas?.url,
                 animatedCoverUrl = appleUrl,
+                viviMusicUrl = song.viviMusicAnimatedCoverUrl,
+                tidalUrl = song.tidalAnimatedCoverUrl,
                 canvasState = song.canvasState,
                 pendingSources = song.pendingCanvasSources,
                 canvasEnabled = Settings.shared.isCanvasEnabled,
@@ -102,6 +104,14 @@ internal class CanvasLayers {
                     platform.canvasCacheKey(song.id, CanvasContentSource.SPOTIFY_CANVAS, "")
                 }
 
+                song.viviMusicAnimatedCoverUrl -> {
+                    platform.canvasCacheKey(song.id, CanvasContentSource.VIVIMUSIC, "")
+                }
+
+                song.tidalAnimatedCoverUrl -> {
+                    platform.canvasCacheKey(song.id, CanvasContentSource.TIDAL, "")
+                }
+
                 else -> {
                     platform.canvasCacheKey(
                         song.albumId ?: song.id,
@@ -110,7 +120,14 @@ internal class CanvasLayers {
                     )
                 }
             }
-        val source = animatedArtworkSource(url, song.spotifyAnimatedCoverUrl, song.musicVideoCanvas?.url)
+        val source =
+            animatedArtworkSource(
+                url,
+                song.spotifyAnimatedCoverUrl,
+                song.musicVideoCanvas?.url,
+                song.viviMusicAnimatedCoverUrl,
+                song.tidalAnimatedCoverUrl,
+            )
         return CanvasLayer(song.id, url, cacheKey, video, source, tall = url == song.appleMusicTallAnimatedCoverUrl)
     }
 

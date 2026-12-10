@@ -451,6 +451,22 @@ class AnimatedArtworkService internal constructor(
             }
     }
 
+    private val motionCanvasSources by lazy { MotionCanvasSources(httpClient) }
+
+    /** The clip the ViviMusic catalogue maps to this track, or null. */
+    suspend fun viviMusicCanvas(
+        title: String,
+        artist: String,
+        album: String? = null,
+    ): String? = motionCanvasSources.viviMusic(title, artist, album)
+
+    /** The motion artwork Tidal publishes for this track, or null. */
+    suspend fun tidalCanvas(
+        title: String,
+        artist: String,
+        album: String? = null,
+    ): String? = motionCanvasSources.tidal(title, artist, album)
+
     suspend fun fetchAnimatedCover(
         title: String,
         artist: String,
