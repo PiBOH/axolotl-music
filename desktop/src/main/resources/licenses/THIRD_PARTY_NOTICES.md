@@ -40,6 +40,7 @@ and two 12 x 36 dp bars for the pause.
 | Component | Source / Repository | License |
 | --- | --- | --- |
 | Convx transport marks (`V17AppleGlyphs`) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | see repository |
+| Convx HIG credits glyphs (`HigGlyphs`: star, filled star, ellipsis, from `core/hig`) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | Apache-2.0 |
 
 The v17 player's Apple Music background and its quality badge are vivi music's
 own: the clear sleeve over its blurred self, masked by the same four-stop

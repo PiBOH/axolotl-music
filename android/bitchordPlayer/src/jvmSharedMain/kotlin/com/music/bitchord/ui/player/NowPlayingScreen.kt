@@ -4226,7 +4226,12 @@ fun NowPlayingScreen(
                                     IntOffset(
                                         x = 0,
                                         y = (
-                                            creditsTop -
+                                            // Collapsed — the queue or the lyrics
+                                            // up — the credits travel into the
+                                            // header with the sleeve, as the
+                                            // reference draws them, instead of
+                                            // staying down by the old sleeve foot.
+                                            lerp(creditsTop, 0.dp, p()) -
                                                 lerp(0.dp, (HEADER_HEIGHT - THUMB_SIZE) / 2, p())
                                         ).roundToPx(),
                                     )
@@ -4344,15 +4349,17 @@ fun NowPlayingScreen(
                                 if (signedIn || song.localUri != null) {
                                     val liked = likeStatus == LikeStatus.LIKE
                                     CircleGlyph(
-                                        icon = if (liked) BitChordIcons.StarFilled else BitChordIcons.Star,
+                                        icon = if (liked) HigGlyphs.StarFilled else HigGlyphs.Star,
                                         contentDescription = stringResource(
                                             if (liked) Res.string.remove_from_liked else Res.string.like,
                                         ),
                                         onClick = onToggleLike,
                                         active = liked,
                                         haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
-                                        size = 40.dp,
-                                        glyphSize = 16.dp,
+                                        // vivi's credits pair: a 30 dp disc, measured
+                                        // 60 px wide on this 320 dpi phone.
+                                        size = 30.dp,
+                                        glyphSize = 14.dp,
                                         restDiscAlpha = 0.10f,
                                         rim = false,
                                     )
@@ -4375,7 +4382,7 @@ fun NowPlayingScreen(
                                         showRevertCue -> Icons.AutoMirrored.Rounded.Undo
                                         lyricsShareGlyphVisible && lyricPicker.picking -> Icons.Rounded.Close
                                         lyricsShareGlyphVisible -> Icons.Rounded.IosShare
-                                        else -> Icons.Rounded.MoreHoriz
+                                        else -> HigGlyphs.Ellipsis
                                     },
                                     contentDescription = stringResource(
                                         when {
@@ -4397,8 +4404,12 @@ fun NowPlayingScreen(
                                         Haptic.Tap
                                     },
                                     modifier = Modifier.menuAnchor(),
-                                    size = 40.dp,
+                                    size = 30.dp,
                                     glyphSize = 13.dp,
+                                    // The ellipsis is flat: it keeps the HIG
+                                    // aspect, while share and undo stay square.
+                                    glyphWidth = 13.dp,
+                                    glyphHeight = if (showRevertCue || lyricsShareGlyphVisible) 13.dp else 3.dp,
                                     restDiscAlpha = 0.10f,
                                     rim = false,
                                 )

@@ -1025,6 +1025,9 @@ internal fun CircleGlyph(
     size: Dp = 34.dp,
     /** The glyph inside it. */
     glyphSize: Dp = 19.dp,
+    /** A glyph that is not square — the ellipsis — keeps its own width and height. */
+    glyphWidth: Dp = glyphSize,
+    glyphHeight: Dp = glyphSize,
     /** The disc's fill at rest. */
     restDiscAlpha: Float = CIRCLE_DISC_ALPHA,
     /** The glass hairline. The reference's credits pair has none. */
@@ -1069,7 +1072,7 @@ internal fun CircleGlyph(
                 imageVector = glyph,
                 contentDescription = contentDescription,
                 tint = Color.White,
-                modifier = Modifier.size(glyphSize),
+                modifier = Modifier.width(glyphWidth).height(glyphHeight),
             )
         }
     }
