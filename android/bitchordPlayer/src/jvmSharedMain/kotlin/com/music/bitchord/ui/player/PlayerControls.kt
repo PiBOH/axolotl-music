@@ -1238,6 +1238,12 @@ private const val PLAYER_SKIP_HEIGHT_SCALE = 0.85f
 
 private val BOTTOM_ACTION_SIZE = 44.dp
 
+/** The capsule behind the output glyph when its name sits under it. */
+private val OUTPUT_ITEM_CAPSULE_WIDTH = 56.dp
+
+/** Its height, so the name under it still fits the item's own height. */
+private val OUTPUT_ITEM_CAPSULE_HEIGHT = 34.dp
+
 /** What the lyrics and queue glyphs are drawn at inside [BOTTOM_ACTION_SIZE]. */
 private val BOTTOM_ICON_SIZE = 26.dp
 
@@ -1445,12 +1451,24 @@ private fun OutputDeviceItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            imageVector = output.icon,
-            contentDescription = null,
-            tint = lerp(if (chrome) brightRowInk() else Color.White, Color.White, outputVolumeInk()),
-            modifier = Modifier.size(output.size),
-        )
+        // The glyph sits in the same faint capsule the output control wears
+        // when it is half of a pair, so the item reads as one of the bar's
+        // buttons rather than a bare icon; the name stays under it, outside.
+        Box(
+            modifier = Modifier
+                .height(OUTPUT_ITEM_CAPSULE_HEIGHT)
+                .width(OUTPUT_ITEM_CAPSULE_WIDTH)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = output.icon,
+                contentDescription = null,
+                tint = lerp(if (chrome) brightRowInk() else Color.White, Color.White, outputVolumeInk()),
+                modifier = Modifier.size(output.size),
+            )
+        }
         caption()
     }
 }
