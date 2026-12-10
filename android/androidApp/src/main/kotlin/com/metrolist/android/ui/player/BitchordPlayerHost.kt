@@ -57,6 +57,8 @@ import com.music.bitchord.ui.player.PlayerPlatform
 import com.music.bitchord.ui.player.PlayerSettingsSource
 import com.music.bitchord.ui.player.SystemVolume
 import dev.chrisbanes.haze.HazeState
+import kotlin.random.Random
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -119,6 +121,10 @@ private object BitchordCanvas {
 /** How long the player waits for a clip its providers have not answered yet. */
 private const val CANVAS_RESOLVE_WAIT_MS = 5_000L
 
+/** The span a canvas holds the sleeve for, and the span the cover holds it back. */
+private const val CANVAS_SHOW_MS_MIN = 10_000L
+private const val CANVAS_SHOW_MS_MAX = 30_000L
+
 private object BitchordHost : PlayerHost {
     override val settings: PlayerSettingsSource = BitchordSettings
 
@@ -144,17 +150,36 @@ private object BitchordHost : PlayerHost {
         // needs the resource it was resolved from, not only the URL. The clip
         // handed over for this song carries all of it.
         val clip = BitchordCanvas.clips.value?.takeIf { it.url == spec.canvas.url }
-        AnimatedCoverVideo(
-            url = spec.canvas.url,
-            modifier = modifier,
-            headers = clip?.resource?.headers.orEmpty(),
-            playbackResource = clip?.resource,
-            cacheKey = clip?.cacheKey,
-            clips = clip?.clips.orEmpty(),
-            playing = spec.isPlaying,
-            onReadyChanged = { ready -> spec.onRenderedChanged(ready) },
-            onError = { spec.onRenderedChanged(false) },
-        )
+        // A canvas does not play for the whole track. It takes the sleeve's place
+        // for a while, gives it back to the still cover, and comes round again
+        // after another while — at no fixed length, so two tracks never look the
+        // same. It stands down with the sound, and the backdrop keeps reading the
+        // cover, so nothing under the sleeve moves while it plays.
+        var showingClip by remember(spec.canvas.url) { mutableStateOf(true) }
+        LaunchedEffect(spec.canvas.url, spec.isPlaying) {
+            showingClip = true
+            if (!spec.isPlaying) return@LaunchedEffect
+            while (true) {
+                delay(Random.nextLong(CANVAS_SHOW_MS_MIN, CANVAS_SHOW_MS_MAX))
+                showingClip = false
+                spec.onRenderedChanged(false)
+                delay(Random.nextLong(CANVAS_SHOW_MS_MIN, CANVAS_SHOW_MS_MAX))
+                showingClip = true
+            }
+        }
+        if (showingClip) {
+            AnimatedCoverVideo(
+                url = spec.canvas.url,
+                modifier = modifier,
+                headers = clip?.resource?.headers.orEmpty(),
+                playbackResource = clip?.resource,
+                cacheKey = clip?.cacheKey,
+                clips = clip?.clips.orEmpty(),
+                playing = spec.isPlaying,
+                onReadyChanged = { ready -> spec.onRenderedChanged(ready) },
+                onError = { spec.onRenderedChanged(false) },
+            )
+        }
         // A clip this app resolves is square or 3:4, and the player only needs to
         // know it has one: a square slot keeps the sleeve's own shape.
         LaunchedEffect(spec.canvas.url) { spec.onAspectRatioChanged(1f) }
