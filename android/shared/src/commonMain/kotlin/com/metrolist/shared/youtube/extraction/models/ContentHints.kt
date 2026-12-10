@@ -48,7 +48,14 @@ fun SongItem.toContentHints(wantVideo: Boolean? = null): ContentHints {
                 MusicVideoQuality.AUTO -> automaticVideoMaxHeight()
                 else -> quality.targetHeight
             },
-    ).withStreamCapabilities(allowProgressive = playbackPlaysProgressiveAudio)
+    ).withStreamCapabilities(
+        allowProgressive = playbackPlaysProgressiveAudio,
+        // Audio is played the way the desktop edition and Convx play it: a
+        // direct URL from the innertube resolver into the media player, with
+        // no SABR stream to stall halfway through a track. SABR stays for
+        // downloads, which ask for it themselves.
+        allowSabr = false,
+    )
 }
 
 /** Whether this platform's player can play audio from a muxed progressive file. */
