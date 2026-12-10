@@ -176,7 +176,20 @@ private object BitchordHost : PlayerHost {
                 }.map { device ->
                     AudioOutputDevice(
                         id = device.id,
-                        name = device.productName?.toString()?.takeIf { it.isNotBlank() }.orEmpty(),
+                        // The built-in speaker and the jack report the phone's
+                        // own model as their product name, which is not the
+                        // output's name. Left blank, the player calls them
+                        // "This Phone" and "Wired headphones"; a Bluetooth or
+                        // USB device keeps the name it carries.
+                        name =
+                            when (device.type) {
+                                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+                                AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+                                AudioDeviceInfo.TYPE_USB_HEADSET,
+                                AudioDeviceInfo.TYPE_USB_DEVICE,
+                                -> device.productName?.toString()?.takeIf { it.isNotBlank() }.orEmpty()
+                                else -> ""
+                            },
                         kind =
                             when (device.type) {
                                 AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> AudioOutputKind.PHONE
