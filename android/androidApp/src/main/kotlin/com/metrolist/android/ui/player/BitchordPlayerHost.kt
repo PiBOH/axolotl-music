@@ -17,6 +17,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -121,6 +127,45 @@ private object BitchordCanvas {
 /** How long the player waits for a clip its providers have not answered yet. */
 private const val CANVAS_RESOLVE_WAIT_MS = 5_000L
 
+/**
+ * The clip's own bottom edge, dissolved into the backdrop under it.
+ *
+ * The player asks for this with [CanvasVideoSpec.bottomFade] — the share of the
+ * clip's height given to the dissolve — and the still cover already gets the
+ * same treatment inside the player. A clip drawn without it ended on a straight
+ * line across the screen, which is the one place the player did not look like
+ * the reference it follows.
+ *
+ * The mask is a `DstIn` over the clip alone, so the layer needs a buffer of its
+ * own; blended into the player's canvas it would erase the backdrop as well.
+ */
+private fun Modifier.canvasBottomDissolve(
+    fraction: Float,
+    endPx: Float?,
+): Modifier =
+    if (fraction <= 0f) {
+        this
+    } else {
+        graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                val end = (endPx ?: size.height).coerceIn(0f, size.height)
+                val fade = (fraction * end).coerceAtLeast(0f)
+                if (fade > 0f) {
+                    drawRect(
+                        brush =
+                            Brush.verticalGradient(
+                                0f to Color.Black,
+                                1f to Color.Transparent,
+                                startY = end - fade,
+                                endY = end,
+                            ),
+                        blendMode = BlendMode.DstIn,
+                    )
+                }
+            }
+    }
+
 /** The span a canvas holds the sleeve for, and the span the cover holds it back. */
 private const val CANVAS_SHOW_MS_MIN = 10_000L
 private const val CANVAS_SHOW_MS_MAX = 30_000L
@@ -170,7 +215,7 @@ private object BitchordHost : PlayerHost {
         if (showingClip) {
             AnimatedCoverVideo(
                 url = spec.canvas.url,
-                modifier = modifier,
+                modifier = modifier.canvasBottomDissolve(spec.bottomFade, spec.bottomFadeEndPx),
                 headers = clip?.resource?.headers.orEmpty(),
                 playbackResource = clip?.resource,
                 cacheKey = clip?.cacheKey,
