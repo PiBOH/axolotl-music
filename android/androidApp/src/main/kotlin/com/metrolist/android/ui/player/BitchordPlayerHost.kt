@@ -460,8 +460,12 @@ fun BitchordNowPlaying(
     // player is a player surface too, so it announces the same thing for as long
     // as it is on screen, and the clip is handed over before the player composes
     // because it asks its host for one rather than searching the providers.
+    //
+    // No music video: this banner draws a clip that is a file, and asking for the
+    // streamed video canvas prepares a music video for playback to swap its
+    // stream with — if that video then fails, the audio dies with it.
     DisposableEffect(viewModel) {
-        viewModel.setCanvasVisible(true)
+        viewModel.setCanvasVisible(true, withMusicVideo = false)
         onDispose { viewModel.setCanvasVisible(false) }
     }
     // The clip is a function of the track and the canvas settings, not of every

@@ -1648,6 +1648,75 @@ class MusicService :
             (streamRecoveryBudget ?: PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()))
                 .forPlaybackFailure(failure.playbackPositionMs, SystemClock.elapsedRealtime(), failureCategory)
         var retryNetworkResource = true
+        // A stream that carries the video as well can fail on the video's own
+        // bytes — a refused range request — and the audio dies with it. The
+        // sound is what must not stop, so the first thing tried is the same
+        // track as an audio-only stream: the canvas or the video is decoration,
+        // and a decoration that fails is dropped instead of ending playback.
+        if (failedResource?.hasVideo == true) {
+            val audioOnlyHints = song.toAndroidContentHints(wantVideo = false)
+            val audioOnly =
+                try {
+                    withContext(Dispatchers.IO) {
+                        streamResolver.resolveRemote(
+                            videoId,
+                            audioOnlyHints,
+                            playbackAudioQuality(),
+                            sourceSong = song,
+                            refresh = true,
+                            excludedProfiles = excludedProfiles,
+                        )
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Timber.tag(TAG).w(error, "Audio-only recovery could not resolve videoId=%s", videoId)
+                    null
+                }
+            if (audioOnly != null) {
+                var audioOnlyPrepareFailure: Throwable? = null
+                val recovered =
+                    player.prepareAndPlay(
+                        song = song,
+                        resource = audioOnly,
+                        positionMs = player.getRealtimePositionMs(),
+                        resumePlayback = player.wantsPlayback,
+                        positionMsProvider = player::getRealtimePositionMs,
+                        playWhenReadyProvider = { player.wantsPlayback },
+                        shouldCommit = {
+                            player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
+                                player.latestQueuePlaybackRequestId == queueRequestId &&
+                                player.currentSong.value?.id == videoId
+                        },
+                        onPrepareFailure = { audioOnlyPrepareFailure = it },
+                        recoveryPlaybackInstanceId = failedPlaybackInstanceId,
+                        seekSource =
+                            PlaybackSeekSource(
+                                "audio_only_recovery",
+                                mapOf("reason" to failure.stage, "category" to failure.category.name),
+                            ),
+                    )
+                if (recovered) {
+                    videoMode.onQueuePlaybackStarted(song, hasVideo = false, resource = audioOnly)
+                    PlaybackEventLog.info(
+                        kind = PlaybackEventKind.RECOVERY,
+                        message = "Android playback recovered without its video.",
+                        videoId = videoId,
+                        clientName = audioOnly.clientName,
+                        profileId = audioOnly.profileId,
+                        details =
+                            mapOf(
+                                "recoveryAction" to "AUDIO_ONLY",
+                                "playbackPositionMs" to failure.playbackPositionMs.toString(),
+                            ),
+                    )
+                    return
+                }
+                audioOnlyPrepareFailure?.let { error ->
+                    Timber.tag(TAG).w(error, "Audio-only recovery could not prepare videoId=%s", videoId)
+                }
+            }
+        }
         PlaybackEventLog.warn(
             kind = PlaybackEventKind.RECOVERY,
             message = "Android playback recovery started.",

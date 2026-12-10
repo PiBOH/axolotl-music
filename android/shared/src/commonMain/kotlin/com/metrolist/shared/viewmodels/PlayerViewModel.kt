@@ -725,7 +725,17 @@ class PlayerViewModel(
             }
     }
 
-    fun setCanvasVisible(visible: Boolean) {
+    /**
+     * Whether a player surface that can draw a canvas is on screen.
+     *
+     * [withMusicVideo] is false for a surface that can only draw a file it was
+     * given — the BitChord player mounts a clip in its banner and never shows a
+     * streamed music video. Resolving the video canvas there would prepare a
+     * music video for the *playback* to replace its stream with, and a video
+     * that then fails to prepare stops the audio with it. The still cover and
+     * the file-based canvases are enough for that surface.
+     */
+    fun setCanvasVisible(visible: Boolean, withMusicVideo: Boolean = true) {
         if (canvasVisible.value == visible) return
         canvasVisible.value = visible
         animatedCoverFetch.setVisible(visible)
@@ -734,7 +744,9 @@ class PlayerViewModel(
         if (visible) {
             playerConnection.currentSong.value?.let { song ->
                 fetchAnimatedCover(song)
-                if (_uiState.value.currentSong?.musicVideoCanvas == null) fetchMusicVideoCanvas(song)
+                if (withMusicVideo && _uiState.value.currentSong?.musicVideoCanvas == null) {
+                    fetchMusicVideoCanvas(song)
+                }
             }
         }
     }
