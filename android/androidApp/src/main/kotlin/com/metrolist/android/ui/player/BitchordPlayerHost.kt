@@ -1,8 +1,13 @@
 package com.metrolist.android.ui.player
 
 import android.content.Context
+import android.database.ContentObserver
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +59,8 @@ import com.music.bitchord.ui.player.SystemVolume
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlin.math.roundToInt
 
 /**
  * BitChord's player, drawn by this app.
@@ -136,13 +143,7 @@ private object BitchordHost : PlayerHost {
     @Composable
     override fun rememberRemoteArtworkUrl(song: Song?): String? = song?.thumbnailUrl
 
-    override val volume: SystemVolume = object : SystemVolume {
-        override val level: StateFlow<Float> = MutableStateFlow(0f)
-
-        override fun set(level: Float) = Unit
-
-        override fun refresh() = Unit
-    }
+    override val volume: SystemVolume = DeviceSystemVolume()
 
     /**
      * The routes the phone reports for media: the speaker, the jack, a USB DAC
@@ -515,5 +516,69 @@ fun BitchordNowPlaying(
                 menuOpen = false
             },
         )
+    }
+}
+
+/**
+ * The phone's media stream: the level the player's volume bar shows and writes.
+ *
+ * Android keeps one media index per output and swaps which one is in force on a
+ * route change without announcing it, so the level is read again when the
+ * player asks for a refresh, not only when the stream changes. The hardware
+ * keys and the system panel move the same stream, so the bar follows them.
+ */
+private class DeviceSystemVolume : SystemVolume {
+    private val audioManager: AudioManager?
+        get() = BitchordPlayerBridge.appContext?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+
+    private val _level = MutableStateFlow(readLevel())
+
+    override val level: StateFlow<Float>
+        get() {
+            watch()
+            return _level.asStateFlow()
+        }
+
+    private var observing = false
+
+    private val observer =
+        object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(
+                selfChange: Boolean,
+                uri: Uri?,
+            ) {
+                _level.value = readLevel()
+            }
+        }
+
+    override fun set(level: Float) {
+        watch()
+        val manager = audioManager ?: return
+        val max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        if (max <= 0) return
+        val step = (level.coerceIn(0f, 1f) * max).roundToInt().coerceIn(0, max)
+        manager.setStreamVolume(AudioManager.STREAM_MUSIC, step, 0)
+        _level.value = readLevel()
+    }
+
+    override fun refresh() {
+        watch()
+        _level.value = readLevel()
+    }
+
+    private fun readLevel(): Float {
+        val manager = audioManager ?: return 0f
+        val max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        if (max <= 0) return 0f
+        return (manager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max).coerceIn(0f, 1f)
+    }
+
+    /** Follows the hardware keys and the system panel, once a context is there. */
+    private fun watch() {
+        if (observing) return
+        val resolver = BitchordPlayerBridge.appContext?.contentResolver ?: return
+        observing = true
+        resolver.registerContentObserver(Settings.System.CONTENT_URI, true, observer)
+        _level.value = readLevel()
     }
 }
