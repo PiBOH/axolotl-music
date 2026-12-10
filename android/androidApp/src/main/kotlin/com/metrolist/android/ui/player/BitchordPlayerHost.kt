@@ -60,6 +60,9 @@ import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
 /**
@@ -102,17 +105,34 @@ object BitchordPlayerBridge {
  * before the player composes, and [BitchordHost] hands it back per song.
  */
 private object BitchordCanvas {
-    @Volatile
-    var clip: PlayerViewModel.CanvasClip? = null
+    /**
+     * The clip this app has resolved for the track on screen, as it lands.
+     *
+     * A flow rather than one value: the providers answer a moment after the
+     * track does, and the player asks once, when it opens. [BitchordHost.canvasFor]
+     * waits on this, so a clip that arrives two seconds later still reaches the
+     * banner instead of being missed for the whole track.
+     */
+    val clips = MutableStateFlow<PlayerViewModel.CanvasClip?>(null)
 }
+
+/** How long the player waits for a clip its providers have not answered yet. */
+private const val CANVAS_RESOLVE_WAIT_MS = 5_000L
 
 private object BitchordHost : PlayerHost {
     override val settings: PlayerSettingsSource = BitchordSettings
 
     override fun cachedCanvas(song: Song): CanvasArtwork? =
-        BitchordCanvas.clip?.takeIf { it.songId == song.videoId }?.toCanvasArtwork(song)
+        BitchordCanvas.clips.value?.takeIf { it.songId == song.videoId }?.toCanvasArtwork(song)
 
-    override suspend fun canvasFor(song: Song): CanvasArtwork? = cachedCanvas(song)
+    override suspend fun canvasFor(song: Song): CanvasArtwork? {
+        val clip =
+            BitchordCanvas.clips.value?.takeIf { it.songId == song.videoId }
+                ?: withTimeoutOrNull(CANVAS_RESOLVE_WAIT_MS) {
+                    BitchordCanvas.clips.filterNotNull().first { it.songId == song.videoId }
+                }
+        return clip?.toCanvasArtwork(song)
+    }
 
     /**
      * The app's own decoder: the same ExoPlayer surface the Metrolist player
@@ -123,7 +143,7 @@ private object BitchordHost : PlayerHost {
         // A YouTube canvas arrives as a stream — `sabr-video://` — and its decoder
         // needs the resource it was resolved from, not only the URL. The clip
         // handed over for this song carries all of it.
-        val clip = BitchordCanvas.clip?.takeIf { it.url == spec.canvas.url }
+        val clip = BitchordCanvas.clips.value?.takeIf { it.url == spec.canvas.url }
         AnimatedCoverVideo(
             url = spec.canvas.url,
             modifier = modifier,
@@ -445,8 +465,9 @@ fun BitchordNowPlaying(
         onDispose { viewModel.setCanvasVisible(false) }
     }
     // The clip is a function of the track and the canvas settings, not of every
-    // frame the player recomposes: resolve it once per song.
-    BitchordCanvas.clip = remember(song) { viewModel.currentCanvasClip() }
+    // frame the player recomposes. It lands a moment after the track does, so it
+    // is handed over each time the song object changes, not once at open.
+    LaunchedEffect(song) { BitchordCanvas.clips.value = viewModel.currentCanvasClip() }
 
     NowPlayingScreen(
         song = mapped,
