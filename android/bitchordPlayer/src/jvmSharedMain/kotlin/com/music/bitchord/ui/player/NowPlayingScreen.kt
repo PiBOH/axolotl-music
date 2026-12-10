@@ -1723,7 +1723,10 @@ fun NowPlayingScreen(
     }
     val clipFullscreen = spotifyCanvasOnPhone &&
         heroClipMounted?.source == CanvasSource.SPOTIFY
-    val clipPortrait = !clipFullscreen &&
+    // A clip in the banner takes the banner itself, the cover's own rect; the
+    // contained portrait treatment belongs to the card, before the player is
+    // wide enough for a banner.
+    val clipPortrait = !clipFullscreen && !heroMode &&
         heroClipMounted != null && canvasAspect > 0f && canvasAspect < 1f
 
     // The setting defaults on, restoring the five-second stand-down, but the
@@ -2936,7 +2939,11 @@ fun NowPlayingScreen(
                         val stillStart = remember(clip.url) { if (standby) null else stillAtMount() }
                         var slotAspect by remember { mutableFloatStateOf(0f) }
                         val fullscreen = fullCanvasWindow && clip.source == CanvasSource.SPOTIFY
-                        val portrait = !fullscreen && slotAspect > 0f && slotAspect < 1f
+                        // In the banner the clip fills the artwork's rect edge to
+                        // edge and crops into it, exactly as the still cover does,
+                        // rather than sitting contained inside it.
+                        val banner = heroMode && !fullscreen
+                        val portrait = !fullscreen && !banner && slotAspect > 0f && slotAspect < 1f
                         val bottom = if (portrait) canvasBottom(slotAspect) else 0.dp
 
                         CanvasArtworkPlayer(
@@ -2960,7 +2967,7 @@ fun NowPlayingScreen(
                             // Spotify's 9:16 Canvas is the phone background, so it
                             // covers every edge. Other providers retain the contained
                             // portrait treatment introduced for motion cover art.
-                            contentMode = if (fullscreen) {
+                            contentMode = if (fullscreen || banner) {
                                 CanvasContentMode.CROP
                             } else {
                                 CanvasContentMode.FIT_PORTRAIT
