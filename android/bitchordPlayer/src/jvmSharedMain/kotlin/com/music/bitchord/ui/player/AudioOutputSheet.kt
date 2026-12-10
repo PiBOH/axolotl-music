@@ -1,5 +1,8 @@
 package com.music.bitchord.ui.player
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -42,6 +45,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +62,7 @@ import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -437,14 +442,18 @@ private fun OutputRow(
 private fun VolumeRow(routeKey: Any) {
     val system = PlayerPlatform.host.volume
     val systemLevel by system.level.collectAsStateWithLifecycle()
-    var level by remember(system) { mutableFloatStateOf(systemLevel) }
+    val scope = rememberCoroutineScope()
+    // Animatable rather than plain state: the stream moves in fifteen steps, and
+    // a bar that jumps from one step to the next reads as broken. The finger is
+    // the one thing it must not fight — see the drag below.
+    val level = remember(system) { Animatable(systemLevel) }
     var dragging by remember { mutableStateOf(false) }
 
     // The hardware keys move the system level; follow it, but never over a
     // finger: the listener's own drag is the one source of truth this must
     // not fight.
     LaunchedEffect(systemLevel) {
-        if (!dragging) level = systemLevel
+        if (!dragging) level.animateTo(systemLevel, tween(durationMillis = 220, easing = FastOutSlowInEasing))
     }
 
     LaunchedEffect(routeKey) {
@@ -463,20 +472,25 @@ private fun VolumeRow(routeKey: Any) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = if (level > 0f) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
+            imageVector = if (level.value > 0f) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.6f),
             modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.width(12.dp))
         ThinSlider(
-            value = level,
+            value = level.value,
             onValueChange = {
                 dragging = true
-                level = it
+                scope.launch { level.snapTo(it) }
                 system.set(it)
             },
-            onValueChangeFinished = { dragging = false },
+            onValueChangeFinished = {
+                dragging = false
+                // The stream rounds to its own steps: settle on the step the
+                // phone actually took, not on the pixel the finger stopped at.
+                scope.launch { level.animateTo(system.level.value, tween(durationMillis = 160)) }
+            },
             idleHeight = 6.dp,
             activeHeight = 10.dp,
             modifier = Modifier.weight(1f),

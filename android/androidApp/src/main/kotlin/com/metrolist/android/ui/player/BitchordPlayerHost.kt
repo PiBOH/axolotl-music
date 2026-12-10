@@ -2,6 +2,7 @@ package com.metrolist.android.ui.player
 
 import android.content.Context
 import android.database.ContentObserver
+import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.Uri
@@ -170,6 +171,40 @@ private fun Modifier.canvasBottomDissolve(
 private const val CANVAS_SHOW_MS_MIN = 10_000L
 private const val CANVAS_SHOW_MS_MAX = 30_000L
 
+/**
+ * The phone's media outputs, kept current.
+ *
+ * Android announces a route change by adding or removing a device, so the list
+ * is rebuilt whenever that happens. Read once and kept, a headset connected
+ * after the player was opened left the output glyph showing the phone for the
+ * rest of the session.
+ */
+private object BitchordAudioOutputs {
+    private val _devices = MutableStateFlow<List<AudioOutputDevice>>(emptyList())
+    val devices: StateFlow<List<AudioOutputDevice>> = _devices.asStateFlow()
+
+    private var installed = false
+
+    fun install(context: Context) {
+        if (installed) return
+        val manager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        installed = true
+        manager.registerAudioDeviceCallback(
+            object : AudioDeviceCallback() {
+                override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = refresh(context)
+
+                override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = refresh(context)
+            },
+            Handler(Looper.getMainLooper()),
+        )
+        refresh(context)
+    }
+
+    fun refresh(context: Context) {
+        _devices.value = BitchordHost.readAudioOutputs(context)
+    }
+}
+
 private object BitchordHost : PlayerHost {
     override val settings: PlayerSettingsSource = BitchordSettings
 
@@ -236,18 +271,32 @@ private object BitchordHost : PlayerHost {
     override val volume: SystemVolume = DeviceSystemVolume()
 
     /**
-     * The routes the phone reports for media: the speaker, the jack, a USB DAC
-     * and every paired headset or car the system is willing to speak through.
-     * The active one is not knowable from here — Android does not expose the
-     * current media route to an app that is not the one that opened it — so the
-     * drawer marks none, and BitChord names the route from the queue's own
-     * output where it can.
+     * The routes the phone reports for media, kept current.
+     *
+     * Read once and kept, a headset connected after the player was opened left
+     * the output glyph showing the phone for the rest of the session. Android
+     * announces a route change by adding or removing a device, so the list is
+     * rebuilt whenever that happens — see [BitchordAudioOutputs].
      */
     @Composable
     override fun rememberAudioOutputs(): List<AudioOutputDevice> {
         val context = LocalContext.current
-        return remember(context) {
-            val manager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return@remember emptyList()
+        LaunchedEffect(context) { BitchordAudioOutputs.install(context) }
+        val devices by BitchordAudioOutputs.devices.collectAsState()
+        return devices
+    }
+
+    /**
+     * The routes the phone reports for media: the speaker, the jack, a USB DAC
+     * and every paired headset or car the system is willing to speak through.
+     * The active one is not knowable from here — Android does not expose the
+     * current media route to an app that is not the one that opened it — so the
+     * two flags every player of this kind uses stand in: a connected A2DP sink
+     * or a plugged jack is the route, and the speaker is the route when neither
+     * is.
+     */
+    fun readAudioOutputs(context: Context): List<AudioOutputDevice> = run {
+            val manager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return@run emptyList()
             @Suppress("DEPRECATION")
             val bluetoothOn = manager.isBluetoothA2dpOn
             @Suppress("DEPRECATION")
@@ -319,8 +368,14 @@ private object BitchordHost : PlayerHost {
                             },
                     )
                 }
+        }.distinctBy { device ->
+            // A Bluetooth headset is listed twice — once as A2DP and once as
+            // SCO — and both are the same pair of headphones. The player draws
+            // one row per entry, which is the pair of rows the output sheet
+            // showed for one pair of buds.
+            val name = device.name.trim().lowercase().ifEmpty { "id:${device.id}" }
+            "$name|${device.kind}"
         }
-    }
 
     @Composable
     override fun rememberOutputPicker(onOpen: () -> Unit): () -> Unit = onOpen

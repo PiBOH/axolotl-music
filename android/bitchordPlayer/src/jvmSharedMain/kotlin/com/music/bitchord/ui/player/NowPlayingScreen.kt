@@ -299,6 +299,16 @@ private val VERSION_PILL_ART_INSET = 12.dp
 private const val HERO_FADE_FRACTION = 0.42f
 
 /**
+ * Whether a Spotify Canvas takes the whole phone, as it does in the reference.
+ *
+ * Off: this app keeps every clip in the artwork's own rect — filled and cropped
+ * there, with the banner's dissolve — so a canvas never runs over the controls.
+ * The full-screen presentation, and the deck that slides away under it, stay
+ * unused.
+ */
+private const val CANVAS_FULLSCREEN_ON_PHONE = false
+
+/**
  * The share of the player the sharp cover fills, taken from the reference
  * player this screen follows: its artwork is `fillMaxHeight(0.65f)`, cropped to
  * the width, with the credits over its lower edge.
@@ -1631,7 +1641,7 @@ fun NowPlayingScreen(
     // ignored [fullBleedArt] entirely, so turning the setting off still left a
     // clip running the full screen. CanvasArtworkPlayer masks itself on every
     // API level now, and both layers answer to this.
-    val spotifyCanvasOnPhone = canvas?.source == CanvasSource.SPOTIFY &&
+    val spotifyCanvasOnPhone = CANVAS_FULLSCREEN_ON_PHONE && canvas?.source == CanvasSource.SPOTIFY &&
         playerFillsWindow(windowWidth)
     // Spotify Canvas is the player background on a phone, independent of the
     // still-art full-bleed preference. Other providers and static artwork keep
@@ -2938,7 +2948,7 @@ fun NowPlayingScreen(
                     CanvasPresentationHost(heroClipMounted, standbyClip) { clip, standby ->
                         val stillStart = remember(clip.url) { if (standby) null else stillAtMount() }
                         var slotAspect by remember { mutableFloatStateOf(0f) }
-                        val fullscreen = fullCanvasWindow && clip.source == CanvasSource.SPOTIFY
+                        val fullscreen = CANVAS_FULLSCREEN_ON_PHONE && fullCanvasWindow && clip.source == CanvasSource.SPOTIFY
                         // In the banner the clip fills the artwork's rect edge to
                         // edge and crops into it, exactly as the still cover does,
                         // rather than sitting contained inside it.
