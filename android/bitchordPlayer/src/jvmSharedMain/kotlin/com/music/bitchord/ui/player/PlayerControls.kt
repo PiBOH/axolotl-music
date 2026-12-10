@@ -105,6 +105,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.painterResource
@@ -1444,11 +1445,23 @@ private fun OutputDeviceItem(
         Icon(
             imageVector = output.icon,
             contentDescription = null,
-            tint = if (chrome) brightRowInk() else Color.White,
+            tint = lerp(if (chrome) brightRowInk() else Color.White, Color.White, outputVolumeInk()),
             modifier = Modifier.size(output.size),
         )
         caption()
     }
+}
+
+/**
+ * How far the output glyph and its name have whitened: as dim as the lyrics
+ * and queue glyphs at zero volume, full white at the top of the bar, and the
+ * phone's own level in between. The output is the one control whose ink says
+ * how loud the phone is.
+ */
+@Composable
+private fun outputVolumeInk(): Float {
+    val level by PlayerPlatform.host.volume.level.collectAsStateWithLifecycle()
+    return level.coerceIn(0f, 1f)
 }
 
 /**
@@ -1644,7 +1657,7 @@ internal fun OutputCaption(
         Text(
             text = if (badge.inParty) jamName else outputName,
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-            color = chromeWhite(0.55f),
+            color = lerp(chromeWhite(0.55f), Color.White, outputVolumeInk()),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
