@@ -1601,59 +1601,15 @@ class MusicService :
         }
         transitions.cancelAndroidCrossfade()
         transitions.cancelNextTrackPreload()
-        if (!PlaybackRecoveryPolicy.canRecover(failure)) {
-            failure.cause?.let { cause ->
-                PlaybackErrorReporter.report(
-                    cause,
-                    PlaybackErrorContext(stage = failure.stage, videoId = videoId, recovered = false, song = song),
-                )
-            }
-            player.finishInterruptedPlayback(failedPlaybackInstanceId, failure.playbackPositionMs)
-            if (shouldAdvanceAfterPlaybackFailure(
-                    player.wantsPlayback,
-                    failure.category,
-                    PlaybackNetworkStateStore.current.connected,
-                    repeatMode = repeatMode.value,
-                    autoSkipNextOnError = Settings.shared.autoSkipNextOnError,
-                )
-            ) {
-                skipFailedTrackOrStop(failure.cause)
-            } else {
-                publishTerminalPlaybackError(failure.cause)
-            }
-            return
-        }
-
-        if (streamRecoveryVideoId != videoId) {
-            streamRecoveryVideoId = videoId
-            streamRecoveryBudget = PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime())
-        }
-
-        var failedResource = player.currentPlaybackResource.value
-        var hints = song.toAndroidContentHints(wantVideo = failedResource?.hasVideo ?: Settings.shared.videoViewerVisible)
-        var lastFailure = failure.cause ?: IllegalStateException(failure.message)
-        var lastHttpStatusCode = failure.httpStatusCode ?: lastFailure.findMedia3HttpStatusCode()
-        var failureCategory =
-            failure.category.takeUnless { it == PlaybackFailureCategory.UNKNOWN }
-                ?: lastHttpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
-                ?: lastFailure.media3PlaybackFailureCategory()
-        val excludedProfiles =
-            PlaybackRecoveryPolicy
-                .recoveryExclusions(
-                    failureCategory,
-                    failedResource,
-                    failure.playbackPositionMs,
-                ).toMutableSet()
-        var budget =
-            (streamRecoveryBudget ?: PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()))
-                .forPlaybackFailure(failure.playbackPositionMs, SystemClock.elapsedRealtime(), failureCategory)
-        var retryNetworkResource = true
-        // A stream that carries the video as well can fail on the video's own
-        // bytes — a refused range request — and the audio dies with it. The
-        // sound is what must not stop, so the first thing tried is the same
-        // track as an audio-only stream: the canvas or the video is decoration,
-        // and a decoration that fails is dropped instead of ending playback.
-        if (failedResource?.hasVideo == true) {
+        // Before anything decides playback is lost: a stream that carries the
+        // video fails on the video's own bytes — a refused range request — and
+        // the audio goes down with it. The sound is what must not stop, so the
+        // same track is resolved again as audio only and committed in place of
+        // the picture. This runs ahead of the recovery policy on purpose: a
+        // failure the policy calls terminal is still one a plain audio stream
+        // answers.
+        if (player.currentPlaybackResource.value?.hasVideo == true || videoMode.isVideoModeActive.value) {
+            Timber.tag(TAG).d("Audio-only recovery attempt videoId=%s stage=%s", videoId, failure.stage)
             val audioOnlyHints = song.toAndroidContentHints(wantVideo = false)
             val audioOnly =
                 try {
@@ -1664,7 +1620,6 @@ class MusicService :
                             playbackAudioQuality(),
                             sourceSong = song,
                             refresh = true,
-                            excludedProfiles = excludedProfiles,
                         )
                     }
                 } catch (cancelled: CancellationException) {
@@ -1717,6 +1672,53 @@ class MusicService :
                 }
             }
         }
+        if (!PlaybackRecoveryPolicy.canRecover(failure)) {
+            failure.cause?.let { cause ->
+                PlaybackErrorReporter.report(
+                    cause,
+                    PlaybackErrorContext(stage = failure.stage, videoId = videoId, recovered = false, song = song),
+                )
+            }
+            player.finishInterruptedPlayback(failedPlaybackInstanceId, failure.playbackPositionMs)
+            if (shouldAdvanceAfterPlaybackFailure(
+                    player.wantsPlayback,
+                    failure.category,
+                    PlaybackNetworkStateStore.current.connected,
+                    repeatMode = repeatMode.value,
+                    autoSkipNextOnError = Settings.shared.autoSkipNextOnError,
+                )
+            ) {
+                skipFailedTrackOrStop(failure.cause)
+            } else {
+                publishTerminalPlaybackError(failure.cause)
+            }
+            return
+        }
+
+        if (streamRecoveryVideoId != videoId) {
+            streamRecoveryVideoId = videoId
+            streamRecoveryBudget = PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime())
+        }
+
+        var failedResource = player.currentPlaybackResource.value
+        var hints = song.toAndroidContentHints(wantVideo = failedResource?.hasVideo ?: Settings.shared.videoViewerVisible)
+        var lastFailure = failure.cause ?: IllegalStateException(failure.message)
+        var lastHttpStatusCode = failure.httpStatusCode ?: lastFailure.findMedia3HttpStatusCode()
+        var failureCategory =
+            failure.category.takeUnless { it == PlaybackFailureCategory.UNKNOWN }
+                ?: lastHttpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
+                ?: lastFailure.media3PlaybackFailureCategory()
+        val excludedProfiles =
+            PlaybackRecoveryPolicy
+                .recoveryExclusions(
+                    failureCategory,
+                    failedResource,
+                    failure.playbackPositionMs,
+                ).toMutableSet()
+        var budget =
+            (streamRecoveryBudget ?: PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()))
+                .forPlaybackFailure(failure.playbackPositionMs, SystemClock.elapsedRealtime(), failureCategory)
+        var retryNetworkResource = true
         PlaybackEventLog.warn(
             kind = PlaybackEventKind.RECOVERY,
             message = "Android playback recovery started.",
