@@ -368,14 +368,7 @@ private object BitchordHost : PlayerHost {
                             },
                     )
                 }
-        }.distinctBy { device ->
-            // A Bluetooth headset is listed twice — once as A2DP and once as
-            // SCO — and both are the same pair of headphones. The player draws
-            // one row per entry, which is the pair of rows the output sheet
-            // showed for one pair of buds.
-            val name = device.name.trim().lowercase().ifEmpty { "id:${device.id}" }
-            "$name|${device.kind}"
-        }
+        }.let(::distinctAudioOutputs)
 
     @Composable
     override fun rememberOutputPicker(onOpen: () -> Unit): () -> Unit = onOpen
@@ -596,7 +589,9 @@ fun BitchordNowPlaying(
     // The clip is a function of the track and the canvas settings, not of every
     // frame the player recomposes. It lands a moment after the track does, so it
     // is handed over each time the song object changes, not once at open.
-    LaunchedEffect(song) { BitchordCanvas.clips.value = viewModel.currentCanvasClip() }
+    LaunchedEffect(song) {
+        BitchordCanvas.clips.value = viewModel.currentCanvasClip()
+    }
 
     NowPlayingScreen(
         song = mapped,
@@ -745,3 +740,15 @@ private class DeviceSystemVolume : SystemVolume {
         _level.value = readLevel()
     }
 }
+
+/**
+ * One row per physical output. Android lists a Bluetooth headset twice — once
+ * as A2DP and once as SCO — and both entries are the same pair of headphones.
+ * The key carries the device's own name, so two different headsets, and the
+ * phone beside them, stay separate rows.
+ */
+internal fun distinctAudioOutputs(devices: List<AudioOutputDevice>): List<AudioOutputDevice> =
+    devices.distinctBy { device ->
+        val name = device.name.trim().lowercase().ifEmpty { "id:${device.id}" }
+        "$name|${device.kind}"
+    }

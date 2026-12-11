@@ -325,7 +325,13 @@ internal fun rememberPlayerScrub(trackId: String, position: PlaybackPosition, du
  * system reports, and followed exactly under a finger.
  */
 @Stable
-internal class PlayerVolume(
+/**
+ * The player's volume bar: the system stream's level, drawn as one smooth bar.
+ *
+ * Public so the app's own tests can drive it: the glide is the behaviour the bar
+ * is judged by, and the phone's volume must stay at 0 while it is tested.
+ */
+class PlayerVolume(
     private val system: SystemVolume,
     private val scope: CoroutineScope,
 ) {
@@ -337,6 +343,13 @@ internal class PlayerVolume(
     var dragging by mutableStateOf(false)
         private set
 
+    /** Glides to [target] unless the finger is on the bar. */
+    suspend fun glideTo(target: Float) {
+        if (!dragging) {
+            level.animateTo(target, tween(durationMillis = VOLUME_TWEEN_MS, easing = FastOutSlowInEasing))
+        }
+    }
+
     fun drag(to: Float) {
         dragging = true
         // Follow the finger exactly; only external changes tween.
@@ -346,6 +359,13 @@ internal class PlayerVolume(
 
     fun release() {
         dragging = false
+        // The stream rounds to its own steps: settle on the step the phone
+        // actually took, not on the pixel the finger stopped at.
+        scope.launch { level.animateTo(system.level.value, tween(durationMillis = VOLUME_TWEEN_MS)) }
+    }
+
+    private companion object {
+        const val VOLUME_TWEEN_MS = 220
     }
 }
 
@@ -360,11 +380,7 @@ internal fun rememberPlayerVolume(): PlayerVolume {
 
     // Glide to the level the system reports, but never fight the finger — a
     // drag writes the level, which calls straight back through here.
-    LaunchedEffect(systemVolume) {
-        if (!volume.dragging) {
-            volume.level.animateTo(systemVolume, tween(durationMillis = 220, easing = FastOutSlowInEasing))
-        }
-    }
+    LaunchedEffect(systemVolume) { volume.glideTo(systemVolume) }
 
     return volume
 }
