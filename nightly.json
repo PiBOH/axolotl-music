@@ -1,0 +1,19 @@
+{
+  "version": "14.0.1.20",
+  "versionCode": 155020,
+  "channel": "dev",
+  "commit": "4d63ccb6348c341f9b6b94776355b2bbc0208f88",
+  "builtAt": "2026-12-11T21:21:59Z",
+  "apks": [
+    {
+      "name": "AxolotlMusic-14.0.1.20-nightly-foss.apk",
+      "size": 17349534,
+      "sha256": "ef8c3317f3a403495e647105fde100d48b9739f67c98752b14aaa4a917ed782d"
+    },
+    {
+      "name": "AxolotlMusic-14.0.1.20-nightly-gms.apk",
+      "size": 17349590,
+      "sha256": "7b1a8f39d2f6101d14661dcb69b9b499130ea0bee1acd16ea746e9bd4a2b693c"
+    }
+  ]
+}
