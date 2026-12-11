@@ -1301,6 +1301,9 @@ private val PILL_OUTPUT_BUDS_SIZE = 29.dp
 /** What a segment's glyph is drawn at when it has no optical quirk to correct. */
 private val PILL_ICON_SIZE = 24.dp
 
+/** The output button reads a touch small in the bottom row: ten percent up. */
+private const val OUTPUT_GLYPH_GROWTH = 1.1f
+
 /** How wide a capsule of [segments] comes out, dividers included. */
 private fun pillWidth(segments: Int): Dp =
     PILL_SEGMENT_WIDTH * segments + 1.dp * (segments - 1)
@@ -1375,7 +1378,7 @@ private fun OutputPartyPill(
         if (caption == null) {
             BottomGlyph(
                 icon = output.icon,
-                iconSize = output.size * (BOTTOM_ICON_SIZE / PILL_OUTPUT_SIZE),
+                iconSize = output.size * OUTPUT_GLYPH_GROWTH * (BOTTOM_ICON_SIZE / PILL_OUTPUT_SIZE),
                 contentDescription = stringResource(Res.string.audio_output),
                 onClick = onOutput,
                 vibrant = true,
@@ -1458,7 +1461,7 @@ private fun OutputDeviceItem(
             imageVector = output.icon,
             contentDescription = null,
             tint = lerp(if (chrome) brightRowInk() else Color.White, Color.White, outputVolumeInk()),
-            modifier = Modifier.size(output.size).brightRowChrome(chrome),
+            modifier = Modifier.size(output.size * OUTPUT_GLYPH_GROWTH).brightRowChrome(chrome),
         )
         caption()
     }

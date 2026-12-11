@@ -41,6 +41,7 @@ import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -3920,7 +3921,9 @@ fun NowPlayingScreen(
                                         // sleeve visible again for the incoming still, not its
                                         // square empty-state tile over the outgoing video.
                                         if (!heroMode || pair?.liveOutgoing != true || stillTakesOver() || gesturePair != null) {
-                                            drawRect(Color.Black.copy(alpha = 0.18f))
+                                            // The tint belongs to the empty tile, not to
+                                            // a clip passing through it.
+                                            if (!canvasRendered) drawRect(Color.Black.copy(alpha = 0.18f))
                                             drawContent()
                                         }
                                     },
@@ -3990,7 +3993,15 @@ fun NowPlayingScreen(
                                         }
                                         val frame = still()
                                         if (frame == null) {
-                                            if (coverLoaded() || !canvasRendered) drawContent()
+                                            // The cover is what hides the canvas: the
+                                            // clip is mounted under this sleeve, so a
+                                            // cover drawn over it is all the difference
+                                            // between a canvas nobody sees and one that
+                                            // takes the artwork's place. Drawn only
+                                            // while there is no clip on screen; the
+                                            // host stops rendering it, and says so,
+                                            // between one clip and the next.
+                                            if (!canvasRendered) drawContent()
                                         } else if (
                                             // The clip's still in place of the cover —
                                             // see [stillTakesOver] — and, for the reason
@@ -4352,8 +4363,12 @@ fun NowPlayingScreen(
                             // The reference's pair sits 20 dp off the right
                             // edge, overhanging the 30 dp text margin. Plain
                             // discs, no frost: the reference has no glass here.
+                            // vivi's pair: two 30 dp discs with a 10 dp gap
+                            // between them (measured 20 px at 320 dpi), not the
+                            // tangent pair drawn here before.
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 modifier = Modifier.offset(x = 10.dp),
                             ) {
                                 if (signedIn || song.localUri != null) {

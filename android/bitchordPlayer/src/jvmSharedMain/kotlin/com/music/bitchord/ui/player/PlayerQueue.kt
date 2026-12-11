@@ -617,11 +617,11 @@ internal fun InlineQueue(
                     hasPreviousSection = tracks.history.isNotEmpty() || tracks.user.isNotEmpty(),
                 ) {
                     QueueHeading(
-                        title = if (contextTitle != null) {
-                            stringResource(Res.string.next_from, contextTitle)
-                        } else {
-                            stringResource(Res.string.queue)
-                        },
+                        // The panel's own title already says "Queue" when the
+                        // context has none; repeating it here was the second
+                        // heading the reference never draws. The add-all action
+                        // keeps its row.
+                        title = contextTitle?.let { stringResource(Res.string.next_from, it) }.orEmpty(),
                         modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
                     ) {
                         if (!selectionState.active) if (canAddAll) QueueAddAllButton(controlsLocked) { addAll(tracks.context) }

@@ -31,6 +31,7 @@ import com.metrolist.android.ui.components.AnimatedCoverVideo
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.playback.LocalPlayerSession
+import com.metrolist.shared.settings.Settings as AppSettings
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.music.bitchord.data.canvas.CanvasArtwork
 import com.music.bitchord.data.canvas.CanvasSource
@@ -592,6 +593,11 @@ fun BitchordNowPlaying(
     LaunchedEffect(song) {
         BitchordCanvas.clips.value = viewModel.currentCanvasClip()
     }
+    // The infinity segment is the queue's autoplay, and this app already has
+    // that: `autoLoadMore` is the setting that lets the queue fetch similar
+    // tracks when it runs out. The segment now flips that setting instead of
+    // being drawn in a state nothing could change.
+    var autoplay by remember { mutableStateOf(AppSettings.shared.autoLoadMore) }
 
     NowPlayingScreen(
         song = mapped,
@@ -607,7 +613,7 @@ fun BitchordNowPlaying(
         hasNext = uiState.currentQueueIndex in 0 until queue.lastIndex,
         repeatMode = uiState.repeatMode,
         shuffleEnabled = uiState.isShuffleOn,
-        autoplayEnabled = false,
+        autoplayEnabled = autoplay,
         signedIn = true,
         accountName = null,
         likeStatus = if (uiState.isLiked) LikeStatus.LIKE else LikeStatus.INDIFFERENT,
@@ -625,7 +631,10 @@ fun BitchordNowPlaying(
         },
         onToggleShuffle = viewModel::toggleShuffle,
         onCycleRepeat = viewModel::toggleRepeat,
-        onToggleAutoplay = {},
+        onToggleAutoplay = {
+            autoplay = !autoplay
+            AppSettings.shared.autoLoadMore = autoplay
+        },
         onJumpTo = { index -> keys.getOrNull(index)?.let(viewModel::playQueueEntry) },
         onRemoveFromQueue = { index -> keys.getOrNull(index)?.let(viewModel::removeQueueEntry) },
         onMoveInQueue = { from, to ->
