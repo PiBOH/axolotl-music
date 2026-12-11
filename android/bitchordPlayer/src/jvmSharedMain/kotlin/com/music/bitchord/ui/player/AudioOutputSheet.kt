@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Earbuds
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Tv
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -86,9 +88,11 @@ internal fun AudioOutputSheet(
     onDismiss: () -> Unit,
     onOpenPipeline: () -> Unit,
     onOpenCast: () -> Unit,
+    onToggleCanvas: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val outputs = rememberAudioOutputs()
+    val canvasEnabled by PlayerSettings.animatedCanvas.collectAsStateWithLifecycle()
     val cast by PlayerPlatform.host.castState.collectAsStateWithLifecycle()
     val watch by PlayerPlatform.host.watchOutput.collectAsStateWithLifecycle()
     // A watch comes and goes; ask again each time the drawer opens.
@@ -126,11 +130,77 @@ internal fun AudioOutputSheet(
             if (cast.supported) CastRow(cast = cast, onClick = onOpenCast)
         }
 
+        // The canvas, on and off without leaving the player. The same setting
+        // the appearance page owns, so the clip stops on this track and on the
+        // ones after it, and the switch here reads the setting itself.
+        Spacer(Modifier.height(10.dp))
+        CanvasRow(enabled = canvasEnabled, onToggle = onToggleCanvas)
+
         Spacer(Modifier.height(10.dp))
         VolumeRow(routeKey = outputs)
 
         Spacer(Modifier.height(6.dp))
         AudioPipelineRow(onClick = onOpenPipeline)
+    }
+}
+
+/**
+ * The canvas switch, in the sheet the output glyph already opens.
+ *
+ * One row, no page to visit: the clip either takes the sleeve's place or it
+ * does not, and that is a question about this player, not about routing.
+ */
+@Composable
+private fun CanvasRow(enabled: Boolean, onToggle: () -> Unit) {
+    val haptics = rememberHaptics()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ROW_SHAPE)
+            .background(Color.White.copy(alpha = 0.05f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) {
+                haptics.play(Haptic.Select)
+                onToggle()
+            }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.08f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Movie,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = if (enabled) 1f else 0.6f),
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Spacer(Modifier.width(13.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.canvas_quick_title),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White.copy(alpha = 0.85f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = stringResource(Res.string.canvas_quick_subtitle),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.55f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Switch(checked = enabled, onCheckedChange = { onToggle() })
     }
 }
 

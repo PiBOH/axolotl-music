@@ -973,6 +973,8 @@ fun NowPlayingScreen(
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
     onToggleAutoplay: () -> Unit,
+    /** Flips the canvas on or off from the output sheet's quick switch. */
+    onToggleCanvas: () -> Unit = {},
     onJumpTo: (Int) -> Unit,
     onRemoveFromQueue: (Int) -> Unit,
     onMoveInQueue: (Int, Int) -> Unit,
@@ -2012,6 +2014,7 @@ fun NowPlayingScreen(
                 onDismiss = { showAudioOutput = false },
                 onOpenPipeline = { showAudioPipeline = true },
                 onOpenCast = { showCast = true },
+                onToggleCanvas = onToggleCanvas,
             )
         }
         if (showLyricsProviders) {
@@ -3741,6 +3744,18 @@ fun NowPlayingScreen(
                             return if (dock == null || t >= 1f) corner else lerp(dock.miniArtCorner(), corner, t)
                         }
 
+                        // The still cover fades out of the clip's place and back
+                        // into it, so the hand-over is a dissolve rather than a
+                        // one-frame swap. It stays whole wherever the still is the
+                        // one standing in for the clip, and while the sleeve is
+                        // docked into the queue header.
+                        val coverFade by animateFloatAsState(
+                            targetValue =
+                                if (canvasRendered && !stillTakesOver() && gesturePair == null) 0f else 1f,
+                            animationSpec = tween(durationMillis = 300),
+                            label = "canvas cover fade",
+                        )
+
                         // The sleeve proper — card, banner and thumbnail in turn, see
                         // [sleeveRect]. Separate from the slot below, which keeps the
                         // card's place for the stats line and the gestures: a banner
@@ -3828,7 +3843,10 @@ fun NowPlayingScreen(
                                         // picture box stands in, still frame first.
                                         // The sleeve is only the collapsed header's
                                         // thumbnail, and what flies to the mini player.
-                                        (if (!videoMode || docking()) 1f else (p() * 2f - 1f).coerceIn(0f, 1f))
+                                        (if (!videoMode || docking()) 1f else (p() * 2f - 1f).coerceIn(0f, 1f)) *
+                                        // The docked sleeve is the queue's own row and
+                                        // never fades with the banner.
+                                        (if (docking()) 1f else coverFade)
                                 }
                                 .graphicsLayer {
                                     val shown = sleeveShown()
@@ -3924,7 +3942,9 @@ fun NowPlayingScreen(
                                             // The tint belongs to the empty tile, not to
                                             // a clip passing through it.
                                             if (!canvasRendered) drawRect(Color.Black.copy(alpha = 0.18f))
-                                            drawContent()
+                                            // Drawn through the fade, and dropped only
+                                            // once the cover is gone for good.
+                                            if (!canvasRendered || coverFade > 0f) drawContent()
                                         }
                                     },
                                 contentAlignment = Alignment.Center,

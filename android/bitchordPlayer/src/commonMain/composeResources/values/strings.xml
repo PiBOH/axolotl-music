@@ -19,6 +19,8 @@
     <string name="bit_depth">%1$d-bit</string>
     <string name="cancel">Cancel</string>
     <string name="cast">Cast</string>
+    <string name="canvas_quick_subtitle">Play a clip in place of the cover</string>
+    <string name="canvas_quick_title">Canvas</string>
     <string name="cast_casting">Casting</string>
     <string name="cast_connecting">Connecting…</string>
     <string name="cast_row_subtitle">Chromecast and Google Cast speakers</string>

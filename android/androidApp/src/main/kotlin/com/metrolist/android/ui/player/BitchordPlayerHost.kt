@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -66,12 +67,17 @@ import com.music.bitchord.ui.player.PlayerSettingsSource
 import com.music.bitchord.ui.player.SystemVolume
 import dev.chrisbanes.haze.HazeState
 import kotlin.random.Random
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
@@ -408,13 +414,31 @@ private object BitchordHost : PlayerHost {
  * counterpart yet: the screen draws itself the way a fresh install would, and a
  * setting is wired to `Settings.shared` as it is used.
  */
+/**
+ * Collects the settings the player reads as flows, for as long as the app lives.
+ *
+ * `Default`, not `Main`: this file's top-level values load in JVM unit tests
+ * that have no Android main looper, and a scope built on `Dispatchers.Main`
+ * failed the whole class as soon as one of them was touched.
+ */
+private val playerSettingsScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
 private object BitchordSettings : PlayerSettingsSource {
     /**
-     * On, because the clip is this app's own and the player is the surface it
-     * was fetched for. What the user switched off stays off: the clip is only
-     * handed over while `Settings.shared.isCanvasEnabled` is true.
+     * The app's own canvas setting, followed rather than copied.
+     *
+     * `isCanvasEnabled` is snapshot state, so `snapshotFlow` reports a change
+     * the frame the appearance page — or the output sheet's quick switch —
+     * writes it, and the clip stops or returns without the player reopening.
+     * The clip is also only handed over while the setting is on.
      */
-    override val animatedCanvas: StateFlow<Boolean> = MutableStateFlow(true)
+    override val animatedCanvas: StateFlow<Boolean> =
+        snapshotFlow { AppSettings.shared.isCanvasEnabled }
+            .stateIn(
+                playerSettingsScope,
+                SharingStarted.Eagerly,
+                AppSettings.shared.isCanvasEnabled,
+            )
     override val audioQualityCellular: StateFlow<AudioQuality> = MutableStateFlow(AudioQuality.entries.first())
     override val audioQualityWifi: StateFlow<AudioQuality> = MutableStateFlow(AudioQuality.entries.first())
     override val canvasOverCellular: StateFlow<Boolean> = MutableStateFlow(false)
@@ -595,9 +619,10 @@ fun BitchordNowPlaying(
     }
     // The infinity segment is the queue's autoplay, and this app already has
     // that: `autoLoadMore` is the setting that lets the queue fetch similar
-    // tracks when it runs out. The segment now flips that setting instead of
-    // being drawn in a state nothing could change.
-    var autoplay by remember { mutableStateOf(AppSettings.shared.autoLoadMore) }
+    // tracks when it runs out. Read in composition, not latched at open: the
+    // preference is snapshot state, so a change from the settings page moves
+    // this highlight as well.
+    val autoplay = AppSettings.shared.autoLoadMore
 
     NowPlayingScreen(
         song = mapped,
@@ -632,8 +657,10 @@ fun BitchordNowPlaying(
         onToggleShuffle = viewModel::toggleShuffle,
         onCycleRepeat = viewModel::toggleRepeat,
         onToggleAutoplay = {
-            autoplay = !autoplay
-            AppSettings.shared.autoLoadMore = autoplay
+            AppSettings.shared.autoLoadMore = !AppSettings.shared.autoLoadMore
+        },
+        onToggleCanvas = {
+            AppSettings.shared.playerCanvasEnabled = !AppSettings.shared.isCanvasEnabled
         },
         onJumpTo = { index -> keys.getOrNull(index)?.let(viewModel::playQueueEntry) },
         onRemoveFromQueue = { index -> keys.getOrNull(index)?.let(viewModel::removeQueueEntry) },
