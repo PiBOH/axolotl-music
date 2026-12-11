@@ -134,6 +134,14 @@ fun AnimatedCoverVideo(
     onReadyChanged: ((Boolean) -> Unit)? = null,
     cacheKey: String? = null,
     playing: Boolean = true,
+    /**
+     * Opacity of the picture, applied to the view itself.
+     *
+     * A TextureView composites in a hardware layer of its own, so an alpha on a
+     * Compose layer around it never reaches its pixels. Its own `View.alpha`
+     * does, which is what a caller dissolving one clip into another needs.
+     */
+    pictureAlpha: Float = 1f,
     clips: List<YouTubeCanvasClip> = emptyList(),
     dataSourceFactory: DataSource.Factory? = null,
     onFrame: ((ImageBitmap?) -> Unit)? = null,
@@ -304,7 +312,10 @@ fun AnimatedCoverVideo(
                     )
                 }
             },
-            update = { it.setAspectRatio(videoAspectRatio) },
+            update = { root ->
+                root.setAspectRatio(videoAspectRatio)
+                (root.getChildAt(0) as? TextureView)?.let { picture -> picture.alpha = pictureAlpha }
+            },
             modifier = modifier.clipToBounds().graphicsLayer { alpha = if (hasRenderedFrame) 1f else 0f },
         )
     }

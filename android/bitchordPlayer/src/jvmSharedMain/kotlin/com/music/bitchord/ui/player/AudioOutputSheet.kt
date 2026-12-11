@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Usb
@@ -36,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +57,8 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.sharedui.resources.*
 import com.music.bitchord.ui.haptics.Haptic
@@ -89,10 +95,13 @@ internal fun AudioOutputSheet(
     onOpenPipeline: () -> Unit,
     onOpenCast: () -> Unit,
     onToggleCanvas: () -> Unit,
+    canvasOnCellular: Boolean,
+    onToggleCanvasCellular: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val outputs = rememberAudioOutputs()
     val canvasEnabled by PlayerSettings.animatedCanvas.collectAsStateWithLifecycle()
+    var canvasSettingsOpen by remember { mutableStateOf(false) }
     val cast by PlayerPlatform.host.castState.collectAsStateWithLifecycle()
     val watch by PlayerPlatform.host.watchOutput.collectAsStateWithLifecycle()
     // A watch comes and goes; ask again each time the drawer opens.
@@ -132,9 +141,24 @@ internal fun AudioOutputSheet(
 
         // The canvas, on and off without leaving the player. The same setting
         // the appearance page owns, so the clip stops on this track and on the
-        // ones after it, and the switch here reads the setting itself.
+        // ones after it, and the switch here reads the setting itself. The rest
+        // of the canvas choices — data, providers — open in a dialog a tap away,
+        // which keeps this sheet about the output it was opened for.
         Spacer(Modifier.height(10.dp))
-        CanvasRow(enabled = canvasEnabled, onToggle = onToggleCanvas)
+        CanvasRow(
+            enabled = canvasEnabled,
+            onToggle = onToggleCanvas,
+            onOpenSettings = { canvasSettingsOpen = true },
+        )
+        if (canvasSettingsOpen) {
+            CanvasSettingsDialog(
+                canvasEnabled = canvasEnabled,
+                onToggleCanvas = onToggleCanvas,
+                cellularEnabled = canvasOnCellular,
+                onToggleCellular = onToggleCanvasCellular,
+                onDismiss = { canvasSettingsOpen = false },
+            )
+        }
 
         Spacer(Modifier.height(10.dp))
         VolumeRow(routeKey = outputs)
@@ -151,7 +175,11 @@ internal fun AudioOutputSheet(
  * does not, and that is a question about this player, not about routing.
  */
 @Composable
-private fun CanvasRow(enabled: Boolean, onToggle: () -> Unit) {
+private fun CanvasRow(
+    enabled: Boolean,
+    onToggle: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
     val haptics = rememberHaptics()
     Row(
         modifier = Modifier
@@ -163,7 +191,7 @@ private fun CanvasRow(enabled: Boolean, onToggle: () -> Unit) {
                 indication = null,
             ) {
                 haptics.play(Haptic.Select)
-                onToggle()
+                onOpenSettings()
             }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -201,6 +229,121 @@ private fun CanvasRow(enabled: Boolean, onToggle: () -> Unit) {
             )
         }
         Switch(checked = enabled, onCheckedChange = { onToggle() })
+    }
+}
+
+/**
+ * The canvas' quick settings, over the output sheet rather than inside it.
+ *
+ * Two switches and nothing else: on or off, and whether a clip may come down
+ * without Wi-Fi. The deeper choices — providers, resolution — stay where they
+ * belong, on the appearance page; this is the panel for the moment a clip is
+ * unwelcome or a data plan is.
+ */
+@Composable
+private fun CanvasSettingsDialog(
+    canvasEnabled: Boolean,
+    onToggleCanvas: () -> Unit,
+    cellularEnabled: Boolean,
+    onToggleCellular: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 380.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .clip(RoundedCornerShape(26.dp))
+                .background(Color(0xFF141414))
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(Res.string.canvas_quick_settings),
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White,
+                modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+            )
+            CanvasSwitchRow(
+                title = stringResource(Res.string.canvas_quick_title),
+                subtitle = stringResource(Res.string.canvas_quick_subtitle),
+                icon = Icons.Rounded.Movie,
+                checked = canvasEnabled,
+                enabled = true,
+                subtitleLines = 2,
+                onToggle = onToggleCanvas,
+            )
+            CanvasSwitchRow(
+                title = stringResource(Res.string.canvas_cellular),
+                subtitle = stringResource(Res.string.canvas_cellular_subtitle),
+                icon = Icons.Rounded.SignalCellularAlt,
+                checked = cellularEnabled,
+                enabled = canvasEnabled,
+                onToggle = onToggleCellular,
+            )
+            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
+                Text(
+                    text = stringResource(Res.string.done),
+                    color = Color.White.copy(alpha = 0.9f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CanvasSwitchRow(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    checked: Boolean,
+    enabled: Boolean,
+    subtitleLines: Int = 1,
+    onToggle: () -> Unit,
+) {
+    val haptics = rememberHaptics()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ROW_SHAPE)
+            .background(Color.White.copy(alpha = 0.05f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = enabled,
+            ) {
+                haptics.play(Haptic.Select)
+                onToggle()
+            }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = if (enabled) 0.75f else 0.3f),
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(Modifier.width(13.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White.copy(alpha = if (enabled) 0.85f else 0.35f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = if (enabled) 0.55f else 0.25f),
+                maxLines = subtitleLines,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = { onToggle() }, enabled = enabled)
     }
 }
 

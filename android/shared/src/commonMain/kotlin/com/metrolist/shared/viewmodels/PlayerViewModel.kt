@@ -235,6 +235,21 @@ class PlayerViewModel(
             }
     }
 
+    /**
+     * Asks again for the current track's clip.
+     *
+     * The canvas switch went back on after this track's clip had already been
+     * resolved — or never resolved at all — and the player that draws it asks
+     * its host for a clip instead of searching the providers itself. A fresh
+     * resolve hands it one without waiting for the next track.
+     */
+    fun refreshCanvasForCurrentSong() {
+        if (!canvasVisible.value) return
+        val song = playerConnection.currentSong.value ?: return
+        invalidateAnimatedCoverRequest(song.id)
+        fetchAnimatedCover(song)
+    }
+
     /** One resolved canvas clip, as a player that draws it needs it. */
     data class CanvasClip(
         val songId: String,

@@ -19,6 +19,9 @@
     <string name="bit_depth">%1$d-bit</string>
     <string name="cancel">Cancel</string>
     <string name="cast">Cast</string>
+    <string name="canvas_cellular">Canvas on mobile data</string>
+    <string name="canvas_cellular_subtitle">Use clips on mobile data too</string>
+    <string name="canvas_quick_settings">Canvas settings</string>
     <string name="canvas_quick_subtitle">Play a clip in place of the cover</string>
     <string name="canvas_quick_title">Canvas</string>
     <string name="cast_casting">Casting</string>
@@ -32,6 +35,7 @@
     <string name="close_lyrics">Close lyrics</string>
     <string name="data_saver">Data-Saver</string>
     <string name="decrease_lyrics_offset">Decrease lyrics offset</string>
+    <string name="done">Done</string>
     <string name="downgraded_from">↓ from %1$s</string>
     <string name="drag_to_reorder">Drag to reorder</string>
     <string name="failed">Failed</string>

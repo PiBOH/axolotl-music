@@ -1,6 +1,11 @@
 package com.metrolist.android.ui.player
 
+import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.IntentFilter
 import android.database.ContentObserver
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -8,12 +13,17 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,7 +37,9 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.metrolist.android.ui.components.AnimatedCoverVideo
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.shared.api.artwork.CanvasContentSource
@@ -178,6 +190,10 @@ private fun Modifier.canvasBottomDissolve(
 private const val CANVAS_SHOW_MS_MIN = 10_000L
 private const val CANVAS_SHOW_MS_MAX = 30_000L
 
+/** How long the clip takes to arrive over the still, and the curve it arrives on. */
+private const val CANVAS_DISSOLVE_MS = 800
+private val CanvasDissolveEasing = CubicBezierEasing(0.37f, 0f, 0.22f, 1f)
+
 /**
  * The phone's media outputs, kept current.
  *
@@ -243,30 +259,65 @@ private object BitchordHost : PlayerHost {
         // same. It stands down with the sound, and the backdrop keeps reading the
         // cover, so nothing under the sleeve moves while it plays.
         var showingClip by remember(spec.canvas.url) { mutableStateOf(true) }
+        // The clip is mounted for as long as the track has one, not only while
+        // it is on screen. Unmounting it between its turns threw the decoder and
+        // its position away, so it came back at its first frame every time. A
+        // paused decoder keeps where it was: the clip carries on from the frame
+        // it stopped on instead of restarting.
+        var clipReady by remember(spec.canvas.url) { mutableStateOf(false) }
+        // The dissolve is carried by the clip's own view.
+        //
+        // A TextureView composites in a hardware layer of its own: a Compose
+        // alpha around it, and the still's alpha over it, both end up invisible
+        // on this phone. What does move it is its own `View.alpha`, so that is
+        // what ramps — over the same 800 ms, while the still stays whole behind
+        // it and is let go only once the clip covers it. One curve, not two.
+        var reveal by remember(spec.canvas.url) { mutableFloatStateOf(0f) }
         LaunchedEffect(spec.canvas.url, spec.isPlaying) {
             showingClip = true
             if (!spec.isPlaying) return@LaunchedEffect
             while (true) {
                 delay(Random.nextLong(CANVAS_SHOW_MS_MIN, CANVAS_SHOW_MS_MAX))
                 showingClip = false
-                spec.onRenderedChanged(false)
                 delay(Random.nextLong(CANVAS_SHOW_MS_MIN, CANVAS_SHOW_MS_MAX))
                 showingClip = true
             }
         }
-        if (showingClip) {
-            AnimatedCoverVideo(
-                url = spec.canvas.url,
-                modifier = modifier.canvasBottomDissolve(spec.bottomFade, spec.bottomFadeEndPx),
-                headers = clip?.resource?.headers.orEmpty(),
-                playbackResource = clip?.resource,
-                cacheKey = clip?.cacheKey,
-                clips = clip?.clips.orEmpty(),
-                playing = spec.isPlaying,
-                onReadyChanged = { ready -> spec.onRenderedChanged(ready) },
-                onError = { spec.onRenderedChanged(false) },
-            )
+        // A paused player reports no new first frame, so the sleeve would never
+        // learn the clip is back. It is: the texture still holds the frame the
+        // clip stopped on, and the dissolve runs over it. "Rendered" is claimed
+        // only once that dissolve has landed, which is the frame the sleeve may
+        // go — before it, the still is the picture.
+        LaunchedEffect(showingClip, clipReady) {
+            if (!showingClip || !clipReady) {
+                reveal = 0f
+                spec.onRenderedChanged(false)
+            } else {
+                // The sleeve may go at once: the clip is the picture now, and
+                // it arrives by its own alpha, on the same 800 ms curve.
+                spec.onRenderedChanged(true)
+                animate(
+                    initialValue = 0f,
+                    targetValue = 1f,
+                    animationSpec = tween(CANVAS_DISSOLVE_MS, easing = CanvasDissolveEasing),
+                ) { value, _ -> reveal = value }
+            }
         }
+        AnimatedCoverVideo(
+            url = spec.canvas.url,
+            modifier = modifier.canvasBottomDissolve(spec.bottomFade, spec.bottomFadeEndPx),
+            headers = clip?.resource?.headers.orEmpty(),
+            playbackResource = clip?.resource,
+            cacheKey = clip?.cacheKey,
+            clips = clip?.clips.orEmpty(),
+            playing = spec.isPlaying && showingClip,
+            pictureAlpha = reveal,
+            onReadyChanged = { ready -> clipReady = ready },
+            onError = {
+                clipReady = false
+                spec.onRenderedChanged(false)
+            },
+        )
         // A clip this app resolves is square or 3:4, and the player only needs to
         // know it has one: a square slot keeps the sleeve's own shape.
         LaunchedEffect(spec.canvas.url) { spec.onAspectRatioChanged(1f) }
@@ -567,6 +618,73 @@ private fun durationText(ms: Long): String {
     return "$minutes:${seconds.toString().padStart(2, '0')}"
 }
 
+/** The activity behind a context that may be wrapped by a theme or a local. */
+private fun Context.activityOrNull(): Activity? {
+    var current: Context? = this
+    while (current != null) {
+        if (current is Activity) return current
+        current = (current as? ContextWrapper)?.baseContext
+    }
+    return null
+}
+
+/**
+ * Asks the phone for its fastest display mode while the player is open.
+ *
+ * A panel that can run at 120 Hz stays at its default 60 unless the window asks:
+ * the mode belongs to the window, not to the app. The player is the one screen
+ * whose motion is followed by eye, so it asks — unless the phone is saving
+ * power, where the system's own 60 Hz choice stands and is put back the moment
+ * saving ends. The mode the window had before is restored on the way out.
+ */
+@Composable
+private fun PlayerFrameRate() {
+    val context = LocalContext.current
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val activity = context.activityOrNull() ?: view.context.activityOrNull()
+        val window = activity?.window
+        val display = activity?.display ?: view.display
+        val fastest = display?.supportedModes
+            ?.maxByOrNull { it.refreshRate }
+            ?.takeIf { it.refreshRate >= 90f }
+        val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val previousMode = window?.attributes?.preferredDisplayModeId ?: 0
+        val previousRate = window?.attributes?.preferredRefreshRate ?: 0f
+        fun apply() {
+            val current = window ?: return
+            val mode = fastest ?: return
+            val saving = power?.isPowerSaveMode == true
+            // Both: the mode on the panels that switch by mode, the rate on the
+            // ones whose own refresh manager picks a rate inside a mode.
+            current.attributes = current.attributes.apply {
+                preferredDisplayModeId = if (saving) 0 else mode.modeId
+                preferredRefreshRate = if (saving) 0f else mode.refreshRate
+            }
+        }
+        apply()
+        val receiver =
+            object : BroadcastReceiver() {
+                override fun onReceive(receiverContext: Context?, intent: Intent?) = apply()
+            }
+        ContextCompat.registerReceiver(
+            context,
+            receiver,
+            IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        onDispose {
+            runCatching { context.unregisterReceiver(receiver) }
+            if (window != null) {
+                window.attributes = window.attributes.apply {
+                    preferredDisplayModeId = previousMode
+                    preferredRefreshRate = previousRate
+                }
+            }
+        }
+    }
+}
+
 /**
  * The whole player, drawn by `NowPlayingScreen`, driving this app's session:
  * the transport, the seek, likes, shuffle and repeat, and the queue it shows
@@ -581,6 +699,7 @@ fun BitchordNowPlaying(
 ) {
     val context = LocalContext.current
     BitchordPlayerBridge.install(context)
+    PlayerFrameRate()
     val uiState by viewModel.uiState.collectAsState()
     val session = LocalPlayerSession.current
     val song = uiState.currentSong ?: return
@@ -611,11 +730,30 @@ fun BitchordNowPlaying(
         viewModel.setCanvasVisible(true, withMusicVideo = false)
         onDispose { viewModel.setCanvasVisible(false) }
     }
-    // The clip is a function of the track and the canvas settings, not of every
-    // frame the player recomposes. It lands a moment after the track does, so it
-    // is handed over each time the song object changes, not once at open.
-    LaunchedEffect(song) {
+    // The clip is a function of the track and the clips the view model has
+    // resolved for it, not of every frame the player recomposes. It lands a
+    // moment after the track does, and again whenever the canvas switch goes
+    // back on, so the hand-over follows both: a clip resolved late — or one the
+    // switch had stopped the player from drawing — reaches the player without
+    // waiting for the next track.
+    val canvasEnabled = AppSettings.shared.isCanvasEnabled
+    val resolvedCanvasKey =
+        uiState.currentSong?.let {
+            listOf(
+                it.spotifyAnimatedCoverUrl,
+                it.appleMusicAnimatedCoverUrl,
+                it.appleMusicTallAnimatedCoverUrl,
+                it.viviMusicAnimatedCoverUrl,
+                it.tidalAnimatedCoverUrl,
+                it.musicVideoCanvas?.url,
+            )
+        }
+    LaunchedEffect(song.id, canvasEnabled, resolvedCanvasKey) {
+        if (!canvasEnabled) return@LaunchedEffect
         BitchordCanvas.clips.value = viewModel.currentCanvasClip()
+        // Nothing resolved for this track yet, now that a surface that draws
+        // clips wants one: ask again rather than leave the sleeve bare.
+        if (BitchordCanvas.clips.value == null) viewModel.refreshCanvasForCurrentSong()
     }
     // The infinity segment is the queue's autoplay, and this app already has
     // that: `autoLoadMore` is the setting that lets the queue fetch similar
@@ -661,6 +799,11 @@ fun BitchordNowPlaying(
         },
         onToggleCanvas = {
             AppSettings.shared.playerCanvasEnabled = !AppSettings.shared.isCanvasEnabled
+        },
+        canvasOnCellular = !AppSettings.shared.disableAnimatedArtworkOnMobileData,
+        onToggleCanvasCellular = {
+            AppSettings.shared.disableAnimatedArtworkOnMobileData =
+                !AppSettings.shared.disableAnimatedArtworkOnMobileData
         },
         onJumpTo = { index -> keys.getOrNull(index)?.let(viewModel::playQueueEntry) },
         onRemoveFromQueue = { index -> keys.getOrNull(index)?.let(viewModel::removeQueueEntry) },
