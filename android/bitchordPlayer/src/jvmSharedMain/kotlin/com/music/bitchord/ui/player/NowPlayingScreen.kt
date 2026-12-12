@@ -426,8 +426,13 @@ private fun LegacyMeshBackdrop(
     )
 }
 
-/** The one-line slot the inline lyric keeps above the scrubber. */
-private val LYRIC_STRIP_HEIGHT = 26.dp
+/**
+ * The one-line slot the inline lyric keeps above the scrubber.
+ *
+ * It takes the place of the 24 dp gap the deck already had there, so the
+ * scrubber and everything under it stay exactly where they were.
+ */
+private val LYRIC_STRIP_HEIGHT = 24.dp
 
 /** How long a full-screen Spotify Canvas holds still after the player has opened. */
 private const val SPOTIFY_CANVAS_RESUME_DELAY_MS = 1_000L
@@ -4718,7 +4723,6 @@ fun NowPlayingScreen(
                     // scrubber, 24 to the transport, 28 to the volume bar, 42 to
                     // the action row and 12 under it. The inline lyric line joins
                     // this block later, where the reference keeps its track info.
-                    Spacer(Modifier.height(24.dp))
                     // The current lyric, one line, above the scrubber — where the
                     // reference keeps its track info. Its slot is always there and
                     // always the same height, so changing track rewrites the words
@@ -4744,7 +4748,6 @@ fun NowPlayingScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
                     val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
                     PlayerScrubber(
                         shown = shown,

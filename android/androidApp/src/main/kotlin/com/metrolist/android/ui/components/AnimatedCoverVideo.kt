@@ -142,6 +142,15 @@ fun AnimatedCoverVideo(
      * does, which is what a caller dissolving one clip into another needs.
      */
     pictureAlpha: Float = 1f,
+    /**
+     * Called once, when the picture is really on the screen.
+     *
+     * `onReadyChanged` fires when the decoder has a first frame, which is not
+     * the same moment: the texture is presented a frame or two later, and after
+     * a seek it can be much later. An alpha ramp started at readiness is then
+     * half over before anything is visible, which is why it read as a switch.
+     */
+    onFirstFrame: (() -> Unit)? = null,
     clips: List<YouTubeCanvasClip> = emptyList(),
     dataSourceFactory: DataSource.Factory? = null,
     onFrame: ((ImageBitmap?) -> Unit)? = null,
@@ -149,12 +158,14 @@ fun AnimatedCoverVideo(
     val context = LocalContext.current.applicationContext
     val currentOnError = rememberUpdatedState(onError)
     val currentOnReadyChanged = rememberUpdatedState(onReadyChanged)
+    val currentOnFirstFrame = rememberUpdatedState(onFirstFrame)
     val currentOnFrame = rememberUpdatedState(onFrame)
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val active = lifecycleState.isAtLeast(Lifecycle.State.STARTED)
     val session = remember(url, headers, playbackResource, cacheKey, dataSourceFactory, clips, active) { ArtworkVideoSession() }
     val frameSampler = remember(session) { CanvasFrameSampler() }
     var hasRenderedFrame by remember(session) { mutableStateOf(false) }
+    var firstFrameShown by remember(session) { mutableStateOf(false) }
     var videoAspectRatio by remember(session) { mutableFloatStateOf(1f) }
 
     LaunchedEffect(session) {
@@ -181,6 +192,7 @@ fun AnimatedCoverVideo(
             onAspectRatio = { videoAspectRatio = it },
             onError = {
                 hasRenderedFrame = false
+                firstFrameShown = false
                 currentOnFrame.value?.invoke(null)
                 currentOnReadyChanged.value?.invoke(false)
                 currentOnError.value?.invoke()
@@ -232,6 +244,7 @@ fun AnimatedCoverVideo(
             if (prepareShortClips) {
                 session.usePreparedClips(temporaryFile) {
                     hasRenderedFrame = false
+                    firstFrameShown = false
                     frameSampler.reset()
                     currentOnFrame.value?.invoke(null)
                     currentOnReadyChanged.value?.invoke(false)
@@ -279,6 +292,10 @@ fun AnimatedCoverVideo(
 
                                     override fun onSurfaceTextureUpdated(texture: SurfaceTexture) {
                                         session.onFrameRendered()
+                                        if (active && hasRenderedFrame && !firstFrameShown) {
+                                            firstFrameShown = true
+                                            currentOnFirstFrame.value?.invoke()
+                                        }
                                         val callback = currentOnFrame.value ?: return
                                         if (!active || !hasRenderedFrame) return
                                         val (sampleWidth, sampleHeight) =

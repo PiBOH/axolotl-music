@@ -258,6 +258,10 @@ private object BitchordHost : PlayerHost {
         // paused decoder keeps where it was: the clip carries on from the frame
         // it stopped on instead of restarting.
         var clipReady by remember(spec.canvas.url) { mutableStateOf(false) }
+        // Set by the picture itself, once it is on the screen: the ramp below is
+        // timed from there, not from the decoder's readiness, or most of its
+        // 800 ms would run before anything can be seen.
+        var clipPainted by remember(spec.canvas.url) { mutableStateOf(false) }
         // The dissolve is carried by the clip's own view.
         //
         // A TextureView composites in a hardware layer of its own: a Compose
@@ -284,17 +288,25 @@ private object BitchordHost : PlayerHost {
         LaunchedEffect(showingClip, clipReady) {
             if (!showingClip || !clipReady) {
                 reveal = 0f
+                clipPainted = false
                 spec.onRenderedChanged(false)
             } else {
-                // The sleeve may go at once: the clip is the picture now, and
-                // it arrives by its own alpha, on the same 800 ms curve.
+                // The sleeve may go at once: the clip is the picture now.
                 spec.onRenderedChanged(true)
-                animate(
-                    initialValue = 0f,
-                    targetValue = 1f,
-                    animationSpec = tween(CANVAS_DISSOLVE_MS, easing = CanvasDissolveEasing),
-                ) { value, _ -> reveal = value }
             }
+        }
+        // The one visible curve: the clip's own alpha, timed from the frame the
+        // picture actually draws. The still stays whole behind it until then.
+        LaunchedEffect(showingClip, clipReady, clipPainted) {
+            if (!showingClip || !clipReady || !clipPainted) {
+                reveal = 0f
+                return@LaunchedEffect
+            }
+            animate(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = tween(CANVAS_DISSOLVE_MS, easing = CanvasDissolveEasing),
+            ) { value, _ -> reveal = value }
         }
         AnimatedCoverVideo(
             url = spec.canvas.url,
@@ -305,6 +317,7 @@ private object BitchordHost : PlayerHost {
             clips = clip?.clips.orEmpty(),
             playing = spec.isPlaying && showingClip,
             pictureAlpha = reveal,
+            onFirstFrame = { clipPainted = true },
             onReadyChanged = { ready -> clipReady = ready },
             onError = {
                 clipReady = false
