@@ -130,8 +130,6 @@ data class Song(
     val sourceHiRes: Boolean = false,
     /** Explicit-content state from the catalogue; null when that source does not say. */
     val isExplicit: Boolean? = null,
-    /** Whether the account likes this track, which is the queue row's star. */
-    val isLiked: Boolean = false,
     /**
      * The page, collection, or feed section that put this track in the queue.
      *

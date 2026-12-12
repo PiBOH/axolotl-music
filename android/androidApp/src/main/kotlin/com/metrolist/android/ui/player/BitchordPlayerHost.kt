@@ -581,8 +581,6 @@ private fun PlayerViewModel.QueueItemUiModel.toBitchordSong(): Song =
         artist = artists,
         thumbnailUrl = thumbnail,
         durationText = duration?.let(::durationText),
-        isExplicit = isExplicit,
-        isLiked = isLiked,
     )
 
 /**

@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,7 +43,6 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragHandle
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -777,7 +775,6 @@ private fun SwipeableQueueRow(
             song = track.song,
             onClick = { if (interactive) onClick() },
             onLongPress = { if (interactive) onLongPress() },
-            onMoreClick = { if (interactive) onLongPress() },
             locked = locked,
             controlsVisible = interactive,
             draggable = draggable,
@@ -1149,8 +1146,6 @@ private fun InlineQueueRow(
     song: Song,
     onClick: () -> Unit,
     onLongPress: (() -> Unit)? = null,
-    /** The trailing ⋮ action: the same menu a long press opens. */
-    onMoreClick: (() -> Unit)? = null,
     selectionChecked: Boolean? = null,
     preview: Boolean = false,
     modifier: Modifier = Modifier,
@@ -1200,21 +1195,15 @@ private fun InlineQueueRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
             .clip(RoundedCornerShape(8.dp))
-            // The rounded container the app's own queue puts under a row, so the
-            // two lists read as the same list rather than as two.
-            .background(
-                if (lifted || selectionChecked == true) Color.White.copy(alpha = 0.12f)
-                else Color.White.copy(alpha = 0.06f),
-            )
+            .background(if (lifted || selectionChecked == true) Color.White.copy(alpha = 0.06f) else Color.Transparent)
             // Disabled rather than ignored: a tap that ripples and then does
             // nothing reads as the app having missed it.
             .then(
                 if (selectionChecked != null) Modifier.clickable(enabled = !locked, onClick = onClick)
                 else Modifier.longPressMenuClickable(enabled = !locked, onClick = onClick, onLongClick = onLongPress),
             )
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selectionChecked != null) {
@@ -1224,8 +1213,7 @@ private fun InlineQueueRow(
                 enabled = !locked,
                 modifier = Modifier.size(32.dp),
             )
-        } else if (!preview) {
-            // Leading, where the app's own queue keeps it.
+        } else if (!preview && !ltr) {
             handle()
         }
         AsyncImage(
@@ -1245,44 +1233,17 @@ private fun InlineQueueRow(
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.White.copy(alpha = 0.92f),
             )
-            // The star, the artist and the length, on the one line the app's own
-            // queue puts them on. The star is the one this app adds.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (song.isLiked) {
-                    Icon(
-                        BitChordIcons.StarFilled,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.75f),
-                        modifier = Modifier.size(13.dp),
-                    )
-                    Spacer(Modifier.width(3.dp))
-                }
-                Text(
-                    text =
-                        listOf(song.artist, song.durationText.orEmpty())
-                            .filter { it.isNotBlank() }
-                            .joinToString(" \u00b7 "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.55f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                text = song.artist,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.55f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         when {
             selectionChecked != null -> Spacer(Modifier.width(24.dp))
-            !preview -> IconButton(
-                onClick = { onMoreClick?.invoke() },
-                enabled = !locked,
-                modifier = Modifier.size(40.dp),
-            ) {
-                Icon(
-                    Icons.Rounded.MoreVert,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+            !preview -> handle()
         }
     }
 }

@@ -426,6 +426,9 @@ private fun LegacyMeshBackdrop(
     )
 }
 
+/** The one-line slot the inline lyric keeps above the scrubber. */
+private val LYRIC_STRIP_HEIGHT = 26.dp
+
 /** How long a full-screen Spotify Canvas holds still after the player has opened. */
 private const val SPOTIFY_CANVAS_RESUME_DELAY_MS = 1_000L
 
@@ -4716,6 +4719,32 @@ fun NowPlayingScreen(
                     // the action row and 12 under it. The inline lyric line joins
                     // this block later, where the reference keeps its track info.
                     Spacer(Modifier.height(24.dp))
+                    // The current lyric, one line, above the scrubber — where the
+                    // reference keeps its track info. Its slot is always there and
+                    // always the same height, so changing track rewrites the words
+                    // without resizing the deck under the sleeve; switched off in
+                    // Settings it is empty rather than filled with a complaint.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 30.dp)
+                            .height(LYRIC_STRIP_HEIGHT),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (syncedLyricsEnabled && !hideLyricsPreview) {
+                            CurrentLyricStrip(
+                                lines = lyricsTranslation.displayedLyrics,
+                                trackKey = song.videoId,
+                                playhead = lyricsPlayhead,
+                                isPlaying = isPlaying && position.advancing,
+                                durationMs = durationMs,
+                                lyricsUnavailable = lyricsUnavailable,
+                                loadingText = lyricsLoadingText,
+                                onClick = openLyrics,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
                     val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
                     PlayerScrubber(
                         shown = shown,
