@@ -26,7 +26,6 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
@@ -432,18 +431,6 @@ private const val SPOTIFY_CANVAS_RESUME_DELAY_MS = 1_000L
 
 /** How long an outgoing Spotify Canvas takes to fade back to its cover once an AutoMix starts. */
 private const val AUTOMIX_CANVAS_RETIRE_MS = 700
-
-/**
- * The still sleeve's dissolve to and from the clip.
- *
- * Long enough to be a settle rather than a switch, and eased at both ends so it
- * neither starts nor lands on a corner. A slower ramp is what makes the clip
- * feel like it is already there, under the cover, rather than arriving.
- */
-private val CANVAS_COVER_DISSOLVE: TweenSpec<Float> = tween(
-    durationMillis = 800,
-    easing = CubicBezierEasing(0.37f, 0f, 0.22f, 1f),
-)
 
 /** [image] filling this scope, centred and cropped as [ContentScale.Crop] would. */
 /** Draws as usual, and keeps what it drew in [layer] for a still taken later. */
@@ -3763,27 +3750,13 @@ fun NowPlayingScreen(
                             return if (dock == null || t >= 1f) corner else lerp(dock.miniArtCorner(), corner, t)
                         }
 
-                        // The still cover fades out of the clip's place and back
-                        // into it, so the hand-over is a dissolve rather than a
-                        // one-frame swap. It stays whole wherever the still is the
-                        // one standing in for the clip, and while the sleeve is
-                        // docked into the queue header.
-                        val coverTarget =
-                            if (canvasRendered && !stillTakesOver() && gesturePair == null) 0f else 1f
-                        // While an AutoMix reveal is running, or the sleeve is
-                        // docking into the queue, those transitions already own
-                        // the still's return: the reveal has its own clock and
-                        // the dock its own fade. Ramping the cover as well would
-                        // put two curves on the same pixels. The clip arriving is
-                        // still this animation's, so only the return snaps.
-                        val stillReturnOwnedElsewhere =
-                            coverTarget > 0f && (pair?.started == true || docking())
-                        val coverFade by animateFloatAsState(
-                            targetValue = coverTarget,
-                            animationSpec =
-                                if (stillReturnOwnedElsewhere) snap<Float>() else CANVAS_COVER_DISSOLVE,
-                            label = "canvas cover fade",
-                        )
+                        // One curve, and it is the clip's own: see the host's
+                        // `CanvasVideo`. A TextureView draws above every Compose
+                        // layer in this window, so a sleeve fading out here would
+                        // be a second, invisible ramp — or, on a host whose clip
+                        // ramps too, a cross-fade that dips the whole sleeve for
+                        // twice the length of either. The sleeve therefore keeps
+                        // its cover whole and lets the clip cover it.
 
                         // The sleeve proper — card, banner and thumbnail in turn, see
                         // [sleeveRect]. Separate from the slot below, which keeps the
@@ -3865,17 +3838,13 @@ fun NowPlayingScreen(
                                         else if (heroMode && pair?.liveOutgoing == true) 1f
                                         else if ((heroMode || incomingFullWindow) && pair?.liveIncoming == true) 1f - pair.standbyOpacity()
                                         else if (staticCanvasMix) 1f
-                                        else if (heroClip != null) 1f - canvasCover.floatValue
                                         else 1f
                                         ) *
                                         // A music video has no square sleeve: its
                                         // picture box stands in, still frame first.
                                         // The sleeve is only the collapsed header's
                                         // thumbnail, and what flies to the mini player.
-                                        (if (!videoMode || docking()) 1f else (p() * 2f - 1f).coerceIn(0f, 1f)) *
-                                        // The docked sleeve is the queue's own row and
-                                        // never fades with the banner.
-                                        (if (docking()) 1f else coverFade)
+                                        (if (!videoMode || docking()) 1f else (p() * 2f - 1f).coerceIn(0f, 1f))
                                 }
                                 .graphicsLayer {
                                     val shown = sleeveShown()
@@ -3971,9 +3940,9 @@ fun NowPlayingScreen(
                                             // The tint belongs to the empty tile, not to
                                             // a clip passing through it.
                                             if (!canvasRendered) drawRect(Color.Black.copy(alpha = 0.18f))
-                                            // Drawn through the fade, and dropped only
-                                            // once the cover is gone for good.
-                                            if (!canvasRendered || coverFade > 0f) drawContent()
+                                            // Drawn only while there is no clip on
+                                            // screen to cover it.
+                                            if (!canvasRendered) drawContent()
                                         }
                                     },
                                 contentAlignment = Alignment.Center,

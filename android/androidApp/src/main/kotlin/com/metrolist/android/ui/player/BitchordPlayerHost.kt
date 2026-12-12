@@ -1,11 +1,7 @@
 package com.metrolist.android.ui.player
 
-import android.app.Activity
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
-import android.content.IntentFilter
 import android.database.ContentObserver
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -13,7 +9,6 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animate
@@ -37,9 +32,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import com.metrolist.android.ui.components.AnimatedCoverVideo
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.shared.api.artwork.CanvasContentSource
@@ -588,6 +581,8 @@ private fun PlayerViewModel.QueueItemUiModel.toBitchordSong(): Song =
         artist = artists,
         thumbnailUrl = thumbnail,
         durationText = duration?.let(::durationText),
+        isExplicit = isExplicit,
+        isLiked = isLiked,
     )
 
 /**
@@ -617,74 +612,6 @@ private fun durationText(ms: Long): String {
     val seconds = total % 60
     return "$minutes:${seconds.toString().padStart(2, '0')}"
 }
-
-/** The activity behind a context that may be wrapped by a theme or a local. */
-private fun Context.activityOrNull(): Activity? {
-    var current: Context? = this
-    while (current != null) {
-        if (current is Activity) return current
-        current = (current as? ContextWrapper)?.baseContext
-    }
-    return null
-}
-
-/**
- * Asks the phone for its fastest display mode while the player is open.
- *
- * A panel that can run at 120 Hz stays at its default 60 unless the window asks:
- * the mode belongs to the window, not to the app. The player is the one screen
- * whose motion is followed by eye, so it asks — unless the phone is saving
- * power, where the system's own 60 Hz choice stands and is put back the moment
- * saving ends. The mode the window had before is restored on the way out.
- */
-@Composable
-private fun PlayerFrameRate() {
-    val context = LocalContext.current
-    val view = LocalView.current
-    DisposableEffect(view) {
-        val activity = context.activityOrNull() ?: view.context.activityOrNull()
-        val window = activity?.window
-        val display = activity?.display ?: view.display
-        val fastest = display?.supportedModes
-            ?.maxByOrNull { it.refreshRate }
-            ?.takeIf { it.refreshRate >= 90f }
-        val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
-        val previousMode = window?.attributes?.preferredDisplayModeId ?: 0
-        val previousRate = window?.attributes?.preferredRefreshRate ?: 0f
-        fun apply() {
-            val current = window ?: return
-            val mode = fastest ?: return
-            val saving = power?.isPowerSaveMode == true
-            // Both: the mode on the panels that switch by mode, the rate on the
-            // ones whose own refresh manager picks a rate inside a mode.
-            current.attributes = current.attributes.apply {
-                preferredDisplayModeId = if (saving) 0 else mode.modeId
-                preferredRefreshRate = if (saving) 0f else mode.refreshRate
-            }
-        }
-        apply()
-        val receiver =
-            object : BroadcastReceiver() {
-                override fun onReceive(receiverContext: Context?, intent: Intent?) = apply()
-            }
-        ContextCompat.registerReceiver(
-            context,
-            receiver,
-            IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
-        onDispose {
-            runCatching { context.unregisterReceiver(receiver) }
-            if (window != null) {
-                window.attributes = window.attributes.apply {
-                    preferredDisplayModeId = previousMode
-                    preferredRefreshRate = previousRate
-                }
-            }
-        }
-    }
-}
-
 /**
  * The whole player, drawn by `NowPlayingScreen`, driving this app's session:
  * the transport, the seek, likes, shuffle and repeat, and the queue it shows
@@ -699,7 +626,6 @@ fun BitchordNowPlaying(
 ) {
     val context = LocalContext.current
     BitchordPlayerBridge.install(context)
-    PlayerFrameRate()
     val uiState by viewModel.uiState.collectAsState()
     val session = LocalPlayerSession.current
     val song = uiState.currentSong ?: return
@@ -707,6 +633,11 @@ fun BitchordNowPlaying(
     val queue = remember(uiState.queueItems) { uiState.queueItems.map { it.toBitchordSong() } }
     val keys = uiState.queueEntryKeys
     val lines = remember(uiState.lyrics) { uiState.lyrics.map { LyricLine(timeMs = it.time, text = it.text) } }
+    // The words this player draws are the app's own, and the app loads them for
+    // whichever player surface is open. This one used to read `uiState.lyrics`
+    // and never ask for them, so the sleeve showed lyrics only after the lyrics
+    // page had been opened somewhere else. Ask on the track, as the other players do.
+    LaunchedEffect(song.id) { viewModel.loadLyrics(song) }
     val positionState by viewModel.currentPosition.collectAsState()
     // The transport follows the intent to play, not only the renderer: a stream
     // that is buffering has `isPlaying == false` while the player is still
