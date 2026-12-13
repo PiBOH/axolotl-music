@@ -1052,13 +1052,18 @@ sends `/clean`:
 2. Remove the outputs the work produced, all regenerable: the root `build/`
    (screenshots, logs, extracted upstream trees, one-off scripts written for the
    task), `android/.gradle` and `android/*/build`.
-3. `adb kill-server` — no adb server is left running.
-4. Check `git status` for stray files and remove them from the working tree.
+3. Remove the caches those builds filled, because they are what actually takes
+   the disk: `~/.gradle/caches` and `~/.gradle/daemon`, the npm cache and the
+   system temp directory. Measured once: about **9.5 GB** in `~/.gradle` from one
+   day of APK builds.
+4. `adb kill-server` — no adb server is left running.
+5. Check `git status` for stray files and remove them from the working tree.
 
-Never remove `~/.gradle/caches` (other projects use it), `~/.android`, a file the
-owner supplied (`logo.png` and the other brand masters) or anything under
-`desktop/icons/`. Say what was removed and what was kept. The cost of the next
-build is the point of the step: caches are rebuilt, not shipped.
+Never remove the Android SDK, `.git`, a file the owner supplied (`logo.png` and
+the other brand masters), anything under `desktop/icons/`, or a directory the
+owner made (`.ignore/`, `.worktrees/`) without asking first. Say what was removed
+and what was kept, with the gigabytes. The cost of the next build is the point of
+the step: caches are rebuilt, not shipped.
 
 ### Pre-commit checklist
 
