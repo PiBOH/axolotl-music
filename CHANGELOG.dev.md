@@ -1,3 +1,11 @@
+## [14.1.0.3_DE-2.0.0-beta8] - 2026-12-13
+
+### 🐛 Fixed
+
+- [APK] **The launcher icon keeps the mark inside the mask.** `logo.png` arrived with a transparent background, not as an opaque square, so the whole frame went to the edge of the 108 dp canvas and a launcher mask cut into the mark. The artwork is now scaled, by one factor, to 66 % of the canvas and centred — the platform's safe zone — and the tile behind it is this project's dark `#0B0B10`, because the master carries no background of its own.
+- [APK] **The About logo has no background again.** The About card tints the mark with the palette, so it needs the transparent file; it now gets `logo.png` as it is, and the mark shows on the card instead of a dark square. The `logo_nobg.png` the owner also sent was byte-identical to `logo.png`, so the tree keeps one master.
+- [APK] **Library shows Metrolist's own collection covers.** The seven builtin covers were redrawn by this fork's generator with its own mark on gradients; they are upstream's artwork again, copied from 14.1.0, and the generator no longer writes them.
+
 ## [14.1.0.2_DE-2.0.0-beta8] - 2026-12-13
 
 ### 🔧 Changed

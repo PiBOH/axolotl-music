@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Draw the Axolotl Music icon family from the project's dark logo.
 
-Two files in the repository root, both supplied by the owner and never edited:
-`logo.png` is the square logo on its own background (the icon's background
-colour and the About screen's picture), and `logo_nobg.png` is the same picture
-with the background already removed, used as given for the launcher foreground.
+The single source is `logo.png` in the repository root, supplied by the owner and
+never edited: the mark on its own transparent background. Nothing here removes a
+background, because the file has none.
 
 The app ships **one** launcher icon. There are no alternate icons and no picker:
 the owner asked for a single mark, so `VARIANTS` holds one entry and every
@@ -34,15 +33,19 @@ from pathlib import Path
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+# One transparent master, supplied by the owner. Its alpha is the mark and the
+# monochrome layer; its background is never painted by this script.
 MASTER = REPO_ROOT / "logo.png"
-# The same picture with its background already removed by the owner. It is used
-# as given for the launcher foreground and its alpha is the monochrome layer.
-ARTWORK = REPO_ROOT / "logo_nobg.png"
+# The launcher still needs a solid tile behind the mark, and the master has no
+# background of its own, so the tile is this project's dark: the colour the icon
+# carried before the artwork arrived without one.
+ICON_BACKGROUND = (11, 11, 16)
 RES = REPO_ROOT / "android" / "androidApp" / "src" / "main" / "res"
 
-# Adaptive icons draw a 108dp canvas; the artwork sits inside the safe zone, so
-# every launcher mask keeps it whole.
+# Adaptive icons draw a 108dp canvas and mask it; the artwork sits inside 66 %
+# of it, which is the platform's safe zone, so every mask keeps it whole.
 CANVAS_DP = 108
+SAFE_FRACTION = 0.66
 DENSITIES = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0, "xxhdpi": 3.0, "xxxhdpi": 4.0}
 
 NIGHT = "#FF0B0B10"
@@ -119,27 +122,15 @@ VARIANTS = {
 }
 
 
-def master() -> Image.Image:
-    """The supplied square logo, opaquely, exactly as it is on disk."""
-    image = Image.open(MASTER).convert("RGBA")
-    if image.getchannel("A").getextrema()[0] < 255:
-        raise SystemExit(f"{MASTER} is not opaque; it is the icon's background and the About logo")
-    return image
-
-
 def artwork() -> Image.Image:
-    """The owner's cut-out logo, used as given.
+    """The owner's logo, on its own transparent background, used as given.
 
-    The transparent file is the same picture, in the same 548 px frame, with the
-    background already removed by the owner. Nothing here removes a background
-    again: the file is scaled as a whole, so its proportions and its own margin
-    are exactly the ones in `logo.png`.
+    Nothing here removes a background: the file already has none, so it is
+    cropped to the pixels it actually draws and scaled as one piece.
     """
-    image = Image.open(ARTWORK).convert("RGBA")
-    if image.size != Image.open(MASTER).size:
-        raise SystemExit(f"{ARTWORK.name} and {MASTER.name} must share the same frame")
+    image = Image.open(MASTER).convert("RGBA")
     if image.getchannel("A").getbbox() is None:
-        raise SystemExit(f"{ARTWORK} draws nothing")
+        raise SystemExit(f"{MASTER} draws nothing")
     return image
 
 
@@ -153,35 +144,40 @@ def silhouette() -> Image.Image:
     mask = artwork().getchannel("A")
     box = mask.getbbox()
     if box is None:
-        raise SystemExit(f"no artwork found in {ARTWORK}")
+        raise SystemExit(f"no artwork found in {MASTER}")
     return mask.crop(box)
 
 
 def background_colour() -> tuple[int, int, int]:
-    """The master's own corner, so a launcher background matches the artwork."""
-    image = master().convert("RGB")
-    pixels = [image.getpixel(p) for p in ((0, 0), (image.width - 1, 0), (0, image.height - 1))]
-    return tuple(round(sum(channel) / len(pixels)) for channel in zip(*pixels))
+    """The tile behind the mark, which the master does not carry."""
+    return ICON_BACKGROUND
 
 
 def write_mark() -> None:
-    logo = artwork()
-    mask = silhouette()
+    """The foreground, laid inside the adaptive icon's safe zone.
+
+    A launcher only shows the middle 72 dp of the 108 dp canvas and masks it to
+    its own shape, so the artwork is scaled as one piece, by one factor, to 66 %
+    of the canvas and centred: the mark keeps its proportions from `logo.png`
+    and can never reach past any mask.
+    """
+    mark = artwork().crop(artwork().getchannel("A").getbbox())
     for name, scale in DENSITIES.items():
         canvas = round(CANVAS_DP * scale)
-        # The foreground is the owner's cut-out, whole: a square frame scaled to
-        # a square canvas keeps the artwork's proportions and its own margin.
-        target = RES / f"drawable-{name}" / "ic_launcher_mark.png"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        logo.resize((canvas, canvas), Image.LANCZOS).save(target, optimize=True)
-        print(f"wrote {target.relative_to(REPO_ROOT)}")
-        for file_name, colour in (("ic_launcher_mark_mono.png", (255, 255, 255, 255)),):
-            layer = Image.new("RGBA", (canvas, canvas), (255, 255, 255, 0))
-            paint = Image.new("RGBA", (canvas, canvas), colour)
-            layer.paste(paint, (0, 0), mask.resize((canvas, canvas), Image.LANCZOS))
-            target = RES / f"drawable-{name}" / file_name
-            layer.save(target, optimize=True)
-            print(f"wrote {target.relative_to(REPO_ROOT)}")
+        inner = round(canvas * SAFE_FRACTION)
+        factor = min(inner / mark.width, inner / mark.height)
+        resized = mark.resize((round(mark.width * factor), round(mark.height * factor)), Image.LANCZOS)
+        offset = ((canvas - resized.width) // 2, (canvas - resized.height) // 2)
+        directory = RES / f"drawable-{name}"
+        directory.mkdir(parents=True, exist_ok=True)
+        layer = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+        layer.paste(resized, offset, resized)
+        layer.save(directory / "ic_launcher_mark.png", optimize=True)
+        print(f"wrote drawable-{name}/ic_launcher_mark.png")
+        mono = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+        mono.paste(Image.new("RGBA", resized.size, (255, 255, 255, 255)), offset, resized)
+        mono.save(directory / "ic_launcher_mark_mono.png", optimize=True)
+        print(f"wrote drawable-{name}/ic_launcher_mark_mono.png")
 
 
 def write_backgrounds() -> None:
@@ -306,7 +302,7 @@ def svg_wrapper(image: Image.Image) -> str:
 
 def write_ios_icons() -> None:
     """Every iOS icon, opaque as the platform requires."""
-    artwork = master()
+    logo = artwork()
     ink = (16, 18, 26, 255)
     for name, style in IOS_STYLES.items():
         directory = IOS_DIR / f"{name}.appiconset"
@@ -315,7 +311,11 @@ def write_ios_icons() -> None:
             continue
         kind = style[0]
         if kind == "master":
-            icon = artwork.resize((1024, 1024), Image.LANCZOS).convert("RGB")
+            # iOS forbids transparency, so the default icon is the mark over the
+            # tile colour; the alternates composite their own background.
+            icon = Image.new("RGBA", (1024, 1024), (*ICON_BACKGROUND, 255))
+            icon.alpha_composite(logo.resize((1024, 1024), Image.LANCZOS))
+            icon = icon.convert("RGB")
         else:
             colour = style[-1] if len(style) > 2 else "mono"
             if kind == "solid":
@@ -336,10 +336,9 @@ def write_tv_banner() -> None:
     red, green, blue = background_colour()
     banner = Image.new("RGB", (320, 180), (red, green, blue))
     height = 128
-    artwork = master()
-    scale = height / artwork.height
-    resized = artwork.resize((round(artwork.width * scale), height), Image.LANCZOS)
-    banner.paste(resized.convert("RGB"), ((banner.width - resized.width) // 2, (banner.height - height) // 2))
+    logo = artwork()
+    resized = logo.resize((height, height), Image.LANCZOS)
+    banner.paste(resized, ((banner.width - height) // 2, (banner.height - height) // 2), resized)
     TV_BANNER.parent.mkdir(parents=True, exist_ok=True)
     banner.save(TV_BANNER, optimize=True)
     print("wrote androidApp/src/main/res/mipmap-xhdpi/tv_banner.png")
@@ -347,42 +346,21 @@ def write_tv_banner() -> None:
 
 def write_flatpak_icons() -> None:
     """The Flatpak icon set, PNG and SVG from the same master."""
-    icon = master().resize((512, 512), Image.LANCZOS)
+    icon = artwork().resize((512, 512), Image.LANCZOS)
     icon.save(FLATPAK / "com.piboh.axolotl.desktop.png", optimize=True)
     (FLATPAK / "com.piboh.axolotl.desktop.svg").write_text(svg_wrapper(icon), encoding="utf-8")
     print("wrote android/flatpak/com.piboh.axolotl.desktop.{png,svg}")
 
 
 def write_about_logo() -> None:
-    """The About screen's mark: the master itself, at 512 px like the icon."""
-    ABOUT_LOGO.parent.mkdir(parents=True, exist_ok=True)
-    master().resize((512, 512), Image.LANCZOS).save(ABOUT_LOGO, optimize=True)
-    print(f"wrote {ABOUT_LOGO.relative_to(REPO_ROOT).as_posix()}")
+    """The About screen's mark: the owner's transparency, tinted by the theme.
 
-
-COVERS = REPO_ROOT / "android" / "shared" / "src" / "commonMain" / "composeResources" / "drawable"
-COVER_STYLES = {
-    "library_cover_cached": ((255, 120, 170), (120, 90, 240)),
-    "library_cover_downloaded": ((80, 200, 170), (40, 120, 220)),
-    "library_cover_episodes_for_later": ((255, 180, 90), (220, 80, 140)),
-    "library_cover_liked": ((255, 94, 159), (150, 60, 200)),
-    "library_cover_podcasts": ((120, 170, 255), (60, 90, 200)),
-    "library_cover_top100": ((255, 210, 90), (230, 90, 90)),
-    "library_cover_uploaded": ((170, 220, 120), (60, 150, 120)),
-}
-
-
-def write_library_covers() -> None:
-    """The builtin playlist covers: the project's own mark on brand gradients.
-
-    The silhouette is used rather than the square artwork, so a cover keeps the
-    gradient behind it instead of carrying a second dark background.
+    The About card draws the logo through the palette, so it needs the cut-out
+    and not the square: the same picture the launcher foreground uses.
     """
-    for name, (top, bottom) in COVER_STYLES.items():
-        cover = vertical_gradient((512, 512), top, bottom).convert("RGBA")
-        cover.alpha_composite(tinted_silhouette(512, (255, 255, 255, 255)).resize((256, 256), Image.LANCZOS), (128, 128))
-        cover.save(COVERS / f"{name}.webp", "WEBP", quality=92, method=6)
-        print(f"wrote shared/.../drawable/{name}.webp")
+    ABOUT_LOGO.parent.mkdir(parents=True, exist_ok=True)
+    artwork().resize((512, 512), Image.LANCZOS).save(ABOUT_LOGO, optimize=True)
+    print(f"wrote {ABOUT_LOGO.relative_to(REPO_ROOT).as_posix()}")
 
 
 def main() -> None:
@@ -392,7 +370,6 @@ def main() -> None:
     write_ios_icons()
     write_tv_banner()
     write_flatpak_icons()
-    write_library_covers()
     write_about_logo()
     print("icon family written")
 

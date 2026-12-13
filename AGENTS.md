@@ -322,15 +322,16 @@ code in the built APK are always the file's.
   device that still has a retired alias enabled is moved back to the one icon
   when the app starts. Metrolist artwork in `res/mipmap-*` or `res/drawable*` is
   a defect, not a detail: those directories carry our mark and nothing else.
-- **There is no transparency pass, and the owner's cut-out is used as given.**
-  `logo.png` is a dark square; `logo_nobg.png` is the same picture with the
-  background already removed, and it is the launcher foreground — never
-  re-cut, never knocked out, never padded by the script. A square frame scaled
-  to a square canvas keeps its proportions and its own margin, which is the
-  margin `logo.png` shows; scaling both axes by the same factor is the only
-  transform applied. The monochrome layer is that cut-out's own alpha channel, a
-  single colour, which is what a themed icon is. No second background remover
-  exists in the script.
+- **There is no transparency pass: `logo.png` already has none.** The owner's
+  file is the mark on a transparent background, and it is the one master. The
+  script never removes, adds or re-cuts a background; it crops to the pixels the
+  file draws and scales them by one factor. The monochrome layer is that file's
+  own alpha channel in a single colour, which is what a themed icon is.
+- **The mark sits in the adaptive icon's safe zone.** A launcher shows the middle
+  72 dp of the 108 dp canvas and masks it, so the artwork is scaled to 66 % of
+  the canvas and centred: it keeps the master's proportions and never reaches
+  past a mask. The tile behind it is this project's dark `#0B0B10`, because the
+  master carries no background of its own.
 - **The icon and the About logo are generated, not hand-drawn**:
   `android/scripts/generate_app_icons.py` reads that one master and writes the
   layers — the raster mark per density
@@ -338,13 +339,14 @@ code in the built APK are always the file's.
   the silhouette as `ic_launcher_mark_mono.png`, the solid background, and both
   the `mipmap-anydpi-v26` adaptive icon and the `mipmap-anydpi` layer-list for
   older launchers. The same run writes the About screen's
-  `shared/src/commonMain/composeResources/drawable/logo.png`, so the mark in the
-  app and the icon on the launcher are one picture. It also writes the Android
-  TV banner (`mipmap-xhdpi/tv_banner.png`), the builtin playlist covers, the
-  nine iOS alternate icons (`*.appiconset/AppIcon.png`, opaque because iOS
-  forbids transparency) and the Flatpak set
-  (`android/flatpak/com.piboh.axolotl.desktop.{png,svg}`), so no image in the
-  Android tree comes from anywhere else.
+  `shared/src/commonMain/composeResources/drawable/logo.png` — the transparent
+  mark, so the About card can tint it with the palette — which makes the mark in
+  the app and the icon on the launcher one picture. It also writes the Android
+  TV banner (`mipmap-xhdpi/tv_banner.png`), the nine iOS alternate icons
+  (`*.appiconset/AppIcon.png`, opaque because iOS forbids transparency) and the
+  Flatpak set (`android/flatpak/com.piboh.axolotl.desktop.{png,svg}`). The
+  builtin playlist covers are **Metrolist's own artwork**, copied from upstream
+  and never redrawn here.
 - The script only reads `logo.png` and only writes inside
   `android/androidApp/src/main/res/`, `android/shared/src/commonMain/composeResources/drawable/`
   and the other generated paths it names; `desktop/icons/` is never edited from
@@ -1039,6 +1041,24 @@ ignored.
   innertube client and authorises no user. It is allowlisted by value in
   `scripts/secret_scan.py`, so any other key in those files is still reported,
   and no keystore, account or relay credential is added next to it.
+
+### Cleanup — before every release commit, and when asked
+
+A release commit leaves no scratch behind on the machine. Do this **before** a
+commit that carries program code, and any time the owner asks for a cleanup or
+sends `/clean`:
+
+1. `cd android && ./gradlew --stop` — stop the Gradle daemons.
+2. Remove the outputs the work produced, all regenerable: the root `build/`
+   (screenshots, logs, extracted upstream trees, one-off scripts written for the
+   task), `android/.gradle` and `android/*/build`.
+3. `adb kill-server` — no adb server is left running.
+4. Check `git status` for stray files and remove them from the working tree.
+
+Never remove `~/.gradle/caches` (other projects use it), `~/.android`, a file the
+owner supplied (`logo.png` and the other brand masters) or anything under
+`desktop/icons/`. Say what was removed and what was kept. The cost of the next
+build is the point of the step: caches are rebuilt, not shipped.
 
 ### Pre-commit checklist
 

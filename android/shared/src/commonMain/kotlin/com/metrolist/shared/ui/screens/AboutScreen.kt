@@ -411,11 +411,10 @@ private fun AppHeaderCard(
                 color = colorScheme.primaryContainer,
                 modifier = Modifier.size(112.dp),
             ) {
-                // ponytail: no tint. The app's logo is an opaque square, and a
-                // SrcIn tint turns an opaque image into one flat colour.
                 Image(
                     painter = logo,
                     contentDescription = stringResource(Res.string.app_name),
+                    colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer, BlendMode.SrcIn),
                     modifier = Modifier.padding(12.dp),
                 )
             }

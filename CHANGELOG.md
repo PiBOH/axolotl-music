@@ -1,3 +1,11 @@
+## [14.1.0.3_DE-2.0.0-beta8] - 2026-12-13
+
+### 🐛 Fixed
+
+- [APK] **The launcher icon keeps the mark inside the mask.**
+- [APK] **The About logo has no background again.**
+- [APK] **Library shows Metrolist's own collection covers.**
+
 ## [14.1.0.2_DE-2.0.0-beta8] - 2026-12-13
 
 ### 🔧 Changed
