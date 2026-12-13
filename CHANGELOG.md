@@ -1,3 +1,10 @@
+## [14.0.1.19_DE-2.0.0-beta10] - 2026-12-13
+
+### ✨ Added
+
+- [DE] **The three players of the frozen edition are back, and each one is the default on its own surface.**
+- [DE] **Every desktop write goes to `~/.axolotlmusic`, and the VIVI profile is read once.**
+
 ## [14.0.1.19_DE-2.0.0-beta9] - 2026-12-08
 
 ### 🔧 Changed

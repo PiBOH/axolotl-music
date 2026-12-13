@@ -107,6 +107,7 @@ import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.desktop.ui.components.axolotl.AxolotlMiniPlayerBar
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
@@ -127,6 +128,7 @@ import com.metrolist.shared.generated.resources.start
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.playback.SleepTimerState
+import com.metrolist.shared.settings.DesktopMiniPlayerDesign
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
@@ -549,6 +551,10 @@ fun StandardBottomPlayer(
     colorScheme: ColorScheme,
     toggleWindowFullscreen: () -> Unit,
 ) {
+    if (Settings.shared.desktopMiniPlayerDesign == DesktopMiniPlayerDesign.AXOLOTL) {
+        AxolotlMiniPlayerBar()
+        return
+    }
     val castState by PlayerState.castManager.state.collectAsState()
     val deviceConnectState by DesktopDeviceConnect.manager.remote.state
         .collectAsState()

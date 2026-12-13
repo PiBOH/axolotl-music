@@ -74,7 +74,7 @@ class DesktopAnimatedArtworkCache internal constructor(
                     }
 
                     else -> {
-                        File(XdgUtils.getXdgDataHome(), "metrolist")
+                        XdgUtils.getXdgDataHome()
                     }
                 }
             DesktopAnimatedArtworkCache(File(directory, "animated_artwork_cache"), Settings.shared.animatedArtworkCacheSize * 1024L * 1024)

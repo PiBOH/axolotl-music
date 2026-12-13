@@ -21,6 +21,9 @@ import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.DensityScale
+import com.metrolist.shared.settings.DesktopMiniPlayerDesign
+import com.metrolist.shared.settings.DesktopPlayerDesign
+import com.metrolist.shared.settings.DesktopWindowedPlayerDesign
 import com.metrolist.shared.settings.LibraryGridColumnsRange
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.MusicVideoQuality
@@ -739,6 +742,36 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         description = stringResource(Res.string.settings_swap_player_controls_description),
                         checked = settings.swapPlayerControls,
                     ) { settings.swapPlayerControls = it }
+                }
+            }
+            if (host.platform == SettingsPlatform.DESKTOP) {
+                val desktopDesignChoices =
+                    listOf(
+                        SettingsChoice(DesktopPlayerDesign.AXOLOTL.name, stringResource(Res.string.desktop_design_axolotl)),
+                        SettingsChoice(DesktopPlayerDesign.METROLIST.name, stringResource(Res.string.desktop_design_metrolist)),
+                    )
+                group("desktopPlayers", stringResource(Res.string.desktop_players)) {
+                    choice(
+                        id = "desktopPlayerDesign",
+                        title = stringResource(Res.string.desktop_player_design),
+                        valueLabel = desktopDesignChoices.first { it.id == settings.desktopPlayerDesign.name }.label,
+                        choices = desktopDesignChoices,
+                        selectedChoiceId = settings.desktopPlayerDesign.name,
+                    ) { settings.desktopPlayerDesign = DesktopPlayerDesign.valueOf(it) }
+                    choice(
+                        id = "desktopMiniPlayerDesign",
+                        title = stringResource(Res.string.desktop_mini_player_design),
+                        valueLabel = desktopDesignChoices.first { it.id == settings.desktopMiniPlayerDesign.name }.label,
+                        choices = desktopDesignChoices,
+                        selectedChoiceId = settings.desktopMiniPlayerDesign.name,
+                    ) { settings.desktopMiniPlayerDesign = DesktopMiniPlayerDesign.valueOf(it) }
+                    choice(
+                        id = "desktopWindowedPlayerDesign",
+                        title = stringResource(Res.string.desktop_windowed_player_design),
+                        valueLabel = desktopDesignChoices.first { it.id == settings.desktopWindowedPlayerDesign.name }.label,
+                        choices = desktopDesignChoices,
+                        selectedChoiceId = settings.desktopWindowedPlayerDesign.name,
+                    ) { settings.desktopWindowedPlayerDesign = DesktopWindowedPlayerDesign.valueOf(it) }
                 }
             }
             group("background", stringResource(Res.string.background)) {

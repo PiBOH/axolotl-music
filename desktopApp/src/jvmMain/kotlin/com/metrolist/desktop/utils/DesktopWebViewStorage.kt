@@ -10,10 +10,7 @@ import java.nio.file.attribute.PosixFilePermissions
 internal fun windowsWebViewDataDirectory(
     localAppData: String?,
     userHome: String,
-): File {
-    val baseDirectory = localAppData?.takeIf(String::isNotBlank)?.let(::File) ?: File(userHome, "AppData/Local")
-    return File(baseDirectory, "Metrolist/WebView2")
-}
+): File = File(userHome, ".axolotlmusic/WebView")
 
 internal fun desktopWebViewDataDirectory(
     osName: String,
@@ -21,20 +18,7 @@ internal fun desktopWebViewDataDirectory(
     userHome: String,
     xdgDataHome: String? = null,
 ): File =
-    when {
-        osName.contains("win", ignoreCase = true) -> {
-            windowsWebViewDataDirectory(localAppData, userHome)
-        }
-
-        osName.contains("mac", ignoreCase = true) -> {
-            File(userHome, "Library/Application Support/Metrolist/WebView")
-        }
-
-        else -> {
-            val xdgDirectory = xdgDataHome?.takeIf(String::isNotBlank)?.let(::File)?.takeIf(File::isAbsolute)
-            File(xdgDirectory ?: File(userHome, ".local/share"), "Metrolist/WebView")
-        }
-    }
+    File(userHome, ".axolotlmusic/WebView")
 
 private fun webViewDataRoot(
     osName: String,
@@ -42,19 +26,7 @@ private fun webViewDataRoot(
     userHome: String,
     xdgDataHome: String?,
 ): File =
-    when {
-        osName.contains("win", ignoreCase = true) -> {
-            localAppData?.takeIf(String::isNotBlank)?.let(::File) ?: File(userHome, "AppData/Local")
-        }
-
-        osName.contains("mac", ignoreCase = true) -> {
-            File(userHome, "Library/Application Support")
-        }
-
-        else -> {
-            xdgDataHome?.takeIf(String::isNotBlank)?.let(::File)?.takeIf(File::isAbsolute) ?: File(userHome, ".local/share")
-        }
-    }
+    File(userHome, ".axolotlmusic")
 
 internal fun prepareAppOwnedDirectory(
     directory: File,

@@ -80,6 +80,7 @@ import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.DesktopDensityProvider
+import com.metrolist.desktop.ui.components.axolotl.AxolotlWindowedPlayer
 import com.metrolist.desktop.ui.theme.MetrolistTheme
 import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.WindowDragHandle
@@ -102,6 +103,7 @@ import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.DesktopWindowedPlayerDesign
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ArtistSubtitle
 import com.metrolist.shared.ui.components.MetadataLink
@@ -118,9 +120,11 @@ import kotlin.time.Duration.Companion.milliseconds
 fun MiniplayerWindow() {
     if (!PlayerState.showMiniplayer) return
 
-    val isFocusMode = PlayerState.miniplayerFocusMode
+    val isAxolotlWindow = Settings.shared.desktopWindowedPlayerDesign == DesktopWindowedPlayerDesign.AXOLOTL
+    val isFocusMode = PlayerState.miniplayerFocusMode && !isAxolotlWindow
     val windowSize =
         when {
+            isAxolotlWindow -> DpSize(420.dp, 160.dp)
             isFocusMode -> DpSize(300.dp, 300.dp)
             Settings.shared.showLyricsOnPlayer -> DpSize(420.dp, 240.dp)
             else -> DpSize(420.dp, 160.dp)
@@ -164,7 +168,9 @@ fun MiniplayerWindow() {
                                 val colorScheme = MaterialTheme.colorScheme
                                 areWeInDarkMode.value = !MaterialTheme.colorScheme.background.isLight()
                                 composeFrameScope.WindowDraggableArea {
-                                    if (isFocusMode) {
+                                    if (isAxolotlWindow) {
+                                        AxolotlWindowedPlayer()
+                                    } else if (isFocusMode) {
                                         FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
                                     } else {
                                         StandardMiniplayer(colorScheme, isNightMode, transparentWindow)
@@ -178,7 +184,9 @@ fun MiniplayerWindow() {
                         val colorScheme = MaterialTheme.colorScheme
 
                         WindowDragHandle(isMaximized = false, onRestoreFromMaximized = {}) {
-                            if (isFocusMode) {
+                            if (isAxolotlWindow) {
+                                AxolotlWindowedPlayer()
+                            } else if (isFocusMode) {
                                 FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
                             } else {
                                 StandardMiniplayer(colorScheme, isNightMode, transparentWindow)

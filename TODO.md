@@ -38,6 +38,8 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       About, and keep the performance monitor and the developer options in it.
 - [x] List the `contributorsde.json` people in `About > Licenses & attribution`.
 - [x] Version the desktop edition as `2.0.0-betaN`.
+- [x] Port the three players (full, mini, windowed) onto the new base and make
+      each one the default, with a setting per surface.
 
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.

@@ -1725,6 +1725,13 @@
     <string name="listen_together_host_action">Host</string>
 
     <!-- Settings: Player Style -->
+    <!-- Translators: Section label for the three desktop player surfaces. -->
+    <string name="desktop_players">Desktop players</string>
+    <string name="desktop_player_design">Full player</string>
+    <string name="desktop_mini_player_design">Mini player</string>
+    <string name="desktop_windowed_player_design">Windowed player</string>
+    <string name="desktop_design_axolotl">Axolotl</string>
+    <string name="desktop_design_metrolist">Metrolist</string>
     <!-- Translators: Option or section label for player type in the settings. -->
     <string name="player_type">Player type</string>
     <!-- Translators: Option or section label for player type modern in the settings. -->

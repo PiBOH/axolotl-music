@@ -436,6 +436,12 @@ class Settings(
     var audioBoostDb by preference(AudioBoostDbKey, 0f)
     var playerType by preference(PlayerType.MODERN)
     var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
+
+    // The desktop edition's own three players are the default; each surface
+    // can be switched to the base's player on its own.
+    var desktopPlayerDesign by preference(DesktopPlayerDesign.AXOLOTL)
+    var desktopMiniPlayerDesign by preference(DesktopMiniPlayerDesign.AXOLOTL)
+    var desktopWindowedPlayerDesign by preference(DesktopWindowedPlayerDesign.AXOLOTL)
     var useRoundedRectPlayButton by preference(false)
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)

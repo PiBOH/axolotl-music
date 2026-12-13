@@ -201,6 +201,25 @@ enum class MiniPlayerType {
     APPLE,
 }
 
+/**
+ * Which player each desktop surface draws. AXOLOTL is the desktop edition's
+ * own player, imported from before the rebase; METROLIST is the base's.
+ */
+enum class DesktopPlayerDesign {
+    AXOLOTL,
+    METROLIST,
+}
+
+enum class DesktopMiniPlayerDesign {
+    AXOLOTL,
+    METROLIST,
+}
+
+enum class DesktopWindowedPlayerDesign {
+    AXOLOTL,
+    METROLIST,
+}
+
 enum class DensityScale(
     val value: Float,
 ) {

@@ -163,16 +163,13 @@ object SongCacheManager {
     val accessTimeRevision: StateFlow<Long> = _accessTimeRevision.asStateFlow()
     private val _cacheSizeBytes = MutableStateFlow(0L)
     private val settingsDir by lazy {
-        File(
-            XdgUtils.getXdgConfigHome(),
-            "metrolist",
-        ).also { check(it.mkdirs() || it.isDirectory) }
+        XdgUtils.getXdgConfigHome().also { check(it.mkdirs() || it.isDirectory) }
     }
     private val cacheSettingsFile by lazy { File(settingsDir, "cache.properties") }
     val cacheDir: File by lazy {
         File(
             XdgUtils.getXdgCacheHome(),
-            "metrolist/cache",
+            "cache",
         ).also { check(it.mkdirs() || it.isDirectory) }
     }
     private val indexFile by lazy { File(cacheDir, CACHE_INDEX_FILE_NAME) }

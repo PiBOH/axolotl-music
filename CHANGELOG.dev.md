@@ -1,3 +1,10 @@
+## [14.0.1.19_DE-2.0.0-beta10] - 2026-12-13
+
+### ✨ Added
+
+- [DE] **The three players of the frozen edition are back, and each one is the default on its own surface.** The full player (`AxolotlPlayerScreen`: the expressive hero card with artwork, seek, transport and vertical volume, the lyrics panel and the queue panel), the capsule mini player (`AxolotlMiniPlayerBar`: artwork, title, wavy seek, transport, volume, shuffle, repeat, queue, mini window and expand) and the windowed player (`AxolotlWindowedPlayer`: the 420x160 always-on-top window) are drawn again on the Metrolist base. `Settings > Player style > Desktop players` carries one row per surface — *Full player*, *Mini player*, *Windowed player* — each with *Axolotl* (default) and *Metrolist* (the base's own), stored as `desktopPlayerDesign`, `desktopMiniPlayerDesign` and `desktopWindowedPlayerDesign`, so one surface can change without the others.
+- [DE] **Every desktop write goes to `~/.axolotlmusic`, and the VIVI profile is read once.** `XdgUtils` now returns the app folder for all four XDG homes, and the settings/secrets, database, backups, downloads, caches, logs, fonts, playlist covers, WebView profile, history and single-instance lock lost their `metrolist/` subfolders. A first start that finds `~/.vivimusic` imports the settings that map (volume, shuffle, crossfade, equalizer, theme, scale, tray, updates, tab, accent, palette and ListenBrainz), copies `settings.json`, `device-sync.json` and `backups/` to `~/.axolotlmusic/legacy-vivi`, marks the import so it runs once, and leaves `~/.vivimusic` untouched. The Discord `.desktop` file stays in the system data folder because Discord reads it there. **Measured:** `:desktopApp:compileKotlinJvm` passes (`BUILD SUCCESSFUL in 15m 56s`); the app was not run, so the import and the moved folders are not yet seen working.
+
 ## [14.0.1.19_DE-2.0.0-beta9] - 2026-12-08
 
 ### 🔧 Changed

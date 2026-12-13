@@ -40,7 +40,6 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import com.russhwolf.settings.Settings as KmpSettings
 
-private const val APP_DIR_NAME = "metrolist"
 private const val SETTINGS_FILE_NAME = "settings.properties"
 private const val SECRETS_FILE_NAME = "secrets.properties"
 private const val WINDOWS_SECRET_ENTROPY = "MetrolistDesktopSecretsV1"
@@ -99,12 +98,12 @@ fun flushDesktopSettings() {
 
 internal actual fun defaultKmpSettings(): KmpSettings {
     val configDir =
-        File(XdgUtils.getXdgConfigHome(), APP_DIR_NAME).apply {
+        XdgUtils.getXdgConfigHome().apply {
             mkdirs()
             restrictToOwner(this, true)
         }
     val stateDir =
-        File(XdgUtils.getXdgStateHome(), APP_DIR_NAME).apply {
+        XdgUtils.getXdgStateHome().apply {
             mkdirs()
             restrictToOwner(this, true)
         }
@@ -138,6 +137,7 @@ internal actual fun defaultKmpSettings(): KmpSettings {
         }
 
     if (!secretStore.recoveryPending && canReplaceSettingsFile(settingsFile) && canReplaceSettingsFile(secretsFile)) {
+        importLegacyViviProfile(publicProperties)
         migratePublicSecrets(publicProperties, secretStore, settingsFile)
         migrateLegacyPreferences(publicProperties, secretStore, settingsFile)
     }
