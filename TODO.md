@@ -182,9 +182,14 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Point the nightly update check at the `apk-nightly` branch: read its
       `nightly.json` (version, code, commit, both APKs with size and SHA-256) and
       download from the branch instead of looking for a `nightly` release tag.
-- [~] Rebase the imported tree on Metrolist v14.1.0 and keep only the v17 player,
+- [x] Rebase the imported tree on Metrolist v14.1.0 and keep only the v17 player,
       its Apple Music settings and the About screen; device sync stays. Version
-      14.1.0.1, code 157.
+      14.1.0.1, code 155021 (the code never goes down, so it follows 155020
+      instead of upstream's own counter).
+- [ ] Bring `android/desktopApp` (and with it the taskbar-progress row) onto the
+      14.1.0 base before the desktop edition migrates to this tree.
+- [ ] Translate the 14.1.0 strings upstream added into the six languages the
+      app carries; the new keys currently fall back to English.
 - [ ] Align the mini player's skip glyphs with the player's filled double arrows.
 - [ ] Carry the peer's volume, repeat mode and shuffle with the snapshot
       instead of leaving the phone's own.

@@ -1,3 +1,23 @@
+## [14.1.0.1_DE-2.0.0-beta8] - 2026-12-13
+
+### ✨ Added
+
+- [APK] **The Android edition carries Metrolist 14.1.0.**
+
+### 🔧 Changed
+
+- [APK] **The update manager is upstream's new installer, with this fork's source on top.**
+- [APK] **A silent install is only asked for when this build may install its own update.**
+- [APK] **The three Axolotl areas came through.**
+- [APK] **The settings keep this project's order.**
+- [APK] **The icons, the aliases and the brand stay ours.**
+- [APK] **The build compiles against Android SDK platform 37.2.**
+- [APK] **The taskbar-progress row is removed for now.**
+
+### 🐛 Fixed
+
+- [APK] **The v17 player still hides the video rows it cannot draw.**
+
 ## [14.0.1.20_DE-2.0.0-beta8] - 2026-12-09
 
 ### 🔧 Changed

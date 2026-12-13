@@ -1,3 +1,23 @@
+## [14.1.0.1_DE-2.0.0-beta8] - 2026-12-13
+
+### ✨ Added
+
+- [APK] **The Android edition carries Metrolist 14.1.0.** `shared/` and `androidApp/` moved from the imported 14.0.1 tree to upstream's v14.1.0 (750 files, applied as a three-way patch), so the app gains Wrapped recaps with shareable cards, word-by-word lyrics, scheduled backups, whole-track caching, root and Shizuku updates and the redesigned widgets. `android/desktopApp` stays on 14.0.1: this pass is the Android edition only.
+
+### 🔧 Changed
+
+- [APK] **The update manager is upstream's new installer, with this fork's source on top.** The download, the prompt, the retry and the failure message are 14.1.0's; the release list still reads `PiBOH/axolotl-music`, the nightly still comes from the `apk-nightly` branch and its `nightly.json`, the version still comes from the APK asset name (`AxolotlMusic-14.1.0.1-gms.apk`), the installed flavor picks its own APK, and the cache key is this fork's own so a 14.0.1 cache is not reused.
+- [APK] **A silent install is only asked for when this build may install its own update.** That guard was added on 14.0.1 and it is kept on the new flow through `canInstallWithoutPrompt`, because asking for it anywhere else makes `commit()` fail with no prompt and the download then never installs.
+- [APK] **The three Axolotl areas came through.** The Apple Music v17 player keeps its screen and its early return in `PlayerScreen`; About keeps Axolotl's own links and the *Where Axolotl is built on* sheet; Device Sync is untouched and still registered under `SettingsPageId.DEVICE_SYNC`.
+- [APK] **The settings keep this project's order.** Upstream's own row tables in `SettingsOrdering` gave way to `SettingsLayout`, so every page and section still follows the table this app documents.
+- [APK] **The icons, the aliases and the brand stay ours.** The manifest keeps the five Axolotl launcher variants and no Metrolist icon asset is imported; the string base is upstream's 14.1.0 with 79 of this app's texts and 99 of its own keys on top, so a key upstream added cannot be missing.
+- [APK] **The build compiles against Android SDK platform 37.2**, which upstream's `shared` now requires; `androidApp`, `bitchordPlayer` and `opusDecoder` moved from 37.1 with it.
+- [APK] **The taskbar-progress row is removed for now.** Its consumer lives in `android/desktopApp`, which stays on 14.0.1, so the row had no reader and broke the settings audit; it returns with that tree.
+
+### 🐛 Fixed
+
+- [APK] **The v17 player still hides the video rows it cannot draw.** Upstream moved the video button out of `videoPlaybackSettings`, so the flag now sits on both the helper and the row.
+
 ## [14.0.1.20_DE-2.0.0-beta8] - 2026-12-09
 
 ### 🔧 Changed
