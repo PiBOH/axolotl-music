@@ -950,9 +950,7 @@ same standard the desktop settings are held to.
 - **Composed, not merely compiled.** `SettingsRenderCheckTest`
   (`androidApp/src/test/kotlin/com/metrolist/android/settings/`) renders the real
   `SharedSettingsScreen` and the real `AboutScreen` on Robolectric's native
-  graphics and asserts on the result: the root cards' first rows (updates,
-  appearance, player, device sync, content, privacy, storage, about) are on
-  screen in that order, every
+  graphics and asserts on the result: the root groups' rows (Interface, Playback with **Device Sync**, Privacy & security, Storage & data, Application & about, then the Updates section) are on screen in that order, every
   row the viewport draws whole has a non-zero box and visible ink in its icon
   gutter (the row's left 48 dp, compared against the row's own container colour,
   so a tint equal to the surface fails), every registry category draws all of
