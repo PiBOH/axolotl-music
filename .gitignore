@@ -105,3 +105,8 @@ node_modules/
 
 # Generated site output: built by site/build.py, never committed.
 _site/
+
+# Installed agent skills stay outside the tracked tree (see AGENTS.md).
+.claude/skills/
+agent/skills/
+.agents/skills/

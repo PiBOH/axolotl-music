@@ -48,9 +48,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.focusOutline
-import com.metrolist.shared.ui.glass.ContinuousCornerShape
-import com.metrolist.shared.ui.glass.SquirclePillShape
-import com.metrolist.shared.ui.glass.liquidGlass
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
@@ -119,16 +116,12 @@ private fun <T> FloatingNavigationBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .wrapContentWidth()
-                .height(FloatingBarHeight)
-                .clip(SquirclePillShape())
-                .liquidGlass(
-                    SquirclePillShape(),
-                    fallbackColor = MaterialTheme.colorScheme.surfaceContainer,
-                    tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f),
-                ),
+        Surface(
+            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            shadowElevation = FloatingBarShadow,
         ) {
             Row(
                 modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
@@ -194,9 +187,9 @@ private fun <T> FloatingNavigationItem(
         modifier =
             modifier
                 .height(FloatingItemHeight)
-                .clip(ContinuousCornerShape(24.dp))
+                .clip(CircleShape)
                 .background(indicator)
-                .focusOutline(ContinuousCornerShape(24.dp))
+                .focusOutline(CircleShape)
                 .selectable(
                     selected = selected,
                     onClick = onClick,

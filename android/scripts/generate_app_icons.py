@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
 """Draw the Axolotl Music icon family from the project's dark logo.
 
-The single source is `icon_dark.png` in the repository root: our own artwork,
-supplied as an opaque dark square. It is never edited here - the file on disk
-stays byte for byte what the owner provided.
+Two files in the repository root, both supplied by the owner and never edited:
+`logo.png` is the square logo on its own background (the icon's background
+colour and the About screen's picture), and `logo_nobg.png` is the same picture
+with the background already removed, used as given for the launcher foreground.
 
-There is no transparency pass. The artwork is not knocked out of its background
-and no light-theme twin is derived from it: the icon family is the dark logo.
-Two technical copies are still needed because the platforms ask for them, and
-both are derived by reading the master's own pixels:
+The app ships **one** launcher icon. There are no alternate icons and no picker:
+the owner asked for a single mark, so `VARIANTS` holds one entry and every
+background, silhouette and preview the alternates needed is no longer written.
+
+The artwork is not knocked out of its background and no light-theme twin is
+derived from it. Two technical layers are still needed because Android asks for
+them, and both are derived by reading the master's own pixels:
 
 * the launcher foreground is the master itself, full bleed, so a launcher mask
   only ever crops the dark margin around the artwork;
-* a monochrome layer (the adaptive icon's, the tray and the silhouettes used on
-  the lighter alternate backgrounds) is the master's luminance as an alpha mask,
-  which is what a single-colour layer is by definition.
+* a monochrome layer (the adaptive icon's, and the themed icon the system
+  draws) is the master's luminance as an alpha mask, which is what a
+  single-colour layer is by definition.
+
+The same master is written as the About screen's logo, so the mark in the app
+and the icon on the launcher are one picture.
 
 Nothing here reads a file from another music player.
 Run from anywhere:  python android/scripts/generate_app_icons.py
@@ -27,7 +34,10 @@ from pathlib import Path
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-MASTER = REPO_ROOT / "icon_dark.png"
+MASTER = REPO_ROOT / "logo.png"
+# The same picture with its background already removed by the owner. It is used
+# as given for the launcher foreground and its alpha is the monochrome layer.
+ARTWORK = REPO_ROOT / "logo_nobg.png"
 RES = REPO_ROOT / "android" / "androidApp" / "src" / "main" / "res"
 
 # Adaptive icons draw a 108dp canvas; the artwork sits inside the safe zone, so
@@ -53,6 +63,7 @@ ADAPTIVE = """<?xml version="1.0" encoding="utf-8"?>
     <monochrome android:drawable="@drawable/ic_launcher_mark_mono" />
 </adaptive-icon>
 """
+ABOUT_LOGO = REPO_ROOT / "android" / "shared" / "src" / "commonMain" / "composeResources" / "drawable" / "logo.png"
 
 LEGACY = """<?xml version="1.0" encoding="utf-8"?>
 <!-- Launchers before API 26 cannot mask adaptive icons, so stack the same layers. -->
@@ -101,39 +112,48 @@ SOLID_BACKGROUND = """<?xml version="1.0" encoding="utf-8"?>
 # The default variant is the supplied dark logo, full bleed. The alternates put
 # its silhouette on the backgrounds the picker offers: with one dark artwork
 # there is no second colourway to draw, so the alternates are tone-on-tone.
+# One icon, one entry. A second variant would need its own alias, its own
+# background and its own preview, and the app no longer supports alternate icons.
 VARIANTS = {
     "ic_launcher": ("app_icon_original_background", "@drawable/ic_launcher_mark"),
-    "ic_launcher_night": ("app_icon_night_background", "@drawable/ic_launcher_mark_mono"),
-    "ic_launcher_day": ("app_icon_day_background", "@drawable/ic_launcher_mark_ink"),
-    "ic_launcher_aurora": ("app_icon_aurora_background", "@drawable/ic_launcher_mark_mono"),
-    "ic_launcher_mono": ("app_icon_mono_background", "@drawable/ic_launcher_mark_ink"),
 }
 
 
 def master() -> Image.Image:
-    """The supplied dark artwork, opaquely, exactly as it is on disk."""
+    """The supplied square logo, opaquely, exactly as it is on disk."""
     image = Image.open(MASTER).convert("RGBA")
     if image.getchannel("A").getextrema()[0] < 255:
-        raise SystemExit(f"{MASTER} is not opaque; the icon family is the dark logo only")
+        raise SystemExit(f"{MASTER} is not opaque; it is the icon's background and the About logo")
+    return image
+
+
+def artwork() -> Image.Image:
+    """The owner's cut-out logo, used as given.
+
+    The transparent file is the same picture, in the same 548 px frame, with the
+    background already removed by the owner. Nothing here removes a background
+    again: the file is scaled as a whole, so its proportions and its own margin
+    are exactly the ones in `logo.png`.
+    """
+    image = Image.open(ARTWORK).convert("RGBA")
+    if image.size != Image.open(MASTER).size:
+        raise SystemExit(f"{ARTWORK.name} and {MASTER.name} must share the same frame")
+    if image.getchannel("A").getbbox() is None:
+        raise SystemExit(f"{ARTWORK} draws nothing")
     return image
 
 
 def silhouette() -> Image.Image:
-    """The artwork as an alpha mask, read from the master's own luminance.
+    """The cut-out's own alpha channel, cropped to the artwork.
 
-    A monochrome launcher layer is a shape, not a picture: this is the smallest
-    copy that lets the platform tint it, and it is computed, not drawn.
+    A monochrome launcher layer is a shape, not a picture. The owner's file
+    already carries that shape, so this reads it instead of guessing one from
+    luminance.
     """
-    image = master().convert("L")
-    span = max(1, SILHOUETTE_CEILING - SILHOUETTE_FLOOR)
-    mask = image.point(
-        lambda value: 0
-        if value <= SILHOUETTE_FLOOR
-        else (255 if value >= SILHOUETTE_CEILING else round((value - SILHOUETTE_FLOOR) * 255 / span))
-    )
+    mask = artwork().getchannel("A")
     box = mask.getbbox()
     if box is None:
-        raise SystemExit(f"no artwork found in {MASTER}")
+        raise SystemExit(f"no artwork found in {ARTWORK}")
     return mask.crop(box)
 
 
@@ -145,18 +165,17 @@ def background_colour() -> tuple[int, int, int]:
 
 
 def write_mark() -> None:
-    artwork = master()
+    logo = artwork()
     mask = silhouette()
-    ink = (int(INK[3:5], 16), int(INK[5:7], 16), int(INK[7:9], 16), 255)
     for name, scale in DENSITIES.items():
         canvas = round(CANVAS_DP * scale)
-        # The foreground is the master itself: no knockout, no padding, the
-        # launcher mask only reaches the dark margin.
+        # The foreground is the owner's cut-out, whole: a square frame scaled to
+        # a square canvas keeps the artwork's proportions and its own margin.
         target = RES / f"drawable-{name}" / "ic_launcher_mark.png"
         target.parent.mkdir(parents=True, exist_ok=True)
-        artwork.resize((canvas, canvas), Image.LANCZOS).save(target, optimize=True)
+        logo.resize((canvas, canvas), Image.LANCZOS).save(target, optimize=True)
         print(f"wrote {target.relative_to(REPO_ROOT)}")
-        for file_name, colour in (("ic_launcher_mark_mono.png", (255, 255, 255, 255)), ("ic_launcher_mark_ink.png", ink)):
+        for file_name, colour in (("ic_launcher_mark_mono.png", (255, 255, 255, 255)),):
             layer = Image.new("RGBA", (canvas, canvas), (255, 255, 255, 0))
             paint = Image.new("RGBA", (canvas, canvas), colour)
             layer.paste(paint, (0, 0), mask.resize((canvas, canvas), Image.LANCZOS))
@@ -175,25 +194,9 @@ def write_backgrounds() -> None:
         SOLID_BACKGROUND.format(canvas=CANVAS_DP, color="app_icon_original"),
         encoding="utf-8",
     )
-    (RES / "drawable" / "app_icon_aurora_background.xml").write_text(
-        GRADIENT_BACKGROUND.format(canvas=CANVAS_DP, start="#FF7A3BF2", end="#FF22D3EE"),
-        encoding="utf-8",
-    )
-    for name, color in {
-        "app_icon_night_background": "app_icon_night",
-        "app_icon_day_background": "app_icon_day",
-        "app_icon_mono_background": "app_icon_mono",
-    }.items():
-        (RES / "drawable" / f"{name}.xml").write_text(
-            SOLID_BACKGROUND.format(canvas=CANVAS_DP, color=color), encoding="utf-8"
-        )
     colours = RES / "values" / "colors.xml"
     entries = {
         "app_icon_original": f"#{red:02X}{green:02X}{blue:02X}",
-        "app_icon_night": "#0B0B10",
-        "app_icon_day": "#FFFFFF",
-        "app_icon_mono": "#E7E9EE",
-        "app_icon_ink": "#10121A",
     }
     if colours.is_file():
         text = colours.read_text(encoding="utf-8")
@@ -350,20 +353,11 @@ def write_flatpak_icons() -> None:
     print("wrote android/flatpak/com.piboh.axolotl.desktop.{png,svg}")
 
 
-def write_gradient_sources() -> None:
-    """The documented alternate-icon sources, rebuilt from the same master."""
-    red, green, blue = background_colour()
-    background = Image.new("RGBA", (512, 512), (red, green, blue, 255))
-    foreground = master().resize((512, 512), Image.LANCZOS)
-    monochrome = tinted_silhouette(512, (16, 18, 26, 255))
-    for name, image in (
-        ("background", background),
-        ("foreground", foreground),
-        ("monochrome", monochrome),
-        ("full", foreground),
-    ):
-        (GRADIENT_SOURCES / f"{name}.svg").write_text(svg_wrapper(image), encoding="utf-8")
-        print(f"wrote android/assets/app-icons/gradient/{name}.svg")
+def write_about_logo() -> None:
+    """The About screen's mark: the master itself, at 512 px like the icon."""
+    ABOUT_LOGO.parent.mkdir(parents=True, exist_ok=True)
+    master().resize((512, 512), Image.LANCZOS).save(ABOUT_LOGO, optimize=True)
+    print(f"wrote {ABOUT_LOGO.relative_to(REPO_ROOT).as_posix()}")
 
 
 COVERS = REPO_ROOT / "android" / "shared" / "src" / "commonMain" / "composeResources" / "drawable"
@@ -391,35 +385,6 @@ def write_library_covers() -> None:
         print(f"wrote shared/.../drawable/{name}.webp")
 
 
-def copy_packaging_icons() -> None:
-    """The JVM desktop module's packaging icons, written from the same master.
-
-    `desktop/icons/` belongs to the desktop edition and is never edited from
-    this branch, so the .ico/.icns this module packages are built here instead
-    of being copied from a file this branch does not own.
-    """
-    artwork = master().resize((256, 256), Image.LANCZOS)
-    sizes = [16, 24, 32, 48, 64, 128, 256]
-    ico = DESKTOP_RES / "logo.ico"
-    ico.parent.mkdir(parents=True, exist_ok=True)
-    artwork.save(ico, format="ICO", sizes=[(s, s) for s in sizes])
-    print("wrote android/desktopApp/src/desktopMain/resources/logo.ico")
-    icns = DESKTOP_RES / "logo.icns"
-    try:
-        artwork.save(icns, format="ICNS")
-        print("wrote android/desktopApp/src/desktopMain/resources/logo.icns")
-    except (ValueError, OSError) as error:  # Pillow without ICNS write support
-        print(f"skipped logo.icns: {error}")
-    png = DESKTOP_RES / "logo.png"
-    master().save(png, optimize=True)
-    print("wrote android/desktopApp/src/desktopMain/resources/logo.png")
-    # The module's window artwork reads `logo.svg`; it is the same master, wrapped
-    # so no file in the packaged resources still draws the previous logo.
-    svg = DESKTOP_RES / "logo.svg"
-    svg.write_text(svg_wrapper(master().resize((512, 512), Image.LANCZOS)), encoding="utf-8")
-    print("wrote android/desktopApp/src/desktopMain/resources/logo.svg")
-
-
 def main() -> None:
     write_mark()
     write_backgrounds()
@@ -427,9 +392,8 @@ def main() -> None:
     write_ios_icons()
     write_tv_banner()
     write_flatpak_icons()
-    write_gradient_sources()
     write_library_covers()
-    copy_packaging_icons()
+    write_about_logo()
     print("icon family written")
 
 

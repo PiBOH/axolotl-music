@@ -1,3 +1,12 @@
+## [14.1.0.2_DE-2.0.0-beta8] - 2026-12-13
+
+### 🔧 Changed
+
+- [APK] **Home, Search and Library are Metrolist's screens with nothing of ours drawn over them.** The three host screens were already 14.1.0 verbatim; the two places this fork had drawn over them are gone. The five automatic collections (Liked, Downloaded, Top 100, Cached, Uploaded) show upstream's own covers instead of the gradient tiles this app drew, and the floating navigation bar is upstream's `Surface` pill again instead of the liquid-glass squircle, so the screens and the bar under them match the reference app on the same phone.
+- [APK] **The settings switch is upstream's again.** `ExpressiveSwitch` is 14.1.0's switch, with its check and cross thumb and its toggle haptic, not the plain `Switch` this build carried.
+- [APK] **The launcher has one icon again, drawn from `logo.png`.** The five variants and the picker are gone: the retired `ic_launcher_night`, `_day`, `_aurora` and `_mono` layers, their backgrounds, their `activity-alias` entries and the `appIcon` row are removed, and `generate_app_icons.py` now writes one adaptive icon from the new `logo.png` in the repository root. The About screen's logo is the same file, written by the same run, so the mark on the launcher and the one in About are one picture. A device that still has a retired alias enabled is moved back to the single icon on start.
+- [APK] **`android/desktopApp` leaves this branch.** The desktop edition moved to the desktop branch, so the module, its installers and its packaging scripts are gone from here and `android/settings.gradle.kts` no longer includes it. The taskbar-progress row stays out of this edition with it; upstream's desktop CI files inside `android/.github` are left where they are and build nothing here.
+
 ## [14.1.0.1_DE-2.0.0-beta8] - 2026-12-13
 
 ### ✨ Added

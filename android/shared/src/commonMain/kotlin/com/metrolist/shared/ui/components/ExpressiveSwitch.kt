@@ -5,19 +5,16 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.metrolist.shared.ui.haptics.HapticEvent
+import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
+import com.metrolist.shared.ui.icons.MetrolistIcons
 
-/**
- * The settings switch, Material 3's own.
- *
- * This stays the one name every settings row already calls, so the switch a row
- * gets is decided here and nowhere else. It is [Switch] as the theme draws it —
- * the expressive track and thumb, the theme's colours, the platform's touch
- * target and state motion — instead of a hand-drawn capsule that ignores the
- * palette. A null [onCheckedChange] makes it a read-out and the row owns the tap.
- */
 @Composable
 fun ExpressiveSwitch(
     checked: Boolean,
@@ -25,10 +22,32 @@ fun ExpressiveSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val haptics = rememberMetrolistHaptics()
     Switch(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange =
+            onCheckedChange?.let { onChange ->
+                { value ->
+                    haptics.toggle(value)
+                    onChange(value)
+                }
+            },
         modifier = modifier,
         enabled = enabled,
+        thumbContent = {
+            if (checked) {
+                Icon(
+                    imageVector = MetrolistIcons.Filled.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                )
+            } else {
+                Icon(
+                    imageVector = MetrolistIcons.Filled.Close,
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                )
+            }
+        },
     )
 }

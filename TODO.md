@@ -186,8 +186,14 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       its Apple Music settings and the About screen; device sync stays. Version
       14.1.0.1, code 155021 (the code never goes down, so it follows 155020
       instead of upstream's own counter).
-- [ ] Bring `android/desktopApp` (and with it the taskbar-progress row) onto the
-      14.1.0 base before the desktop edition migrates to this tree.
+- [x] Remove `android/desktopApp` from this branch: the desktop edition moved
+      to the desktop branch, so the module, its installers and its packaging
+      scripts are not carried here any more.
+- [x] Reset Home, Search and Library to Metrolist 14.1.0 with nothing of ours
+      drawn over them: upstream's five collection covers and upstream's
+      navigation bar replaced the gradient tiles and the liquid-glass pill.
+- [ ] Bring the taskbar-progress row back where its consumer lives, the desktop
+      edition's own tree.
 - [ ] Translate the 14.1.0 strings upstream added into the six languages the
       app carries; the new keys currently fall back to English.
 - [ ] Align the mini player's skip glyphs with the player's filled double arrows.

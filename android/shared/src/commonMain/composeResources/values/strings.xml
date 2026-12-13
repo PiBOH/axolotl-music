@@ -5872,10 +5872,6 @@
 <string name="app_icon_zenith_white">Zenith White</string>
 <string name="app_icon_gradient">Gradient</string>
 <string name="app_icon_axolotl">Axolotl</string>
-<string name="app_icon_night">Axolotl Night</string>
-<string name="app_icon_day">Axolotl Day</string>
-<string name="app_icon_aurora">Axolotl Aurora</string>
-<string name="app_icon_mono">Axolotl Mono</string>
 <string name="device_sync_title">Device Sync</string>
 <string name="device_sync_summary">Pair this device with Axolotl Music on the desktop through the relay</string>
 <string name="device_sync_enable">Enable Device Sync</string>

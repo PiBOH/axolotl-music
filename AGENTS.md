@@ -70,7 +70,9 @@ rule covers both:
   no file from Metrolist's side is quoted or reproduced here.
 - **Scope:** the rebrand and reuse of the imported Metrolist tree — `android/`
   here, including `shared/` and `desktopApp/` — as the base of the desktop
-  edition, published as **Axolotl Music**.
+  edition, published as **Axolotl Music**. Since 2026-12-13 the desktop edition
+  lives on the desktop branch: `android/desktopApp` was removed from
+  `axolotl-music-apk` and is not built there.
 - **Condition (binding):** Metrolist's donation links stay in the app. *Donate*
   and *Lead Developer* keep their Metrolist URLs, in the Android edition and in
   the desktop one. The GPL-3.0 notices and the credits stay as well.
@@ -153,6 +155,21 @@ introduce Android or platform desktop dependencies there, or you break the build
   security rules: a skill that proposes copying another player's code, assets,
   strings or screens — including "clone this app 1:1" recipes — is not used for
   that part of the task, and the work is done from public documentation instead.
+- **Two skills are mandatory on every task, in both editions** (owner's rule,
+  2026-12-13). Every `[APK]` change on `axolotl-music-apk` and every `[DE]`
+  change on `axolotl-music-de` starts with them loaded:
+  - **`ponytail`** (`emilkowalski`-class skill, installed for the user) — the
+    laziest solution that works: reuse before new code, stdlib before a
+    dependency, one line before fifty, deletion over addition. A change that
+    grows past the minimum says so in one line and picks the smaller shape.
+  - **`fast-anything`** (`https://github.com/EL4CTEO/fast-anything`, install
+    with `npx skills add EL4CTEO/fast-anything --skill fast-anything --yes`) —
+    profile before claiming a speed-up. `fast-anything scan -- android` ranks the
+    app's own methods with simpleperf over adb; on the desktop it profiles the
+    real command (`fast-anything scan -- ./gradlew :desktop:run`). A performance
+    claim comes from its numbers, never from a guess.
+  Neither skill overrides the HARD RULE, the version scheme or the attribution
+  rules, and no skill is committed into the tree.
 - Installed for this project's goals (2026-12-05): `vercel-labs/skills@find-skills`
   to discover the rest, `emilkowalski/skills@apple-design` and
   `emilkowalski/skills@improve-animations` for fluid motion (springs, velocity,
@@ -295,46 +312,49 @@ code in the built APK are always the file's.
   screens Metrolist already carries stay its code under its licence and its
   notices. The update check points at `PiBOH/axolotl-music`; *Donate* and
   *Lead Developer* keep their Metrolist links and Metrolist's credit.
-- The launcher icon, background, foreground and monochrome layers draw the
-  Axolotl Music logo in every variant; see the HARD RULE above.
-- **The launcher icon family is this project's own artwork**: the dark logo in
-  `icon_dark.png` at the repository root, over the backgrounds the picker offers
-  (`Axolotl`, `Axolotl Night`, `Axolotl Day`, `Axolotl Aurora`, `Axolotl Mono`).
-  Metrolist artwork in `res/mipmap-*` or `res/drawable*` is a defect, not a
-  detail: those directories carry our mark and nothing else.
-- **The icon family is the dark logo, and there is no transparency pass.**
-  `icon_dark.png` is the single master, supplied by the owner and never edited:
-  it is not knocked out of its background and no light-theme twin is derived
-  from it. The launcher foreground is the master itself, full bleed, so a
-  launcher mask only ever crops the dark margin around the artwork; the
-  monochrome layer and the silhouettes used on the lighter alternate
-  backgrounds are the master's luminance as an alpha mask, which is what a
-  single-colour layer is by definition.
-- **The family is generated, not hand-drawn**: `android/scripts/generate_app_icons.py`
-  reads that one master and writes the layers — the raster mark per density
-  (`drawable-{mdpi..xxxhdpi}/ic_launcher_mark.png`, the whole artwork at 108 dp;
-  the silhouette as `ic_launcher_mark_mono.png` and `ic_launcher_mark_ink.png`),
-  the solid backgrounds, and both the `mipmap-anydpi-v26` adaptive icons and the
-  `mipmap-anydpi` layer-lists for older launchers. A new variant is added in one
-  change: the generator's `VARIANTS`, the `AppIcon` enum in `IconUtils.kt`, the
-  `activity-alias` in `AndroidManifest.xml` and its label in
-  `shared/src/commonMain/composeResources/values/strings.xml`. The same run
-  writes the Android TV banner (`mipmap-xhdpi/tv_banner.png`), the nine iOS
-  alternate icons (`*.appiconset/AppIcon.png`, opaque because iOS forbids
-  transparency), the Flatpak set (`android/flatpak/com.piboh.axolotl.desktop
-  .{png,svg}`), the four `android/assets/app-icons/gradient/*.svg` sources and
-  the JVM desktop module's `logo.ico`/`logo.icns`, so no image in the Android
-  tree comes from anywhere else.
-- The script only reads `icon_dark.png` and only writes inside
-  `android/androidApp/src/main/res/` and the other generated paths it names;
-  `desktop/icons/` is never edited from this branch, and the master itself is
-  never modified.
+- The launcher icon, its background, its foreground and its monochrome layer
+  draw the Axolotl Music logo; see the HARD RULE above.
+- **The app ships one launcher icon.** `logo.png` at the repository root is the
+  single master, supplied by the owner and never edited. There is no alternate
+  icon and no picker (the owner's decision of 2026-12-13): the `AppIcon` enum
+  holds one entry, `AndroidManifest.xml` holds one `activity-alias`
+  (`MainActivityOriginal`) and the theme section lists no *App icon* row. A
+  device that still has a retired alias enabled is moved back to the one icon
+  when the app starts. Metrolist artwork in `res/mipmap-*` or `res/drawable*` is
+  a defect, not a detail: those directories carry our mark and nothing else.
+- **There is no transparency pass, and the owner's cut-out is used as given.**
+  `logo.png` is a dark square; `logo_nobg.png` is the same picture with the
+  background already removed, and it is the launcher foreground — never
+  re-cut, never knocked out, never padded by the script. A square frame scaled
+  to a square canvas keeps its proportions and its own margin, which is the
+  margin `logo.png` shows; scaling both axes by the same factor is the only
+  transform applied. The monochrome layer is that cut-out's own alpha channel, a
+  single colour, which is what a themed icon is. No second background remover
+  exists in the script.
+- **The icon and the About logo are generated, not hand-drawn**:
+  `android/scripts/generate_app_icons.py` reads that one master and writes the
+  layers — the raster mark per density
+  (`drawable-{mdpi..xxxhdpi}/ic_launcher_mark.png`, the whole artwork at 108 dp),
+  the silhouette as `ic_launcher_mark_mono.png`, the solid background, and both
+  the `mipmap-anydpi-v26` adaptive icon and the `mipmap-anydpi` layer-list for
+  older launchers. The same run writes the About screen's
+  `shared/src/commonMain/composeResources/drawable/logo.png`, so the mark in the
+  app and the icon on the launcher are one picture. It also writes the Android
+  TV banner (`mipmap-xhdpi/tv_banner.png`), the builtin playlist covers, the
+  nine iOS alternate icons (`*.appiconset/AppIcon.png`, opaque because iOS
+  forbids transparency) and the Flatpak set
+  (`android/flatpak/com.piboh.axolotl.desktop.{png,svg}`), so no image in the
+  Android tree comes from anywhere else.
+- The script only reads `logo.png` and only writes inside
+  `android/androidApp/src/main/res/`, `android/shared/src/commonMain/composeResources/drawable/`
+  and the other generated paths it names; `desktop/icons/` is never edited from
+  this branch, and the master itself is never modified.
 
 - **Every icon the app asks for is checked.** `android/scripts/icon_audit.py` on
   branch `axolotl-music-apk` reads every `R.drawable|mipmap|raw` and `@drawable/…`
   reference in the Android code, the manifest and the resource XML, every
-  `Res.drawable` reference in `android/shared`, the five `AppIcon` variants
-  with their previews and `activity-alias` entries, the `BuiltinPlaylist`
+  `Res.drawable` reference in `android/shared`, the `AppIcon` variant with its
+  preview and its `activity-alias` entry, the `BuiltinPlaylist`
   cover identifiers and the desktop mark the APK is generated from. It
   resolves each name in the module that owns it and exits 1 on a name with
   no asset, an asset that draws nothing (0 bytes, a broken PNG, a `<vector>`
@@ -425,16 +445,17 @@ code in the built APK are always the file's.
   `activity-alias` (`APP ICON`); a `BuiltinPlaylist` icon identifier that neither
   `libraryCover` nor `autoPlaylistIconStyle` handles, which would render the
   generic queue glyph (`PLAYLIST ICON`); or a missing desktop mark or density
-  (`DESKTOP MIRROR`). A green run prints what it covered: 262 references, 77
-  asset files, 5 launcher variants, 8 playlist identifiers, 0 problems.
+  (`DESKTOP MIRROR`). A green run prints what it covered: 230 references, 69
+  asset files, 1 launcher variant, 8 playlist identifiers, 0 problems.
 - **A new icon is added by name and then checked.** Put the file in the right
   `res` folder (any density, any flavor) or add the symbol to the generated icon
   objects, reference it, and run the audit. The compiler already catches a name
   that does not exist; the audit catches the ones that compile and draw nothing,
   which is the case that goes unnoticed.
-- **A new launcher variant** still touches four places — the generator's
-  `VARIANTS`, the `AppIcon` enum, the `activity-alias` and its label — and the
-  audit checks all four.
+- **A second launcher icon is a decision for the owner, not a task.** Adding
+  one means a variant in the generator's `VARIANTS`, an entry in the `AppIcon`
+  enum, an `activity-alias` and its label, and it reverses the single-icon rule
+  above.
 - **An icon that resolves must also paint.** `IconRenderCheckTest`
   (`androidApp/src/test/kotlin/com/metrolist/android/icons/`) composes the real
   render path on Robolectric's native graphics, reads the pixels back and fails
@@ -782,10 +803,10 @@ message, a release note or the chat is a citation that does not exist.
   data and Application & about; the root filters out a page the host does not
   offer, so a card is never empty. A new page joins an existing group; a new
   root section is a decision for the owner.
-- **The root offers no launcher-icon picker.** The app ships one mark, the dark
-  master `icon_dark.png`, so the theme section lists no *App icon* row: the
-  generator still writes the monochrome layer and the alternate backgrounds,
-  but the launcher always uses the master itself, never a recoloured copy.
+- **The root offers no launcher-icon picker.** The app ships one mark, the
+  master `logo.png`, so the theme section lists no *App icon* row: the generator
+  writes the one adaptive icon and its monochrome layer, and the launcher always
+  uses the master itself, never a recoloured copy.
 - **The player has an alternate Apple Music layout.** `PlayerType.APPLE` opens
   `ApplePlayerScreen` (`shared/ui/player/ApplePlayerScreen.kt`), drawn from
   scratch in the reference's shape: full-bleed artwork, title and artist with an

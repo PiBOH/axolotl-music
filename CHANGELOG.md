@@ -1,3 +1,12 @@
+## [14.1.0.2_DE-2.0.0-beta8] - 2026-12-13
+
+### 🔧 Changed
+
+- [APK] **Home, Search and Library are Metrolist's screens with nothing of ours drawn over them.**
+- [APK] **The settings switch is upstream's again.**
+- [APK] **The launcher has one icon again, drawn from `logo.png`.**
+- [APK] **`android/desktopApp` leaves this branch.**
+
 ## [14.1.0.1_DE-2.0.0-beta8] - 2026-12-13
 
 ### ✨ Added
