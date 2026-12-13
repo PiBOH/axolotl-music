@@ -31,6 +31,8 @@ fun rememberMetrolistSettingsRegistry(
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
     builder.registerPrivacySettings(host)
+    // This app's own pairing page: the phone supplies the relay host, so the page
+    // exists only when it does.
     host.deviceSync?.let { builder.deviceSyncPage(it) }
 
     @Composable
@@ -251,42 +253,40 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.BLUE,
     )
 
-    // The root is one list of cards in the reference edition's order, with the
-    // rows that only this app has folded into the card they belong to: app
-    // update and the platform integrations first, then appearance and sound
-    // (device sync beside the player), then translation and privacy, storage,
-    // and about last. A card is only added when it holds a page this host
-    // offers, so the phone never shows an empty card.
-    fun card(vararg ids: SettingsPageId) {
-        // Every id is listed; the draw step skips a page this host did not
-        // register, so a registered page is never hidden by the host's page set.
-        if (ids.isNotEmpty()) builder.rootGroup("", *ids)
-    }
-
-    card(
-        SettingsPageId.UPDATES,
-        SettingsPageId.ANDROID_AUTO,
-        SettingsPageId.SUPPORTED_LINKS,
-    )
-    card(
+    builder.rootGroup(
+        stringResource(Res.string.settings_interface),
         SettingsPageId.APPEARANCE,
-        SettingsPageId.LYRICS,
-        SettingsPageId.PLAYER,
-        SettingsPageId.DEVICE_SYNC,
         SettingsPageId.CONTENT,
-        SettingsPageId.EQUALIZER,
     )
-    card(
-        SettingsPageId.LYRICS_AI_TRANSLATION,
-        SettingsPageId.PRIVACY,
+    builder.rootGroup(
+        stringResource(Res.string.settings_playback),
+        SettingsPageId.PLAYER,
+        SettingsPageId.LYRICS,
+        SettingsPageId.DEVICE_SYNC,
     )
-    card(
-        SettingsPageId.STORAGE,
-        SettingsPageId.BACKUP_RESTORE,
+    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
+    builder.rootGroup(
+        stringResource(Res.string.settings_storage_data),
+        *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)
+            .filter {
+                it in host.availablePages
+            }.toTypedArray(),
     )
-    card(
-        SettingsPageId.ABOUT,
-        SettingsPageId.DEVTOOLS,
+    builder.rootGroup(
+        stringResource(Res.string.settings_application_about),
+        *listOf(
+            SettingsPageId.ANDROID_AUTO,
+            SettingsPageId.SUPPORTED_LINKS,
+            SettingsPageId.ABOUT,
+            SettingsPageId.DEVTOOLS,
+        ).filter { it in host.availablePages }
+            .toTypedArray(),
+    )
+    // The update page is its own section, last in the root: an update is what a
+    // user looks for by name, and it does not belong under the app's about.
+    builder.rootGroup(
+        stringResource(Res.string.settings_updates_title),
+        SettingsPageId.UPDATES,
     )
     return organizeSettingsRegistry(builder.build())
 }

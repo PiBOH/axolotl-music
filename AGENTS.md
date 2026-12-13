@@ -772,15 +772,16 @@ message, a release note or the chat is a citation that does not exist.
   other mobile targets render the same settings. Android-only pages (storage,
   backup, updates, Android Auto, devtools, benchmark, integrations) are hosts in
   `androidApp/src/main/kotlin/com/metrolist/android/ui/screens/settings/`.
-- The root is one list of cards in the reference edition's order, with the
-  rows that only this app has folded into the card they belong to: app update
-  and the platform integrations, then appearance, lyrics, player and audio,
-  **device sync**, content and equalizer, then translation and privacy, storage
-  and backup, and about last (devtools joins it when it is unlocked). A card is
-  drawn only when the host offers one of its pages, so there is no empty card,
-  and a new page joins an existing card instead of becoming a new root section.
-  The cards carry no heading text and their rows are joined into one rounded
-  surface with hairline dividers, as the reference draws them.
+- **The root is Metrolist 14.1.0's root.** On 2026-12-13 the owner had this
+  screen reset and rebuilt from upstream's own registry, so
+  `rememberMetrolistSettingsRegistry` is upstream's file with three changes of
+  this project in it: `DEVICE_SYNC` joins *Playback*, the update page is its own
+  last section (*Updates*, because an update does not belong under the app's
+  about), and that page is registered only when the host supplies the relay.
+  The five headed groups are Interface, Playback, Privacy & security, Storage &
+  data and Application & about; the root filters out a page the host does not
+  offer, so a card is never empty. A new page joins an existing group; a new
+  root section is a decision for the owner.
 - **The root offers no launcher-icon picker.** The app ships one mark, the dark
   master `icon_dark.png`, so the theme section lists no *App icon* row: the
   generator still writes the monochrome layer and the alternate backgrounds,
@@ -882,31 +883,11 @@ message, a release note or the chat is a citation that does not exist.
   and the video SponsorBlock categories — are not invented. The render check
   opens *Theme & Colors* from Appearance and *SponsorBlock* from Player, and
   fails if their controls are drawn inline in the parent again.
-- **The order of the rows is the reference edition's, where the reference lists
-  the row.** `SettingsLayout.kt` holds both tables: the sections of every page
-  and the rows inside every section, so no page keeps a private list. The row
-  order was reconstructed from `vivizzz007/vivi-music` at commit
-  `e41b101f28d0808` (2026-11-23, `main`), read in a temporary clone outside this
-  repository, by reading the order its settings screens compose their items in
-  and matching each of our rows on its English label — information only: no
-  file, identifier, layout or string of that repository is present here, which
-  is what the HARD RULE requires. Thirty-nine of our rows are placed by the
-  reference: twenty-nine carry the same label, ten more are listed under a
-  different one in a section where both editions have the concept
-  (`persistentQueue` against "Persistent queue", `loudnessLevel` against "Audio
-  normalization", `lyricsPosition` against "Lyrics text position"). Those
-  follow its order in the sections that hold them; the rows only this fork has
-  follow in the order the app shipped them, marked as such in the table.
-- **The rest is declared, not invented.** Every other page and section keeps
-  this repository's own order, because the reference composes a different set of
-  rows there (it is a different app, with crossfade, motion artwork and JioSaavn
-  options of its own) and a row order cannot be reconstructed from a screen that
-  does not list the row. A page is not "aligned with the reference" when the
-  reference has nothing to align to. A pair is left out rather than guessed
-  when only the concept is close: our "Hide short songs" against their "Hide
-  YouTube Shorts", our "Lyrics alignment" against their "Active lyric line",
-  `explicitOnly`, `classicRecommendations`, `hidePlaylistRecommendations` and
-  the lyrics accessibility rows have no counterpart to place them by.
+- **The row order is upstream's.** `SettingsOrdering.kt` is upstream 14.1.0's
+  file, so every page lays its rows out the way Metrolist does. The
+  `SettingsLayout` table this project kept from 14.0.1 is deleted with it: that
+  order is no longer this app's, and a page that diverges from upstream is a
+  defect unless the owner asks for it.
 - **About carries Axolotl's own links first.** `aboutCommunityLinks` in
   `shared/…/ui/screens/AboutContent.kt` lists the developer (PiBOH), the site, the
   source and the community; these are the only links in the About body.
