@@ -29,6 +29,8 @@ Exceptions: **reverse-anginner-anything** is authorized but cannot be used to st
 Exceptions: **Craft anything** is authorized but cannot be used to study Axolotl music withouth expressive permission of the author
 Exceptions: **Desktop base (`MetrolistGroup/Metrolist`, Metrolist-KMP):** building the desktop edition on the imported Metrolist tree is **permitted** — the owner asked Metrolist's main developer (nyx) and he authorized the rebrand, with the condition that Metrolist's donation links stay. See the authorization record below.
 Exceptions: Build something from any type of scratch is permitted.
+Exceptions: **Android base (`MetrolistGroup/Metrolist`, Metrolist-KMP):** building the desktop edition on the imported Metrolist tree is **permitted** — the owner asked Metrolist's main developer (nyx) and he authorized the rebrand, with the condition that Metrolist's donation links stay. See the authorization record below.
+Exceptions: Build something from any type of scratch is permitted.
 
 **Where this rule applies.** There are two editions in this repository and the
 rule covers both:

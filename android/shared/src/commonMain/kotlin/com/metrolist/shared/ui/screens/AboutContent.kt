@@ -162,6 +162,14 @@ object AboutContributors {
                 avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
             ),
             AboutContributor(
+                name = "Lamp",
+                role = AboutContributorRole.DESKTOP_LEAD,
+                githubHandle = "l6t9",
+                websiteUrl = "https://lampu.dev",
+                sponsorUrl = "https://github.com/sponsors/l6t9",
+                avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
+            ),
+            AboutContributor(
                 name = "Adriel O'Connel",
                 role = AboutContributorRole.MULTIPLATFORM_DEVELOPMENT,
                 githubHandle = "adrielGGmotion",
@@ -173,14 +181,6 @@ object AboutContributors {
 
     val collaborators: List<AboutContributor> =
         listOf(
-            AboutContributor(
-                name = "Lamp",
-                role = AboutContributorRole.DESKTOP_DEVELOPMENT,
-                githubHandle = "l6t9",
-                websiteUrl = "https://lampu.dev",
-                sponsorUrl = "https://github.com/sponsors/l6t9",
-                avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
-            ),
             AboutContributor(
                 name = "Show",
                 role = AboutContributorRole.ANDROID_DESIGNER,

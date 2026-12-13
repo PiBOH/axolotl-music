@@ -43,6 +43,7 @@ interface PlayerSession {
     val repeatMode: StateFlow<Int>
     val queueSongs: StateFlow<List<SongItem>>
     val queueState: StateFlow<MusicQueueState>
+    val canSkipNext: StateFlow<Boolean>
     val currentMediaItemIndex: StateFlow<Int>
     val isQueueLoading: StateFlow<Boolean>
     val queueTitle: StateFlow<String?>
@@ -58,6 +59,9 @@ interface PlayerSession {
     val castState: StateFlow<CastState>
 
     fun currentPositionMs(): Long
+
+    /** Reads playback identity without waiting for presentation flows to catch up. */
+    fun currentQueueEntry(): MusicQueueEntry? = queueState.value.let { it.entries.getOrNull(it.currentIndex) }
 
     fun togglePlayPause()
 

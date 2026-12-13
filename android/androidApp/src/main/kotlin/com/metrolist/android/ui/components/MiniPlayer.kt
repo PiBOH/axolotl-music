@@ -153,6 +153,7 @@ import com.metrolist.shared.ui.components.MiniPlayerActions
 import com.metrolist.shared.ui.components.PlayerSheetSurface
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.components.sliders.progressAtPixel
@@ -449,14 +450,14 @@ fun MiniPlayer(
                     },
                 playbackActionIcon =
                     if (isListenTogetherGuest) {
-                        if (isMuted) MetrolistIcons.AutoMirrored.Filled.VolumeUp else MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                        if (isMuted) MetrolistIcons.AutoMirrored.Filled.VolumeOff else MetrolistIcons.AutoMirrored.Filled.VolumeUp
                     } else {
                         null
                     },
                 swipeEnabled = false,
                 progress = { progress.value },
                 progressAvailable = !isLive && duration > 0L,
-                isLiked = SongLikeState.isLiked(song.id),
+                isLiked = SongLikeState.isLikedAsState(song.id),
                 isArtistSubscribed = isArtistSubscribed,
                 onLike = { SongLikeState.toggleLike(song) },
                 onSubscribeToggle =
@@ -622,8 +623,8 @@ private fun onHorizontalDragEnd(
 internal fun MiniPlayerCard(
     useDesktopLayout: Boolean,
     currentSong: SongItem,
-    isLive: Boolean = false,
     modifier: Modifier = Modifier,
+    isLive: Boolean = false,
     marqueeModifier: Modifier,
     nextArtworkUrl: String? = null,
     artworkCrossfadeProgress: () -> Float = { 0f },
@@ -925,8 +926,8 @@ internal fun MiniPlayerCard(
 private fun MiniPlayerContent(
     useDesktopLayout: Boolean,
     active: Boolean,
-    isLive: Boolean = false,
     modifier: Modifier = Modifier,
+    isLive: Boolean = false,
     metadataModifier: Modifier,
     currentSong: SongItem,
     marqueeModifier: Modifier,
@@ -990,7 +991,7 @@ private fun MiniPlayerContent(
             },
             actions = {
                 MiniPlayerActions(
-                    isLiked = SongLikeState.isLiked(currentSong.id),
+                    isLiked = SongLikeState.isLikedAsState(currentSong.id),
                     isArtistSubscribed = isArtistSubscribed,
                     onAddToPlaylist = onAddToPlaylist,
                     onLike = { onLike(currentSong.id) },
@@ -1083,7 +1084,7 @@ private fun ModernMiniPlayerContent(
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
 
-    val isLiked = SongLikeState.isLiked(currentSong.id)
+    val isLiked = SongLikeState.isLikedAsState(currentSong.id)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -1264,8 +1265,8 @@ private fun VintageMiniPlayerContent(
                 Icon(
                     imageVector =
                         when {
-                            isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                            isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                            isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
                             isPlaying -> MetrolistIcons.Rounded.Pause
                             else -> MetrolistIcons.Rounded.PlayArrow
                         },
@@ -1413,9 +1414,9 @@ private fun PlayButtonWithProgress(
                     imageVector =
                         if (isListenTogetherGuest) {
                             if (isMuted) {
-                                MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            } else {
                                 MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                            } else {
+                                MetrolistIcons.AutoMirrored.Filled.VolumeUp
                             }
                         } else {
                             MetrolistIcons.Outlined.PlayArrow

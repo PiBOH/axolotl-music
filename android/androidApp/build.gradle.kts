@@ -274,7 +274,7 @@ sentry {
 android {
     namespace = "com.metrolist.android"
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) { minorApiLevel = 2 }
     }
     ndkVersion = libs.versions.androidNdk.get()
 
@@ -496,6 +496,7 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.lifecycle.process)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
     implementation(libs.material3)

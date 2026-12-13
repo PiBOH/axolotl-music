@@ -186,6 +186,8 @@
     <string name="add_to_playlist">Add to playlist</string>
     <!-- Translators: Imperative action label for view artist in the multiple app screens. -->
     <string name="view_artist">View artist</string>
+    <!-- Translators: Imperative action label that opens the artist list for a song with several artists. -->
+    <string name="view_artists">View artists</string>
     <!-- Translators: Imperative action label for view song info in the player menu. -->
     <string name="view_song_info">View song information</string>
     <!-- Translators: Imperative action label for view album in the multiple app screens. -->
@@ -234,6 +236,8 @@
     <string name="unknown">Unknown</string>
     <!-- Translators: Confirmation message about copied in the multiple app screens. -->
     <string name="copied">Copied to clipboard</string>
+    <!-- Translators: Error shown when the clipboard rejects a copy action. -->
+    <string name="clipboard_copy_failed">Could not copy to clipboard</string>
 
     <!-- Translators: Imperative action label for edit lyrics in the player menu and lyrics view. -->
     <string name="edit_lyrics">Edit lyrics</string>
@@ -264,6 +268,9 @@
     <string name="edit_playlist">Edit playlist</string>
     <!-- Translators: Action label for editing the playlist cover image. -->
     <string name="edit_playlist_cover">Edit playlist cover</string>
+    <string name="playlist_cover_local">Only in Metrolist</string>
+    <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
+    <string name="playlist_cover_youtube">Sync with YouTube Music</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
     <string name="edit_playlist_cover_note">Your account must be linked to a phone number and verified on YouTube Music to change the playlist cover</string>
     <!-- Translators: Notice that the new playlist cover takes a moment to appear after selecting an image. -->
@@ -341,6 +348,7 @@
     <string name="sleep_timer_set_default">Set as default</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">Unknown error</string>
+    <string name="external_activity_unavailable">No available app can open this action, or access was denied.</string>
     <!-- Translators: Heading for benchmark in the playback benchmark settings. -->
     <string name="devtools_playback_benchmark_title" translatable="false">Playback client benchmark</string>
     <!-- Translators: Supporting text beneath the benchmark option in the playback benchmark settings. -->
@@ -492,10 +500,6 @@
     <string name="audio_quality_low">Low</string>
     <!-- Translators: Name of the player’s upcoming-track queue. -->
     <string name="queue">Queue</string>
-    <string name="v17_playing_next">Playing next</string>
-    <string name="v17_playing_from">Playing from %1$s</string>
-    <string name="v17_devices">Devices</string>
-    <string name="v17_this_phone">This phone</string>
     <!-- Translators: Small header above the queue title at the top of the classic player. -->
     <string name="now_playing">Now playing</string>
     <!-- Translators: Option or section label for persistent queue in the settings. -->
@@ -741,15 +745,6 @@
     <string name="credits_desktop_lead">Lead desktop developer</string>
     <!-- Translators: Label for credits creator in the About screen. -->
     <string name="credits_creator">Creator of Metrolist</string>
-
-    <!-- Translators: About screen. The first links are Axolotl Music's own; Metrolist's credits live behind the "Where Axolotl is built on" row. -->
-    <string name="about_developer">Developer: PiBOH</string>
-    <string name="about_official_site">Official site</string>
-    <string name="about_source_code">Source code</string>
-    <string name="about_community">Community</string>
-    <string name="about_built_on">Where Axolotl is built on</string>
-    <string name="about_built_on_summary">Metrolist, its authors and the projects this app is built on</string>
-    <string name="about_built_on_license">Axolotl Music is a fork of Metrolist and keeps its GPL-3.0 license. Donations stay with Metrolist\'s developers.</string>
     <!-- Translators: Heading for Rich Presence in the Discord integration. -->
     <string name="discord_rpc_title" translatable="false">Discord Rich Presence</string>
     <!-- Translators: Label for credits android developer in the About screen. -->
@@ -831,6 +826,8 @@
     <string name="discord_error_connection_failed">Could not connect to Discord. Axolotl Music will retry automatically.</string>
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">No app available to open Discord authorization.</string>
+    <string name="discord_browsing">Browsing</string>
+    <string name="discord_paused_details">Paused: %1$s</string>
     <!-- Translators: Error message about token exchange in the Discord integration. -->
     <string name="discord_error_token_exchange_failed">Token exchange failed. Try again.</string>
     <!-- Translators: Error message about token refresh in the Discord integration. -->
@@ -906,10 +903,6 @@
     <string name="settings_backup_restore_description">Back up your library or import it from other apps</string>
     <!-- Translators: Option or section label for application about in the settings. -->
     <string name="settings_application_about">Application &amp; about</string>
-    <!-- The settings root groups, in the order the desktop hub uses. -->
-    <string name="settings_group_general">General</string>
-    <string name="settings_group_appearance">Appearance</string>
-    <string name="settings_group_privacy">Privacy</string>
     <!-- Translators: Heading for open supported links in the settings. -->
     <string name="settings_open_supported_links_title">Open supported links</string>
     <!-- Translators: Heading for updates in the settings. -->
@@ -1001,8 +994,6 @@
     <string name="appearance_title">Appearance</string>
     <!-- Translators: Option or section label for theme in the Appearance settings. -->
     <string name="appearance_theme">Theme</string>
-    <string name="appearance_theme_colors">Theme &amp; Colors</string>
-    <string name="appearance_theme_colors_description">Theme mode, palette and colors</string>
     <!-- Translators: Option or section label for style in the Appearance settings. -->
     <string name="appearance_style">Style</string>
     <!-- Translators: Option or section label for app icon in the Appearance settings. -->
@@ -1027,6 +1018,7 @@
     <string name="matugen_colors_description">Use the wallpaper palette Matugen writes to ~/.config/metrolist/matugen.properties</string>
     <!-- Translators: Option or section label for palette style in the Appearance settings. -->
     <string name="theme_palette_content">Content</string>
+    <string name="theme_palette_dynamic">Dynamic</string>
     <string name="theme_palette_style">Palette style</string>
     <!-- Translators: Supporting text beneath the palette style system option in the Appearance settings. -->
     <!-- Translators: Option or section label for palette tonal spot in the Appearance settings. -->
@@ -1043,58 +1035,34 @@
     <string name="theme_palette_neutral">Neutral</string>
     <!-- Translators: Name of the app’s original icon in the icon picker. -->
     <string name="app_icon_original">Original</string>
-    <!-- Translators: Label for app icon arctic haze in the Android app. -->
-    <string name="app_icon_arctic_haze">Arctic Haze</string>
-    <!-- Translators: Label for app icon lavender leap in the Android app. -->
-    <string name="app_icon_lavender_leap">Lavender Leap</string>
-    <!-- Translators: Label for app icon metromallow in the Android app. -->
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_aurum_dark">Aurum Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_aurum_light">Aurum Light</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_haze_dark">Haze Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_haze_light">Haze Light</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_leap_dark">Leap Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_leap_light">Leap Light</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_metromallow">Metromallow</string>
-    <!-- Translators: Label for app icon pride special in the Android app. -->
-    <string name="app_icon_pride_special">Pride Special</string>
-    <!-- Translators: Label for app icon static in the Android app. -->
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_pride_aurora">Pride Aurora</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_static">Static</string>
-    <!-- Translators: Label for app icon zenith black in the Android app. -->
-    <string name="app_icon_zenith_black">Zenith Black</string>
-    <!-- Translators: Label for app icon zenith white in the Android app. -->
-    <string name="app_icon_zenith_white">Zenith White</string>
-    <string name="app_icon_gradient">Gradient</string>
-    <!-- Translators: Launcher icon labels of the Axolotl Music family in the icon picker. -->
-    <string name="app_icon_axolotl">Axolotl</string>
-    <string name="app_icon_night">Axolotl Night</string>
-    <string name="app_icon_day">Axolotl Day</string>
-    <string name="app_icon_aurora">Axolotl Aurora</string>
-    <string name="app_icon_mono">Axolotl Mono</string>
-
-    <!-- Translators: Device Sync pairs this app with Axolotl Music on the desktop through a relay. It is not the local-network Device Connect feature. -->
-    <string name="device_sync_title">Device Sync</string>
-    <string name="device_sync_summary">Pair this device with Axolotl Music on the desktop through the relay</string>
-    <string name="device_sync_enable">Enable Device Sync</string>
-    <string name="device_sync_relay_group">Relay</string>
-    <string name="device_sync_pair_group">Pairing</string>
-    <string name="device_sync_peer_group">Paired device</string>
-    <string name="device_sync_get_code">Get a pairing code</string>
-    <string name="device_sync_join_label">Pairing code</string>
-    <string name="device_sync_join_placeholder">6 digits</string>
-    <string name="device_sync_join_action">Pair with this code</string>
-    <string name="device_sync_code">Code: %1$s</string>
-    <string name="device_sync_code_hint">Type this code on the other device.</string>
-    <string name="device_sync_status_connected">Connected to the relay</string>
-    <string name="device_sync_status_connecting">Connecting…</string>
-    <string name="device_sync_status_disconnected">Not connected</string>
-    <string name="device_sync_status_offline">Relay unreachable</string>
-    <string name="device_sync_peer_line">Paired with %1$s</string>
-    <string name="device_sync_peer_online">The other device is online</string>
-    <string name="device_sync_peer_offline">The other device is offline</string>
-    <string name="device_sync_push">Send my playback</string>
-    <string name="device_sync_pull">Get the other device\'s playback</string>
-    <string name="device_sync_unpair">Unpair</string>
-    <string name="device_sync_unpair_confirm">Forget this pairing on the relay?</string>
-    <string name="device_sync_last">Last from %1$s: %2$s</string>
-    <string name="device_sync_no_snapshot">No playback received yet</string>
-    <string name="device_sync_scan_title">Scan the desktop</string>
-    <string name="device_sync_scan_hint">On the desktop, open Settings → Device Sync and tap Generate QR Code, then point this camera at it.</string>
-    <string name="device_sync_scan_action">Scan QR code</string>
-    <string name="device_sync_scan_unavailable">This build has no camera scanner.</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_zenith_dark">Zenith Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_zenith_light">Zenith Light</string>
+    <string name="app_icon_gradient_dark">Gradient Dark</string>
+    <string name="app_icon_gradient_light">Gradient Light</string>
+    <string name="app_icon_train_black">Train Black</string>
+    <string name="app_icon_train_white">Train White</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->
@@ -1390,6 +1358,12 @@
     <string name="uploaded_playlist_name">Uploaded</string>
     <!-- Translators: Option or section label for prompt continue playback in the settings. -->
     <string name="prompt_continue_playback">Ask before continuing playback</string>
+    <!-- Translators: Setting title for what the app does on launch if music was playing when it was closed. -->
+    <string name="resume_on_open_title">If music was playing when closed</string>
+    <!-- Translators: Setting option: do nothing on launch. -->
+    <string name="resume_on_open_nothing">Do nothing</string>
+    <!-- Translators: Setting option: resume playback automatically when the app opens. -->
+    <string name="resume_on_open_continue">Continue on app open</string>
     <!-- Translators: Supporting text beneath the prompt continue playback option in the settings. -->
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. -->
     <string name="continue_playback_title">Continue playback?</string>
@@ -1729,42 +1703,6 @@
     <string name="player_type">Player type</string>
     <!-- Translators: Option or section label for player type modern in the settings. -->
     <string name="player_type_modern">Modern</string>
-    <string name="player_type_apple">Apple Music</string>
-    <!-- Translators: The alternate full player's choice, named after the reference it follows. -->
-    <string name="player_type_apple_v17">Apple Music v17</string>
-    <string name="wrapped_style">Wrapped style</string>
-    <string name="wrapped_style_metrolist">Metrolist</string>
-    <string name="wrapped_style_apple">Apple Replay</string>
-    <string name="apple_replay_title">Replay '%1$d</string>
-    <string name="apple_replay_intro_title">Your %1$d on Axolotl Music</string>
-    <string name="apple_replay_caption">Let's look back at what you listened to.</string>
-    <string name="apple_replay_day_title">Your busiest day was</string>
-    <string name="apple_replay_day_caption">%1$s plays in one day</string>
-    <string name="apple_replay_hour_title">You tuned in around %1$s</string>
-    <string name="apple_replay_hour_headline">You tuned in around</string>
-    <string name="apple_replay_hour_caption">That's when the music played.</string>
-    <string name="apple_replay_artist_title">Your artist of the year</string>
-    <string name="apple_replay_track_title">Your song of the year</string>
-    <string name="apple_replay_explore_title">This year you explored</string>
-    <string name="apple_replay_explore_tracks">%1$s songs</string>
-    <string name="apple_replay_explore_artists">%1$s artists</string>
-    <string name="apple_replay_summary_title">Your %1$d</string>
-    <string name="apple_replay_minutes">Minutes listened</string>
-    <string name="apple_replay_close">Close Replay</string>
-    <string name="apple_replay_minutes_title">This year you listened for</string>
-    <string name="apple_replay_minutes_unit">minutes</string>
-    <string name="apple_replay_minutes_caption">That is %1$s hours of music.</string>
-    <string name="apple_replay_day_minutes">%1$s minutes of music in one day</string>
-    <string name="apple_replay_mostly">Mostly %1$s</string>
-    <string name="apple_replay_hour_label_morning">Morning person</string>
-    <string name="apple_replay_hour_label_day">Afternoon</string>
-    <string name="apple_replay_hour_label_evening">Evening</string>
-    <string name="apple_replay_hour_label_night">Night owl</string>
-    <string name="apple_replay_artist_meta">%1$s plays</string>
-    <string name="apple_replay_track_plays">%1$s plays</string>
-    <string name="apple_replay_explore_unit_songs">songs</string>
-    <string name="apple_replay_summary_artists">Top artists</string>
-    <string name="apple_replay_summary_tracks">Top tracks</string>
     <!-- Translators: Option or section label for player type vintage in the settings. -->
     <string name="player_type_vintage">Vintage</string>
     <string name="player_type_expressive">Expressive</string>
@@ -1787,8 +1725,6 @@
     <string name="wavy">Wavy</string>
     <!-- Translators: Option or section label for slim in the settings. -->
     <string name="slim">Slim</string>
-    <!-- Translators: Slim slider style that also shades the part of the song already buffered. -->
-    <string name="slider_slim_buffered">Slim with buffer</string>
     <!-- Translators: Option or section label for slider track thickness in the settings. -->
     <string name="slider_track_thickness">Slider thickness</string>
     <!-- Translators: Label for speed in the playback. -->
@@ -1843,6 +1779,10 @@
     <string name="lyrics_providers_loading">Searching lyrics providers…</string>
     <!-- Translators: Imperative action label for use rounded rect play button in the settings. -->
     <string name="use_rounded_rect_play_button">Rounded rectangle play button</string>
+    <!-- Translators: Switch label in the player settings that moves the collapse, cast and video buttons from the top of the player to its bottom controls. -->
+    <string name="player_actions_at_bottom">Player actions at the bottom</string>
+    <!-- Translators: Supporting text beneath the player actions at the bottom option. -->
+    <string name="player_actions_at_bottom_description">Move collapse, cast and video into the bottom controls, within reach of your thumb</string>
     <!-- Translators: Option or section label for artwork in the settings. -->
     <string name="artwork">Artwork</string>
     <!-- Translators: Heading for artwork in the Apple Music playlist import. -->
@@ -1883,6 +1823,17 @@
     <string name="updates_pending_title">Pending update</string>
     <string name="updates_installing_title">Installing the update</string>
     <string name="updates_installing_description">Downloading and installing the update</string>
+    <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
+    <string name="updates_install_prompt_notification_title">Update ready to install</string>
+    <string name="updates_install_prompt_notification_text">Tap to confirm the Android update prompt</string>
+    <string name="updates_install_failed_title">Couldn\u0027t install the update</string>
+    <string name="updates_install_failed_notification_title">Metrolist update failed</string>
+    <string name="updates_install_failed_notification_text">Tap to view update details and try again</string>
+    <string name="updates_install_status_blocked">Installation was blocked by the system or device security settings.</string>
+    <string name="updates_install_status_conflict">The downloaded package conflicts with the currently installed app.</string>
+    <string name="updates_install_status_incompatible">This APK is not compatible with your device.</string>
+    <string name="updates_install_status_invalid">The downloaded APK is invalid or corrupted.</string>
+    <string name="updates_install_status_storage">Not enough storage space to install the update.</string>
     <!-- Translators: Progress or status message for download progress in the update settings. %1$d is the percentage; %2$s is the percent symbol. -->
     <!-- Translators: Option or section label for version in the update settings. -->
     <string name="updates_version">Axolotl Music version</string>
@@ -2870,6 +2821,8 @@
     <string name="library_sort_updated">Updated</string>
     <!-- Translators: Empty-state message for empty in the Library. -->
     <string name="library_empty">Your library is empty</string>
+    <!-- Translators: Empty-state message on the Library Albums page when the Liked filter has no albums. "Library" is the filter chip name. -->
+    <string name="library_albums_liked_empty">No liked albums. Select Library to see albums from your library songs.</string>
     <!-- Translators: Label for new playlist in the Library. -->
     <string name="new_playlist">New playlist</string>
     <!-- Translators: Field or option label for new in the Home and browse screens. -->
@@ -3590,6 +3543,8 @@
     <!-- Discord Rich Presence (Gateway) -->
     <!-- Translators: Label for logout in the Discord integration. -->
     <string name="discord_logout">Log out</string>
+    <!-- Translators: Confirmation message shown when logging out of Discord in the Discord integration settings. -->
+    <string name="discord_logout_message">You will be signed out of Discord and Rich Presence will stop updating.</string>
 
     <!-- Last.fm Activity -->
     <!-- Translators: Option or section label for profile; retained for translation compatibility but not currently referenced by app code. -->
@@ -3650,8 +3605,10 @@
     <string name="account_menu_title" translatable="false">Axolotl Music (%1$s)</string>
     <!-- Translators: Label for not signed in in the account menu. -->
     <!-- Translators: Progress or status message for logging out; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Confirmation prompt for logout in the account menu. -->
+    <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Discord, Last.fm, and ListenBrainz). -->
     <string name="account_logout_confirm">Log out?</string>
+    <!-- Translators: Confirmation message shown when logging out of YouTube Music in the account menu. -->
+    <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Sign in</string>
     <string name="account_keyring_required">Axolotl Music needs access to your system keyring to restore your account. Unlock the keyring. Axolotl Music will retry automatically.</string>
@@ -4218,6 +4175,7 @@
     <!-- Translators: Label for go back in the desktop app. -->
     <string name="go_back">Go back</string>
     <!-- Translators: Label for go forward in the desktop app. -->
+    <string name="go_forward">Go forward</string>
     <!-- Translators: Imperative action label for music in the search. -->
     <string name="search_music">Search music</string>
     <!-- Translators: Imperative action label for clear search in the media headers. -->
@@ -5128,10 +5086,6 @@
     <string name="canvas_source_youtube_music_video">YouTube music video</string>
     <!-- Translators: Apple Music brand name; keep untranslated. -->
     <string name="canvas_source_apple_music" translatable="false">Apple Music</string>
-    <!-- Translators: ViviMusic brand name; keep untranslated. -->
-    <string name="canvas_source_vivimusic" translatable="false">ViviMusic</string>
-    <!-- Translators: Tidal brand name; keep untranslated. -->
-    <string name="canvas_source_tidal" translatable="false">Tidal</string>
     <string name="tempo_and_pitch">Tempo and pitch</string>
     <string name="playback_pitch">Pitch (semitones)</string>
     <!-- Translators: Option label for linking pitch to playback speed in the settings. -->
@@ -5167,6 +5121,10 @@
     <string name="display_density">Display density</string>
     <string name="enable_landscape_scaling">Landscape scaling</string>
     <string name="enable_landscape_scaling_desc">Scale the interface for larger screens in landscape mode</string>
+    <!-- Translators: Title of the appearance switch that allows song titles to wrap in lists. -->
+    <string name="multiline_song_titles">Multiline song titles</string>
+    <!-- Translators: Supporting text beneath the multiline song titles switch in appearance settings. -->
+    <string name="multiline_song_titles_description">Allow long song titles in lists to wrap up to 3 lines instead of truncating</string>
     <string name="force_bottom_navbar">Force bottom navigation bar</string>
     <string name="density_massive">Massive (200%)</string>
     <string name="density_huge">Huge (175%)</string>
@@ -5460,6 +5418,8 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Resume listen history to queue plays while offline</string>
     <string name="search_online_failed">Could not search online. Check your connection and try again.</string>
+    <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
+    <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
     <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Axolotl Music before trying again.</string>
     <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>
@@ -5501,7 +5461,6 @@
     <string name="backup_too_large">The backup exceeds a supported size or entry limit.</string>
     <string name="backup_invalid_data">The backup could not be read or validated. It may be damaged or contain unsupported data.</string>
     <string name="search_history_removal_failed">Could not clear account search history. Please try again when connected.</string>
-    <string name="sponsorblock_settings_title">SponsorBlock</string>
     <string name="sponsorblock_podcasts">SponsorBlock (podcasts)</string>
     <string name="sponsorblock_podcasts_description">Skip sponsors, self-promotion and interaction reminders in podcast episodes only. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Skipped promotional segment</string>
@@ -5614,8 +5573,19 @@
     <string name="crash_updates_download_failed" translatable="false">The update could not be downloaded.</string>
     <string name="crash_updates_error" translatable="false">Couldn\u0027t check for updates</string>
     <string name="crash_updates_install" translatable="false">Install</string>
+    <string name="crash_updates_install_failed_title" translatable="false">Couldn\u0027t install the update</string>
+    <string name="crash_updates_install_failed_notification_title" translatable="false">Metrolist update failed</string>
+    <string name="crash_updates_install_failed_notification_text" translatable="false">Tap to view update details and try again</string>
+    <string name="crash_updates_install_prompt_notification_title" translatable="false">Update ready to install</string>
+    <string name="crash_updates_install_prompt_notification_text" translatable="false">Tap to confirm the Android update prompt</string>
+    <string name="crash_updates_install_status_blocked" translatable="false">Installation was blocked by the system or device security settings.</string>
+    <string name="crash_updates_install_status_conflict" translatable="false">The downloaded package conflicts with the currently installed app.</string>
+    <string name="crash_updates_install_status_incompatible" translatable="false">This APK is not compatible with your device.</string>
+    <string name="crash_updates_install_status_invalid" translatable="false">The downloaded APK is invalid or corrupted.</string>
+    <string name="crash_updates_install_status_storage" translatable="false">Not enough storage space to install the update.</string>
     <string name="crash_updates_installer_failed" translatable="false">Android\u0027s package installer is unavailable or app installation is restricted on this device.</string>
     <string name="crash_updates_installing_description" translatable="false">Downloading and installing the update</string>
+    <string name="crash_updates_installing_prompt_description" translatable="false">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
     <string name="crash_updates_installing_title" translatable="false">Installing the update</string>
     <string name="crash_updates_last_check" translatable="false">Last successful update check</string>
     <string name="crash_updates_no_updates" translatable="false">Axolotl Music is up to date</string>
@@ -5787,32 +5757,39 @@
     <string name="discord_example_artist_name" translatable="false">Rick Astley</string>
     <string name="discord_example_album_name" translatable="false">Whenever You Need Somebody</string>
     <string name="wrapped">Axolotl Music Wrapped</string>
+    <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">You pressed play.</string>
     <string name="wrapped_time_heading">Time well spent</string>
-    <string name="wrapped_history_scope">Saved Axolotl Music and YouTube history, plus Last.fm when connected and loaded. The recent YouTube feed may omit older plays.</string>
     <string name="wrapped_year">Your %1$s Wrapped</string>
     <string name="wrapped_chapter">%1$s of %2$s</string>
     <string name="wrapped_summary">Your year in music</string>
     <string name="wrapped_empty">There are no saved plays for this year yet. Listen to music or sync your YouTube history to build your Wrapped.</string>
     <string name="wrapped_measured_time">Measured listening time</string>
     <string name="wrapped_time_coverage">Based on %1$s plays with recorded durations, out of %2$s combined plays. Imported durations may be incomplete.</string>
-    <string name="wrapped_merge_note">Includes saved Axolotl Music and YouTube history, plus Last.fm when connected and loaded. Uniquely matched artist and title pairs use the largest daily count. Unmatched Last.fm songs add plays; ambiguous matches are excluded. This can undercount separate plays. Listening time includes recorded durations only.</string>
     <string name="wrapped_share_summary">Share your summary</string>
     <string name="wrapped_soundtrack">Soundtrack</string>
-    <string name="wrapped_lastfm_loading">Loading this year of Last.fm history…</string>
     <string name="wrapped_share_history_note">Saved history; older YouTube plays may be missing. Daily overlap may undercount.</string>
     <string name="wrapped_share_sync_failed">YouTube refresh failed.</string>
     <string name="wrapped_share_lastfm_loading">Last.fm history is still loading.</string>
     <string name="wrapped_share_lastfm_failed">Last.fm refresh failed; saved results may be used.</string>
     <string name="wrapped_share_lastfm_included">Last.fm included; ambiguous matches are excluded.</string>
     <string name="wrapped_lastfm_failed">Last.fm could not refresh. This recap uses the last complete result from this visit, if available.</string>
-    <string name="wrapped_lastfm_coverage">%1$s Last.fm scrobbles included; %2$s ambiguous scrobbles excluded. Metadata differences can leave some overlap undetected.</string>
     <string name="wrapped_sync_failed">YouTube history could not refresh. This recap uses history already saved on this device.</string>
     <string name="wrapped_top_song">Your top song</string>
     <string name="wrapped_top_artist">Your top artist</string>
     <string name="wrapped_top_album">Your top album</string>
+    <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
+    <string name="wrapped_listening_age_eyebrow">Your listening age</string>
+    <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
+    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
+    <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
     <string name="wrapped_minutes_listened">minutes listened</string>
+    <string name="wrapped_peak_hour">Your peak hour</string>
+    <string name="wrapped_longest_streak">Your longest streak</string>
+    <string name="wrapped_longest_session">Your longest session</string>
+    <string name="wrapped_biggest_day">Your biggest day</string>
     <string name="wrapped_home_title">Your %1$s Wrapped is here</string>
     <string name="wrapped_home_body">See your year in music and share it.</string>
     <string name="wrapped_home_card_dismissed">You can find your %1$s Wrapped in Statistics until December 31.</string>
@@ -5857,4 +5834,118 @@
     <string name="car_lights_vivid_description">Boost saturation so soft theme colors stay colorful on LEDs</string>
     <string name="car_lights_send_now">Send colors now</string>
     <string name="car_lights_send_now_description">Push the current theme colors to the lights</string>
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <string name="diagnostics_report" translatable="false">Metrolist: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Discord [%6$s], Last.fm [%7$s]\nCrashes: %8$s\nDevtools: %9$s, %10$s</string>
+    <string name="diagnostics_logged_in" translatable="false">Logged in</string>
+    <string name="diagnostics_logged_out" translatable="false">Logged out</string>
+    <string name="diagnostics_signed_in" translatable="false">signed in</string>
+    <string name="diagnostics_not_set_up" translatable="false">not set up</string>
+    <string name="diagnostics_session_expired" translatable="false">session expired</string>
+    <string name="diagnostics_enabled" translatable="false">Enabled</string>
+    <string name="diagnostics_disabled" translatable="false">Disabled</string>
+    <string name="diagnostics_no_override" translatable="false">no override</string>
+    <string name="diagnostics_override" translatable="false">%1$s override</string>
+    <string name="diagnostics_unavailable" translatable="false">unavailable</string>
+    <string name="diagnostics_android" translatable="false">Android</string>
+    <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <!-- Axolotl Music strings that upstream does not carry. -->
+<string name="v17_playing_next">Playing next</string>
+<string name="v17_playing_from">Playing from %1$s</string>
+<string name="v17_devices">Devices</string>
+<string name="v17_this_phone">This phone</string>
+<string name="about_developer">Developer: PiBOH</string>
+<string name="about_official_site">Official site</string>
+<string name="about_source_code">Source code</string>
+<string name="about_community">Community</string>
+<string name="about_built_on">Where Axolotl is built on</string>
+<string name="about_built_on_summary">Metrolist, its authors and the projects this app is built on</string>
+<string name="about_built_on_license">Axolotl Music is a fork of Metrolist and keeps its GPL-3.0 license. Donations stay with Metrolist\'s developers.</string>
+<string name="settings_group_general">General</string>
+<string name="settings_group_appearance">Appearance</string>
+<string name="settings_group_privacy">Privacy</string>
+<string name="appearance_theme_colors">Theme &amp; Colors</string>
+<string name="appearance_theme_colors_description">Theme mode, palette and colors</string>
+<string name="app_icon_arctic_haze">Arctic Haze</string>
+<string name="app_icon_lavender_leap">Lavender Leap</string>
+<string name="app_icon_pride_special">Pride Special</string>
+<string name="app_icon_zenith_black">Zenith Black</string>
+<string name="app_icon_zenith_white">Zenith White</string>
+<string name="app_icon_gradient">Gradient</string>
+<string name="app_icon_axolotl">Axolotl</string>
+<string name="app_icon_night">Axolotl Night</string>
+<string name="app_icon_day">Axolotl Day</string>
+<string name="app_icon_aurora">Axolotl Aurora</string>
+<string name="app_icon_mono">Axolotl Mono</string>
+<string name="device_sync_title">Device Sync</string>
+<string name="device_sync_summary">Pair this device with Axolotl Music on the desktop through the relay</string>
+<string name="device_sync_enable">Enable Device Sync</string>
+<string name="device_sync_relay_group">Relay</string>
+<string name="device_sync_pair_group">Pairing</string>
+<string name="device_sync_peer_group">Paired device</string>
+<string name="device_sync_get_code">Get a pairing code</string>
+<string name="device_sync_join_label">Pairing code</string>
+<string name="device_sync_join_placeholder">6 digits</string>
+<string name="device_sync_join_action">Pair with this code</string>
+<string name="device_sync_code">Code: %1$s</string>
+<string name="device_sync_code_hint">Type this code on the other device.</string>
+<string name="device_sync_status_connected">Connected to the relay</string>
+<string name="device_sync_status_connecting">Connecting…</string>
+<string name="device_sync_status_disconnected">Not connected</string>
+<string name="device_sync_status_offline">Relay unreachable</string>
+<string name="device_sync_peer_line">Paired with %1$s</string>
+<string name="device_sync_peer_online">The other device is online</string>
+<string name="device_sync_peer_offline">The other device is offline</string>
+<string name="device_sync_push">Send my playback</string>
+<string name="device_sync_pull">Get the other device\'s playback</string>
+<string name="device_sync_unpair">Unpair</string>
+<string name="device_sync_unpair_confirm">Forget this pairing on the relay?</string>
+<string name="device_sync_last">Last from %1$s: %2$s</string>
+<string name="device_sync_no_snapshot">No playback received yet</string>
+<string name="device_sync_scan_title">Scan the desktop</string>
+<string name="device_sync_scan_hint">On the desktop, open Settings → Device Sync and tap Generate QR Code, then point this camera at it.</string>
+<string name="device_sync_scan_action">Scan QR code</string>
+<string name="device_sync_scan_unavailable">This build has no camera scanner.</string>
+<string name="player_type_apple">Apple Music</string>
+<string name="player_type_apple_v17">Apple Music v17</string>
+<string name="wrapped_style">Wrapped style</string>
+<string name="wrapped_style_metrolist">Metrolist</string>
+<string name="wrapped_style_apple">Apple Replay</string>
+<string name="apple_replay_title">Replay '%1$d</string>
+<string name="apple_replay_intro_title">Your %1$d on Axolotl Music</string>
+<string name="apple_replay_caption">Let's look back at what you listened to.</string>
+<string name="apple_replay_day_title">Your busiest day was</string>
+<string name="apple_replay_day_caption">%1$s plays in one day</string>
+<string name="apple_replay_hour_title">You tuned in around %1$s</string>
+<string name="apple_replay_hour_headline">You tuned in around</string>
+<string name="apple_replay_hour_caption">That's when the music played.</string>
+<string name="apple_replay_artist_title">Your artist of the year</string>
+<string name="apple_replay_track_title">Your song of the year</string>
+<string name="apple_replay_explore_title">This year you explored</string>
+<string name="apple_replay_explore_tracks">%1$s songs</string>
+<string name="apple_replay_explore_artists">%1$s artists</string>
+<string name="apple_replay_summary_title">Your %1$d</string>
+<string name="apple_replay_minutes">Minutes listened</string>
+<string name="apple_replay_close">Close Replay</string>
+<string name="apple_replay_minutes_title">This year you listened for</string>
+<string name="apple_replay_minutes_unit">minutes</string>
+<string name="apple_replay_minutes_caption">That is %1$s hours of music.</string>
+<string name="apple_replay_day_minutes">%1$s minutes of music in one day</string>
+<string name="apple_replay_mostly">Mostly %1$s</string>
+<string name="apple_replay_hour_label_morning">Morning person</string>
+<string name="apple_replay_hour_label_day">Afternoon</string>
+<string name="apple_replay_hour_label_evening">Evening</string>
+<string name="apple_replay_hour_label_night">Night owl</string>
+<string name="apple_replay_artist_meta">%1$s plays</string>
+<string name="apple_replay_track_plays">%1$s plays</string>
+<string name="apple_replay_explore_unit_songs">songs</string>
+<string name="apple_replay_summary_artists">Top artists</string>
+<string name="apple_replay_summary_tracks">Top tracks</string>
+<string name="slider_slim_buffered">Slim with buffer</string>
+<string name="canvas_source_vivimusic" translatable="false">ViviMusic</string>
+<string name="canvas_source_tidal" translatable="false">Tidal</string>
+<string name="sponsorblock_settings_title">SponsorBlock</string>
+<string name="wrapped_history_scope">Saved Axolotl Music and YouTube history, plus Last.fm when connected and loaded. The recent YouTube feed may omit older plays.</string>
+<string name="wrapped_merge_note">Includes saved Axolotl Music and YouTube history, plus Last.fm when connected and loaded. Uniquely matched artist and title pairs use the largest daily count. Unmatched Last.fm songs add plays; ambiguous matches are excluded. This can undercount separate plays. Listening time includes recorded durations only.</string>
+<string name="wrapped_lastfm_loading">Loading this year of Last.fm history…</string>
+<string name="wrapped_lastfm_coverage">%1$s Last.fm scrobbles included; %2$s ambiguous scrobbles excluded. Metadata differences can leave some overlap undetected.</string>
 </resources>
