@@ -34,7 +34,6 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
-import java.util.prefs.Preferences
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -136,10 +135,11 @@ internal actual fun defaultKmpSettings(): KmpSettings {
             }
         }
 
+    var legacyViviImported = false
     if (!secretStore.recoveryPending && canReplaceSettingsFile(settingsFile) && canReplaceSettingsFile(secretsFile)) {
-        importLegacyViviProfile(publicProperties)
+        legacyViviImported = importLegacyViviProfile(publicProperties)
         migratePublicSecrets(publicProperties, secretStore, settingsFile)
-        migrateLegacyPreferences(publicProperties, secretStore, settingsFile)
+        migrateLegacyPreferences(publicProperties, settingsFile)
     }
 
     return DesktopFileSettings(
@@ -148,6 +148,9 @@ internal actual fun defaultKmpSettings(): KmpSettings {
         secretStore = secretStore,
     ).also { settings ->
         desktopSettings = settings
+        // The import writes straight into the properties, so persist it now
+        // instead of waiting for the shutdown hook.
+        if (legacyViviImported) settings.flush()
         Runtime.getRuntime().addShutdownHook(Thread({ settings.flush() }, "DesktopSettingsFlush"))
     }
 }
@@ -398,7 +401,7 @@ internal class DesktopFileSettings(
             secretStore = recovered
             runCatching {
                 migratePublicSecrets(publicProperties, recovered, settingsFile)
-                migrateLegacyPreferences(publicProperties, recovered, settingsFile)
+                migrateLegacyPreferences(publicProperties, settingsFile)
             }.onFailure { System.err.println("Failed to finish desktop credential migration: ${it.javaClass.simpleName}") }
             synchronized(this) {
                 secretValues.clear()
@@ -539,63 +542,12 @@ internal class DesktopFileSettings(
 
 private fun migrateLegacyPreferences(
     publicProperties: Properties,
-    secretStore: SecretStore,
     settingsFile: File,
 ) {
-    val root = Preferences.userRoot()
-    val legacyNodes =
-        listOf(
-            root,
-            root.node("/com/metrolist/composeApp/state"),
-            root.node("/com/metrolist/desktop/state"),
-        )
-    val legacySecretAliases =
-        mapOf(
-            "innerTubeCookie" to listOf("innerTubeCookie", "COOKIES"),
-            "visitorData" to listOf("visitorData", "VISITOR_DATA"),
-            "dataSyncId" to listOf("dataSyncId", "DATASYNC_ID"),
-            "innerTubeAuthUser" to listOf("innerTubeAuthUser"),
-            "lastFmSession" to listOf("lastFmSession", "LASTFM_SESSION"),
-            "accountName" to listOf("accountName"),
-            "accountEmail" to listOf("accountEmail"),
-            "accountChannelHandle" to listOf("accountChannelHandle"),
-            "accountThumbnail" to listOf("accountThumbnail", "PFP_URL"),
-        )
-
-    if (!publicProperties.getProperty(LEGACY_SECRET_CLEANUP_V2).toBoolean()) {
-        var migratedSecret = false
-        for ((targetKey, aliases) in legacySecretAliases) {
-            if (!secretStore.hasKey(targetKey)) {
-                val value =
-                    legacyNodes.firstNotNullOfOrNull { node ->
-                        aliases.firstNotNullOfOrNull { alias -> runCatching { node.get(alias, null) }.getOrNull() }
-                    }
-                if (!value.isNullOrEmpty()) {
-                    secretStore.put(targetKey, value)
-                    migratedSecret = true
-                }
-            }
-        }
-        if (migratedSecret) secretStore.flush()
-
-        for (node in legacyNodes) {
-            for (alias in legacySecretAliases.values.flatten()) {
-                runCatching { node.remove(alias) }
-            }
-            run { node.flush() }
-        }
-        publicProperties.setProperty(LEGACY_SECRET_CLEANUP_V2, true.toString())
-    }
-
-    if (!publicProperties.getProperty(LEGACY_PREFERENCES_MIGRATED).toBoolean()) {
-        val publicKeys = listOf("themeMode", "appLayout", "enableSystemWindowFrame", "enableHapticFeedback")
-        for (key in publicKeys) {
-            if (publicProperties.containsKey(key)) continue
-            val value = legacyNodes.firstNotNullOfOrNull { node -> runCatching { node.get(key, null) }.getOrNull() }
-            if (!value.isNullOrEmpty()) publicProperties.setProperty(key, value)
-        }
-        publicProperties.setProperty(LEGACY_PREFERENCES_MIGRATED, true.toString())
-    }
+    // The desktop edition never had Metrolist's Java Preferences store, and
+    // touching it writes to the Windows registry. Keep this profile to itself.
+    publicProperties.setProperty(LEGACY_SECRET_CLEANUP_V2, true.toString())
+    publicProperties.setProperty(LEGACY_PREFERENCES_MIGRATED, true.toString())
 
     if (!publicProperties.getProperty(AUTO_CACHE_DEFAULT_MIGRATION).toBoolean()) {
         publicProperties.setProperty("songCacheEnabled", false.toString())

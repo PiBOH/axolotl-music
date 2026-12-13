@@ -20,18 +20,30 @@ private const val VIVI_IMPORTED = "legacyViviProfileImported"
  * and the rest of the profile (library store, backups) is kept under
  * `~/.axolotlmusic/legacy-vivi` so nothing is lost.
  */
-internal fun importLegacyViviProfile(publicProperties: Properties) {
-    if (publicProperties.getProperty(VIVI_IMPORTED).toBoolean()) return
-    val oldRoot = File(System.getProperty("user.home"), ".vivimusic")
-    if (!oldRoot.isDirectory) {
+/** The folders the pre-freeze editions used: the home folder and the Windows app-data one. */
+internal fun legacyViviRoots(): List<File> =
+    buildList {
+        add(File(System.getProperty("user.home"), ".vivimusic"))
+        System.getenv("APPDATA")?.takeIf(String::isNotBlank)?.let { add(File(it, "VIVI Music DE")) }
+    }.filter(File::isDirectory)
+
+internal fun importLegacyViviProfile(publicProperties: Properties): Boolean {
+    val oldRoots = legacyViviRoots()
+    // Copy on every start: a half-finished earlier import must not lose the
+    // old settings, database or backups for good.
+    copyLegacyViviFiles(oldRoots)
+    if (publicProperties.getProperty(VIVI_IMPORTED).toBoolean()) return false
+    if (oldRoots.isEmpty()) {
         publicProperties.setProperty(VIVI_IMPORTED, true.toString())
-        return
+        return true
     }
 
     val json = Json { ignoreUnknownKeys = true }
     val settings =
-        readObject(File(oldRoot, "settings.json"), json)
-            ?: readObject(File(oldRoot, "device-sync.json"), json)?.get("settings")?.let { runCatching { it.jsonObject }.getOrNull() }
+        oldRoots.firstNotNullOfOrNull { root ->
+            readObject(File(root, "settings.json"), json)
+                ?: readObject(File(root, "device-sync.json"), json)?.get("settings")?.let { runCatching { it.jsonObject }.getOrNull() }
+        }
 
     if (settings != null) {
         fun put(
@@ -46,7 +58,7 @@ internal fun importLegacyViviProfile(publicProperties: Properties) {
         put("crossfadeEnabled", settings.boolean("crossfadeEnabled")?.toString())
         put("crossfadeDuration", settings.int("crossfadeDurationSeconds")?.toFloat()?.toString())
         put("equalizerEnabled", settings.boolean("equalizerEnabled")?.toString())
-        put("densityScaleFactor", settings.float("uiScale")?.toString())
+        put("density_scale_factor", settings.float("uiScale")?.toString())
         put("minimizeToTrayOnClose", settings.boolean("closeToTray")?.toString())
         put("checkForUpdates", settings.boolean("checkUpdatesOnStartup")?.toString())
         put("defaultOpenTab", settings.string("defaultTab"))
@@ -59,18 +71,27 @@ internal fun importLegacyViviProfile(publicProperties: Properties) {
         put("listenBrainzApiUrl", settings.string("listenBrainzServerUrl"))
     }
 
-    runCatching {
-        val target = File(XdgUtils.getXdgDataHome(), "legacy-vivi")
-        target.mkdirs()
-        for (name in listOf("settings.json", "device-sync.json")) {
-            val source = File(oldRoot, name)
-            if (source.isFile) source.copyTo(File(target, name), overwrite = false)
-        }
-        val backups = File(oldRoot, "backups")
-        if (backups.isDirectory) backups.copyRecursively(File(target, "backups"), overwrite = false)
-    }
-
     publicProperties.setProperty(VIVI_IMPORTED, true.toString())
+    return true
+}
+
+private fun copyLegacyViviFiles(oldRoots: List<File>) {
+    runCatching {
+        val base = File(XdgUtils.getXdgDataHome(), "legacy-vivi")
+        for (oldRoot in oldRoots) {
+            val target = if (oldRoot.name == ".vivimusic") base else File(base, oldRoot.name)
+            target.mkdirs()
+            for (name in listOf("settings.json", "device-sync.json", "vivimusicde.db")) {
+                val source = File(oldRoot, name)
+                if (source.isFile) runCatching { source.copyTo(File(target, name), overwrite = false) }
+            }
+            for (name in listOf("backups", "artist_images", "playlist_covers")) {
+                val source = File(oldRoot, name)
+                val copy = File(target, name)
+                if (source.isDirectory && !copy.exists()) runCatching { source.copyRecursively(copy, overwrite = false) }
+            }
+        }
+    }
 }
 
 private fun readObject(

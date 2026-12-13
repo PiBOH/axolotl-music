@@ -283,6 +283,25 @@ import kotlin.system.exitProcess
 import java.awt.Color as AwtColor
 
 @Composable
+internal fun DesktopExpandedPlayer(
+    seedColor: Color,
+    toggleFullscreen: () -> Unit,
+    onFocus: () -> Unit,
+    onBackgroundFocusChanged: (Boolean) -> Unit,
+) {
+    if (Settings.shared.desktopPlayerDesign == DesktopPlayerDesign.AXOLOTL) {
+        AxolotlPlayerScreen(onClose = { PlayerState.exitExpanded() })
+    } else {
+        FullscreenPlayerView(
+            seedColor = seedColor,
+            toggleFullscreen = toggleFullscreen,
+            onBackgroundFocusChanged = onBackgroundFocusChanged,
+            onFocus = onFocus,
+        )
+    }
+}
+
+@Composable
 fun DesktopWindowScope.App(
     navigator: Navigator,
     onMaximized: () -> Unit,
@@ -622,18 +641,12 @@ private fun DesktopWindowScope.AppContent(
                     }
                 }
                 DesktopPlayerVisibility(visible = isExpandedPlayerVisible) {
-                    if (Settings.shared.desktopPlayerDesign == DesktopPlayerDesign.AXOLOTL) {
-                        AxolotlPlayerScreen(onClose = { PlayerState.exitExpanded() })
-                    } else {
-                        FullscreenPlayerView(
-                            seedColor = UiState.seedColor,
-                            toggleFullscreen = { toggleWindowFullscreen() },
-                            onBackgroundFocusChanged = { isPlayerBackgroundFocused = it },
-                            onFocus = {
-                                requestFocus()
-                            },
-                        )
-                    }
+                    DesktopExpandedPlayer(
+                        seedColor = UiState.seedColor,
+                        toggleFullscreen = { toggleWindowFullscreen() },
+                        onBackgroundFocusChanged = { isPlayerBackgroundFocused = it },
+                        onFocus = { requestFocus() },
+                    )
                 }
             }
             VideoFullscreenOverlay(colorScheme, toggleWindowFullscreen)
@@ -1052,6 +1065,10 @@ private fun runDesktopApp(args: Array<String>) {
             runBlocking { SongLikeState.recoverDatabaseLikes(database) }
             DesktopAutomaticBackupScheduler.start(applicationScope)
             SongMetadataState.bind(database, applicationScope)
+            applicationScope.launch(Dispatchers.IO) {
+                runCatching { com.metrolist.shared.settings.importLegacyViviLibrary(database) }
+                    .onFailure { AppLogger.warning("Main", "Failed to import the legacy VIVI library", it) }
+            }
             applicationScope.launch(Dispatchers.IO) {
                 runCatching { HistoryRepository.clearQueuedScrobbles() }
                     .onFailure { AppLogger.warning("Main", "Failed to clear legacy queued scrobbles", it) }

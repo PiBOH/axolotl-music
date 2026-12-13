@@ -40,6 +40,13 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Version the desktop edition as `2.0.0-betaN`.
 - [x] Port the three players (full, mini, windowed) onto the new base and make
       each one the default, with a setting per surface.
+- [x] Import the old `~/.vivimusic` settings and local library into
+      `~/.axolotlmusic/legacy-vivi`, and leave the old folder untouched.
+- [x] Rest the mini player at the bottom of the content and regenerate every
+      logo from the master `logo.png`.
+- [~] Match the frozen full player control for control (equalizer, output
+      device, speed, sleep timer, lyrics tools): the current full player keeps
+      the hero card, the lyrics panel and the queue only.
 
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.

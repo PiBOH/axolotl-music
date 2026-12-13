@@ -357,6 +357,7 @@ kotlin {
         getByName("jvmTest") {
             dependencies {
                 implementation(kotlin("test"))
+                implementation("org.jetbrains.compose.ui:ui-test:${libs.versions.compose.get()}")
                 implementation(libs.multiplatform.settings.test)
                 implementation(libs.ktor.client.mock)
                 // Only the transcoder test reads M4A tags back through JavaCV.
@@ -781,8 +782,8 @@ compose.desktop {
                 "-XX:ErrorFile=${
                     when (platform) {
                         "linux" -> "\$METROLIST_JVM_ERROR_FILE"
-                        "win" -> "\$USERPROFILE/.local/state/metrolist/logs/hs_err_pid%p.log"
-                        else -> "\$HOME/.local/state/metrolist/logs/hs_err_pid%p.log"
+                        "win" -> "\$USERPROFILE/.axolotlmusic/logs/hs_err_pid%p.log"
+                        else -> "\$HOME/.axolotlmusic/logs/hs_err_pid%p.log"
                     }
                 }",
             ) + desktopMemoryJvmArgs
@@ -911,8 +912,8 @@ compose.desktop {
 
 val cdsCache =
     when (platform) {
-        "win" -> "\$LOCALAPPDATA/AxolotlMusic/cache"
-        "mac" -> "\$HOME/Library/Caches/com.piboh.axolotl.desktop"
+        "win" -> "\$USERPROFILE/.axolotlmusic/cache"
+        "mac" -> "\$HOME/.axolotlmusic/cache"
         else -> "\$AXOLOTL_CDS_CACHE"
     }
 // Compose assigns launcherJvmArgs while registering its tasks after project evaluation.

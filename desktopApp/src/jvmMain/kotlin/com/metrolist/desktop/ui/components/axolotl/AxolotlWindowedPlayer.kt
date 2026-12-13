@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,7 +63,7 @@ fun AxolotlWindowedPlayer(modifier: Modifier = Modifier) {
         label = "AxolotlWindowedPlayPauseCorner",
     )
 
-    Surface(modifier = modifier.fillMaxSize(), color = colors.primaryContainer) {
+    Surface(modifier = modifier.fillMaxSize().testTag("axolotl-windowed-player"), color = colors.primaryContainer) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.SpaceBetween,

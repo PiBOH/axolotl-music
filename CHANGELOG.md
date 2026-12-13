@@ -4,6 +4,14 @@
 
 - [DE] **The three players of the frozen edition are back, and each one is the default on its own surface.**
 - [DE] **Every desktop write goes to `~/.axolotlmusic`, and the VIVI profile is read once.**
+- [DE] **The old local library is imported too, not only copied.**
+- [DE] **The mini player rests at the bottom of the content.**
+
+### 🐛 Fixed
+
+- [DE] **The logo is the new one everywhere.**
+
+**Measured:** the seeded profile at `~/.vivimusic` was imported by a real run of the app (volume 0.41, theme DARK, scale 1.15, ListenBrainz, `legacyViviProfileImported=true`); the old local song and playlist were in `~/.axolotlmusic/axolotlmusic.db`; the copied files were byte-identical to the old ones; a file-timestamp diff of `~/.local`, `~/.config`, `~/.cache`, `%LOCALAPPDATA%`, `%APPDATA%` and the install folder showed no new app file. The five desktop-player UI tests pass, and Inno Setup 7 compiled `dist/AxolotlMusic-14.0.1.19_DE-2.0.0-beta10-setup.exe` from `desktopApp/build/compose/binaries/main/app/AxolotlMusic`.
 
 ## [14.0.1.19_DE-2.0.0-beta9] - 2026-12-08
 

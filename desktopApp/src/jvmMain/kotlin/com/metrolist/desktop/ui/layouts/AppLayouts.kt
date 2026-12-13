@@ -448,13 +448,15 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                     onLibraryScrollStateChange = { activeLibraryGridState = it },
                 )
 
-                AddToPlaylistDialog()
-            }
-        }
+                // The bar rests at the bottom of the content, beside the nav rail,
+                // not below the whole layout.
+                if (!playerInTopBar && PlayerState.currentTrack != null) {
+                    DesktopPlayerVisibility(visible = !PlayerState.isExpanded) {
+                        StandardBottomPlayer(colorScheme, toggleWindowFullscreen)
+                    }
+                }
 
-        if (!playerInTopBar && PlayerState.currentTrack != null) {
-            DesktopPlayerVisibility(visible = !PlayerState.isExpanded) {
-                StandardBottomPlayer(colorScheme, toggleWindowFullscreen)
+                AddToPlaylistDialog()
             }
         }
     }

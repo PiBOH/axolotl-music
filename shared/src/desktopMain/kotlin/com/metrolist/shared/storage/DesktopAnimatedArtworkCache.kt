@@ -59,25 +59,10 @@ class DesktopAnimatedArtworkCache internal constructor(
 
     companion object {
         private val instance by lazy {
-            val home = File(System.getProperty("user.home"))
-            val directory =
-                when {
-                    System.getProperty("os.name").startsWith("Windows", ignoreCase = true) -> {
-                        File(
-                            System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)?.let(::File) ?: File(home, "AppData/Local"),
-                            "Metrolist",
-                        )
-                    }
-
-                    System.getProperty("os.name").startsWith("Mac", ignoreCase = true) -> {
-                        File(home, "Library/Application Support/Metrolist")
-                    }
-
-                    else -> {
-                        XdgUtils.getXdgDataHome()
-                    }
-                }
-            DesktopAnimatedArtworkCache(File(directory, "animated_artwork_cache"), Settings.shared.animatedArtworkCacheSize * 1024L * 1024)
+            DesktopAnimatedArtworkCache(
+                File(XdgUtils.getXdgDataHome(), "animated_artwork_cache"),
+                Settings.shared.animatedArtworkCacheSize * 1024L * 1024,
+            )
         }
 
         fun get(): DesktopAnimatedArtworkCache = instance.also { it.resize(Settings.shared.animatedArtworkCacheSize * 1024L * 1024) }

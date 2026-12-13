@@ -13,18 +13,18 @@ import java.io.File
  * whole profile for tests and portable installs.
  */
 object XdgUtils {
-    private val appRoot: File by lazy {
+    private fun appRoot(): File {
         val override = System.getenv("AXOLOTL_CONFIG_DIR")?.takeIf(String::isNotBlank)
-        (override?.let(::File) ?: File(System.getProperty("user.home"), ".axolotlmusic")).apply { mkdirs() }
+        return override?.let(::File) ?: File(System.getProperty("user.home"), ".axolotlmusic")
     }
 
-    fun getXdgDataHome(): File = appRoot
+    fun getXdgDataHome(): File = appRoot()
 
-    fun getXdgCacheHome(): File = appRoot
+    fun getXdgCacheHome(): File = appRoot()
 
-    fun getXdgStateHome(): File = appRoot
+    fun getXdgStateHome(): File = appRoot()
 
-    fun getXdgConfigHome(): File = appRoot
+    fun getXdgConfigHome(): File = appRoot()
 
     /** The operating system's own data folder, for files other programs read. */
     fun getSystemDataHome(): File {

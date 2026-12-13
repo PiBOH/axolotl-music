@@ -168,13 +168,7 @@ fun MiniplayerWindow() {
                                 val colorScheme = MaterialTheme.colorScheme
                                 areWeInDarkMode.value = !MaterialTheme.colorScheme.background.isLight()
                                 composeFrameScope.WindowDraggableArea {
-                                    if (isAxolotlWindow) {
-                                        AxolotlWindowedPlayer()
-                                    } else if (isFocusMode) {
-                                        FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
-                                    } else {
-                                        StandardMiniplayer(colorScheme, isNightMode, transparentWindow)
-                                    }
+                                    WindowedPlayerContent(colorScheme, isNightMode, transparentWindow, isFocusMode)
                                 }
                             },
                             state = windowState,
@@ -184,18 +178,28 @@ fun MiniplayerWindow() {
                         val colorScheme = MaterialTheme.colorScheme
 
                         WindowDragHandle(isMaximized = false, onRestoreFromMaximized = {}) {
-                            if (isAxolotlWindow) {
-                                AxolotlWindowedPlayer()
-                            } else if (isFocusMode) {
-                                FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
-                            } else {
-                                StandardMiniplayer(colorScheme, isNightMode, transparentWindow)
-                            }
+                            WindowedPlayerContent(colorScheme, isNightMode, transparentWindow, isFocusMode)
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun WindowedPlayerContent(
+    colorScheme: ColorScheme,
+    isNightMode: Boolean,
+    transparentWindow: Boolean,
+    isFocusMode: Boolean,
+) {
+    if (Settings.shared.desktopWindowedPlayerDesign == DesktopWindowedPlayerDesign.AXOLOTL) {
+        AxolotlWindowedPlayer()
+    } else if (isFocusMode) {
+        FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
+    } else {
+        StandardMiniplayer(colorScheme, isNightMode, transparentWindow)
     }
 }
 
