@@ -91,7 +91,7 @@ jobs:
           $fullVersion = "${mobileVersion}_DE-$displayVersion"
           # Inno Setup takes a numeric AppVersion; the channel stays in AppVerName.
           $installerVersion = $deVersion
-          $source = Join-Path $env:GITHUB_WORKSPACE 'desktop\build\compose\binaries\main\app\AxolotlMusic'
+          $source = Join-Path $env:GITHUB_WORKSPACE 'desktopApp\build\compose\binaries\main\app\AxolotlMusic'
           $output = Join-Path $env:GITHUB_WORKSPACE 'dist'
           New-Item -ItemType Directory -Force -Path $output | Out-Null
           $mainExecutable = Join-Path $source 'AxolotlMusic.exe'
