@@ -790,7 +790,7 @@ compose.desktop {
         nativeDistributions {
             when (platform) {
                 "win" -> Unit
-                "mac" -> targetFormats(TargetFormat.Dmg)
+                "mac" -> targetFormats(TargetFormat.Dmg, TargetFormat.Pkg)
                 else -> targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
             }
             packageName = "AxolotlMusic"
