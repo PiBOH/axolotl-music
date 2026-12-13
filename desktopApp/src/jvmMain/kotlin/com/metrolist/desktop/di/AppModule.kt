@@ -18,10 +18,20 @@ import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.youtube.playback.DesktopTokenProvider
 import com.metrolist.shared.youtube.playback.LocalAudioSource
 import org.koin.dsl.module
+import java.io.File
 
 val composeStateModule =
     module {
-        single<MusicDatabase> { getDatabaseBuilder().build() }
+        single<MusicDatabase> {
+            // This desktop line keeps its database in ~/.axolotlmusic. Metrolist's
+            // own file is another app's, and it can be newer than this schema.
+            val dir =
+                File(
+                    System.getenv("AXOLOTL_CONFIG_DIR")?.takeIf { it.isNotBlank() }
+                        ?: (System.getProperty("user.home") + "/.axolotlmusic"),
+                )
+            getDatabaseBuilder(File(dir, "axolotlmusic.db")).build()
+        }
         single<LocalAudioSource> {
             LocalAudioSource { id, song ->
                 DownloadManager.getLocalPlaybackResource(id, song) ?: SongCacheManager.getCachedPlaybackResource(id, song)
