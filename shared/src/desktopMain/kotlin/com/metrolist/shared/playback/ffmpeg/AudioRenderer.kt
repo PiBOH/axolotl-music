@@ -107,6 +107,17 @@ class AudioRenderer internal constructor(
     @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     private val safeLock = Object()
 
+    /** Reopens the line on the mixer `Settings.audioOutputDevice` names now, at the same frame. */
+    fun switchAudioOutput(): Boolean =
+        synchronized(safeLock) {
+            if (closed) return false
+            runCatching {
+                line.stop()
+                line.close()
+                reopenOutputLineIfClosed()
+            }.isSuccess
+        }
+
     init {
         line = createOutputLine(start = true)
         isPlaying = true

@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.DesktopExpandedPlayer
@@ -125,6 +127,73 @@ class DesktopPlayersUiTest {
             waitForIdle()
             onNodeWithTag("axolotl-audio-device-dialog").assertExists()
         }
+
+    @Test
+    fun fullPlayerSpeedPresetReachesThePlaybackSetting() =
+        runComposeUiTest {
+            useTestTrack()
+            setContent {
+                TestEnvironment {
+                    Box(Modifier.size(1280.dp, 800.dp)) {
+                        AxolotlPlayerScreen(onClose = {})
+                    }
+                }
+            }
+
+            waitForIdle()
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithTag("axolotl-full-speed", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithTag("axolotl-full-speed", useUnmergedTree = true).performClick()
+            waitForIdle()
+            onNodeWithTag("axolotl-speed-1.5x").performClick()
+            waitForIdle()
+
+            assertEquals(1.5f, PlayerState.player.playbackSpeed.value)
+            PlayerState.setPlaybackSpeed(1f)
+        }
+
+    @Test
+    fun fullPlayerLyricsMenuChangesAlignmentAndSize() =
+        runComposeUiTest {
+            useTestTrack()
+            setContent {
+                TestEnvironment {
+                    Box(Modifier.size(1280.dp, 800.dp)) {
+                        AxolotlPlayerScreen(onClose = {})
+                    }
+                }
+            }
+
+            waitForIdle()
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithTag("axolotl-lyrics-menu-button", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithTag("axolotl-lyrics-menu-button", useUnmergedTree = true).performClick()
+            waitForIdle()
+            val before = Settings.shared.lyricsTextPosition
+            onNodeWithTag("axolotl-lyrics-align").performClick()
+            waitForIdle()
+            assertEquals(before != Settings.shared.lyricsTextPosition, true)
+            onNodeWithTag("axolotl-lyrics-size").performSemanticsAction(SemanticsActions.SetProgress) {
+                it(Settings.shared.lyricsTextSize + 4f)
+            }
+            waitForIdle()
+            assertEquals(true, Settings.shared.lyricsTextSize > 36f)
+        }
+
+    @Test
+    fun lyricsSettingsPersist() {
+        val store = MapSettings()
+        Settings.replaceSharedForTest(Settings(store))
+        Settings.shared.lyricsTextPosition = "RIGHT"
+        Settings.shared.lyricsTextSize = 44f
+
+        Settings.replaceSharedForTest(Settings(store))
+
+        assertEquals("RIGHT", Settings.shared.lyricsTextPosition)
+        assertEquals(44f, Settings.shared.lyricsTextSize)
+    }
 
     @Test
     fun fullPlayerRendersAndSwitches() =

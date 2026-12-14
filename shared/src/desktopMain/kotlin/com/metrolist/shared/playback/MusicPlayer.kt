@@ -96,6 +96,11 @@ class MusicPlayer(
     private var crossfadeSampling: Pair<Long, Long?>? = null
     private var sponsorBlockSampling: Pair<String?, List<SponsorBlockSegment>> = null to emptyList()
 
+    /** Reopens the live output on the device `Settings.audioOutputDevice` names now. */
+    fun reloadAudioOutput() {
+        synchronized(playerLock) { audioPlayer.switchAudioOutput() }
+    }
+
     fun setProgressUiVisible(visible: Boolean) {
         synchronized(playerLock) {
             if (progressUiVisible == visible) return

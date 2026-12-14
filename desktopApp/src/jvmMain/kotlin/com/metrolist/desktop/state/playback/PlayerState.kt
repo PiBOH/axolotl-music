@@ -142,6 +142,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -1332,6 +1333,12 @@ object PlayerState {
 
     init {
         scope.launch { playbackUiVisible.collect(player::setProgressUiVisible) }
+        scope.launch {
+            snapshotFlow { Settings.shared.audioOutputDevice }
+                .drop(1)
+                .distinctUntilChanged()
+                .collect { withContext(Dispatchers.IO) { player.reloadAudioOutput() } }
+        }
         scope.launch {
             observeSponsorBlockSkipping(
                 currentSong = player.currentSong,

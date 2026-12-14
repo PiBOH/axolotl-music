@@ -25,6 +25,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -260,6 +262,41 @@ fun LyricsActionsMenuCard(
                     onDismiss()
                     onShowLyricsOffset()
                 }
+            }
+
+            var lyricsAlignment by remember { mutableStateOf(Settings.shared.lyricsTextPosition) }
+            LyricsActionRow(
+                icon = MetrolistIcons.Outlined.FormatAlignCenter,
+                title = "Lyrics alignment",
+                subtitle = lyricsAlignment,
+                colorScheme = colorScheme,
+                modifier = Modifier.testTag("axolotl-lyrics-align"),
+            ) {
+                lyricsAlignment =
+                    when (lyricsAlignment.uppercase()) {
+                        "LEFT" -> "RIGHT"
+                        "RIGHT" -> "CENTER"
+                        else -> "LEFT"
+                    }
+                Settings.shared.lyricsTextPosition = lyricsAlignment
+            }
+
+            var lyricsSize by remember { mutableStateOf(Settings.shared.lyricsTextSize) }
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                Text(
+                    text = "Text size: ${lyricsSize.toInt()}sp",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.onSurface,
+                )
+                Slider(
+                    value = lyricsSize,
+                    onValueChange = {
+                        lyricsSize = it
+                        Settings.shared.lyricsTextSize = it
+                    },
+                    valueRange = 20f..56f,
+                    modifier = Modifier.testTag("axolotl-lyrics-size"),
+                )
             }
 
             LyricsToggleRow(

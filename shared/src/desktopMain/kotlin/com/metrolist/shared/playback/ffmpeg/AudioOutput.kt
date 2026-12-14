@@ -66,8 +66,11 @@ internal fun audioOutputMixers(
     mixers: List<Mixer.Info>,
     preferredMixer: String? = null,
 ): List<Mixer.Info?> {
-    // A named device that disappeared falls back to the default instead of silence.
-    if (!preferredMixer.isNullOrBlank()) return mixers.filter { it.name == preferredMixer }.ifEmpty { listOf(null) }
+    // The named device first, then the system default, then the rest: a device
+    // that disappeared or fails to open falls back instead of going silent.
+    if (!preferredMixer.isNullOrBlank()) {
+        return mixers.filter { it.name == preferredMixer } + listOf(null) + mixers.filter { it.name != preferredMixer }
+    }
     if (!configuredLine.isNullOrBlank()) return listOf(null)
     if (!osName.equals("Linux", ignoreCase = true)) return listOf(null) + mixers
     // Do not bypass an available system route with Java Sound's default, which can select hardware or loopback devices.

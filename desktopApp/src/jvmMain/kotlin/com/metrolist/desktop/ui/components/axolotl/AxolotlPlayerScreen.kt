@@ -257,15 +257,25 @@ fun AxolotlPlayerScreen(
             modifier = Modifier.testTag("axolotl-speed-dialog"),
             title = { Text(stringResource(if (varispeed) Res.string.playback_speed else Res.string.tempo_and_pitch)) },
             text = {
-                TempoPitchControls(
-                    speed = speed,
-                    pitch = pitch,
-                    onSpeedChange = PlayerState::setPlaybackSpeed,
-                    onPitchChange = PlayerState::setPlaybackPitch,
-                    speedEnabled = true,
-                    varispeed = varispeed,
-                    onDone = { showSpeed = false },
-                )
+                Column {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { value ->
+                            TextButton(
+                                onClick = { PlayerState.setPlaybackSpeed(value) },
+                                modifier = Modifier.testTag("axolotl-speed-${value}x"),
+                            ) { Text("${value}x") }
+                        }
+                    }
+                    TempoPitchControls(
+                        speed = speed,
+                        pitch = pitch,
+                        onSpeedChange = PlayerState::setPlaybackSpeed,
+                        onPitchChange = PlayerState::setPlaybackPitch,
+                        speedEnabled = true,
+                        varispeed = varispeed,
+                        onDone = { showSpeed = false },
+                    )
+                }
             },
             confirmButton = { TextButton(onClick = { showSpeed = false }) { Text("Done") } },
         )

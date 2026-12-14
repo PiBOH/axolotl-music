@@ -80,6 +80,11 @@ class AudioPlayer(
     @Volatile
     private var anchorPlayedMs: Long = 0L
 
+    fun switchAudioOutput(): Boolean {
+        val r = renderer ?: return false
+        return r.switchAudioOutput()
+    }
+
     fun currentAudioPtsMs(): Long? {
         val r = renderer ?: return null
         synchronized(ptsLock) {

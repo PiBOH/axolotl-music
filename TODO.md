@@ -49,9 +49,10 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       `audioOutputDevice` setting consumed by the FFmpeg renderer.
 - [x] Pin the windowed player (always-on-top) and restore the main window from
       it.
-- [ ] Inline lyrics search/change and alignment/romanization in the full
-      player's lyrics panel: the panel has the overflow menu with the offset
-      editor and close, while search and alignment live in Settings > Lyrics.
+- [x] Inline lyrics search/change and alignment/size/romanization in the full
+      player's lyrics panel, on the same settings Settings > Lyrics edits.
+- [x] Move the audio output on a live device change, with fallback to the
+      system default when the device is gone.
 
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.

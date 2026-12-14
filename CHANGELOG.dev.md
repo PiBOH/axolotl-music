@@ -1,3 +1,13 @@
+## [14.0.1.19_DE-2.0.0-beta12] - 2026-12-14
+
+### ✨ Added
+
+- [DE] **The lyrics menu carries alignment and size inline.** The overflow menu of the full player's lyrics panel now has a *Lyrics alignment* row that cycles LEFT / CENTER / RIGHT and a *Text size* slider (20–56 sp). Both write `lyricsTextPosition` and `lyricsTextSize`, the same settings *Settings > Lyrics* edits, and the shared lyrics renderer already reads them, so the next line is drawn with the new value. Search, refetch, edit, copy, offset and romanization were already in that menu.
+- [DE] **A device change moves the live output.** `AudioRenderer.switchAudioOutput` closes the line and reopens it at the same played frame; `MusicPlayer.reloadAudioOutput` runs it on the IO dispatcher whenever `Settings.audioOutputDevice` changes, from the settings page or from the player's picker. The mixer list now tries the named device first, then the system default, then the others, so an unplugged device falls back instead of going silent.
+- [DE] **The speed dialog has the frozen presets.** 0.5x, 0.75x, 1x, 1.25x, 1.5x and 2x are one tap, above the tempo/pitch controls, and the chosen value reaches `PlayerState.player.playbackSpeed`.
+
+**Measured:** 9 `DesktopPlayersUiTest` cases pass, including a click on *Speed* → *1.5x* that asserts `playbackSpeed == 1.5f`, a click through the lyrics menu that changes alignment and text size, and a persistence case that rebuilds `Settings` from the same store. `AudioOutputSwitchTest` passes both cases: opening the line again reaches the new mixer and falls back to the default for a missing one, and `AudioRenderer.switchAudioOutput` creates a second line. The four PNG shots are regenerated, the mini bar still rests on the bottom edge of the content.
+
 ## [14.0.1.19_DE-2.0.0-beta11] - 2026-12-14
 
 ### ✨ Added
