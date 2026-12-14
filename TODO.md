@@ -44,9 +44,14 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       `~/.axolotlmusic/legacy-vivi`, and leave the old folder untouched.
 - [x] Rest the mini player at the bottom of the content and regenerate every
       logo from the master `logo.png`.
-- [~] Match the frozen full player control for control (equalizer, output
-      device, speed, sleep timer, lyrics tools): the current full player keeps
-      the hero card, the lyrics panel and the queue only.
+- [x] Match the frozen full player header (equalizer, output device, speed,
+      sleep timer, miniplayer, queue) and give the output device a real
+      `audioOutputDevice` setting consumed by the FFmpeg renderer.
+- [x] Pin the windowed player (always-on-top) and restore the main window from
+      it.
+- [ ] Inline lyrics search/change and alignment/romanization in the full
+      player's lyrics panel: the panel has the overflow menu with the offset
+      editor and close, while search and alignment live in Settings > Lyrics.
 
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.

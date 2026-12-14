@@ -1,3 +1,17 @@
+## [14.0.1.19_DE-2.0.0-beta11] - 2026-12-14
+
+### ✨ Added
+
+- [DE] **The full player carries the frozen header.** *Equalizer* opens the real `EqualizerDialog` (profiles included), *Audio Output Device* opens a new picker of the Java Sound mixers, *Playback Speed* opens `TempoPitchControls`, *Sleep Timer* opens the shared timer dialog, and *Queue* and *Miniplayer* keep their actions. The speed button shows the active multiplier, the sleep button shows an active state.
+- [DE] **The audio output is a real setting.** `audioOutputDevice` (default empty = system default) holds one mixer name, the picker lists `AudioSystem.getMixerInfo()` with *Autoselect device (System Default)* first, and the FFmpeg renderer opens its line on that mixer; a device that disappears falls back to the default instead of silence. The choice applies from the next track.
+- [DE] **The windowed player pins and restores.** The old pin button toggles always-on-top of the 420x160 window, and *Restore Full Player* closes the mini window and brings the main window back.
+
+### 🐛 Fixed
+
+- [DE] **The header lost its "VolumeUp" icon path once, not the function.** The symbol is `MetrolistIcons.AutoMirrored.Filled.VolumeUp`; the header renders six actions.
+
+**Measured:** `DesktopPlayersUiTest` renders the full player, the mini bar and the windowed player at 420x160 and 1100x220, asserts all five header controls, opens the audio-device dialog and the pin button, and writes `desktopApp/build/reports/axolotl-players/{full-player,mini-player-v2,mini-player-resting-bottom,windowed-player}.png` with `captureToImage`. The mini bar rests on the bottom edge of the content area in `mini-player-resting-bottom.png`. `LegacyViviProfileRuntimeTest` and `LegacyViviLibraryImportTest` pass.
+
 ## [14.0.1.19_DE-2.0.0-beta10] - 2026-12-13
 
 ### ✨ Added

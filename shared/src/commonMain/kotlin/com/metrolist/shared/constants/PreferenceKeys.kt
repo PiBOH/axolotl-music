@@ -88,6 +88,7 @@ val LyricsShowOriginalLyricsKey = "lyricsShowOriginalLyrics"
 
 val SliderTrackThicknessDpKey = "sliderTrackThicknessDp"
 val PlaybackSpeedKey = "playbackSpeed"
+val AudioOutputDeviceKey = "audioOutputDevice"
 val KeepPausedOnSongChangeKey = "keepPausedOnSongChange"
 val UseLegacyShuffleKey = "useLegacyShuffle"
 val PlaybackPitchKey = "playbackPitch"

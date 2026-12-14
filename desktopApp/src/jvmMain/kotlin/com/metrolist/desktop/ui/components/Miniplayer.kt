@@ -119,6 +119,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun MiniplayerWindow() {
     if (!PlayerState.showMiniplayer) return
+    var isPinned by remember { mutableStateOf(true) }
 
     val isAxolotlWindow = Settings.shared.desktopWindowedPlayerDesign == DesktopWindowedPlayerDesign.AXOLOTL
     val isFocusMode = PlayerState.miniplayerFocusMode && !isAxolotlWindow
@@ -149,7 +150,7 @@ fun MiniplayerWindow() {
         undecorated = !OsUtil.isWindows,
         transparent = transparentWindow,
         state = windowState,
-        alwaysOnTop = true,
+        alwaysOnTop = isPinned,
     ) {
         val windowDensity = LocalDensity.current.density
         MetrolistTheme {
@@ -168,7 +169,14 @@ fun MiniplayerWindow() {
                                 val colorScheme = MaterialTheme.colorScheme
                                 areWeInDarkMode.value = !MaterialTheme.colorScheme.background.isLight()
                                 composeFrameScope.WindowDraggableArea {
-                                    WindowedPlayerContent(colorScheme, isNightMode, transparentWindow, isFocusMode)
+                                    WindowedPlayerContent(
+                                        colorScheme,
+                                        isNightMode,
+                                        transparentWindow,
+                                        isFocusMode,
+                                        isPinned = isPinned,
+                                        onTogglePin = { isPinned = !isPinned },
+                                    )
                                 }
                             },
                             state = windowState,
@@ -178,7 +186,14 @@ fun MiniplayerWindow() {
                         val colorScheme = MaterialTheme.colorScheme
 
                         WindowDragHandle(isMaximized = false, onRestoreFromMaximized = {}) {
-                            WindowedPlayerContent(colorScheme, isNightMode, transparentWindow, isFocusMode)
+                            WindowedPlayerContent(
+                                colorScheme,
+                                isNightMode,
+                                transparentWindow,
+                                isFocusMode,
+                                isPinned = isPinned,
+                                onTogglePin = { isPinned = !isPinned },
+                            )
                         }
                     }
                 }
@@ -193,9 +208,11 @@ internal fun WindowedPlayerContent(
     isNightMode: Boolean,
     transparentWindow: Boolean,
     isFocusMode: Boolean,
+    isPinned: Boolean = true,
+    onTogglePin: () -> Unit = {},
 ) {
     if (Settings.shared.desktopWindowedPlayerDesign == DesktopWindowedPlayerDesign.AXOLOTL) {
-        AxolotlWindowedPlayer()
+        AxolotlWindowedPlayer(isPinned = isPinned, onTogglePin = onTogglePin)
     } else if (isFocusMode) {
         FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
     } else {

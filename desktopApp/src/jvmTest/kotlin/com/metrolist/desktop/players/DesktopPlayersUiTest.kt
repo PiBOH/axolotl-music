@@ -3,6 +3,7 @@
 package com.metrolist.desktop.players
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -12,8 +13,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.DesktopExpandedPlayer
@@ -32,7 +39,9 @@ import com.metrolist.shared.settings.DesktopWindowedPlayerDesign
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.russhwolf.settings.MapSettings
+import java.io.File
 import java.nio.file.Files
+import javax.imageio.ImageIO
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -74,6 +83,11 @@ class DesktopPlayersUiTest {
         }
     }
 
+    private fun saveShot(node: SemanticsNodeInteraction, name: String) {
+        val dir = File("build/reports/axolotl-players").apply { mkdirs() }
+        ImageIO.write(node.captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
+    }
+
     @Test
     fun axolotlFullPlayerRendersAlone() =
         runComposeUiTest {
@@ -85,7 +99,31 @@ class DesktopPlayersUiTest {
             }
 
             waitForIdle()
-            onNodeWithTag("axolotl-full-player").assertExists()
+            val player = onNodeWithTag("axolotl-full-player")
+            player.assertExists()
+            onNodeWithTag("axolotl-full-equalizer").assertExists()
+            onNodeWithTag("axolotl-full-audio-device").assertExists()
+            onNodeWithTag("axolotl-full-speed").assertExists()
+            onNodeWithTag("axolotl-full-sleep").assertExists()
+            onNodeWithTag("axolotl-full-queue").assertExists()
+            saveShot(player, "full-player")
+        }
+
+    @Test
+    fun fullPlayerHeaderControlsOpenTheirDialogs() =
+        runComposeUiTest {
+            useTestTrack()
+            setContent {
+                TestEnvironment {
+                    AxolotlPlayerScreen(onClose = {})
+                }
+            }
+
+            waitForIdle()
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("axolotl-full-audio-device").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("axolotl-full-audio-device").performClick()
+            waitForIdle()
+            onNodeWithTag("axolotl-audio-device-dialog").assertExists()
         }
 
     @Test
@@ -125,14 +163,21 @@ class DesktopPlayersUiTest {
             useTestTrack()
             setContent {
                 TestEnvironment {
-                    Box(modifier = Modifier.size(1280.dp, 200.dp)) {
+                    // The bar must rest on the bottom of the content, not float at its top.
+                    androidx.compose.foundation.layout.Column(
+                        modifier = Modifier.size(1100.dp, 220.dp),
+                    ) {
+                        Spacer(Modifier.weight(1f))
                         StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen = {})
                     }
                 }
             }
 
             waitForIdle()
-            onNodeWithTag("axolotl-mini-player").assertExists()
+            val bar = onNodeWithTag("axolotl-mini-player")
+            bar.assertExists()
+            saveShot(bar, "mini-player-v2")
+            saveShot(onRoot(), "mini-player-resting-bottom")
             Settings.shared.desktopMiniPlayerDesign = DesktopMiniPlayerDesign.METROLIST
             waitForIdle()
             onNodeWithTag("axolotl-mini-player").assertDoesNotExist()
@@ -156,7 +201,11 @@ class DesktopPlayersUiTest {
             }
 
             waitForIdle()
-            onNodeWithTag("axolotl-windowed-player").assertExists()
+            val window = onNodeWithTag("axolotl-windowed-player")
+            window.assertExists()
+            onNodeWithTag("axolotl-windowed-pin").assertExists()
+            onNodeWithTag("axolotl-windowed-pin").performClick()
+            saveShot(window, "windowed-player")
             Settings.shared.desktopWindowedPlayerDesign = DesktopWindowedPlayerDesign.METROLIST
             waitForIdle()
             onNodeWithTag("axolotl-windowed-player").assertDoesNotExist()

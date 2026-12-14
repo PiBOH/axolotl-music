@@ -29,6 +29,7 @@ import com.metrolist.shared.constants.AndroidLastTrackedPlaylistSyncKey
 import com.metrolist.shared.constants.AndroidStorageAuditLocationKey
 import com.metrolist.shared.constants.AnimatedArtworkCacheSizeKey
 import com.metrolist.shared.constants.AnimatedCoverCacheJsonKey
+import com.metrolist.shared.constants.AudioOutputDeviceKey
 import com.metrolist.shared.constants.AnimatedCoverCacheSizeKey
 import com.metrolist.shared.constants.AnimatedCoverResolutionKey
 import com.metrolist.shared.constants.AppIconKey
@@ -507,6 +508,8 @@ class Settings(
     var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
     var skipSilence by preference(false)
     var skipSilenceInstant by preference(false)
+    // Name of a Java Sound mixer; empty lets the player pick the system default.
+    var audioOutputDevice by preference(AudioOutputDeviceKey, "")
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)
     // A stream that cannot be recovered should not leave the queue silent: the
     // next track is a better answer than a pause the user did not ask for.

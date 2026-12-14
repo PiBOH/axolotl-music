@@ -17,13 +17,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,8 +41,15 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.DesktopLyricsContent
 import com.metrolist.desktop.ui.components.DesktopQueueContent
+import com.metrolist.desktop.ui.components.SleepTimerDialog
+import com.metrolist.desktop.ui.components.rememberMetroEqProfilePicker
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.now_playing
+import com.metrolist.shared.generated.resources.playback_speed
+import com.metrolist.shared.generated.resources.tempo_and_pitch
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.TempoPitchControls
+import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.MetrolistIconsFilled
 import com.metrolist.shared.ui.icons.MetrolistIconsRounded
@@ -64,7 +74,14 @@ fun AxolotlPlayerScreen(
 
     val colors = MaterialTheme.colorScheme
     var showQueue by remember { mutableStateOf(false) }
+    var showEqualizer by remember { mutableStateOf(false) }
+    var showAudioDevice by remember { mutableStateOf(false) }
+    var showSpeed by remember { mutableStateOf(false) }
+    var showSleepTimer by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
+    val speed by PlayerState.player.playbackSpeed.collectAsState()
+    val pitch by PlayerState.player.playbackPitch.collectAsState()
+    val varispeed = Settings.shared.varispeed
 
     LaunchedEffect(song.id) { focusRequester.requestFocus() }
 
@@ -112,34 +129,48 @@ fun AxolotlPlayerScreen(
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                IconButton(
+                HeaderAction(
+                    icon = MetrolistIcons.Outlined.Equalizer,
+                    description = "Equalizer",
+                    tag = "axolotl-full-equalizer",
+                    active = false,
+                    onClick = { showEqualizer = true },
+                )
+                HeaderAction(
+                    icon = MetrolistIcons.AutoMirrored.Filled.VolumeUp,
+                    description = "Audio Output Device",
+                    tag = "axolotl-full-audio-device",
+                    active = false,
+                    onClick = { showAudioDevice = true },
+                )
+                HeaderAction(
+                    icon = MetrolistIconsFilled.Speed,
+                    description = if (speed == 1f) "Playback Speed" else "Speed: ${speed}x",
+                    tag = "axolotl-full-speed",
+                    active = speed != 1f,
+                    onClick = { showSpeed = true },
+                )
+                HeaderAction(
+                    icon = MetrolistIcons.Outlined.Bedtime,
+                    description = if (PlayerState.sleepTimerEnabled) "Sleep Timer: Active" else "Sleep Timer",
+                    tag = "axolotl-full-sleep",
+                    active = PlayerState.sleepTimerEnabled,
+                    onClick = { showSleepTimer = true },
+                )
+                HeaderAction(
+                    icon = MetrolistIconsFilled.PictureInPicture,
+                    description = "Miniplayer",
+                    tag = "axolotl-full-pip",
+                    active = false,
                     onClick = { PlayerState.showMiniplayer = true },
-                    modifier = Modifier.size(42.dp).background(colors.surfaceContainerHighest, CircleShape),
-                ) {
-                    Icon(
-                        MetrolistIconsFilled.PictureInPicture,
-                        contentDescription = null,
-                        tint = colors.onSurface,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                IconButton(
+                )
+                HeaderAction(
+                    icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                    description = "Queue",
+                    tag = "axolotl-full-queue",
+                    active = showQueue,
                     onClick = { showQueue = !showQueue },
-                    modifier =
-                        Modifier
-                            .size(42.dp)
-                            .background(if (showQueue) colors.primary else colors.surfaceContainerHighest, CircleShape),
-                ) {
-                    Icon(
-                        MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
-                        contentDescription = null,
-                        tint = if (showQueue) colors.onPrimary else colors.onSurface,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                )
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -206,5 +237,64 @@ fun AxolotlPlayerScreen(
                 }
             }
         }
+    }
+
+    if (showEqualizer) {
+        EqualizerDialog(
+            onDismiss = { showEqualizer = false },
+            rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
+        )
+    }
+    if (showAudioDevice) {
+        AudioOutputDeviceDialog(onDismiss = { showAudioDevice = false })
+    }
+    if (showSleepTimer) {
+        SleepTimerDialog(onDismiss = { showSleepTimer = false })
+    }
+    if (showSpeed) {
+        AlertDialog(
+            onDismissRequest = { showSpeed = false },
+            modifier = Modifier.testTag("axolotl-speed-dialog"),
+            title = { Text(stringResource(if (varispeed) Res.string.playback_speed else Res.string.tempo_and_pitch)) },
+            text = {
+                TempoPitchControls(
+                    speed = speed,
+                    pitch = pitch,
+                    onSpeedChange = PlayerState::setPlaybackSpeed,
+                    onPitchChange = PlayerState::setPlaybackPitch,
+                    speedEnabled = true,
+                    varispeed = varispeed,
+                    onDone = { showSpeed = false },
+                )
+            },
+            confirmButton = { TextButton(onClick = { showSpeed = false }) { Text("Done") } },
+        )
+    }
+}
+
+@Composable
+private fun HeaderAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    description: String,
+    tag: String,
+    active: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    IconButton(
+        onClick = onClick,
+        modifier =
+            Modifier
+                .padding(start = 6.dp)
+                .size(42.dp)
+                .background(if (active) colors.primary else colors.surfaceContainerHighest, CircleShape)
+                .testTag(tag),
+    ) {
+        Icon(
+            icon,
+            contentDescription = description,
+            tint = if (active) colors.onPrimary else colors.onSurface,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }

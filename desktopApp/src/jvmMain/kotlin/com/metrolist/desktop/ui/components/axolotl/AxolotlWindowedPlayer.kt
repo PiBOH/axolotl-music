@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AsyncImage
+import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.MetrolistIconsRounded
@@ -46,7 +47,11 @@ import com.metrolist.shared.utils.formatDuration
  * Settings > Player style can switch it back to the base's mini window.
  */
 @Composable
-fun AxolotlWindowedPlayer(modifier: Modifier = Modifier) {
+fun AxolotlWindowedPlayer(
+    modifier: Modifier = Modifier,
+    isPinned: Boolean = true,
+    onTogglePin: () -> Unit = {},
+) {
     val song = PlayerState.currentTrack ?: return
     val colors = MaterialTheme.colorScheme
     val position by PlayerState.playbackPosition.collectAsState()
@@ -107,10 +112,28 @@ fun AxolotlWindowedPlayer(modifier: Modifier = Modifier) {
                     )
                 }
 
-                IconButton(onClick = { PlayerState.showMiniplayer = false }, modifier = Modifier.size(30.dp)) {
+                IconButton(
+                    onClick = onTogglePin,
+                    modifier = Modifier.size(30.dp).testTag("axolotl-windowed-pin"),
+                ) {
+                    Icon(
+                        MetrolistIcons.Filled.PushPin,
+                        contentDescription = if (isPinned) "Always on Top: ON" else "Always on Top: OFF",
+                        tint = if (isPinned) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.5f),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+
+                IconButton(
+                    onClick = {
+                        PlayerState.showMiniplayer = false
+                        ComposeTrayManager.showWindow()
+                    },
+                    modifier = Modifier.size(30.dp),
+                ) {
                     Icon(
                         MetrolistIcons.AutoMirrored.Filled.OpenInNew,
-                        contentDescription = null,
+                        contentDescription = "Restore Full Player",
                         tint = colors.onPrimaryContainer.copy(alpha = 0.75f),
                         modifier = Modifier.size(18.dp),
                     )

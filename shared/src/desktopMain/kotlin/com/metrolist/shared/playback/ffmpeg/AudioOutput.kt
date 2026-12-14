@@ -6,6 +6,7 @@ import javax.sound.sampled.DataLine
 import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.Mixer
 import javax.sound.sampled.SourceDataLine
+import com.metrolist.shared.settings.Settings
 
 internal fun openAudioLine(
     format: AudioFormat,
@@ -21,6 +22,7 @@ internal fun openAudioLine(
             (if (mixer == null) AudioSystem.getLine(info) else AudioSystem.getMixer(mixer).getLine(info)) as SourceDataLine
         },
         Thread::sleep,
+        Settings.shared.audioOutputDevice.ifBlank { null },
     )
 
 internal fun openAudioLine(
@@ -31,12 +33,13 @@ internal fun openAudioLine(
     mixers: () -> List<Mixer.Info>,
     getLine: (Mixer.Info?, DataLine.Info) -> SourceDataLine,
     sleep: (Long) -> Unit,
+    preferredMixer: String? = null,
 ): SourceDataLine {
     val info = DataLine.Info(SourceDataLine::class.java, format)
     var failure: Exception? = null
     for (attempt in 0..3) {
         if (attempt > 0) sleep(100L shl (attempt - 1))
-        for (mixer in audioOutputMixers(osName, configuredLine, mixers())) {
+        for (mixer in audioOutputMixers(osName, configuredLine, mixers(), preferredMixer)) {
             var line: SourceDataLine? = null
             var opened = false
             try {
@@ -61,7 +64,10 @@ internal fun audioOutputMixers(
     osName: String,
     configuredLine: String?,
     mixers: List<Mixer.Info>,
+    preferredMixer: String? = null,
 ): List<Mixer.Info?> {
+    // A named device that disappeared falls back to the default instead of silence.
+    if (!preferredMixer.isNullOrBlank()) return mixers.filter { it.name == preferredMixer }.ifEmpty { listOf(null) }
     if (!configuredLine.isNullOrBlank()) return listOf(null)
     if (!osName.equals("Linux", ignoreCase = true)) return listOf(null) + mixers
     // Do not bypass an available system route with Java Sound's default, which can select hardware or loopback devices.

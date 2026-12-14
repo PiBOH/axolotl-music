@@ -1,3 +1,17 @@
+## [14.0.1.19_DE-2.0.0-beta11] - 2026-12-14
+
+### ✨ Added
+
+- [DE] **The full player carries the frozen header.**
+- [DE] **The audio output is a real setting.**
+- [DE] **The windowed player pins and restores.**
+
+### 🐛 Fixed
+
+- [DE] **The header lost its "VolumeUp" icon path once, not the function.**
+
+**Measured:** `DesktopPlayersUiTest` renders the full player, the mini bar and the windowed player at 420x160 and 1100x220, asserts all five header controls, opens the audio-device dialog and the pin button, and writes `desktopApp/build/reports/axolotl-players/{full-player,mini-player-v2,mini-player-resting-bottom,windowed-player}.png` with `captureToImage`. The mini bar rests on the bottom edge of the content area in `mini-player-resting-bottom.png`. `LegacyViviProfileRuntimeTest` and `LegacyViviLibraryImportTest` pass.
+
 ## [14.0.1.19_DE-2.0.0-beta10] - 2026-12-13
 
 ### ✨ Added
