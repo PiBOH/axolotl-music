@@ -1,3 +1,17 @@
+## [14.0.1.19_DE-2.0.0-beta13] - 2026-12-15
+
+### ✨ Added
+
+- [DE] **The pre-freeze sign-in WebView is back.**
+
+### 🔧 Changed
+
+- [DE] **The Windows installer clears the old edition's leftovers first.**
+- [DE] **The Start Menu shortcut survives the upgrade cleanup.**
+- [DE] **Stale old-logo vectors are gone.**
+
+**Measured:** 9 `DesktopPlayersUiTest` cases pass, and `DesktopScreensPerfProbeTest` reports the baseline before any optimization: library opening median 112.3 ms (redraws 156.7 / 110.3 / 100.9 / 112.6 / 112.3) and synced lyrics render median 1052.1 ms (1199.5 / 1082.1 / 1052.1 / 1005.0 / 983.0) in the headless Compose scene. The real app's `[Startup]` trace reaches `shell-frame` at 4702 ms and `app-frame` at 7420 ms of JVM uptime with `:desktopApp:run`, and `app-frame` at 8022 ms when started from the packaged classpath. `fast-anything` v3.0.0 measured the Gradle run wrapper as 23.98 s over 7 runs (whole-workload only: its Java function profiler does not accept classpath apps). The JavaFX sign-in window opened with the title `Axolotl Music - YouTube Music sign-in`.
+
 ## [14.0.1.19_DE-2.0.0-beta12] - 2026-12-14
 
 ### ✨ Added

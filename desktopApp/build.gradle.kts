@@ -316,6 +316,15 @@ kotlin {
                 implementation(libs.datastore)
                 implementation(libs.jna)
                 implementation(libs.jna.platform)
+                // JavaFX WebView: the in-app YouTube Music sign-in window, the
+                // one the pre-freeze edition opened. The win classifier is explicit,
+                // as it was there: Gradle does not apply JavaFX variant attributes
+                // to this plain JVM project.
+                implementation("org.openjfx:javafx-base:21.0.5:win")
+                implementation("org.openjfx:javafx-graphics:21.0.5:win")
+                implementation("org.openjfx:javafx-controls:21.0.5:win")
+                implementation("org.openjfx:javafx-media:21.0.5:win")
+                implementation("org.openjfx:javafx-web:21.0.5:win")
                 implementation("io.github.kdroidfilter:composewebview:1.0.0-beta-02") {
                     exclude(group = "org.jetbrains.skiko")
                 }
@@ -829,13 +838,19 @@ compose.desktop {
                 "java.instrument",
                 "java.management",
                 "java.naming",
+                // JavaFX Web's network layer loads java.net.http on the first page.
+                // Without it the packaged WebView dies with NoClassDefFoundError
+                // while the Gradle run works against the full JDK.
+                "java.net.http",
                 "java.prefs",
                 "java.sql",
                 "java.xml",
                 "jdk.accessibility",
                 "jdk.unsupported",
                 "jdk.security.auth",
+                "jdk.crypto.ec",
                 "jdk.localedata",
+                "jdk.net",
             )
 
             jvmArgs +=

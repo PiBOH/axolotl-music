@@ -53,6 +53,11 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       player's lyrics panel, on the same settings Settings > Lyrics edits.
 - [x] Move the audio output on a live device change, with fallback to the
       system default when the device is gone.
+- [x] Replace the imported sign-in dialog with the pre-freeze JavaFX WebView
+      sign-in window; keep `--youtube-webview-check` as its smoke check.
+- [x] Audit every logo and icon that reaches the app and the installer against
+      the master `logo.png`, drop the stale old-logo vectors, and make the
+      installer delete the old jars and Start Menu shortcut on upgrade.
 
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.
@@ -89,6 +94,8 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 ## Verification
 
 - [x] `:desktop:test`, `:sync:test` and `:lyricsProvider:test` pass.
+- [x] `fast-anything` baseline measured before any optimization: startup,
+      library opening and lyrics rendering.
 - [ ] `scripts/verify-release.ps1` on the next Windows installer.
 
 ## Branding and settings

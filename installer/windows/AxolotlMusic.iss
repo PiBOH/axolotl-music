@@ -284,6 +284,15 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [InstallDelete]
 Type: files; Name: "{app}\app\sqlite-jdbc-*.jar"
 Type: files; Name: "{app}\app\sqlite-*.jar"
+; Older editions left their own jars and settings beside the new ones: the jpackage
+; app folder, the runtime and a build folder from the 1.x line. They carry old
+; logos and old classes, so an upgrade removes them before copying this build.
+Type: filesandordirs; Name: "{app}\app"
+Type: filesandordirs; Name: "{app}\runtime"
+Type: filesandordirs; Name: "{app}\build"
+; The single-file Start Menu shortcut of the 1.x line is not this installer's
+; "Axolotl Music" folder shortcut; it kept showing the old icon.
+Type: files; Name: "{commonprograms}\AxolotlMusic.lnk"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -602,12 +611,13 @@ end;
 
 // Removes a Start Menu folder an older installer left under another name.
 //
-// The jpackage MSI, and the first versions of this installer, put the shortcuts
-// in a "Axolotl Music" folder; this one uses "Axolotl Music" (DefaultGroupName) and
-// keeps it on every upgrade (UsePreviousGroup=no). The leftovers of the other
-// name would otherwise sit next to the new entry forever. Only a folder that
-// really holds this app's shortcut is touched, and the removal is written to the
-// install log, so a folder that is not ours is left alone.
+// The current installer uses "Axolotl Music" (DefaultGroupName) and keeps it on
+// every upgrade (UsePreviousGroup=no); an old "Axolotl Music DE" folder would
+// otherwise sit next to the new entry forever. Only a folder that really holds
+// this app's shortcut is touched, and the removal is written to the install log.
+// The current group must NOT be in the name list: this runs after the icons are
+// created, so naming "Axolotl Music" here deleted the shortcut the installer
+// had just made.
 procedure RemoveStaleStartMenuGroup();
 var
   Roots: TArrayOfString;
@@ -618,9 +628,8 @@ begin
   SetArrayLength(Roots, 2);
   Roots[0] := ExpandConstant('{commonprograms}');
   Roots[1] := ExpandConstant('{userprograms}');
-  SetArrayLength(Names, 2);
-  Names[0] := 'Axolotl Music';
-  Names[1] := 'Axolotl Music DE';
+  SetArrayLength(Names, 1);
+  Names[0] := 'Axolotl Music DE';
   for I := 0 to GetArrayLength(Roots) - 1 do begin
     for J := 0 to GetArrayLength(Names) - 1 do begin
       Folder := Roots[I] + '\' + Names[J];

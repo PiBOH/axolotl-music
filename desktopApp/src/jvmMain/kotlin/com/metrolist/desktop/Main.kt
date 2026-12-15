@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -99,6 +100,7 @@ import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.auth.AuthState
+import com.metrolist.desktop.auth.YouTubeWebLogin
 import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.content.LibraryState
@@ -127,7 +129,6 @@ import com.metrolist.desktop.ui.layouts.LayoutUtils
 import com.metrolist.desktop.ui.screens.DesktopOnboarding
 import com.metrolist.desktop.ui.screens.LastFmArtistBrowser
 import com.metrolist.desktop.ui.screens.LastFmArtistBrowserHost
-import com.metrolist.desktop.ui.screens.LoginDialog
 import com.metrolist.desktop.ui.screens.settings.ApplicationLogsDialog
 import com.metrolist.desktop.ui.screens.settings.IntegrationsOverlay
 import com.metrolist.desktop.ui.screens.settings.SettingsOverlay
@@ -473,26 +474,26 @@ private fun DesktopWindowScope.AppContent(
                 )
             }
             if (UiState.showSignIn || UiState.showSwitchChannel) {
-                val isSwitchingChannel = UiState.showSwitchChannel
-                LoginDialog(
-                    onDismissRequest = {
-                        UiState.showSignIn = false
-                        UiState.showSwitchChannel = false
-                    },
-                    onAuthDataExtracted = { cookie, visitorData, dataSyncId, authUser ->
-                        AuthState.updateAuth(
-                            cookie,
-                            visitorData,
-                            dataSyncId,
-                            authUser,
-                            accountInfo = GlobalYouTubeRepository.instance.lastAccountInfo,
-                        )
-                        UiState.showSignIn = false
-                        UiState.showSwitchChannel = false
-                        UiState.appRefreshKey++
-                    },
-                    isSwitchingChannel = isSwitchingChannel,
-                )
+                val signInScope = rememberCoroutineScope()
+                LaunchedEffect(Unit) {
+                    YouTubeWebLogin.open { result ->
+                        result.onSuccess { session ->
+                            signInScope.launch {
+                                AuthState.updateAuth(
+                                    cookie = session.cookie,
+                                    visitorData = session.visitorData.orEmpty(),
+                                    dataSyncId = session.dataSyncId.orEmpty(),
+                                    accountInfo = GlobalYouTubeRepository.instance.lastAccountInfo,
+                                )
+                                UiState.appRefreshKey++
+                            }
+                        }.onFailure { error ->
+                            UiState.showSignIn = false
+                            UiState.showSwitchChannel = false
+                            AppLogger.warning("YouTubeWebLogin", "Sign-in window closed without a session", error)
+                        }
+                    }
+                }
             }
             PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice) {
                 AlertDialog(
@@ -862,6 +863,10 @@ fun main(args: Array<String>) {
     if (OsUtil.isWindows) System.getProperties().putIfAbsent("java.net.useSystemProxies", "true")
     runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
     startup.trace("main")
+    if (args.contains("--youtube-webview-check")) {
+        YouTubeWebLogin.openForCheck().await()
+        return
+    }
     val recoveryIndex = args.indexOf(DesktopCrashRecovery.ARGUMENT)
     val pendingReport = if (recoveryIndex < 0) runCatching { DesktopCrashRecovery.store.pendingReportId() }.getOrNull() else null
     var installCrashHandler = true
