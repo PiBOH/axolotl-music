@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -438,55 +439,8 @@ private fun SearchEmptyState(
         state = listState,
         modifier = modifier.fillMaxWidth().desktopArrowScroll(listState),
         contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + bottomContentPadding),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (recentSearchItems.isNotEmpty()) {
-            item {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
-                        RecentSectionTitle(
-                            title = text.recentFromSearches,
-                            onClearClick = { confirmClearRecent = true },
-                            text = text,
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        if (recentSearchItems.isVideoShelf()) {
-                            VideoShelf(
-                                items = recentSearchItems.take(10),
-                                onItemClick = onVideoItemClick,
-                                onItemLongClick = { recentItemToRemove = it },
-                                menuActionLabel = text.removeRecentSearchItemAction,
-                                isWide = isWide,
-                                contentPadding = PaddingValues(horizontal = 16.dp),
-                                modifier = Modifier.focusGroup().focusRestorer(),
-                            )
-                        } else {
-                            val recentSearchState = rememberLazyListState()
-                            val recentSearchFling = rememberGalleryFlingBehavior()
-                            LazyRow(
-                                state = recentSearchState,
-                                flingBehavior = recentSearchFling.forLazyRow(),
-                                modifier = Modifier.focusGroup().focusRestorer().carouselScroll(recentSearchState, recentSearchFling),
-                                horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
-                                contentPadding = PaddingValues(horizontal = 16.dp),
-                            ) {
-                                items(recentSearchItems.take(10), key = { it.id }) { item ->
-                                    RecentSearchItemCard(
-                                        item = item,
-                                        text = text,
-                                        onClick = { onRecentItemClick(item) },
-                                        onLongClickLabel = text.removeRecentSearchItemAction,
-                                        onLongClick = { recentItemToRemove = item },
-                                        isWide = isWide,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         if (searchHistory.isNotEmpty() || isClearingSearchHistory) {
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -497,12 +451,10 @@ private fun SearchEmptyState(
                             text = text,
                             clearing = isClearingSearchHistory,
                         )
-                        Spacer(Modifier.height(12.dp))
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            searchHistory.forEach { historyItem ->
+                        Spacer(Modifier.height(10.dp))
+                        SearchGroupCard {
+                            searchHistory.forEachIndexed { index, historyItem ->
+                                if (index > 0) SearchGroupDivider()
                                 Row(
                                     modifier =
                                         Modifier
@@ -567,9 +519,40 @@ private fun SearchEmptyState(
     }
 }
 
+/** The small grey label above a group of rows. */
 @Composable
-private fun RecentSectionTitle(
-    title: String,
+private fun SearchGroupLabel(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier =
+            Modifier
+                .widthIn(max = ContentMaxWidth)
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+    )
+}
+
+/** One rounded surface around a group of rows, so the rows read as one block. */
+@Composable
+private fun SearchGroupCard(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+    ) {
+        Column(Modifier.fillMaxWidth(), content = content)
+    }
+}
+
+@Composable
+private fun SearchGroupDivider() {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+}
+
+@Composable
+private fun RecentSectionTitle(    title: String,
     onClearClick: () -> Unit,
     text: SearchContentText,
     clearing: Boolean = false,
@@ -581,8 +564,8 @@ private fun RecentSectionTitle(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMediumEmphasized,
-            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         if (clearing) {
@@ -724,29 +707,19 @@ private fun SearchSuggestionsList(
         if (querySuggestions.isNotEmpty()) {
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Text(
-                        text = text.suggestions,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier =
-                            Modifier
-                                .widthIn(
-                                    max = ContentMaxWidth,
-                                ).fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
-                    )
-                }
-            }
-            itemsIndexed(querySuggestions, key = { index, suggestion -> "${suggestion}_$index" }) { index, suggestion ->
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
-                        SearchSuggestionRow(
-                            suggestion = suggestion,
-                            text = text,
-                            shape = searchListItemShape(index, querySuggestions.size),
-                            onClick = { onSuggestionClick(suggestion) },
-                            onInsertClick = { onSuggestionInsert(suggestion) },
-                        )
+                    Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                        SearchGroupLabel(text.suggestions)
+                        SearchGroupCard {
+                            querySuggestions.forEachIndexed { index, suggestion ->
+                                if (index > 0) SearchGroupDivider()
+                                SearchSuggestionRow(
+                                    suggestion = suggestion,
+                                    text = text,
+                                    onClick = { onSuggestionClick(suggestion) },
+                                    onInsertClick = { onSuggestionInsert(suggestion) },
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -789,75 +762,43 @@ private fun SearchSuggestionsList(
 private fun SearchSuggestionRow(
     suggestion: String,
     text: SearchContentText,
-    shape: RoundedCornerShape,
     onClick: () -> Unit,
     onInsertClick: () -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .clickable(onClick = onClick)
+                .padding(start = 16.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .focusOutline(shape)
-                    .onPreviewKeyEvent { event ->
-                        if (isFocused &&
-                            event.type == KeyEventType.KeyUp &&
-                            (event.key == Key.Enter || event.key == Key.DirectionCenter)
-                        ) {
-                            onClick()
-                            true
-                        } else {
-                            false
-                        }
-                    }.clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                        onClick = onClick,
-                    ).padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Icon(
+            MetrolistIcons.Outlined.Search,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            text = suggestion,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(
+            onClick = onInsertClick,
+            shapes = IconButtonDefaults.shapes(),
         ) {
-            Surface(
-                shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                modifier = Modifier.size(32.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        MetrolistIcons.Outlined.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-            Text(
-                text = suggestion,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+            Icon(
+                imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = text.useSuggestion,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp).rotate(45f),
             )
-            IconButton(
-                onClick = onInsertClick,
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = text.useSuggestion,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp).rotate(45f),
-                )
-            }
         }
     }
 }

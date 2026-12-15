@@ -441,12 +441,15 @@ private fun V17Controls(
     // radio rather than the same pair of headphones every time.
     val deviceKindFlow = session?.audioOutputKind
     val deviceKind by deviceKindFlow?.collectAsState() ?: remember { mutableStateOf<String?>(null) }
-    val bufferedPosition by session?.bufferedPosition?.collectAsState() ?: remember { mutableLongStateOf(0L) }
+    // The session's own buffered share, not the raw Media3 position: it already
+    // counts a stored song as fully buffered, so a downloaded track shows the
+    // whole band instead of nothing.
+    val bufferedProgress by session?.bufferedProgress?.collectAsState() ?: remember { mutableFloatStateOf(0f) }
     // The v17 player's own seek style: the measured slim line, with or without
     // the buffered run shaded behind the part already played.
     val bufferedRun =
         if (duration > 0L && Settings.shared.applePlayerSliderStyle == AppleSliderStyle.SLIM_BUFFERED) {
-            (bufferedPosition.toFloat() / duration).coerceIn(0f, 1f)
+            bufferedProgress.coerceIn(0f, 1f)
         } else {
             0f
         }
@@ -796,16 +799,9 @@ private fun V17InlineLyrics(
                     onClick = onOpen,
                 ),
     ) { text ->
-        // BitChord's inline line: a note, the words, and a chevron that says the
-        // whole page is one tap away.
+        // BitChord's inline line: the words sit where the title does, with only
+        // a chevron after them saying the whole page is one tap away.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = MetrolistIcons.Rounded.MusicNote,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.55f),
-                modifier = Modifier.size(15.dp),
-            )
-            Spacer(Modifier.width(8.dp))
             Text(
                 text = text.orEmpty(),
                 color = Color.White.copy(alpha = 0.62f),
@@ -1335,7 +1331,7 @@ private fun V17Scrubber(
                     .fillMaxWidth(bufferedFraction.coerceIn(0f, 1f))
                     .height(AppleV17.ScrubberHeight)
                     .clip(corner)
-                    .background(Color.White.copy(alpha = 0.32f)),
+                    .background(Color.White.copy(alpha = 0.55f)),
             )
         }
         Box(
@@ -1377,7 +1373,7 @@ private object AppleV17 {
     // bold over 15 sp, a few dp apart, and the pair sits as low as the inline
     // lyric slot allows.
     val ArtistGap = 1.dp
-    val LyricGap = 8.dp
+    val LyricGap = 4.dp
     val LyricLine = 22.dp
     val ScrubberGap = 3.dp
     val TimesGap = 6.dp

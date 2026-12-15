@@ -728,6 +728,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         title = stringResource(Res.string.player_actions_at_bottom),
                         description = stringResource(Res.string.player_actions_at_bottom_description),
                         checked = settings.playerActionsAtBottom,
+                        visible = !isV17Player,
                         enabled = selectedPlayerType != PlayerType.CLASSIC,
                     ) { settings.playerActionsAtBottom = it }
                 }
@@ -737,6 +738,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         title = stringResource(Res.string.immersive_player),
                         description = stringResource(Res.string.immersive_player_description),
                         checked = settings.immersivePlayer,
+                        visible = !isV17Player,
                     ) { settings.immersivePlayer = it }
                 }
                 switch(
@@ -760,14 +762,18 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     ) { settings.swapPlayerControls = it }
                 }
             }
-            group("background", stringResource(Res.string.background)) {
-                choice(
-                    id = "playerBackground",
-                    title = stringResource(Res.string.player_background_style),
-                    valueLabel = playerBackgroundChoices.first { it.id == selectedBackground.name }.label,
-                    choices = playerBackgroundChoices,
-                    selectedChoiceId = selectedBackground.name,
-                ) { settings.playerBackgroundStyle = PlayerBackgroundStyle.valueOf(it) }
+            // The v17 player draws its own artwork backdrop, so it has no
+            // background to pick: the section folds away while it is chosen.
+            if (!isV17Player) {
+                group("background", stringResource(Res.string.background)) {
+                    choice(
+                        id = "playerBackground",
+                        title = stringResource(Res.string.player_background_style),
+                        valueLabel = playerBackgroundChoices.first { it.id == selectedBackground.name }.label,
+                        choices = playerBackgroundChoices,
+                        selectedChoiceId = selectedBackground.name,
+                    ) { settings.playerBackgroundStyle = PlayerBackgroundStyle.valueOf(it) }
+                }
             }
             group("progress", stringResource(Res.string.progress_bar)) {
                 choice(

@@ -1,3 +1,17 @@
+## [14.1.0.4_DE-2.0.0-beta8] - 2026-12-13
+
+### 🔧 Changed
+
+- [APK] **The search screen follows vivi music.**
+- [APK] **The launcher icon and the About logo carry the owner's new mark.**
+- [APK] **The v17 player hides the rows it does not use.**
+
+### 🐛 Fixed
+
+- [APK] **The nightly update stops offering itself once installed.**
+- [APK] **The buffered run of the v17 scrubber is visible.**
+- [APK] **The portrait lyric line sits where the title does.**
+
 ## [14.1.0.3_DE-2.0.0-beta8] - 2026-12-13
 
 ### 🐛 Fixed

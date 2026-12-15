@@ -1,3 +1,17 @@
+## [14.1.0.4_DE-2.0.0-beta8] - 2026-12-13
+
+### 🔧 Changed
+
+- [APK] **The search screen follows vivi music.** The idle page no longer repeats the recent searches in two sections: it shows one small grey label and one rounded card of rows, each with the magnifier glyph and the insert arrow. The suggestions list is one card as well, under the same label, instead of a separate rounded surface per row.
+- [APK] **The launcher icon and the About logo carry the owner's new mark.** The new master (`logo.png`, the pink and blue axolotl with headphones, from the owner's `logo2.jpg` with its white ground cut out) is 1024 px of transparent artwork, and the generator rewrote every layer from it: the adaptive icon on `#0B0B10`, the monochrome layer, the TV banner, the iOS sets, the Flatpak icons and About's own logo.
+- [APK] **The v17 player hides the rows it does not use.** *Play actions at the bottom*, *Immersive player* and the whole *Background* section fold away while the v17 player is the chosen one, as the video and thumbnail rows already did.
+
+### 🐛 Fixed
+
+- [APK] **The nightly update stops offering itself once installed.** Our own APKs carry no commit suffix, so the digest record was empty and every check offered the same nightly again. A package at or below the running build's version is no longer an update.
+- [APK] **The buffered run of the v17 scrubber is visible.** The band read the raw player position, which stays on the played mark for a stored song; it now reads the session's buffered share (a stored song counts as fully buffered) and paints a brighter white ahead of the played run.
+- [APK] **The portrait lyric line sits where the title does.** The leading note glyph and its spacer are gone, so the words start at the same left margin as the title, and the gap above the line is 4 dp instead of 8.
+
 ## [14.1.0.3_DE-2.0.0-beta8] - 2026-12-13
 
 ### 🐛 Fixed

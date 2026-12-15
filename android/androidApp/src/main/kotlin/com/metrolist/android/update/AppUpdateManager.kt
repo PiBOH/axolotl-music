@@ -977,6 +977,10 @@ object AppUpdateManager {
         release: GitHubRelease,
         confirm: Boolean,
     ): Boolean {
+        // A package at or below this build's own version is this build: the
+        // nightlies carry no commit suffix in their name, so the digest alone
+        // offered the same nightly for ever, even once it was installed.
+        if (compareVersions(release.version, currentVersion) <= 0) return false
         val result = checkNightly(currentVersion, release.targetCommit, release.apk?.digest, Settings.shared.installedNightlyDigest)
         if (confirm) Settings.shared.installedNightlyDigest = result.installedDigest
         return result.available
