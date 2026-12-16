@@ -34,9 +34,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.metrolist.android.ui.components.AnimatedCoverVideo
-import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.playback.LocalPlayerSession
+import com.metrolist.shared.ui.components.PlayerMenuAction
+import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.settings.Settings as AppSettings
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.music.bitchord.data.canvas.CanvasArtwork
@@ -71,11 +73,9 @@ import com.music.bitchord.ui.player.PlayerPlatform
 import com.music.bitchord.ui.player.PlayerSettingsSource
 import com.music.bitchord.ui.player.SystemVolume
 import dev.chrisbanes.haze.HazeState
-import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -179,10 +179,6 @@ private fun Modifier.canvasBottomDissolve(
             }
     }
 
-/** The span a canvas holds the sleeve for, and the span the cover holds it back. */
-private const val CANVAS_SHOW_MS_MIN = 10_000L
-private const val CANVAS_SHOW_MS_MAX = 30_000L
-
 /** How long the clip takes to arrive over the still, and the curve it arrives on. */
 private const val CANVAS_DISSOLVE_MS = 800
 private val CanvasDissolveEasing = CubicBezierEasing(0.37f, 0f, 0.22f, 1f)
@@ -246,17 +242,13 @@ private object BitchordHost : PlayerHost {
         // needs the resource it was resolved from, not only the URL. The clip
         // handed over for this song carries all of it.
         val clip = BitchordCanvas.clips.value?.takeIf { it.url == spec.canvas.url }
-        // A canvas does not play for the whole track. It takes the sleeve's place
-        // for a while, gives it back to the still cover, and comes round again
-        // after another while — at no fixed length, so two tracks never look the
-        // same. It stands down with the sound, and the backdrop keeps reading the
-        // cover, so nothing under the sleeve moves while it plays.
-        var showingClip by remember(spec.canvas.url) { mutableStateOf(true) }
-        // The clip is mounted for as long as the track has one, not only while
-        // it is on screen. Unmounting it between its turns threw the decoder and
-        // its position away, so it came back at its first frame every time. A
-        // paused decoder keeps where it was: the clip carries on from the frame
-        // it stopped on instead of restarting.
+        // The canvas stays on screen for the whole track, as the Apple player
+        // shows it: it dissolves in once over the still cover and never gives
+        // the sleeve back. It stands down with the sound, and the backdrop keeps
+        // reading the cover, so nothing under the sleeve moves while it plays.
+        // The clip is mounted for as long as the track has one. A paused decoder
+        // keeps where it was: the clip carries on from the frame it stopped on
+        // instead of restarting.
         var clipReady by remember(spec.canvas.url) { mutableStateOf(false) }
         // Set by the picture itself, once it is on the screen: the ramp below is
         // timed from there, not from the decoder's readiness, or most of its
@@ -270,23 +262,13 @@ private object BitchordHost : PlayerHost {
         // what ramps — over the same 800 ms, while the still stays whole behind
         // it and is let go only once the clip covers it. One curve, not two.
         var reveal by remember(spec.canvas.url) { mutableFloatStateOf(0f) }
-        LaunchedEffect(spec.canvas.url, spec.isPlaying) {
-            showingClip = true
-            if (!spec.isPlaying) return@LaunchedEffect
-            while (true) {
-                delay(Random.nextLong(CANVAS_SHOW_MS_MIN, CANVAS_SHOW_MS_MAX))
-                showingClip = false
-                delay(Random.nextLong(CANVAS_SHOW_MS_MIN, CANVAS_SHOW_MS_MAX))
-                showingClip = true
-            }
-        }
         // A paused player reports no new first frame, so the sleeve would never
-        // learn the clip is back. It is: the texture still holds the frame the
+        // learn the clip is there. It is: the texture still holds the frame the
         // clip stopped on, and the dissolve runs over it. "Rendered" is claimed
-        // only once that dissolve has landed, which is the frame the sleeve may
-        // go — before it, the still is the picture.
-        LaunchedEffect(showingClip, clipReady) {
-            if (!showingClip || !clipReady) {
+        // once the decoder is ready, which is the frame the sleeve may go —
+        // before it, the still is the picture.
+        LaunchedEffect(clipReady) {
+            if (!clipReady) {
                 reveal = 0f
                 clipPainted = false
                 spec.onRenderedChanged(false)
@@ -297,8 +279,8 @@ private object BitchordHost : PlayerHost {
         }
         // The one visible curve: the clip's own alpha, timed from the frame the
         // picture actually draws. The still stays whole behind it until then.
-        LaunchedEffect(showingClip, clipReady, clipPainted) {
-            if (!showingClip || !clipReady || !clipPainted) {
+        LaunchedEffect(clipReady, clipPainted) {
+            if (!clipReady || !clipPainted) {
                 reveal = 0f
                 return@LaunchedEffect
             }
@@ -315,7 +297,7 @@ private object BitchordHost : PlayerHost {
             playbackResource = clip?.resource,
             cacheKey = clip?.cacheKey,
             clips = clip?.clips.orEmpty(),
-            playing = spec.isPlaying && showingClip,
+            playing = spec.isPlaying,
             pictureAlpha = reveal,
             onFirstFrame = { clipPainted = true },
             onReadyChanged = { ready -> clipReady = ready },
@@ -498,7 +480,13 @@ private object BitchordSettings : PlayerSettingsSource {
             )
     override val audioQualityCellular: StateFlow<AudioQuality> = MutableStateFlow(AudioQuality.entries.first())
     override val audioQualityWifi: StateFlow<AudioQuality> = MutableStateFlow(AudioQuality.entries.first())
-    override val canvasOverCellular: StateFlow<Boolean> = MutableStateFlow(false)
+    override val canvasOverCellular: StateFlow<Boolean> =
+        snapshotFlow { !AppSettings.shared.canvasLoadOnlyWifi }
+            .stateIn(
+                playerSettingsScope,
+                SharingStarted.Eagerly,
+                !AppSettings.shared.canvasLoadOnlyWifi,
+            )
     // The reference player's front screen is the full-bleed banner: the cover
     // runs edge to edge under the status bar, with the credits over its lower
     // edge, as in Apple Music.
@@ -633,10 +621,14 @@ private fun durationText(ms: Long): String {
 fun BitchordNowPlaying(
     viewModel: PlayerViewModel,
     onClose: () -> Unit,
+    onNavigateToAlbum: (String) -> Unit = {},
+    onNavigateToArtist: (String) -> Unit = {},
+    onNavigateToListenTogether: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     BitchordPlayerBridge.install(context)
+    val platform = LocalPlayerPlatform.current
     val uiState by viewModel.uiState.collectAsState()
     val session = LocalPlayerSession.current
     val song = uiState.currentSong ?: return
@@ -659,6 +651,7 @@ fun BitchordNowPlaying(
     position.report(positionState, isPlaying = uiState.isPlaying)
     val configuration = LocalConfiguration.current
     var menuOpen by remember { mutableStateOf(false) }
+    var songDetailsOpen by remember { mutableStateOf(false) }
     // The view model resolves a canvas only while a player surface says it can
     // draw one — the Metrolist player announces that from its own screen. This
     // player is a player surface too, so it announces the same thing for as long
@@ -742,10 +735,9 @@ fun BitchordNowPlaying(
         onToggleCanvas = {
             AppSettings.shared.playerCanvasEnabled = !AppSettings.shared.isCanvasEnabled
         },
-        canvasOnCellular = !AppSettings.shared.disableAnimatedArtworkOnMobileData,
+        canvasOnCellular = !AppSettings.shared.canvasLoadOnlyWifi,
         onToggleCanvasCellular = {
-            AppSettings.shared.disableAnimatedArtworkOnMobileData =
-                !AppSettings.shared.disableAnimatedArtworkOnMobileData
+            AppSettings.shared.canvasLoadOnlyWifi = !AppSettings.shared.canvasLoadOnlyWifi
         },
         onJumpTo = { index -> keys.getOrNull(index)?.let(viewModel::playQueueEntry) },
         onRemoveFromQueue = { index -> keys.getOrNull(index)?.let(viewModel::removeQueueEntry) },
@@ -777,24 +769,28 @@ fun BitchordNowPlaying(
         modifier = modifier,
     )
     if (menuOpen) {
-        val menuSong = remember(song) { song.toSongItem() }
-        SongMenu(
-            song = menuSong,
-            isLiked = uiState.isLiked,
-            onDismiss = { menuOpen = false },
-            onStartRadio = {
-                viewModel.startRadio(menuSong)
-                menuOpen = false
-            },
-            onAddToQueue = {
-                viewModel.addToQueue(menuSong)
-                menuOpen = false
-            },
-            onLike = {
-                viewModel.toggleLike()
-                menuOpen = false
-            },
-        )
+        PopupVisibility(visible = menuOpen) {
+            platform.PlayerMenu(
+                viewModel = viewModel,
+                onDismiss = { menuOpen = false },
+                onNavigateToAlbum = onNavigateToAlbum,
+                onNavigateToArtist = onNavigateToArtist,
+                onNavigateToListenTogether = onNavigateToListenTogether,
+                onShowSongDetails = {
+                    menuOpen = false
+                    songDetailsOpen = true
+                },
+                extraActions = emptyList<PlayerMenuAction>(),
+            )
+        }
+    }
+    if (songDetailsOpen) {
+        PopupVisibility(visible = songDetailsOpen) {
+            platform.SongDetailsSheet(
+                viewModel = viewModel,
+                onDismiss = { songDetailsOpen = false },
+            )
+        }
     }
 }
 

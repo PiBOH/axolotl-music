@@ -12,6 +12,7 @@ import androidx.annotation.DrawableRes
 import com.metrolist.android.R
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_icon_axolotl
+import com.metrolist.shared.generated.resources.app_icon_new
 import com.metrolist.shared.settings.Settings
 import org.jetbrains.compose.resources.StringResource
 
@@ -40,10 +41,16 @@ enum class AppIcon(
         previewBackgroundRes = R.drawable.app_icon_original_background,
         enabledByDefault = true,
     ),
+    NEW(
+        aliasName = "MainActivityNew",
+        labelRes = Res.string.app_icon_new,
+        previewRes = R.drawable.ic_launcher_mark_new,
+        previewBackgroundRes = R.drawable.app_icon_new_background,
+    ),
     ;
 
     companion object {
-        fun fromPreference(value: String): AppIcon = ORIGINAL
+        fun fromPreference(value: String): AppIcon = entries.firstOrNull { it.name == value } ?: ORIGINAL
     }
 }
 

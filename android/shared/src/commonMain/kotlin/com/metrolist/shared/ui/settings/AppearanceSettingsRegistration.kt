@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.AnimatedCoverResolution
+import com.metrolist.shared.settings.CanvasSource
 import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.DensityScale
 import com.metrolist.shared.settings.LibraryGridColumnsRange
@@ -33,7 +34,6 @@ import com.metrolist.shared.settings.AppleSliderStyle
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.settings.ThemeMode
 import com.metrolist.shared.settings.ThemePaletteStyle
-import com.metrolist.shared.settings.YouTubeCanvasMode
 import com.metrolist.shared.settings.desktopDefaultOpenTab
 import com.metrolist.shared.settings.desktopDefaultOpenTabs
 import com.metrolist.shared.settings.isDesktopMac
@@ -167,6 +167,22 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.settings_palette_style_summary),
                 enabled = !matugenActive,
             ) { settings.themePaletteStyle = ThemePaletteStyle.valueOf(it) }
+        }
+        val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
+        if (appIconChoices.isNotEmpty()) {
+            group("appIcon", stringResource(Res.string.appearance_app_icon)) {
+                choice(
+                    id = "appIcon",
+                    title = stringResource(Res.string.appearance_app_icon),
+                    description = stringResource(Res.string.appearance_app_icon_credit),
+                    valueLabel = appIconChoices.firstOrNull { it.id == settings.appIcon }?.label ?: appIconChoices.first().label,
+                    choices = appIconChoices,
+                    selectedChoiceId = settings.appIcon,
+                ) { selected ->
+                    settings.appIcon = selected
+                    host.onHostChoiceSelected(SettingsHostChoice.APP_ICON, selected)
+                }
+            }
         }
     }
 
@@ -839,53 +855,56 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             icon = MetrolistIcons.Outlined.Palette,
             tone = SettingsTone.ROSE,
         ) {
-            val isAndroid = host.platform == SettingsPlatform.ANDROID
             val canvasEnabled = settings.isCanvasEnabled
+            val canvasSourceChoices =
+                listOf(
+                    SettingsChoice(
+                        CanvasSource.AUTO.name,
+                        stringResource(Res.string.canvas_source_auto),
+                    ),
+                    SettingsChoice(
+                        CanvasSource.APPLE_MUSIC.name,
+                        stringResource(Res.string.canvas_source_apple_music),
+                    ),
+                    SettingsChoice(
+                        CanvasSource.VIVIMUSIC.name,
+                        stringResource(Res.string.canvas_source_vivimusic),
+                    ),
+                    SettingsChoice(
+                        CanvasSource.TIDAL.name,
+                        stringResource(Res.string.canvas_source_tidal),
+                    ),
+                )
             group("animatedCovers", stringResource(Res.string.settings_playback)) {
-                if (isAndroid) {
-                    switch(
-                        id = "playerCanvasEnabled",
-                        title = stringResource(Res.string.canvas),
-                        description = stringResource(Res.string.player_canvas_desc),
-                        checked = settings.playerCanvasEnabled,
-                    ) { settings.playerCanvasEnabled = it }
-                }
                 switch(
-                    id = "animatedCovers",
-                    title = stringResource(Res.string.enable_animated_covers),
-                    description = stringResource(Res.string.enable_animated_covers_desc),
-                    checked = settings.enableAnimatedCovers,
-                ) { settings.enableAnimatedCovers = it }
-                if (host.platform != SettingsPlatform.DESKTOP) {
-                    switch(
-                        id = "disableAnimatedArtworkOnMobileData",
-                        title = stringResource(Res.string.disable_animated_artwork_on_mobile_data),
-                        description = stringResource(Res.string.disable_animated_artwork_on_mobile_data_desc),
-                        checked = settings.disableAnimatedArtworkOnMobileData,
-                    ) { settings.disableAnimatedArtworkOnMobileData = it }
-                }
+                    id = "playerCanvasEnabled",
+                    title = stringResource(Res.string.use_canvas),
+                    description = stringResource(Res.string.player_canvas_desc),
+                    checked = settings.playerCanvasEnabled,
+                ) { settings.playerCanvasEnabled = it }
+            }
+            group("sources", stringResource(Res.string.canvas_source)) {
                 choice(
-                    id = "animatedCoverResolution",
-                    title = stringResource(Res.string.animated_cover_resolution),
-                    description = stringResource(Res.string.animated_cover_resolution_desc),
-                    valueLabel = resolutionChoices.first { it.id == settings.animatedCoverResolution.name }.label,
-                    choices = resolutionChoices,
-                    selectedChoiceId = settings.animatedCoverResolution.name,
-                    enabled = settings.enableAnimatedCovers,
-                ) { settings.animatedCoverResolution = AnimatedCoverResolution.valueOf(it) }
+                    id = "canvasSource",
+                    title = stringResource(Res.string.canvas_source),
+                    valueLabel = canvasSourceChoices.first { it.id == settings.canvasSource.name }.label,
+                    choices = canvasSourceChoices,
+                    selectedChoiceId = settings.canvasSource.name,
+                    enabled = canvasEnabled,
+                ) { settings.canvasSource = CanvasSource.valueOf(it) }
             }
             group(
-                "sources",
-                stringResource(Res.string.artwork_sources),
-                stringResource(Res.string.canvas_content_order_desc),
-                enabled = canvasEnabled || settings.enableAnimatedCovers,
+                "canvasNetwork",
+                stringResource(Res.string.canvas_network),
+                enabled = canvasEnabled,
             ) {
-                custom(
-                    id = "canvasContentOrder",
-                    title = stringResource(Res.string.canvas_content_order),
-                ) {
-                    CanvasContentOrderSetting(host.platform, canvasEnabled, settings.enableAnimatedCovers)
-                }
+                switch(
+                    id = "canvasLoadOnlyWifi",
+                    title = stringResource(Res.string.canvas_load_only_wifi),
+                    description = stringResource(Res.string.canvas_load_only_wifi_desc),
+                    checked = settings.canvasLoadOnlyWifi,
+                    enabled = canvasEnabled,
+                ) { settings.canvasLoadOnlyWifi = it }
             }
             if (host.platform != SettingsPlatform.IOS) {
                 group("artistArtwork", stringResource(Res.string.settings_artist_sources)) {
@@ -909,46 +928,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         choices = resolutionChoices,
                         selectedChoiceId = settings.appleMusicArtistVideoResolution.name,
                     ) { settings.appleMusicArtistVideoResolution = AnimatedCoverResolution.valueOf(it) }
-                }
-            }
-            if (host.platform == SettingsPlatform.ANDROID) {
-                group(
-                    "youtubeCanvas",
-                    stringResource(Res.string.youtube_video_canvas),
-                    enabled = settings.isCanvasEnabled && settings.musicVideoPlaybackEnabled,
-                ) {
-                    val canvasQualityChoices =
-                        MusicVideoQuality.entries.map { quality ->
-                            SettingsChoice(
-                                quality.name,
-                                if (quality == MusicVideoQuality.AUTO) {
-                                    stringResource(Res.string.music_video_quality_auto)
-                                } else {
-                                    stringResource(Res.string.music_video_quality_resolution, quality.name.drop(1))
-                                },
-                            )
-                        }
-                    val canvasModeChoices =
-                        listOf(
-                            SettingsChoice(YouTubeCanvasMode.SHORT_CLIPS.name, stringResource(Res.string.youtube_canvas_mode_short_clips)),
-                            SettingsChoice(YouTubeCanvasMode.FULL_VIDEO.name, stringResource(Res.string.youtube_canvas_mode_full_video)),
-                        )
-                    choice(
-                        id = "youtubeCanvasQuality",
-                        title = stringResource(Res.string.youtube_canvas_quality),
-                        description = stringResource(Res.string.youtube_canvas_quality_desc),
-                        valueLabel = canvasQualityChoices.first { it.id == settings.youtubeCanvasQuality.name }.label,
-                        choices = canvasQualityChoices,
-                        selectedChoiceId = settings.youtubeCanvasQuality.name,
-                    ) { settings.youtubeCanvasQuality = MusicVideoQuality.valueOf(it) }
-                    choice(
-                        id = "youtubeCanvasMode",
-                        title = stringResource(Res.string.youtube_canvas_mode),
-                        valueLabel = canvasModeChoices.first { it.id == settings.youtubeCanvasMode.name }.label,
-                        choices = canvasModeChoices,
-                        selectedChoiceId = settings.youtubeCanvasMode.name,
-                        description = stringResource(Res.string.settings_canvas_playback_summary),
-                    ) { settings.youtubeCanvasMode = YouTubeCanvasMode.valueOf(it) }
                 }
             }
         }

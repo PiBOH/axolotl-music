@@ -60,6 +60,12 @@
       "name": "AdithyanSM",
       "description": "Contributes massively by testing Axolotl Music on Fedora linux.",
       "group": "supporter"
+    },
+    {
+      "username": "ZemerTeam",
+      "description": "Authored zemer-cipher (GPL-3.0), which mints the WebView BotGuard PoTokens for YouTube stream playback in the Android edition.",
+      "url": "https://github.com/ZemerTeam/zemer-cipher",
+      "group": "thirdparty"
     }
   ]
 }

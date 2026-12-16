@@ -61,6 +61,7 @@ if (useLocalInnerTubeX) {
 }
 include(":shared")
 include(":bitchordPlayer")
+include(":zemerCipher")
 include(":listenTogetherProto")
 include(":opusDecoder")
 include(":androidApp")

@@ -65,6 +65,8 @@ import com.metrolist.android.ui.screens.settings.UpdatesScreen
 import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.utils.AppFontManager
+import com.metrolist.android.utils.AppIcon
+import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.QuickFontManager
 import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.utils.launchSafely
@@ -134,6 +136,10 @@ fun SettingsScreen(
     var currentPage by remember { mutableStateOf<SettingsPageId?>(null) }
     val formatFileSize = rememberFileSizeFormatter()
     val context = LocalContext.current
+    val appIconChoices =
+        AppIcon.entries.map { icon ->
+            SettingsChoice(icon.name, stringResource(icon.labelRes))
+        }
     val uriHandler = LocalUriHandler.current
     val playerConnection = LocalPlayerConnection.current
     val audioCacheManager: AudioCacheManager = koinInject()
@@ -435,6 +441,7 @@ fun SettingsScreen(
                             SettingsHostChoice.CONTENT_COUNTRY to contentCountryChoices,
                             SettingsHostChoice.APP_LANGUAGE to contentLanguageChoices,
                             SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsTargetLanguageChoices,
+                            SettingsHostChoice.APP_ICON to appIconChoices,
                         ),
                     onHostChoiceSelected = { choice, selected ->
                         when (choice) {
@@ -458,9 +465,10 @@ fun SettingsScreen(
                                 SharedPreferences.shared.lyricsAiTargetLanguage = selected
                             }
 
-                            // The launcher icon is a single master now, so the phone
-                            // offers no picker and this branch only keeps the enum total.
-                            SettingsHostChoice.APP_ICON,
+                            SettingsHostChoice.APP_ICON -> {
+                                IconUtils.setIcon(context, AppIcon.fromPreference(selected))
+                            }
+
                             SettingsHostChoice.ARTIST_ICON_SOURCE,
                             SettingsHostChoice.ARTIST_BANNER_SOURCE,
                             -> {

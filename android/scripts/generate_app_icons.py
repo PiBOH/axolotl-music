@@ -36,6 +36,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 # One transparent master, supplied by the owner. Its alpha is the mark and the
 # monochrome layer; its background is never painted by this script.
 MASTER = REPO_ROOT / "logo.png"
+# The second selectable launcher icon, the owner's logo2.jpg with its white
+# ground removed.
+ALT_MASTER = REPO_ROOT / "logo2.png"
 # The launcher still needs a solid tile behind the mark, and the master has no
 # background of its own, so the tile is this project's dark: the colour the icon
 # carried before the artwork arrived without one.
@@ -63,7 +66,7 @@ ADAPTIVE = """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/{background}" />
     <foreground android:drawable="{foreground}" />
-    <monochrome android:drawable="@drawable/ic_launcher_mark_mono" />
+    <monochrome android:drawable="{monochrome}" />
 </adaptive-icon>
 """
 ABOUT_LOGO = REPO_ROOT / "android" / "shared" / "src" / "commonMain" / "composeResources" / "drawable" / "logo.png"
@@ -111,40 +114,54 @@ SOLID_BACKGROUND = """<?xml version="1.0" encoding="utf-8"?>
 </vector>
 """
 
-# variant file name -> (background drawable, foreground drawable)
-# The default variant is the supplied dark logo, full bleed. The alternates put
-# its silhouette on the backgrounds the picker offers: with one dark artwork
-# there is no second colourway to draw, so the alternates are tone-on-tone.
-# One icon, one entry. A second variant would need its own alias, its own
-# background and its own preview, and the app no longer supports alternate icons.
+# variant file name -> (background, foreground, monochrome, master, mark, mono, colour)
+# The default variant is the supplied logo, full bleed. The second is the
+# owner's alternate logo2 mark on its white tile.
 VARIANTS = {
-    "ic_launcher": ("app_icon_original_background", "@drawable/ic_launcher_mark"),
+    "ic_launcher": (
+        "app_icon_original_background",
+        "@drawable/ic_launcher_mark",
+        "@drawable/ic_launcher_mark_mono",
+        MASTER,
+        "ic_launcher_mark",
+        "ic_launcher_mark_mono",
+        "app_icon_original",
+    ),
+    "ic_launcher_new": (
+        "app_icon_new_background",
+        "@drawable/ic_launcher_mark_new",
+        "@drawable/ic_launcher_mark_new_mono",
+        ALT_MASTER,
+        "ic_launcher_mark_new",
+        "ic_launcher_mark_new_mono",
+        "app_icon_new",
+    ),
 }
 
 
-def artwork() -> Image.Image:
+def artwork(master: Path = MASTER) -> Image.Image:
     """The owner's logo, on its own transparent background, used as given.
 
     Nothing here removes a background: the file already has none, so it is
     cropped to the pixels it actually draws and scaled as one piece.
     """
-    image = Image.open(MASTER).convert("RGBA")
+    image = Image.open(master).convert("RGBA")
     if image.getchannel("A").getbbox() is None:
-        raise SystemExit(f"{MASTER} draws nothing")
+        raise SystemExit(f"{master} draws nothing")
     return image
 
 
-def silhouette() -> Image.Image:
+def silhouette(master: Path = MASTER) -> Image.Image:
     """The cut-out's own alpha channel, cropped to the artwork.
 
     A monochrome launcher layer is a shape, not a picture. The owner's file
     already carries that shape, so this reads it instead of guessing one from
     luminance.
     """
-    mask = artwork().getchannel("A")
+    mask = artwork(master).getchannel("A")
     box = mask.getbbox()
     if box is None:
-        raise SystemExit(f"no artwork found in {MASTER}")
+        raise SystemExit(f"no artwork found in {master}")
     return mask.crop(box)
 
 
@@ -161,39 +178,45 @@ def write_mark() -> None:
     of the canvas and centred: the mark keeps its proportions from `logo.png`
     and can never reach past any mask.
     """
-    mark = artwork().crop(artwork().getchannel("A").getbbox())
-    for name, scale in DENSITIES.items():
-        canvas = round(CANVAS_DP * scale)
-        inner = round(canvas * SAFE_FRACTION)
-        factor = min(inner / mark.width, inner / mark.height)
-        resized = mark.resize((round(mark.width * factor), round(mark.height * factor)), Image.LANCZOS)
-        offset = ((canvas - resized.width) // 2, (canvas - resized.height) // 2)
-        directory = RES / f"drawable-{name}"
-        directory.mkdir(parents=True, exist_ok=True)
-        layer = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
-        layer.paste(resized, offset, resized)
-        layer.save(directory / "ic_launcher_mark.png", optimize=True)
-        print(f"wrote drawable-{name}/ic_launcher_mark.png")
-        mono = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
-        mono.paste(Image.new("RGBA", resized.size, (255, 255, 255, 255)), offset, resized)
-        mono.save(directory / "ic_launcher_mark_mono.png", optimize=True)
-        print(f"wrote drawable-{name}/ic_launcher_mark_mono.png")
+    seen = set()
+    for _, _, _, master, mark_name, mono_name, _ in VARIANTS.values():
+        if master in seen:
+            continue
+        seen.add(master)
+        mark = artwork(master).crop(artwork(master).getchannel("A").getbbox())
+        for name, scale in DENSITIES.items():
+            canvas = round(CANVAS_DP * scale)
+            inner = round(canvas * SAFE_FRACTION)
+            factor = min(inner / mark.width, inner / mark.height)
+            resized = mark.resize((round(mark.width * factor), round(mark.height * factor)), Image.LANCZOS)
+            offset = ((canvas - resized.width) // 2, (canvas - resized.height) // 2)
+            directory = RES / f"drawable-{name}"
+            directory.mkdir(parents=True, exist_ok=True)
+            layer = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+            layer.paste(resized, offset, resized)
+            layer.save(directory / f"{mark_name}.png", optimize=True)
+            print(f"wrote drawable-{name}/{mark_name}.png")
+            mono = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+            mono.paste(Image.new("RGBA", resized.size, (255, 255, 255, 255)), offset, resized)
+            mono.save(directory / f"{mono_name}.png", optimize=True)
+            print(f"wrote drawable-{name}/{mono_name}.png")
 
 
 def write_backgrounds() -> None:
     red, green, blue = background_colour()
     (RES / "drawable").mkdir(parents=True, exist_ok=True)
-    # `app_icon_original_background` is only read by launchers that cannot mask
-    # an adaptive icon: the foreground covers it, and it matches the artwork's
-    # own dark margin so the two never show a seam.
-    (RES / "drawable" / "app_icon_original_background.xml").write_text(
-        SOLID_BACKGROUND.format(canvas=CANVAS_DP, color="app_icon_original"),
-        encoding="utf-8",
-    )
-    colours = RES / "values" / "colors.xml"
     entries = {
         "app_icon_original": f"#{red:02X}{green:02X}{blue:02X}",
+        "app_icon_new": "#FFFFFF",
     }
+    for variant, (background, _, _, _, _, _, colour) in VARIANTS.items():
+        if variant == "ic_launcher_new":
+            background = "app_icon_new_background"
+        (RES / "drawable" / f"{background}.xml").write_text(
+            SOLID_BACKGROUND.format(canvas=CANVAS_DP, color=colour),
+            encoding="utf-8",
+        )
+    colours = RES / "values" / "colors.xml"
     if colours.is_file():
         text = colours.read_text(encoding="utf-8")
         for name, value in entries.items():
@@ -202,14 +225,15 @@ def write_backgrounds() -> None:
                     "</resources>",
                     f'    <color name="{name}">{value}</color>\n</resources>',
                 )
-        if 'name="app_icon_original"' in text and f">{entries['app_icon_original']}<" not in text:
-            import re
+        import re
 
-            text = re.sub(
-                r'(<color name="app_icon_original">)#[0-9A-Fa-f]{6,8}(</color>)',
-                rf"\g<1>{entries['app_icon_original']}\g<2>",
-                text,
-            )
+        for name, value in entries.items():
+            if f'name="{name}"' in text:
+                text = re.sub(
+                    rf'(<color name="{name}">)#[0-9A-Fa-f]{{6,8}}(</color>)',
+                    rf"\g<1>{value}\g<2>",
+                    text,
+                )
         colours.write_text(text, encoding="utf-8")
     else:
         body = "\n".join(f'    <color name="{name}">{value}</color>' for name, value in entries.items())
@@ -224,9 +248,10 @@ def write_variants() -> None:
     for folder, template in (("mipmap-anydpi-v26", ADAPTIVE), ("mipmap-anydpi", LEGACY)):
         directory = RES / folder
         directory.mkdir(parents=True, exist_ok=True)
-        for variant, (background, foreground) in VARIANTS.items():
+        for variant, (background, foreground, monochrome, _, _, _, _) in VARIANTS.items():
             (directory / f"{variant}.xml").write_text(
-                template.format(background=background, foreground=foreground), encoding="utf-8"
+                template.format(background=background, foreground=foreground, monochrome=monochrome),
+                encoding="utf-8",
             )
     print("wrote mipmap-anydpi(-v26) adaptive and legacy icons")
 

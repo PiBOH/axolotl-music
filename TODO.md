@@ -65,6 +65,18 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       `axolotl-music-de` checks this branch out, builds and signs `gms` and
       `foss` together and is called as a job of the release, so an APK-less
       release cannot be published.
+- [x] Offer two launcher icons in Settings > Appearance > Theme & colors
+      (`Original` from `logo.png` and `New` from `logo2.png`), each with its own
+      adaptive icon, monochrome layer, preview and `activity-alias`.
+- [x] Show the motion artwork as a fixed canvas with an 800 ms dissolve, and
+      replace the canvas settings with the motion-artwork page (use switch,
+      source choice, Wi-Fi only).
+- [x] Mint the YouTube stream PoTokens through the bundled GPL-3.0
+      `zemer-cipher` library and remove the old `:potoken` service.
+- [x] Open the platform `PlayerMenu` from the v17 player's three dots, the same
+      menu the other players use, instead of the single-song `SongMenu`.
+- [ ] Verify on the phone that the icon picker switches the launcher icon and
+      that a stream resolves with the zemer-cipher PoTokens.
 - [x] Draw the launcher icon family (`Axolotl`, `Night`, `Day`, `Aurora`,
       `Mono`) with `android/scripts/generate_app_icons.py` from the project logo,
       and drop the imported artwork from `res/`.

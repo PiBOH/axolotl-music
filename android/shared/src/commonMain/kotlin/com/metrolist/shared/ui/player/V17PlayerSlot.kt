@@ -14,5 +14,15 @@ import com.metrolist.shared.viewmodels.PlayerViewModel
  * [ApplePlayerScreen].
  */
 object V17PlayerSlot {
-    var content: (@Composable (PlayerViewModel) -> Unit)? = null
+    var content:
+        (
+            @Composable
+            (
+                viewModel: PlayerViewModel,
+                onClose: () -> Unit,
+                onNavigateToAlbum: (String) -> Unit,
+                onNavigateToArtist: (String) -> Unit,
+                onNavigateToListenTogether: () -> Unit,
+            ) -> Unit
+        )? = null
 }

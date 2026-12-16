@@ -79,7 +79,7 @@ class ArtistViewModel(
         }
         combine(
             PlaybackNetworkStateStore.state,
-            snapshotFlow { Settings.shared.disableAnimatedArtworkOnMobileData },
+            snapshotFlow { Settings.shared.canvasLoadOnlyWifi },
         ) { network, _ -> Settings.shared.isAnimatedArtworkAllowedOnNetwork(network) }
             .distinctUntilChanged()
             .drop(1)

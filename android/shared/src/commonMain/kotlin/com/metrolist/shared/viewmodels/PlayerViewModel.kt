@@ -14,7 +14,7 @@ import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.api.artwork.CanvasArtworkState
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
-import com.metrolist.shared.api.artwork.isEnabled
+import com.metrolist.shared.api.artwork.contentSourceOrder
 import com.metrolist.shared.api.artwork.youtubeCanvasPlaybackClips
 import com.metrolist.shared.api.isLiveLyricsVideo
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
@@ -214,7 +214,7 @@ class PlayerViewModel(
                 CanvasContentSource.TIDAL to song.tidalAnimatedCoverUrl,
                 CanvasContentSource.YOUTUBE_MUSIC_VIDEO to song.musicVideoCanvas?.url,
             )
-        return CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder)
+        return Settings.shared.canvasSource.contentSourceOrder()
             .firstNotNullOfOrNull { source ->
                 urls[source]?.takeIf { it.isNotBlank() }?.let { url ->
                     val video = song.musicVideoCanvas?.takeIf { it.url == url }
@@ -415,7 +415,12 @@ class PlayerViewModel(
                 )
             if (isNewSong) {
                 if (preloaded == null ||
-                    (preloaded.spotifyAnimatedCoverUrl == null && preloaded.appleMusicAnimatedCoverUrl == null) ||
+                    (
+                        preloaded.spotifyAnimatedCoverUrl == null &&
+                            preloaded.appleMusicAnimatedCoverUrl == null &&
+                            preloaded.viviMusicAnimatedCoverUrl == null &&
+                            preloaded.tidalAnimatedCoverUrl == null
+                    ) ||
                     preloaded.canvasState == CanvasArtworkState.NOT_REQUESTED ||
                     preloaded.canvasState == CanvasArtworkState.LOADING ||
                     preloaded.pendingCanvasSources.any { it != CanvasContentSource.YOUTUBE_MUSIC_VIDEO }
@@ -557,14 +562,10 @@ class PlayerViewModel(
                 snapshotFlow {
                     listOf(
                         Settings.shared.isCanvasEnabled,
-                        Settings.shared.enableAnimatedCovers,
-                        Settings.shared.canvasEnabledSources,
-                        Settings.shared.musicVideoPlaybackEnabled,
-                        Settings.shared.youtubeCanvasMode,
-                        Settings.shared.youtubeCanvasQuality,
+                        Settings.shared.canvasSource,
+                        Settings.shared.canvasLoadOnlyWifi,
                         Settings.shared.animatedCoverResolution,
                         Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN,
-                        Settings.shared.disableAnimatedArtworkOnMobileData,
                     )
                 },
                 PlaybackNetworkStateStore.state,
@@ -610,7 +611,11 @@ class PlayerViewModel(
             _uiState.value.currentSong
                 ?.takeIf {
                     Settings.shared.isAnimatedArtworkAllowedOnNetwork() &&
-                        (it.musicVideoCanvas != null || it.spotifyAnimatedCoverUrl != null || it.appleMusicAnimatedCoverUrl != null)
+                        (
+                            it.musicVideoCanvas != null || it.spotifyAnimatedCoverUrl != null ||
+                                it.appleMusicAnimatedCoverUrl != null || it.viviMusicAnimatedCoverUrl != null ||
+                                it.tidalAnimatedCoverUrl != null
+                        )
                 }?.let { canvasPreloader.rememberCurrent(it.id, it) }
         }.launchIn(viewModelScope)
         _uiState
@@ -618,7 +623,11 @@ class PlayerViewModel(
             .distinctUntilChanged()
             .onEach { song ->
                 if (song != null && platform.supportsCanvasPreloading && Settings.shared.isAnimatedArtworkAllowedOnNetwork() &&
-                    (song.musicVideoCanvas != null || song.spotifyAnimatedCoverUrl != null || song.appleMusicAnimatedCoverUrl != null)
+                    (
+                        song.musicVideoCanvas != null || song.spotifyAnimatedCoverUrl != null ||
+                            song.appleMusicAnimatedCoverUrl != null || song.viviMusicAnimatedCoverUrl != null ||
+                            song.tidalAnimatedCoverUrl != null
+                    )
                 ) {
                     canvasPreloader.rememberCurrent(song.id, song)
                 }
@@ -669,15 +678,13 @@ class PlayerViewModel(
             }.launchIn(viewModelScope)
 
         combine(
-            snapshotFlow {
+                            snapshotFlow {
                 listOf(
                     Settings.shared.isCanvasEnabled,
-                    Settings.shared.enableAnimatedCovers,
+                    Settings.shared.canvasSource,
+                    Settings.shared.canvasLoadOnlyWifi,
                     Settings.shared.animatedCoverResolution,
                     Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN,
-                    Settings.shared.canvasEnabledSources,
-                    Settings.shared.musicVideoPlaybackEnabled,
-                    Settings.shared.disableAnimatedArtworkOnMobileData,
                 )
             },
             PlaybackNetworkStateStore.state,
@@ -701,7 +708,9 @@ class PlayerViewModel(
                     )
                 if (Settings.shared.isAnimatedArtworkOrCanvasEnabled && allowed) {
                     playerConnection.currentSong.value?.let(::fetchAnimatedCover)
-                    playerConnection.currentSong.value?.let(::fetchMusicVideoCanvas)
+                    if (CanvasContentSource.YOUTUBE_MUSIC_VIDEO in activeCanvasSources()) {
+                        playerConnection.currentSong.value?.let(::fetchMusicVideoCanvas)
+                    }
                 }
             }.launchIn(viewModelScope)
 
@@ -881,7 +890,7 @@ class PlayerViewModel(
         if (!Settings.shared.isCanvasEnabled ||
             !Settings.shared.isAnimatedArtworkAllowedOnNetwork() ||
             !Settings.shared.musicVideoPlaybackEnabled ||
-            CanvasContentSource.YOUTUBE_MUSIC_VIDEO !in CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources)
+            CanvasContentSource.YOUTUBE_MUSIC_VIDEO !in activeCanvasSources()
         ) {
             return null
         }
@@ -954,7 +963,7 @@ class PlayerViewModel(
     ) {
         if (!canvasVisible.value || !Settings.shared.isAnimatedArtworkAllowedOnNetwork()) return
         val enabledSources = activeCanvasSources().let { if (keepAppleCover) it - CanvasContentSource.APPLE_MUSIC else it }
-        if (CanvasContentSource.SPOTIFY_CANVAS !in enabledSources && CanvasContentSource.APPLE_MUSIC !in enabledSources) return
+        if (enabledSources.isEmpty()) return
         val artist = song.artists.joinToString(", ") { it.name }
         if (artist.isBlank()) return
         val requestKey =
@@ -1035,8 +1044,10 @@ class PlayerViewModel(
     }
 
     private fun activeCanvasSources(): Set<CanvasContentSource> =
-        CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources).filterTo(mutableSetOf()) {
-            it.isEnabled(Settings.shared.isCanvasEnabled, Settings.shared.enableAnimatedCovers)
+        if (!Settings.shared.isCanvasEnabled) {
+            emptySet()
+        } else {
+            Settings.shared.canvasSource.contentSourceOrder().toSet()
         }
 
     private suspend fun loadAnimatedCovers(

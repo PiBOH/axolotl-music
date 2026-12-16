@@ -59,6 +59,8 @@ import com.metrolist.shared.constants.CachedSongsCustomOrderKey
 import com.metrolist.shared.constants.CanvasCacheSizeKey
 import com.metrolist.shared.constants.CanvasContentOrderKey
 import com.metrolist.shared.constants.CanvasEnabledSourcesKey
+import com.metrolist.shared.constants.CanvasLoadOnlyWifiKey
+import com.metrolist.shared.constants.CanvasSourceKey
 import com.metrolist.shared.constants.CarLightsAutoConnectKey
 import com.metrolist.shared.constants.CarLightsCentralRoleKey
 import com.metrolist.shared.constants.CarLightsDeviceAddressKey
@@ -481,11 +483,14 @@ class Settings(
 
     var hasCanvasToggle = false
 
+    var canvasSource by preference(CanvasSourceKey, CanvasSource.AUTO)
+    var canvasLoadOnlyWifi by preference(CanvasLoadOnlyWifiKey, false)
+
     val isCanvasEnabled: Boolean
-        get() = if (hasCanvasToggle) playerCanvasEnabled else enableAnimatedCovers
+        get() = playerCanvasEnabled
 
     val isAnimatedArtworkOrCanvasEnabled: Boolean
-        get() = isCanvasEnabled || enableAnimatedCovers
+        get() = isCanvasEnabled
 
     var audioQuality by preference("AUTO")
     var audioNormalization by preference(false)
@@ -815,7 +820,7 @@ class Settings(
     var disableAnimatedArtworkOnMobileData by preference(DisableAnimatedArtworkOnMobileDataKey, false)
 
     fun isAnimatedArtworkAllowedOnNetwork(network: PlaybackNetworkState = PlaybackNetworkStateStore.current): Boolean =
-        !disableAnimatedArtworkOnMobileData || !network.isCellular
+        !canvasLoadOnlyWifi || !network.isCellular
 
     var enableAppleMusicArtistImages by preference(AppleMusicArtistImagesKey, false)
     var enableAppleMusicArtistVideos by preference(AppleMusicArtistVideosKey, enableAppleMusicArtistImages)

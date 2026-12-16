@@ -1,3 +1,19 @@
+## [14.1.0.5_DE-2.0.0-beta8] - 2026-12-15
+
+### ✨ Added
+
+- [APK] **The launcher icon picker is back with two marks.**
+
+### 🔧 Changed
+
+- [APK] **The canvas stays for the whole track, like the Apple player.**
+- [APK] **The artwork settings are the motion artwork page.**
+- [APK] **YouTube tokens come from ZemerTeam/zemer-cipher.**
+
+### 🐛 Fixed
+
+- [APK] **The v17 player's three dots open the player menu.**
+
 ## [14.1.0.4_DE-2.0.0-beta8] - 2026-12-13
 
 ### 🔧 Changed

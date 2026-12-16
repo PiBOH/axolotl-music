@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.animatedArtworkSource
+import com.metrolist.shared.api.artwork.contentSourceOrder
 import com.metrolist.shared.api.artwork.animatedCoverCacheQuality
 import com.metrolist.shared.api.artwork.selectAnimatedCoverUrl
 import com.metrolist.shared.settings.Settings
@@ -75,6 +76,7 @@ internal class CanvasLayers {
         val allFailedUrls = failedUrls + failed.filter { it.first in owners }.map { it.second }
         val appleUrl =
             song.appleMusicTallAnimatedCoverUrl?.takeIf { preferTall && it !in allFailedUrls } ?: song.appleMusicAnimatedCoverUrl
+        val order = Settings.shared.canvasSource.contentSourceOrder()
         val url =
             selectAnimatedCoverUrl(
                 canvasUrl = song.spotifyAnimatedCoverUrl,
@@ -85,13 +87,10 @@ internal class CanvasLayers {
                 canvasState = song.canvasState,
                 pendingSources = song.pendingCanvasSources,
                 canvasEnabled = Settings.shared.isCanvasEnabled,
-                animatedCoversEnabled = Settings.shared.enableAnimatedCovers,
+                animatedCoversEnabled = Settings.shared.isCanvasEnabled,
                 failedUrls = allFailedUrls,
-                contentOrder = CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder),
-                enabledSources =
-                    CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources).let {
-                        if (Settings.shared.musicVideoPlaybackEnabled) it else it - CanvasContentSource.YOUTUBE_MUSIC_VIDEO
-                    },
+                contentOrder = order,
+                enabledSources = order.toSet(),
             ) ?: return null
         val video = song.musicVideoCanvas?.takeIf { it.url == url }
         val cacheKey =

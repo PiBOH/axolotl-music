@@ -285,8 +285,14 @@ class MainActivity : ComponentActivity() {
         }
         // The Apple Music v17 player is BitChord's own screen, imported into
         // `:bitchordPlayer`; the shared player asks for it here.
-        V17PlayerSlot.content = { viewModel ->
-            BitchordNowPlaying(viewModel = viewModel, onClose = {})
+        V17PlayerSlot.content = { viewModel, onClose, onNavigateToAlbum, onNavigateToArtist, onNavigateToListenTogether ->
+            BitchordNowPlaying(
+                viewModel = viewModel,
+                onClose = onClose,
+                onNavigateToAlbum = onNavigateToAlbum,
+                onNavigateToArtist = onNavigateToArtist,
+                onNavigateToListenTogether = onNavigateToListenTogether,
+            )
         }
         setContent {
             val systemDensity = LocalDensity.current

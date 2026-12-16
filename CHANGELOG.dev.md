@@ -1,3 +1,19 @@
+## [14.1.0.5_DE-2.0.0-beta8] - 2026-12-15
+
+### ✨ Added
+
+- [APK] **The launcher icon picker is back with two marks.** Settings > Appearance > Theme & colors offers *Axolotl* (the current logo, default) and *New* (the owner's `logo2.png`, converted from `logo2.jpg` with its white ground removed). The generator writes both adaptive icons and their monochrome layers from `logo.png` and `logo2.png`; the `MainActivityNew` alias and the `NEW` preference select the second one.
+
+### 🔧 Changed
+
+- [APK] **The canvas stays for the whole track, like the Apple player.** The v17 player no longer alternates the clip with the still cover; the clip dissolves in over 800 ms on its first frame and stays until the song changes, pausing with the sound.
+- [APK] **The artwork settings are the motion artwork page.** One *Use motion artwork* switch, one *Motion artwork source* choice (Auto, Apple Music, ViviMusic, Tidal) and *Load only on Wi-Fi* replace the separate cover/mobile-data/resolution/source-order rows and the YouTube canvas page. Auto tries Apple Music, then Tidal, then ViviMusic; Spotify Canvas and YouTube music video are no longer canvas sources.
+- [APK] **YouTube tokens come from ZemerTeam/zemer-cipher.** The Android module carries the GPL-3.0 library (`android/zemerCipher`), initialized in `App`, and `AndroidTokenProvider` mints the session and per-video BotGuard PoTokens through its WebView `PoTokenGenerator` for every stream. The retired `:potoken` service and its BotGuard minter are removed.
+
+### 🐛 Fixed
+
+- [APK] **The v17 player's three dots open the player menu.** The overflow circle opens the same platform `PlayerMenu` (volume, radio, playlist, share, download, song details, sleep timer, equalizer, tempo and pitch) the other players open, instead of the single-song `SongMenu`; album, artist and Listen Together entries navigate through the same callbacks.
+
 ## [14.1.0.4_DE-2.0.0-beta8] - 2026-12-13
 
 ### 🔧 Changed

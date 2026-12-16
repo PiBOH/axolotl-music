@@ -992,13 +992,14 @@ fun PlayerScreen(
         // in-module layout is what is drawn.
         val v17 = V17PlayerSlot.content
         if (v17 != null) {
-            v17(viewModel)
+            v17(viewModel, onClose, onNavigateToAlbum, onNavigateToArtist, onNavigateToListenTogether)
         } else {
             ApplePlayerScreen(
                 viewModel = viewModel,
                 onClose = onClose,
                 onNavigateToAlbum = onNavigateToAlbum,
                 onNavigateToArtist = onNavigateToArtist,
+                onNavigateToListenTogether = onNavigateToListenTogether,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -1013,10 +1014,9 @@ fun PlayerScreen(
     val canvasLayers = remember(artworkAllowedOnNetwork) { CanvasLayers() }
     LaunchedEffect(
         playerThumbnailStyle,
-        Settings.shared.enableAnimatedCovers,
         Settings.shared.isCanvasEnabled,
-        Settings.shared.canvasEnabledSources,
-        Settings.shared.canvasContentOrder,
+        Settings.shared.canvasSource,
+        Settings.shared.canvasLoadOnlyWifi,
         Settings.shared.youtubeCanvasMode,
         Settings.shared.youtubeCanvasQuality,
         Settings.shared.animatedCoverResolution,
@@ -1029,10 +1029,8 @@ fun PlayerScreen(
             canvasLayers.failed,
             artworkAllowedOnNetwork,
             Settings.shared.isCanvasEnabled,
-            Settings.shared.enableAnimatedCovers,
-            Settings.shared.canvasContentOrder,
-            Settings.shared.canvasEnabledSources,
-            Settings.shared.musicVideoPlaybackEnabled,
+            Settings.shared.canvasSource,
+            Settings.shared.canvasLoadOnlyWifi,
             Settings.shared.animatedCoverResolution,
             prefersTallCover,
         ) { if (artworkAllowedOnNetwork) canvasLayers.select(currentSong, platform, preferTall = prefersTallCover) else null }

@@ -452,6 +452,7 @@ kotlin {
                 implementation(libs.media3.exoplayer)
                 implementation(libs.media3.common)
                 implementation(libs.media3.datasource)
+                api(project(":zemerCipher"))
             }
         }
         // Desktop and iOS both render through Skia.

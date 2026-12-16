@@ -118,6 +118,7 @@ import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.PlayerMenuAction
+import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.settings.AppleSliderStyle
 import com.metrolist.shared.settings.Settings
@@ -165,6 +166,7 @@ fun ApplePlayerScreen(
     onClose: () -> Unit,
     onNavigateToAlbum: (String) -> Unit,
     onNavigateToArtist: (String) -> Unit,
+    onNavigateToListenTogether: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -187,6 +189,7 @@ fun ApplePlayerScreen(
     NavigationBackHandler(enabled = uiState.isLyricsExpanded) { viewModel.setLyricsExpanded(false) }
 
     var menuOpen by remember { mutableStateOf(false) }
+    var songDetailsOpen by remember { mutableStateOf(false) }
     var devicesOpen by remember { mutableStateOf(false) }
     var output by remember { mutableStateOf<String?>(null) }
     // The real route the phone plays through, so the bottom row is not a label
@@ -349,21 +352,25 @@ fun ApplePlayerScreen(
     }
 
     if (menuOpen) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(
-            onDismissRequest = { menuOpen = false },
-            sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
+        PopupVisibility(visible = menuOpen) {
             platform.PlayerMenu(
                 viewModel = viewModel,
                 onDismiss = { menuOpen = false },
                 onNavigateToAlbum = onNavigateToAlbum,
                 onNavigateToArtist = onNavigateToArtist,
-                onNavigateToListenTogether = {},
-                onShowSongDetails = {},
+                onNavigateToListenTogether = onNavigateToListenTogether,
+                onShowSongDetails = {
+                    menuOpen = false
+                    songDetailsOpen = true
+                },
                 extraActions = emptyList<PlayerMenuAction>(),
             )
+        }
+    }
+
+    if (songDetailsOpen) {
+        PopupVisibility(visible = songDetailsOpen) {
+            platform.SongDetailsSheet(viewModel = viewModel, onDismiss = { songDetailsOpen = false })
         }
     }
 

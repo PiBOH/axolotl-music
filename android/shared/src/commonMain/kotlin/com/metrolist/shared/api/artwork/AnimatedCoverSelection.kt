@@ -1,6 +1,7 @@
 package com.metrolist.shared.api.artwork
 
 import com.metrolist.shared.settings.AnimatedCoverResolution
+import com.metrolist.shared.settings.CanvasSource
 import com.metrolist.shared.settings.YouTubeCanvasMode
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import io.ktor.http.Url
@@ -55,6 +56,20 @@ fun CanvasContentSource.isEnabled(
     canvasEnabled: Boolean,
     animatedCoversEnabled: Boolean,
 ): Boolean = if (this == CanvasContentSource.APPLE_MUSIC) animatedCoversEnabled else canvasEnabled
+
+/** The sources a [CanvasSource] selection tries, in priority order. */
+fun CanvasSource.contentSourceOrder(): List<CanvasContentSource> =
+    when (this) {
+        CanvasSource.AUTO ->
+            listOf(
+                CanvasContentSource.APPLE_MUSIC,
+                CanvasContentSource.TIDAL,
+                CanvasContentSource.VIVIMUSIC,
+            )
+        CanvasSource.APPLE_MUSIC -> listOf(CanvasContentSource.APPLE_MUSIC)
+        CanvasSource.VIVIMUSIC -> listOf(CanvasContentSource.VIVIMUSIC)
+        CanvasSource.TIDAL -> listOf(CanvasContentSource.TIDAL)
+    }
 
 fun animatedCoverCacheQuality(
     resolution: AnimatedCoverResolution,
