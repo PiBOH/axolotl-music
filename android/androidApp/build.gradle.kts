@@ -194,7 +194,7 @@ java {
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
 val appVersion = providers.gradleProperty("appVersion").get()
 
-// Axolotl Music: value lines 1-3 of the repository's version.txt carry the APK
+// Axolotl Music: value lines 1-3 of version.apk.txt carry the APK
 // itself — the full x.y.z.w version (Metrolist's x.y.z plus our own fourth
 // digit), its version code and its channel. The first three numbers are
 // upstream's and are never rewritten here.
@@ -202,14 +202,14 @@ data class ApkVersion(val name: String, val code: Int)
 
 val axolotlApk: ApkVersion =
     run {
-        val versionFile = rootProject.file("../version.txt")
+        val versionFile = rootProject.file("../version.apk.txt")
         val values = versionFile.readLines().map(String::trim).filter { it.isNotEmpty() && !it.startsWith("#") }
         val name =
             values.getOrNull(0)
-                ?: error("version.txt must carry the APK version on value line 1: ${versionFile.absolutePath}")
+                ?: error("version.apk.txt must carry the APK version on value line 1: ${versionFile.absolutePath}")
         val code =
             values.getOrNull(1)?.toIntOrNull()
-                ?: error("version.txt must carry the APK version code on value line 2: ${versionFile.absolutePath}")
+                ?: error("version.apk.txt must carry the APK version code on value line 2: ${versionFile.absolutePath}")
         require(Regex("""\d+\.\d+\.\d+\.\d+""").matches(name)) {
             "The APK version must be x.y.z.w, was $name"
         }

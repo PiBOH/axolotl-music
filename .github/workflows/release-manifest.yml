@@ -12,12 +12,12 @@ name: Release Manifest
 # then). An authenticated request has a 5000/hour quota, so the site never
 # depends on the anonymous one again.
 #
-# Triggered by a push that changes version.txt (every release bumps it), once an
+# Triggered by a push that changes version.apk.txt or version.de.txt (every release bumps it), once an
 # hour, and manually. The hourly run exists because the push above fires the
-# moment version.txt changes — i.e. minutes BEFORE the release workflow has
+# moment a version file changes — i.e. minutes BEFORE the release workflow has
 # uploaded its assets — so the manifest it built described a release whose files
 # did not exist yet, and the download dialog/downloads page stayed incomplete
-# (and needed a manual page refresh) until the next release bumped version.txt.
+# (and needed a manual page refresh) until the next release bumped the version file.
 #
 # `schedule` and `workflow_dispatch` always run the version of this file that
 # lives on the DEFAULT branch (`main`), which is this one.
@@ -26,11 +26,12 @@ on:
   schedule:
     - cron: '0 * * * *'  # every hour
   push:
-    # Only the default branch: this branch bumps line 7 of version.txt for every
+    # Only the default branch: this branch bumps version.apk.txt for every
     # APK build, and the manifest has nothing to refresh from there.
     branches: [ axolotl-music-de ]
     paths:
-      - version.txt
+      - version.apk.txt
+      - version.de.txt
       - .github/workflows/release-manifest.yml
   workflow_dispatch:
 

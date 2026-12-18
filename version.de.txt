@@ -1,0 +1,14 @@
+2.0.0
+480
+beta15
+# version.de.txt - the desktop release metadata, read by the workflows and by
+# desktopApp/build.gradle.kts, shared/build.gradle.kts and desktop/build.gradle.kts.
+# Three value lines, then these notes:
+#   line 1 = DE (desktop) version   line 2 = DE version code   line 3 = DE channel
+# The desktop edition is 2.0.0-beta<N>: only the channel number moves per release,
+# and the DE version code grows by one per desktop release.
+# The release string is "<version.apk.txt line 1>_DE-<line 1>-<line 3>" (the
+# channel is dropped for a stable release) and it is both the tag and the commit
+# prefix; a docs-only change bumps nothing.
+# Lines starting with "#" are ignored everywhere (the readers strip them), so
+# notes may be added here without renumbering the three value lines.

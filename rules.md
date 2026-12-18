@@ -43,12 +43,18 @@ their MIT notice and attribution stay untouched in
 [`licenses/AXOLOTL_CONTRIBUTORS.txt`](desktop/src/main/resources/licenses/AXOLOTL_CONTRIBUTORS.txt):
 keeping that notice is a condition of the MIT license and of the GPL-3.0, not an
 option. The bundled libraries, the fonts and the audio engine keep their own
-licenses, listed in
-[`licenses/THIRD_PARTY_NOTICES.md`](desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md).
+licenses; the **single reference** for every third-party and other licence or
+attribution in this repository is
+[`Licences_attributions.md`](Licences_attributions.md) (replicated verbatim on
+`axolotl-music-apk`). The in-app
+[`licenses/THIRD_PARTY_NOTICES.md`](desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md)
+is the runtime slice shown in Settings → About and must stay consistent with it.
 
 ## What this repository does not contain
 
 Axolotl Music DE is original work: no part of another music player's code,
-resources, strings, assets, UI, schema or naming is included or reused here, and
-no contribution may introduce any. See the hard rule at the top of
-[AGENTS.md](AGENTS.md).
+resources, strings, assets, UI, schema or naming is included or reused here
+except the sources explicitly authorized in
+[AGENTS.md](AGENTS.md) (Metrolist base, BitChord UI/backend/desktop UI branch,
+owner's Vivi canvas method), and no contribution may introduce any other. See
+the hard rule at the top of [AGENTS.md](AGENTS.md).

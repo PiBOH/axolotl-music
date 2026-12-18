@@ -1,3 +1,14 @@
+## [14.1.0.5_DE-2.0.0-beta15] - 2026-12-18
+
+### 🔧 Changed
+
+- [APK] **Version metadata is split into two files.**
+- [APK] **`Licences_attributions.md` is the single licence reference.**
+
+### 🐛 Fixed
+
+- [APK] **Secret-scanning alert #1 resolved.**
+
 ## [14.1.0.5_DE-2.0.0-beta8] - 2026-12-15
 
 ### ✨ Added

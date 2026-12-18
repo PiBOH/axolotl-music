@@ -95,15 +95,15 @@ jobs:
         working-directory: apk
         run: |
           set -euo pipefail
-          NAME="$(grep -v '^#' version.txt | sed -n '1p' | tr -d '\r\n' | xargs)"
-          CODE="$(grep -v '^#' version.txt | sed -n '2p' | tr -d '\r\n' | xargs)"
-          CHANNEL="$(grep -v '^#' version.txt | sed -n '3p' | tr -d '\r\n' | xargs)"
+          NAME="$(grep -v '^#' version.apk.txt | sed -n '1p' | tr -d '\r\n' | xargs)"
+          CODE="$(grep -v '^#' version.apk.txt | sed -n '2p' | tr -d '\r\n' | xargs)"
+          CHANNEL="$(grep -v '^#' version.apk.txt | sed -n '3p' | tr -d '\r\n' | xargs)"
           if [[ ! "$NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "version.txt line 1 is not an x.y.z.w version: '$NAME'" >&2
+            echo "version.apk.txt line 1 is not an x.y.z.w version: '$NAME'" >&2
             exit 1
           fi
           if [[ ! "$CODE" =~ ^[0-9]+$ ]]; then
-            echo "version.txt line 2 is not a version code: '$CODE'" >&2
+            echo "version.apk.txt line 2 is not a version code: '$CODE'" >&2
             exit 1
           fi
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
@@ -186,9 +186,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          NAME="$(grep -v '^#' version.txt | sed -n '1p' | tr -d '\r\n' | xargs)"
-          CODE="$(grep -v '^#' version.txt | sed -n '2p' | tr -d '\r\n' | xargs)"
-          CHANNEL="$(grep -v '^#' version.txt | sed -n '3p' | tr -d '\r\n' | xargs)"
+          NAME="$(grep -v '^#' version.apk.txt | sed -n '1p' | tr -d '\r\n' | xargs)"
+          CODE="$(grep -v '^#' version.apk.txt | sed -n '2p' | tr -d '\r\n' | xargs)"
+          CHANNEL="$(grep -v '^#' version.apk.txt | sed -n '3p' | tr -d '\r\n' | xargs)"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"

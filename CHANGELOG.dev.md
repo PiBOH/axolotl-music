@@ -1,3 +1,14 @@
+## [14.1.0.5_DE-2.0.0-beta15] - 2026-12-18
+
+### 🔧 Changed
+
+- [APK] **Version metadata is split into two files.** `version.apk.txt` (lines 1-3 with Android comments) owns the APK version `14.1.0.5` / code `155025` / channel `dev`; `version.de.txt` (lines 1-3 with DE comments) carries the desktop version `2.0.0` / code `480` / channel `beta15` synced from `axolotl-music-de`. `version.txt` is deleted; `android/androidApp/build.gradle.kts`, `desktop/build.gradle.kts`, the release, nightly and manifest workflows and the packaging scripts read the two files.
+- [APK] **`Licences_attributions.md` is the single licence reference.** The file is replicated verbatim from `axolotl-music-de` and mirrored in `THIRD_PARTY_NOTICES.md`, `rules.md` and `AGENTS.md`; no competing licence list remains.
+
+### 🐛 Fixed
+
+- [APK] **Secret-scanning alert #1 resolved.** The alert for the public YouTube web client key in `BotGuardPoTokenMinter.kt` / `PageBoundPoTokenMinter.kt` was reviewed and resolved as `false_positive` on 2026-12-18; the value stays allowlisted in `scripts/secret_scan.py`, and the scan reports zero credentials.
+
 ## [14.1.0.5_DE-2.0.0-beta8] - 2026-12-15
 
 ### ✨ Added

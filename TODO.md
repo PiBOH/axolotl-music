@@ -25,8 +25,15 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       upstream GPL-3.0 project are covered by the license of the whole program.
       The MIT notice of the portions first published under MIT stays intact in
       `licenses/AXOLOTL_CONTRIBUTORS.txt`.
-- [ ] Keep `licenses/THIRD_PARTY_NOTICES.md` current whenever a dependency, a
-      font or a bundled binary changes.
+- [x] Split `version.txt` into `version.apk.txt` and `version.de.txt`, sync the
+      APK version and desktop version across both branches, and update every
+      reader and workflow.
+- [x] Make `Licences_attributions.md` the single licence reference on both
+      branches and document the rule in `AGENTS.md`.
+- [x] Resolve secret-scanning alert #1 as a false positive and record the date
+      in `AGENTS.md` (`2026-12-18`).
+- [ ] Keep `licenses/THIRD_PARTY_NOTICES.md` and `Licences_attributions.md`
+      current whenever a dependency, a font or a bundled binary changes.
 
 ## Desktop
 

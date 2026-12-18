@@ -73,8 +73,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          MOBILE="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
-          DE="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
+          MOBILE="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
+          DE="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
           VERSION="${MOBILE}_DE-${DE}"
           mkdir -p dist
           cp desktop/build/compose/binaries/main/dmg/*.dmg "dist/AxolotlMusic-${VERSION}-${{ matrix.arch }}.dmg"

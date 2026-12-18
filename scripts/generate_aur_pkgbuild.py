@@ -24,20 +24,25 @@ import os
 import sys
 import urllib.request
 
-# version.txt layout (see desktop/build.gradle.kts):
-#   1 mobile version, 2 mobile version code, 3 mobile channel,
-#   4 DE version, 5 DE version code, 6 DE channel
-def read_version_file(path="version.txt"):
+# version.apk.txt layout: 1 mobile version, 2 mobile version code, 3 mobile channel.
+# version.de.txt layout: 1 DE version, 2 DE version code, 3 DE channel.
+def read_value_lines(path):
     lines = []
     with open(path, encoding="utf-8") as f:
         for raw in f:
             line = raw.strip()
             if line and not line.startswith("#"):
                 lines.append(line)
+    return lines
+
+
+def read_version_file(apk_path="version.apk.txt", de_path="version.de.txt"):
+    apk = read_value_lines(apk_path)
+    de = read_value_lines(de_path)
     return {
-        "mobile": lines[0] if len(lines) > 0 else "0.0.0",
-        "de": lines[3] if len(lines) > 3 else "0.0.0",
-        "channel": lines[5] if len(lines) > 5 else "stable",
+        "mobile": apk[0] if len(apk) > 0 else "0.0.0",
+        "de": de[0] if len(de) > 0 else "0.0.0",
+        "channel": de[2] if len(de) > 2 else "stable",
     }
 
 

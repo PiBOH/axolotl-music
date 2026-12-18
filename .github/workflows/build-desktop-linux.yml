@@ -67,8 +67,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          MOBILE="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
-          DE="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
+          MOBILE="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
+          DE="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
           VERSION="${MOBILE}_DE-${DE}"
           mkdir -p dist
           cp desktop/build/compose/binaries/main/deb/*.deb "dist/AxolotlMusic-${VERSION}.deb"
@@ -121,8 +121,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          MOBILE="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
-          DE="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
+          MOBILE="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
+          DE="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
           VERSION="${MOBILE}_DE-${DE}"
           APPDIR="$(find desktop/build/compose/binaries/main/app -maxdepth 1 -mindepth 1 -type d | head -n 1)"
           if [ -z "$APPDIR" ]; then
@@ -192,8 +192,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          MOBILE="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
-          DE="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
+          MOBILE="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
+          DE="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
           VERSION="${MOBILE}_DE-${DE}"
           # jpackage --type app-image produces a directory, not a single-file
           # .AppImage. Wrap it into an AppDir (AppRun + .desktop + icon) and pack

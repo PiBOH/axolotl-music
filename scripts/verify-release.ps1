@@ -6,7 +6,7 @@
 .DESCRIPTION
     Checks, in order:
 
-      1. the version the setup carries against version.txt;
+      1. the version the setup carries against version.apk.txt and version.de.txt;
       2. the payload of the jpackage app image (JavaFX Web, icudtl.dat, libmpv,
          the innertube and lyrics jars, no database driver);
       3. the packaged WebView, by running AxolotlMusic.exe --webview-self-test
@@ -101,19 +101,25 @@ $ErrorActionPreference = 'Stop'
 # ---------------------------------------------------------------------------
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$versionFile = Join-Path $repoRoot 'version.txt'
-if (-not (Test-Path -LiteralPath $versionFile)) { throw "version.txt was not found at $versionFile" }
-
-$versionLines = @()
-foreach ($line in Get-Content -LiteralPath $versionFile) {
-    $trimmed = $line.Trim()
-    if ($trimmed -ne '' -and -not $trimmed.StartsWith('#')) { $versionLines += $trimmed }
+function Read-ReleaseValues([string]$fileName) {
+    $path = Join-Path $repoRoot $fileName
+    if (-not (Test-Path -LiteralPath $path)) { throw "$fileName was not found at $path" }
+    $values = @()
+    foreach ($line in Get-Content -LiteralPath $path) {
+        $trimmed = $line.Trim()
+        if ($trimmed -ne '' -and -not $trimmed.StartsWith('#')) { $values += $trimmed }
+    }
+    return ,$values
 }
-if ($versionLines.Count -lt 6) { throw 'version.txt does not carry the six release values' }
 
-$mobileVersion = $versionLines[0]
-$deVersion = $versionLines[3]
-$releaseChannel = $versionLines[5]
+$apkVersionLines = Read-ReleaseValues 'version.apk.txt'
+$deVersionLines = Read-ReleaseValues 'version.de.txt'
+if ($apkVersionLines.Count -lt 3) { throw 'version.apk.txt does not carry the three APK release values' }
+if ($deVersionLines.Count -lt 3) { throw 'version.de.txt does not carry the three desktop release values' }
+
+$mobileVersion = $apkVersionLines[0]
+$deVersion = $deVersionLines[0]
+$releaseChannel = $deVersionLines[2]
 $fullVersion = "${mobileVersion}_DE-$deVersion"
 if ($releaseChannel -ne 'stable') { $fullVersion = "$fullVersion-$releaseChannel" }
 

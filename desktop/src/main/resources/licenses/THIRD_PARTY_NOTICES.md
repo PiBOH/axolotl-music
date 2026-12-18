@@ -4,6 +4,12 @@ Axolotl Music DE is licensed under the GNU General Public License, version 3 onl
 
 Portions of this software were originally contributed to the public PixelPlayer repository under the MIT License. Those contributions remain licensed under the MIT License, and their notice is preserved as required in `licenses/AXOLOTL_CONTRIBUTORS.txt`. The MIT License is compatible with the GPL-3.0, so those portions are distributed here as part of a GPL-3.0-only program. Portions of the logic and architecture are derived from PixelPlayerOSS, which is GPL-3.0.
 
+The single repository-wide licence reference is
+[`Licences_attributions.md`](../../../../../Licences_attributions.md) on branch
+`axolotl-music-de`, replicated verbatim on `axolotl-music-apk`. This file is
+the compact in-app slice rendered by Settings → About; every entry here must
+also be recorded there, and new entries are added there first.
+
 The full text of every license listed here is bundled in `licenses/texts/`.
 
 ## PixelPlayer contributors
