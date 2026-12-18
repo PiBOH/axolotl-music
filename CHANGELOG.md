@@ -1,3 +1,18 @@
+## [14.0.1.19_DE-2.0.0-beta14] - 2026-12-18
+
+### 🔧 Changed
+
+- [DE] **Every runtime write stays inside `~/.axolotlmusic`.**
+- [DE] **The builtin library collections use the regenerated covers.**
+- [DE] **The window, taskbar and tray icon is the master `logo.png`.**
+
+### 🐛 Fixed
+
+- [DE] **The taskbar button of the running window shows the new logo.**
+- [DE] **The sign-in window no longer writes `.openjfx` in the user home.**
+
+**Measured:** the rebuilt beta14 installer (`AxolotlMusic-14.0.1.19_DE-2.0.0-beta14-setup.exe`, installed silently to `C:\Program Files\AxolotlMusic`, Start Menu shortcut `Axolotl Music\Axolotl Music.lnk`) matches the packaged image by SHA-256 for the exe, the config and both app jars. On the installed app with sandbox profiles: a fresh `.vivimusic` fixture was imported (`legacyViviProfileImported=true`, the old files copied to `.axolotlmusic/legacy-vivi`, the `.vivimusic` tree digest unchanged); `--youtube-webview-check` opened `Axolotl Music - YouTube Music sign-in` with `java-webview` and `javafx-cache` under `.axolotlmusic` and no `.openjfx` in the user home; no files were written outside `.axolotlmusic`/`.vivimusic` (only empty OS directories); the mini player default rests on the bottom edge, the three players switch individually from Settings and survive a restart, and the library shows the new-logo collection covers. No optimization was in scope: the beta13 baseline (7420/8022 ms startup, 112.3 ms library opening, 1052.1 ms synced lyrics) is unchanged.
+
 ## [14.0.1.19_DE-2.0.0-beta13] - 2026-12-15
 
 ### ✨ Added

@@ -855,6 +855,7 @@ compose.desktop {
 
             jvmArgs +=
                 listOf(
+                    "-XX:-UsePerfData",
                     "--add-opens=java.base/java.lang=ALL-UNNAMED",
                     "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
                     "--add-opens=java.desktop/java.awt=ALL-UNNAMED",
@@ -862,6 +863,10 @@ compose.desktop {
                     "--add-opens=jdk.security.auth/com.sun.security.auth.module=ALL-UNNAMED",
                 ) + desktopMemoryJvmArgs
             when (platform) {
+                "win" -> {
+                    jvmArgs += "-Djava.io.tmpdir=\$USERPROFILE/.axolotlmusic/tmp"
+                }
+
                 "linux" -> {
                     jvmArgs += "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED"
                 }

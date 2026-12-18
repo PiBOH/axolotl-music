@@ -1,6 +1,7 @@
 package com.metrolist.desktop.auth
 
 import com.metrolist.desktop.utils.AppLogger
+import com.metrolist.shared.utils.XdgUtils
 import javafx.application.Platform as FxPlatform
 import javafx.concurrent.Worker
 import javafx.geometry.Insets
@@ -20,6 +21,7 @@ import java.net.CookieHandler
 import java.net.CookieManager
 import java.net.CookiePolicy
 import java.net.URI
+import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -253,11 +255,13 @@ object YouTubeWebLogin {
                 style = "-fx-background-color: #f3eef9; -fx-font-size: 11.5px;"
             }
 
+            val webDataDirectory = File(XdgUtils.getXdgCacheHome(), "java-webview").apply { mkdirs() }
             val browser = WebView().apply {
                 prefWidth = 1000.0
                 prefHeight = 640.0
                 minWidth = 400.0
                 minHeight = 300.0
+                engine.userDataDirectory = webDataDirectory
                 engine.userAgent = userAgent()
                 engine.load(LOGIN_URL)
             }

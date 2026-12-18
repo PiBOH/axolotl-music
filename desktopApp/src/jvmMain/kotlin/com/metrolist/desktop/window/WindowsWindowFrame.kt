@@ -83,6 +83,7 @@ import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.window_maximize
 import com.metrolist.shared.generated.resources.window_restore
+import com.metrolist.shared.utils.XdgUtils
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef
@@ -94,6 +95,7 @@ import dev.nucleusframework.launcher.windows.ThumbnailToolbarButton
 import dev.nucleusframework.launcher.windows.WindowsThumbnailToolbar
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 
 val MinimizeIcon: ImageVector =
@@ -1045,9 +1047,10 @@ object IconResources {
                 .getResourceAsStream(resourcePath)
                 ?: error("Classpath resource not found: $resourcePath")
 
+        val tempDirectory = File(XdgUtils.getXdgCacheHome(), "tmp").apply { mkdirs() }.toPath()
         val file =
             kotlin.io.path
-                .createTempFile(prefix = "icon-", suffix = suffix)
+                .createTempFile(directory = tempDirectory, prefix = "icon-", suffix = suffix)
                 .toFile()
                 .apply { deleteOnExit() }
 

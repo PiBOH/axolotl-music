@@ -11,6 +11,7 @@ import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.parseYouTubeUrl
 import dev.nucleusframework.media.control.MediaControlEvent
 import dev.nucleusframework.media.control.MediaControlService
@@ -101,7 +102,7 @@ object SystemMediaManager {
                                     title = it.title,
                                     artist = it.artists.joinToString(", ") { artist -> artist.displayName },
                                     album = it.album?.name.orEmpty(),
-                                    coverUrl = artworkUrl ?: it.thumbnail.orEmpty(),
+                                    coverUrl = systemMediaCoverUrl(artworkUrl ?: it.thumbnail.orEmpty()),
                                     duration = duration.takeIf { ms -> ms > 0L } ?: it.duration?.times(1000L),
                                 )
                             }
@@ -188,6 +189,14 @@ object SystemMediaManager {
             mutex.withLock { MediaControlService.detach() }
         }
     }
+}
+
+// Windows fetches a remote cover URL through WinINet and caches it in the system
+// INetCache outside the app profile, so only local cover URIs are passed there.
+private fun systemMediaCoverUrl(url: String): String {
+    if (!OsUtil.isWindows) return url
+    val scheme = url.substringBefore(':', "").lowercase()
+    return if (scheme == "http" || scheme == "https") "" else url
 }
 
 internal fun applySystemVolume(

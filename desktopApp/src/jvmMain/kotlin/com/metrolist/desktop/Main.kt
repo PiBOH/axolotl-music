@@ -62,15 +62,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
@@ -85,7 +78,6 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import coil3.compose.setSingletonImageLoaderFactory
 import com.materialkolor.ktx.isLight
-import com.materialkolor.utils.ColorUtils
 import com.metrolist.desktop.backup.DesktopAutomaticBackupScheduler
 import com.metrolist.desktop.backup.DesktopBackupRestoreManager
 import com.metrolist.desktop.crash.DesktopCrashRecovery
@@ -724,7 +716,8 @@ private const val UI_DISPOSE_TIMEOUT_MS = 500L
 private fun startupRuntimeAvailable(): Boolean {
     var probe: Path? = null
     return try {
-        probe = Files.createTempFile("metrolist-startup-", ".tmp")
+        val tempDirectory = File(XdgUtils.getXdgCacheHome(), "tmp").apply { mkdirs() }.toPath()
+        probe = Files.createTempFile(tempDirectory, "metrolist-startup-", ".tmp")
         Files.write(probe, ByteArray(4096))
         Class.forName("org.sqlite.JDBC")
         DriverManager.getConnection("jdbc:sqlite::memory:").use { }
@@ -856,7 +849,21 @@ fun main() {
     main(emptyArray())
 }
 
+/** Keeps temporary files and native library caches inside the app profile. */
+private fun configureAppDataDirectories() {
+    val root = XdgUtils.getXdgCacheHome()
+    val temp = File(root, "tmp").apply { mkdirs() }
+    val nucleus = File(root, "nucleus-native").apply { mkdirs() }
+    val javacpp = File(root, "javacpp").apply { mkdirs() }
+    val javafxCache = File(root, "javafx-cache").apply { mkdirs() }
+    System.setProperty("java.io.tmpdir", temp.absolutePath)
+    System.setProperty("nucleus.native.cacheDir", nucleus.absolutePath)
+    System.setProperty("org.bytedeco.javacpp.cachedir", javacpp.absolutePath)
+    System.setProperty("javafx.cachedir", javafxCache.absolutePath)
+}
+
 fun main(args: Array<String>) {
+    configureAppDataDirectories()
     // Xlib must enter thread-safe mode before AWT can initialize it on Linux/X11.
     if (OsUtil.isLinux && !WaylandScale.shouldUseNativeWayland()) initializeLinuxX11Threading()
     // The JDK reads this once when its default proxy selector initializes.
@@ -1279,64 +1286,6 @@ private fun runDesktopApp(args: Array<String>) {
 
         @Suppress("DEPRECATION")
         val logoPainter = painterResource("logo.png")
-        val iconColor =
-            UiState.seedColor
-
-        val dynamicIcon =
-            remember(iconColor) {
-                object : Painter() {
-                    override val intrinsicSize: Size = Size(256f, 256f)
-
-                    override fun DrawScope.onDraw() {
-                        drawCircle(
-                            brush =
-                                Brush.linearGradient(
-                                    colors =
-                                        listOf(
-                                            iconColor.copy(alpha = 0.8f),
-                                            iconColor,
-                                            iconColor.copy(alpha = 0.6f),
-                                        ),
-                                    start = Offset(0f, 0f),
-                                    end = Offset(size.width, size.height),
-                                ),
-                            radius = size.minDimension / 2,
-                            center = center,
-                        )
-
-                        drawCircle(
-                            color = iconColor,
-                            radius = size.minDimension / 2.5f,
-                            center = center,
-                        )
-
-                        with(logoPainter) {
-                            val logoSize = size * 0.75f
-                            val offset =
-                                Offset((size.width - logoSize.width) / 2f, (size.height - logoSize.height) / 2f)
-                            translate(offset.x, offset.y) {
-                                draw(
-                                    logoSize,
-                                    colorFilter =
-                                        ColorFilter
-                                            .tint(
-                                                color =
-                                                    if (ColorUtils.calculateLuminance(iconColor.toArgb()) > 0.4) {
-                                                        Color(
-                                                            red = (iconColor.red / 255) * (32 / 255),
-                                                            green = (iconColor.green / 255) * (32 / 255),
-                                                            blue = (iconColor.blue / 255) * (32 / 255),
-                                                        )
-                                                    } else {
-                                                        Color.White
-                                                    },
-                                            ),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
 
         val startRoute =
             remember {
@@ -1398,7 +1347,7 @@ private fun runDesktopApp(args: Array<String>) {
             state = windowState,
             undecorated = isLinux && !useSystemWindowFrame,
             transparent = false,
-            icon = dynamicIcon,
+            icon = logoPainter,
             minimumSize = DpSize(800.dp, 500.dp),
         ) {
             LaunchedEffect(awtFrame, taoWindow) {

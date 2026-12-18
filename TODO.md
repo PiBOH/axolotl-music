@@ -58,6 +58,11 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Audit every logo and icon that reaches the app and the installer against
       the master `logo.png`, drop the stale old-logo vectors, and make the
       installer delete the old jars and Start Menu shortcut on upgrade.
+- [x] Keep every runtime write inside `~/.axolotlmusic`: temp files, Nucleus,
+      JavaCPP and JavaFX caches, WebView data, and local-only SMTC cover URIs.
+- [x] Draw the builtin library collections with the regenerated
+      `library_cover_*.webp` covers and use the master `logo.png` as the
+      window, taskbar and tray icon.
 
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.
