@@ -27,8 +27,11 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       upstream GPL-3.0 project are covered by the license of the whole program.
       The MIT notice of the portions first published under MIT stays intact in
       `licenses/AXOLOTL_CONTRIBUTORS.txt`.
-- [ ] Keep `licenses/THIRD_PARTY_NOTICES.md` current whenever a dependency, a
-      font or a bundled binary changes.
+- [x] Make `Licences_attributions.md` the single repository-wide licence
+      reference on both branches, document the rule in `AGENTS.md`, and keep the
+      in-app `THIRD_PARTY_NOTICES.md` as its consistent slice.
+- [ ] Keep `licenses/THIRD_PARTY_NOTICES.md` and `Licences_attributions.md`
+      current whenever a dependency, a font or a bundled binary changes.
 
 ## Desktop
 
@@ -64,6 +67,23 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       `library_cover_*.webp` covers and use the master `logo.png` as the
       window, taskbar and tray icon.
 
+- [x] Put the Full Player in the existing `Stile lettore` dropdown, keep Mini
+      and Windowed players in the desktop players group, and sync the choice
+      with `desktopPlayerDesign`.
+- [x] Draw Like, Downloaded, Top 100, Cache and Uploaded with the mobile
+      library icons without touching the Android icons.
+- [x] Rebuild the desktop backend on BitChord `v1.10.1` Hotfix
+      (`bitchordBackend`) as the primary audio stream resolver with the
+      Metrolist fallback, and port the latest Metrolist video engine and its
+      desktop looping input.
+- [x] Match Vivi canvases strictly by title, artist and album with diacritic
+      folding.
+- [x] Split `version.txt` into `version.apk.txt` and `version.de.txt`, sync the
+      APK version `14.1.0.5` on both branches, and update readers and workflows.
+- [x] Resolve secret-scanning alert #1 as a false positive and record the date
+      in `AGENTS.md` (`2026-12-18`).
+- [x] Add the `de-nightly` desktop nightly workflow and branch layout.
+- [x] Fall back cleanly when `osascript` fails while styling the macOS DMG.
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.
 - [ ] Deploy `listen-together-server` as `axolotl-listen-together` on Render and

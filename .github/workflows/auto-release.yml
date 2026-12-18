@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (leave empty to use version.txt)'
+        description: 'Version to release (leave empty to use version.de.txt)'
         required: false
         type: string
         default: ''
@@ -71,9 +71,9 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          # version.txt: line 1 = mobile version, line 4 = DE version, line 6 = DE channel.
-          MOBILE_VERSION="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
-          DE_VERSION="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
+          # version.apk.txt line 1 = mobile version; version.de.txt line 1 = DE version, line 3 = DE channel.
+          MOBILE_VERSION="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
+          DE_VERSION="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
           if [[ "$EVENT_NAME" == "workflow_dispatch" && -n "$VERSION_INPUT" ]]; then
             FULL_VERSION="$VERSION_INPUT"
           else
@@ -82,7 +82,7 @@ jobs:
           FULL_VERSION="${FULL_VERSION#v}"
           FULL_VERSION="${FULL_VERSION// /-}"
           # Channel: "stable" (or empty) => stable release, anything else => pre-release.
-          CHANNEL="$(sed -n '6p' version.txt | tr -d '\r\n' | xargs | tr '[:upper:]' '[:lower:]')"
+          CHANNEL="$(sed -n '3p' version.de.txt | tr -d '\r\n' | xargs | tr '[:upper:]' '[:lower:]')"
           if [[ "$CHANNEL" == "stable" || -z "$CHANNEL" ]]; then
             PRERELEASE=false
             CHANNEL="stable"
@@ -142,7 +142,7 @@ jobs:
             done
             # A heading that names the same version under another channel
             # suffix still is this release's section (1.56.0 was written as
-            # -beta and -beta2 while version.txt moved on), so when
+            # -beta and -beta2 while the version files moved on), so when
             # the tag and the heading disagree the search takes the newest
             # versioned section instead of publishing an empty body.
             if [[ -z "$SECTION" ]]; then
@@ -229,8 +229,8 @@ jobs:
           cp INSTALL-GUIDE.md artifacts/
           # The two APKs come from the Android branch build. A release without
           # them is a broken release, so their names are checked here as well as
-          # in that build: the assets carry the version on line 1 of version.txt.
-          APK_VERSION="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
+          # in that build: the assets carry the version on line 1 of version.apk.txt.
+          APK_VERSION="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
           for flavor in gms foss; do
             apk="artifacts/AxolotlMusic-$APK_VERSION-$flavor.apk"
             if [ ! -f "$apk" ]; then

@@ -91,21 +91,23 @@ configurations.matching { it.name.startsWith("jvm") }.configureEach {
 // Axolotl Music DE keeps its own identity on the authorized Metrolist base.
 group = "com.piboh.axolotl.desktop"
 
-// version.txt is the single source: lines 4 and 6 carry the desktop version and
-// channel. The Android app's appVersion property is not read here.
-val versionLines: List<String> =
+// version.de.txt carries the desktop version, code and channel; version.apk.txt
+// line 1 carries the release prefix. Both files are read with comments stripped.
+fun releaseVersionLines(fileName: String): List<String> =
     rootProject
-        .file("version.txt")
+        .file(fileName)
         .takeIf { it.exists() }
         ?.readLines()
         ?.map { it.trim() }
         ?.filter { it.isNotEmpty() && !it.startsWith("#") }
         ?: emptyList()
-val deVersion: String = versionLines.getOrNull(3) ?: "0.0.0"
-val deChannel: String = versionLines.getOrNull(5)?.takeIf { it.isNotBlank() } ?: "stable"
+val deVersionLines = releaseVersionLines("version.de.txt")
+val apkVersionLines = releaseVersionLines("version.apk.txt")
+val deVersion: String = deVersionLines.getOrNull(0) ?: "0.0.0"
+val deChannel: String = deVersionLines.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "stable"
 val appVersion: String =
     if (deChannel.equals("stable", ignoreCase = true)) deVersion else "$deVersion-$deChannel"
-val releaseVersion: String = "${versionLines.getOrNull(0) ?: "0.0.0.0"}_DE-$appVersion"
+val releaseVersion: String = "${apkVersionLines.getOrNull(0) ?: "0.0.0.0"}_DE-$appVersion"
 version = releaseVersion
 
 val desktopMemoryJvmArgs =
@@ -300,6 +302,7 @@ kotlin {
                 implementation(project(":shared")) {
                     exclude(group = "org.xerial", module = "sqlite-jdbc")
                 }
+                implementation(project(":bitchordBackend"))
                 implementation(libs.compose.desktop)
                 implementation("io.coil-kt.coil3:coil-compose:${libs.versions.coil.get()}") {
                     exclude(group = "org.jetbrains.skiko", module = "skiko")

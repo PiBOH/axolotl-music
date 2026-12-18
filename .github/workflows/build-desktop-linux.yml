@@ -67,9 +67,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          MOBILE="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
-          DE="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
-          CHANNEL="$(sed -n '6p' version.txt | tr -d '\r\n' | xargs)"
+          MOBILE="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
+          DE="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
+          CHANNEL="$(sed -n '3p' version.de.txt | tr -d '\r\n' | xargs)"
           VERSION="${MOBILE}_DE-${DE}"
           if [ "$CHANNEL" != "stable" ]; then VERSION="${VERSION}-${CHANNEL}"; fi
           mkdir -p dist
@@ -123,9 +123,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          MOBILE="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
-          DE="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
-          CHANNEL="$(sed -n '6p' version.txt | tr -d '\r\n' | xargs)"
+          MOBILE="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
+          DE="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
+          CHANNEL="$(sed -n '3p' version.de.txt | tr -d '\r\n' | xargs)"
           VERSION="${MOBILE}_DE-${DE}"
           if [ "$CHANNEL" != "stable" ]; then VERSION="${VERSION}-${CHANNEL}"; fi
           APPDIR="$(find desktopApp/build/compose/binaries/main/app -maxdepth 1 -mindepth 1 -type d | head -n 1)"
@@ -196,9 +196,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          MOBILE="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
-          DE="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
-          CHANNEL="$(sed -n '6p' version.txt | tr -d '\r\n' | xargs)"
+          MOBILE="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
+          DE="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
+          CHANNEL="$(sed -n '3p' version.de.txt | tr -d '\r\n' | xargs)"
           VERSION="${MOBILE}_DE-${DE}"
           if [ "$CHANNEL" != "stable" ]; then VERSION="${VERSION}-${CHANNEL}"; fi
           # jpackage --type app-image produces a directory, not a single-file

@@ -83,10 +83,10 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          # version.txt: line 1 = mobile version, line 4 = DE version.
-          $mobileVersion = (Get-Content version.txt)[0].Trim()
-          $deVersion = (Get-Content version.txt)[3].Trim()
-          $channel = (Get-Content version.txt)[5].Trim()
+          # version.apk.txt line 1 = mobile version; version.de.txt line 1 = DE version.
+          $mobileVersion = (Get-Content version.apk.txt)[0].Trim()
+          $deVersion = (Get-Content version.de.txt)[0].Trim()
+          $channel = (Get-Content version.de.txt)[2].Trim()
           $displayVersion = if ($channel -eq 'stable') { $deVersion } else { "$deVersion-$channel" }
           $fullVersion = "${mobileVersion}_DE-$displayVersion"
           # Inno Setup takes a numeric AppVersion; the channel stays in AppVerName.
@@ -158,9 +158,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          MOBILE="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
-          DE="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
-          CHANNEL="$(sed -n '6p' version.txt | tr -d '\r\n' | xargs)"
+          MOBILE="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
+          DE="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
+          CHANNEL="$(sed -n '3p' version.de.txt | tr -d '\r\n' | xargs)"
           VERSION="${MOBILE}_DE-${DE}"
           if [ "$CHANNEL" != "stable" ]; then VERSION="${VERSION}-${CHANNEL}"; fi
           # The MSI is best-effort; copy it only if jpackage produced one.

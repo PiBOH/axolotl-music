@@ -1,3 +1,27 @@
+## [14.1.0.5_DE-2.0.0-beta15] - 2026-12-18
+
+### ✨ Added
+
+- [DE] **Full Player joins the existing player-type dropdown.**
+- [DE] **The desktop audio backend is rebuilt on BitChord v1.10.1 Hotfix.**
+- [DE] **The latest Metrolist video engine is ported.**
+- [DE] **Vivi canvas lookup is strict.**
+- [DE] **`de-nightly` branch workflow.**
+
+### 🔧 Changed
+
+- [DE] **Like, Downloaded, Top 100, Cache and Uploaded use the mobile library icons.**
+- [DE] **Version metadata is split into `version.apk.txt` and `version.de.txt`.**
+- [DE] **`Licences_attributions.md` is the single licence reference.**
+
+### 🐛 Fixed
+
+- [DE] **BitChord backend builds and runs on the desktop toolchain.**
+- [DE] **macOS DMG styling no longer fails the build.**
+- [DE] **Secret-scanning alert #1 resolved.**
+
+**Measured:** `:bitchordBackend:compileKotlinJvm` and `:desktopApp:compileKotlinJvm` pass; `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2 and `VideoDecoderConfigurationTest` 1/1 pass; all workflow YAML files parse; `python scripts/secret_scan.py` scans 3942 tracked files and reports 0 credentials. `:desktopApp:createDistributable` builds the 318 MB portable folder, and the copy in `.ignore/portable-axl/AxolotlMusic` starts with `AXOLOTL_CONFIG_DIR=.ignore/portable-axl/profile`, creates its SQLite database, settings, logs and temp files inside that profile, and loads the YouTube home feed (HTTP 200).
+
 ## [14.0.1.19_DE-2.0.0-beta14] - 2026-12-18
 
 ### 🔧 Changed

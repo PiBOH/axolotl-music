@@ -2,92 +2,63 @@
 
 Instructions for AI coding agents working in this repository.
 
+## HARD RULE — Original Work & Authorized Third-Party Scope
 
-## HARD RULE — Original work only
+**Default Rule:** No file in this repository may copy, port, translate, decompile, or reuse source code, resources, strings, assets, UI, database schemas, artwork, or naming from any external music player unless explicitly listed in the **Authorized Exceptions** below.
 
-**No file in this repository may copy, port, translate, decompile, or otherwise
-reuse any part of another music player** — including its source code, resources, strings,
-assets, UI (except as noted below), database schema, artwork, or naming. Not now, and not in any future
-change.
+* **No Retired Code:** Do not restore, cherry-pick, port, or sync code from retired mobile editions, old stashes, forks, backups, or retired branches.
+* **Escalation Protocol:** If a task requires external code not listed below, **STOP** and ask the owner for explicit written permission before proceeding. If permission is granted, document the authorization in this file before writing code; otherwise, implement the feature from scratch using public APIs and official documentation.
 
-This is a strict copyright requirement, not a style preference. A previous mobile edition of
-this project was removed for this exact reason and is not coming back: do not
-restore it from an old copy, a stash, a fork, a backup folder, or a search result; do not
-"port," "cherry-pick," or "sync with upstream"; and do not recreate the
-retired branches.
+---
 
-If a task appears to require code from another player, stop and ask the user for explicit permission
-before copying anything. If permission is granted, you may use the code and must document the
-authorization in this file. Otherwise, do not use it: implement the behavior from public APIs and
-official documentation, or report that the task requires an original implementation.
+### Authorized Exceptions
 
-Exceptions: **Primary Icon & Animation Source (`cosmictaserdev-creator/Convx`):** Reusing Apple-style icons and their animations from `cosmictaserdev-creator/Convx` is **permitted**.
-Exceptions: **Fallback Icon Source (`BitChord`):** Reusing Apple-style icons from `BitChord` is **permitted ONLY as a fallback** when `cosmictaserdev-creator/Convx` lacks the required icon or animation.
-Exceptions: **Apple Wrapped Style**: copying source code of `BitChord`'s wrapped style is permitted only from release https://github.com/kushagrasinghx/BitChord/releases/tag/v1.10.1
-Exceptions: **reverse-engineer-anything** is authorized, but it cannot be used to study Axolotl Music without the express permission of the author.
-Exceptions: **Craft anything** is authorized, but it cannot be used to study Axolotl Music without the express permission of the author.
-Exceptions: **Desktop lyrics system (`adlifarizi/PixelPlayerDesktop`, GPL-3.0):** the owner
-authorized reuse of that project's lyrics system on 8 Dec 2026, because the desktop edition's UI
-is based on it — the lyrics model, the LRC/TTML parsers, word sync, the lyrics view and the
-instrumental notes animation. Every file taken from it is credited in
-`desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`.
-Exceptions: **Desktop base (`MetrolistGroup/Metrolist`, Metrolist-KMP):** building the desktop edition on the imported Metrolist tree is **permitted** — the owner asked Metrolist's main developer (nyx) and he authorized the rebrand, with the condition that Metrolist's donation links stay. See the authorization record below.
-Exceptions: Build something from any type of scratch is permitted.
+Only the following external sources and tools are permitted within their strictly defined scopes:
 
-**Where this rule applies.** There are two editions in this repository and the
-rule covers both:
+1. **Base Codebase — Desktop & Android (`MetrolistGroup/Metrolist`, Metrolist-KMP)**
+   * **Scope:** Rebrand and reuse of the imported Metrolist tree (`android/`, `shared/`, `desktopApp/`) as the base for both Desktop and Android editions.
+   * **Binding Conditions:** 
+     * Keep all GPL-3.0 notices and credits intact (`contributorsde.json`, `thirdparty` group, About screen).
+     * Keep Metrolist's **Donate** and **Lead Developer** URLs unchanged in both editions.
+   * **Authorization Record:** Granted to the repository owner by `nyx` (Metrolist lead developer) on `2026-12-09`. (Note: `desktopApp` replaces the legacy DE line; as of `2026-12-13`, `android/desktopApp` is excluded from the APK branch).
 
-- `axolotl-music-de` (default) is **Axolotl Music DE**, the desktop edition for
-  Windows, Linux and macOS. Every file on it is original work, until the
-  authorized Metrolist desktop base lands there: after that it carries
-  Metrolist's files on purpose, with their notices, and nothing else from
-  another player.
-- `axolotl-music-apk` carries the **Android edition**, `Axolotl Music`,
-  `com.piboh.axolotl`. It is a declared, authorized fork of **Metrolist** — the
-  original developer authorized it and its license permits the fork — so it is
-  the one place where another player's code is present on purpose, with
-  Metrolist's notices and credit kept intact (`contributorsde.json`, group
-  `thirdparty`, and the About screen). Nothing else on that branch is copied
-  from another player, and no other project is cloned without the same explicit
-  permission.
-- Both editions are published in the **same release**: the desktop installers
-  and `AxolotlMusic-<x.y.z.w>-gms.apk` / `-foss.apk`. The Android app exists,
-  the APKs are real release assets, and `build-apk.yml` builds and signs them —
-  this document said the opposite at some point and it was wrong.
-- The Android app's launcher icon is the **Axolotl Music** logo, in every
-  variant it ships. The adaptive icon, its background, foreground and monochrome
-  layers and the alternate-icon set belong to this project's own artwork: a
-  Metrolist glyph left in `mipmap-*`/`drawable*` is a defect, not a detail, and
-  `desktop/icons/` is never edited from the APK branch.
-- The desktop branch never gains an Android build. The APK branch carries the
-  desktop tree it branched from and adds only `android/`, the `version.txt`
-  lines it needs and the docs, so the root `./gradlew` still builds there; the
-  two editions share through `version.txt`, the release workflow and this file.
+2. **BitChord (`kushagrasinghx/BitChord`, release `v1.10.1` Hotfix) — UI, backend and desktop UI branch**
+   * **Scope:** Verbatim import of BitChord `v1.10.1` Hotfix (commit `f4170ce`, on top of the earlier `06b6585` import) for the player UI module (`android/bitchordPlayer/` and the desktop `bitchordPlayer/` module, wired via `PlayerHost`), the Apple Wrapped style, and the BitChord desktop (UI) branch surface. Also verbatim import of BitChord's shared data, network and playback core into the desktop `bitchordBackend/` module, which is the primary desktop audio stream resolver (InnerTubeX catalog, NewPipe failsafe) with Metrolist's latest video engine kept for music videos.
+   * **Restrictions:** Do **not** import BitChord's general Android app, unrelated screens, telemetry, branding or general assets beyond the authorized UI module and shared backend core.
+   * **Binding Conditions:** Keep license, provenance, and credit intact in `Licences_attributions.md` (the single reference) and in `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`.
+   * **Authorization Record:** Requested by owner on `2026-12-09`; extended by the owner on `2026-12-18` to the full BitChord `v1.10.1` Hotfix UI and backend, including the BitChord desktop (UI) branch (GPL-3.0).
 
-### Authorization record — Metrolist desktop base
+3. **Vivi Music Canvas Engine (`vivizzz007/vivi-music`)**
+   * **Scope:** Study of the owner's earlier Vivi Music canvas lookup method (catalogue match by title, artist and album, resolving animated artwork/canvas media) and its re-implementation in the desktop shared module (`MotionCanvasSources` and related canvas code), authorized by the owner on `2026-12-18`. No Vivi source file, asset or artwork is copied; the owner owns that edition.
+   * **Binding Conditions:** Credit stays recorded in `Licences_attributions.md`.
 
-- **Who granted it:** nyx, Metrolist's main developer.
-- **Granted to:** this project's owner, on 2026-12-09, and reported by the owner
-  to the agent that recorded it. The permission is between those two people;
-  no file from Metrolist's side is quoted or reproduced here.
-- **Scope:** the rebrand and reuse of the imported Metrolist tree — the
-  `android/` tree of branch `axolotl-music-apk`, including `shared/` and
-  `desktopApp/` — as the base of the desktop edition, published as
-  **Axolotl Music**.
-- **Condition (binding):** Metrolist's donation links stay in the app. *Donate*
-  and *Lead Developer* keep their Metrolist URLs, in the Android edition and in
-  the desktop one. The GPL-3.0 notices and the credits stay as well.
-- **Decision that travels with it:** the owner chose that this desktop base
-  **replaces** the current DE. There is one desktop line, not a second app.
-- **Status:** the migration is a plan. Until the change lands, the tree that
-  exists keeps its own rules; the authorization is recorded here first because
-  the HARD RULE requires it before the first line of reused code.
+4. **Icons & Animations (`cosmictaserdev-creator/Convx` & `BitChord`)**
+   * **Primary:** Reusing Apple-style icons, animations, and related UI code from `cosmictaserdev-creator/Convx` is permitted.
+   * **Fallback:** Reusing Apple-style icons from `BitChord` is permitted **only** when `Convx` lacks the required icon or animation.
 
-The Android import and this desktop base are the two authorized exceptions, and
-the only two: `main` never contains `android/`, and no other branch imports
-another player — a third exception is a decision for the owner, not for an
-agent. This project's own contribution is the device-sync feature, the version
-rule in § Versioning, and the player work.
+5. **Echo Music**
+   * **Scope:** Reusing code from `Echo music` is permitted (ensure license/attribution compliance).
+
+6. **Analysis Tools (`reverse-engineer-anything` / `craft-anything`)**
+   * **Scope:** Authorized for general use, **strictly prohibited** from being used to reverse-engineer or study Axolotl Music without the owner's express permission.
+
+7. **Original Code:** Building features from scratch is always permitted and preferred.
+
+---
+
+### Branch & Repository Boundaries
+
+This repository maintains two editions published under the same release (`version.apk.txt`, `version.de.txt` and release workflows):
+
+| Branch | Edition | Package / Target | Strict Branch Rules |
+| :--- | :--- | :--- | :--- |
+| **`axolotl-music-de`** (default / `main`) | **Axolotl Music DE** (Windows, Linux, macOS) | Desktop installers | • Must **never** contain `android/` or Android builds.<br>• Carries original code + authorized Metrolist desktop base. |
+| **`axolotl-music-apk`** | **Axolotl Music** (Android) | `com.piboh.axolotl` (`-gms.apk`, `-foss.apk`) | • Branched from desktop tree + `android/`, `version.apk.txt`/`version.de.txt` updates, and docs.<br>• Must **never** edit `desktop/icons/`.<br>• Root `./gradlew` must remain functional. |
+| **`de-nightly`** | **Axolotl Music DE nightly** (build artefact) | Desktop packages | • Never edited by hand: `nightly-desktop.yml` replaces it with one commit holding the desktop assets and `nightly.json`.<br>• Desktop sibling of `apk-nightly`; no source code. |
+
+#### Branding & Asset Integrity (Android)
+* Every launcher icon variant (adaptive icon layers: background, foreground, monochrome, and alternate icons) must use **Axolotl Music** artwork.
+* Any leftover Metrolist glyph in `mipmap-*` or `drawable*` is treated as a **bug** and must be replaced.
 
 ## 1. Project overview
 
@@ -156,6 +127,21 @@ introduce Android or platform desktop dependencies there, or you break the build
   security rules: a skill that proposes copying another player's code, assets,
   strings or screens — including "clone this app 1:1" recipes — is not used for
   that part of the task, and the work is done from public documentation instead.
+- **Two skills are mandatory on every task, in both editions** (owner's rule,
+  2026-12-13). Every `[APK]` change on `axolotl-music-apk` and every `[DE]`
+  change on `axolotl-music-de` starts with them loaded:
+  - **`ponytail`** (`emilkowalski`-class skill, installed for the user) — the
+    laziest solution that works: reuse before new code, stdlib before a
+    dependency, one line before fifty, deletion over addition. A change that
+    grows past the minimum says so in one line and picks the smaller shape.
+  - **`fast-anything`** (`https://github.com/EL4CTEO/fast-anything`, install
+    with `npx skills add EL4CTEO/fast-anything --skill fast-anything --yes`) —
+    profile before claiming a speed-up. `fast-anything scan -- android` ranks the
+    app's own methods with simpleperf over adb; on the desktop it profiles the
+    real command (`fast-anything scan -- ./gradlew :desktop:run`). A performance
+    claim comes from its numbers, never from a guess.
+  Neither skill overrides the HARD RULE, the version scheme or the attribution
+  rules, and no skill is committed into the tree.
 - Installed for this project's goals (2026-12-05): `vercel-labs/skills@find-skills`
   to discover the rest, `emilkowalski/skills@apple-design` and
   `emilkowalski/skills@improve-animations` for fluid motion (springs, velocity,
@@ -165,11 +151,21 @@ introduce Android or platform desktop dependencies there, or you break the build
   draws in the Apple shape (the v17 player, the mini player, Replay); they are
   not a licence to import the reference's code.
 
+### Reuse before you build
+
+- **Before implementing anything, look for the code that already does it.** The
+  same pass that studies the task checks the shared `Settings` fields, the state
+  objects, the old `desktop/` module and the frozen VIVI edition for an existing
+  setting, helper or screen to reuse; the players did exactly that with the
+  settings they read. Reuse it, and say in one line what was reused: new code is
+  the last option, not the first.
+
 ### Branches — one development branch
 
-- `axolotl-music-de` (default) — program code, docs, `version.txt`, workflows,
+- `axolotl-music-de` (default) — program code, docs, `version.de.txt`, workflows,
   releases. It is the desktop line under its current name: every link,
-  workflow and release points here, and the site is built from it.
+  workflow and release points here, and the site is built from it. It carries
+  the synced `version.apk.txt` from `axolotl-music-apk` for release naming.
 - **`gh-pages` is the published build, never an edited copy.** The website is
   generated from `axolotl-music-de` by `site/build.py`, and `pages-deploy.yml`
   publishes that one build twice: it force-pushes the built `_site` tree to
@@ -197,6 +193,11 @@ introduce Android or platform desktop dependencies there, or you break the build
   `KEY_PASSWORD`, and the keystore itself is never committed.
   Imported from `https://github.com/mostafaalagamy/Metrolist`, branch `main`,
   commit `647341ac5144952750b0e6e4810423da732112ba` (29 Nov 2026).
+- `de-nightly` — the nightly build-artefact branch, the desktop sibling of
+  `apk-nightly`: one commit per `nightly-desktop.yml` run carrying the desktop
+  installers/packages and `nightly.json` (version, DE version, channel, commit,
+  build time, size and SHA-256 of every asset). Never edit files there; the
+  workflow replaces the branch whole on every run.
 - **No scratch branches, ever**: do the work on `axolotl-music-de` and verify it through the
   normal pipeline.
 - The official repository is **`PiBOH/axolotl-music`**. Every link in code, docs,
@@ -212,12 +213,14 @@ introduce Android or platform desktop dependencies there, or you break the build
 - **No co-author trailer and no "generated with" line.** Never add
   `Co-Authored-By:`, whoever the tool is.
 - Commit and push after every change (the project's standing rule).
-- A change to program code, workflows, `installer/`, `version.txt`, icons or the
-  shared JVM modules is released with a commit message starting with `v` plus the
-  full version from `version.txt`: `v<prefix>_DE-<de>[-<channel>]: <short
-  description>`. Documentation-only changes (README, AGENTS.md, CHANGELOG.md,
-  TODO.md, `site/`) do not take the `v` prefix, and neither does a commit on
-  `gh-pages`, which the workflow writes from the build.
+- A change to program code, workflows, `installer/`, `version.de.txt` or
+  `version.apk.txt`, icons or the shared JVM modules is released with a commit
+  message starting with `v` plus the full version built from
+  `version.apk.txt` line 1 and `version.de.txt` lines 1 and 3:
+  `v<apk>_DE-<de>[-<channel>]: <short description>` (for example
+  `v14.1.0.5_DE-2.0.0-beta15: ...`). Documentation-only changes (README,
+  AGENTS.md, CHANGELOG.md, TODO.md, `site/`) do not take the `v` prefix, and
+  neither does a commit on `gh-pages`, which the workflow writes from the build.
 - **Website changes are silent**: a commit that only touches `site/`,
   `.github/workflows/pages-deploy.yml` or the copy the generator reads is not
   mentioned anywhere else — no changelog entry, no TODO item, no release note.
@@ -225,24 +228,28 @@ introduce Android or platform desktop dependencies there, or you break the build
 
 ### Versioning
 
-`version.txt` is the single source of truth. It holds six values, one per line,
-and nothing else is parsed from it: 1. release prefix version, 2. prefix version
-code, 3. prefix channel, 4. DE version, 5. DE version code, 6. DE channel.
-Branch `axolotl-music-apk` may append a **seventh** value, the APK build digit,
-after the six above. `version.txt` comments start with `#` and are ignored.
+The old single version file is gone. Two files carry the versions and are
+present on both branches:
 
-The **desktop edition** is `2.0.0-beta<N>`: line 4 stays `2.0.0`, line 6 carries
-`beta<N>`, and every released change bumps `N` by one and the code on line 5.
-The human-readable release string is `<prefix>_DE-<de>-<channel>` — for example
-`6.0.8.11_DE-2.0.0-beta1` — and it is the `v` commit prefix. A docs-only change
-bumps nothing.
+- `version.de.txt` — desktop edition: line 1 `2.0.0`, line 2 the DE version
+  code, line 3 the channel (`beta<N>`). The human-readable desktop version is
+  `2.0.0-beta<N>`; every released desktop change bumps the code on line 2 and
+  `N` on line 3 by one. A docs-only change bumps nothing.
+- `version.apk.txt` — Android edition: line 1 the full `x.y.z.w` (Metrolist's
+  first three digits plus our fourth), line 2 its version code, line 3 its
+  channel (`dev`). The first three digits are Metrolist's and are never
+  rewritten; only the fourth moves per update we ship, together with line 2.
+  `android/androidApp/build.gradle.kts` reads this file directly.
 
-The **APK edition** does not use that version. Value lines 1-3 of `version.txt`
-carry it: line 1 the full `x.y.z.w`, line 2 its version code, line 3 its channel
-(`dev`). The first three numbers are Metrolist's and are never rewritten; only
-the fourth moves per update we ship, and line 2 with it.
-`androidApp/build.gradle.kts` reads both lines straight in, so the name and the
-code in the built APK are always the file's.
+Comments start with `#` and are ignored. The human-readable release string is
+`<version.apk.txt line 1>_DE-<version.de.txt line 1>` with `-<channel>` appended
+when the desktop channel is not `stable` — for example
+`14.1.0.5_DE-2.0.0-beta15` — and it is the `v` commit prefix. The branch that
+owns an edition keeps its file authoritative and syncs the other edition's file
+from the other branch: `axolotl-music-de` mirrors the APK file from
+`axolotl-music-apk`, and `axolotl-music-apk` mirrors the DE file from
+`axolotl-music-de`. Every Gradle reader, packaging script, workflow and site
+generator reads these two files; nothing reads the removed file.
 
 ### Releases
 
@@ -254,7 +261,7 @@ code in the built APK are always the file's.
 - **A release without both APKs is a red release.** `Auto Release` calls
   `build-apk.yml` as a release job: it checks out `axolotl-music-apk`, builds and
   signs the `gms` and `foss` variants and fails unless both carry
-  `com.piboh.axolotl` with the `versionName` and `versionCode` of `version.txt`
+  `com.piboh.axolotl` with the `versionName` and `versionCode` of `version.apk.txt`
   lines 1-2. The publish job needs that job, and it re-checks both asset names
   before it writes `SHA256SUMS`. Never attach an APK to a release by hand: an
   asset someone uploaded is not a release the pipeline produced.
@@ -279,7 +286,7 @@ code in the built APK are always the file's.
   label is `Axolotl Music` for both flavors (`gms` and `foss`); the debug build
   is the only one with a suffix and a `Debug` label. The desktop edition's group
   is `com.piboh.axolotl.desktop`, so the two never collide on a machine.
-- **The APK reads `version.txt` lines 1-3.** Line 1 is the full `x.y.z.w` and
+- **The APK reads `version.apk.txt` lines 1-3.** Line 1 is the full `x.y.z.w` and
   becomes `versionName`, line 2 is `versionCode`, line 3 the channel. The first
   three digits are Metrolist's and are never rewritten; the fourth digit and the
   version code move together, by one, on every APK we ship — starting from
@@ -289,7 +296,7 @@ code in the built APK are always the file's.
   secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`,
   the same keystore the desktop release uses) and refuses to upload unless
   `aapt2 dump badging` reports `com.piboh.axolotl` with the name and code of
-  `version.txt` and `apksigner verify` accepts the signature. No keystore is
+  `version.apk.txt` and `apksigner verify` accepts the signature. No keystore is
   generated, committed or pasted anywhere else.
 - **Settings are grouped.** The APK's settings root keeps the same labelled-group
   architecture as the desktop root (Interface, Playback, Privacy & security,
@@ -298,46 +305,51 @@ code in the built APK are always the file's.
   screens Metrolist already carries stay its code under its licence and its
   notices. The update check points at `PiBOH/axolotl-music`; *Donate* and
   *Lead Developer* keep their Metrolist links and Metrolist's credit.
-- The launcher icon, background, foreground and monochrome layers draw the
-  Axolotl Music logo in every variant; see the HARD RULE above.
-- **The launcher icon family is this project's own artwork**: the dark logo in
-  `icon_dark.png` at the repository root, over the backgrounds the picker offers
-  (`Axolotl`, `Axolotl Night`, `Axolotl Day`, `Axolotl Aurora`, `Axolotl Mono`).
-  Metrolist artwork in `res/mipmap-*` or `res/drawable*` is a defect, not a
-  detail: those directories carry our mark and nothing else.
-- **The icon family is the dark logo, and there is no transparency pass.**
-  `icon_dark.png` is the single master, supplied by the owner and never edited:
-  it is not knocked out of its background and no light-theme twin is derived
-  from it. The launcher foreground is the master itself, full bleed, so a
-  launcher mask only ever crops the dark margin around the artwork; the
-  monochrome layer and the silhouettes used on the lighter alternate
-  backgrounds are the master's luminance as an alpha mask, which is what a
-  single-colour layer is by definition.
-- **The family is generated, not hand-drawn**: `android/scripts/generate_app_icons.py`
-  reads that one master and writes the layers — the raster mark per density
-  (`drawable-{mdpi..xxxhdpi}/ic_launcher_mark.png`, the whole artwork at 108 dp;
-  the silhouette as `ic_launcher_mark_mono.png` and `ic_launcher_mark_ink.png`),
-  the solid backgrounds, and both the `mipmap-anydpi-v26` adaptive icons and the
-  `mipmap-anydpi` layer-lists for older launchers. A new variant is added in one
-  change: the generator's `VARIANTS`, the `AppIcon` enum in `IconUtils.kt`, the
-  `activity-alias` in `AndroidManifest.xml` and its label in
-  `shared/src/commonMain/composeResources/values/strings.xml`. The same run
-  writes the Android TV banner (`mipmap-xhdpi/tv_banner.png`), the nine iOS
-  alternate icons (`*.appiconset/AppIcon.png`, opaque because iOS forbids
-  transparency), the Flatpak set (`android/flatpak/com.piboh.axolotl.desktop
-  .{png,svg}`), the four `android/assets/app-icons/gradient/*.svg` sources and
-  the JVM desktop module's `logo.ico`/`logo.icns`, so no image in the Android
-  tree comes from anywhere else.
-- The script only reads `icon_dark.png` and only writes inside
-  `android/androidApp/src/main/res/` and the other generated paths it names;
-  `desktop/icons/` is never edited from this branch, and the master itself is
-  never modified.
+- The launcher icon, its background, its foreground and its monochrome layer
+  draw the Axolotl Music logo; see the HARD RULE above.
+- **The app ships one launcher icon.** `logo.png` at the repository root is the
+  single master, supplied by the owner and never edited. There is no alternate
+  icon and no picker (the owner's decision of 2026-12-13): the `AppIcon` enum
+  holds one entry, `AndroidManifest.xml` holds one `activity-alias`
+  (`MainActivityOriginal`) and the theme section lists no *App icon* row. A
+  device that still has a retired alias enabled is moved back to the one icon
+  when the app starts. Metrolist artwork in `res/mipmap-*` or `res/drawable*` is
+  a defect, not a detail: those directories carry our mark and nothing else.
+- **There is no transparency pass: `logo.png` already has none.** The owner's
+  file is the mark on a transparent background, and it is the one master. The
+  script never removes, adds or re-cuts a background; it crops to the pixels the
+  file draws and scales them by one factor. The monochrome layer is that file's
+  own alpha channel in a single colour, which is what a themed icon is.
+- **The mark sits in the adaptive icon's safe zone.** A launcher shows the middle
+  72 dp of the 108 dp canvas and masks it, so the artwork is scaled to 66 % of
+  the canvas and centred: it keeps the master's proportions and never reaches
+  past a mask. The tile behind it is this project's dark `#0B0B10`, because the
+  master carries no background of its own.
+- **The icon and the About logo are generated, not hand-drawn**:
+  `android/scripts/generate_app_icons.py` reads that one master and writes the
+  layers — the raster mark per density
+  (`drawable-{mdpi..xxxhdpi}/ic_launcher_mark.png`, the whole artwork at 108 dp),
+  the silhouette as `ic_launcher_mark_mono.png`, the solid background, and both
+  the `mipmap-anydpi-v26` adaptive icon and the `mipmap-anydpi` layer-list for
+  older launchers. The same run writes the About screen's
+  `shared/src/commonMain/composeResources/drawable/logo.png` — the transparent
+  mark, so the About card can tint it with the palette — which makes the mark in
+  the app and the icon on the launcher one picture. It also writes the Android
+  TV banner (`mipmap-xhdpi/tv_banner.png`), the nine iOS alternate icons
+  (`*.appiconset/AppIcon.png`, opaque because iOS forbids transparency) and the
+  Flatpak set (`android/flatpak/com.piboh.axolotl.desktop.{png,svg}`). The
+  builtin playlist covers are **Metrolist's own artwork**, copied from upstream
+  and never redrawn here.
+- The script only reads `logo.png` and only writes inside
+  `android/androidApp/src/main/res/`, `android/shared/src/commonMain/composeResources/drawable/`
+  and the other generated paths it names; `desktop/icons/` is never edited from
+  this branch, and the master itself is never modified.
 
 - **Every icon the app asks for is checked.** `android/scripts/icon_audit.py` on
   branch `axolotl-music-apk` reads every `R.drawable|mipmap|raw` and `@drawable/…`
   reference in the Android code, the manifest and the resource XML, every
-  `Res.drawable` reference in `android/shared`, the five `AppIcon` variants
-  with their previews and `activity-alias` entries, the `BuiltinPlaylist`
+  `Res.drawable` reference in `android/shared`, the `AppIcon` variant with its
+  preview and its `activity-alias` entry, the `BuiltinPlaylist`
   cover identifiers and the desktop mark the APK is generated from. It
   resolves each name in the module that owns it and exits 1 on a name with
   no asset, an asset that draws nothing (0 bytes, a broken PNG, a `<vector>`
@@ -428,16 +440,17 @@ code in the built APK are always the file's.
   `activity-alias` (`APP ICON`); a `BuiltinPlaylist` icon identifier that neither
   `libraryCover` nor `autoPlaylistIconStyle` handles, which would render the
   generic queue glyph (`PLAYLIST ICON`); or a missing desktop mark or density
-  (`DESKTOP MIRROR`). A green run prints what it covered: 262 references, 77
-  asset files, 5 launcher variants, 8 playlist identifiers, 0 problems.
+  (`DESKTOP MIRROR`). A green run prints what it covered: 230 references, 69
+  asset files, 1 launcher variant, 8 playlist identifiers, 0 problems.
 - **A new icon is added by name and then checked.** Put the file in the right
   `res` folder (any density, any flavor) or add the symbol to the generated icon
   objects, reference it, and run the audit. The compiler already catches a name
   that does not exist; the audit catches the ones that compile and draw nothing,
   which is the case that goes unnoticed.
-- **A new launcher variant** still touches four places — the generator's
-  `VARIANTS`, the `AppIcon` enum, the `activity-alias` and its label — and the
-  audit checks all four.
+- **A second launcher icon is a decision for the owner, not a task.** Adding
+  one means a variant in the generator's `VARIANTS`, an entry in the `AppIcon`
+  enum, an `activity-alias` and its label, and it reverses the single-icon rule
+  above.
 - **An icon that resolves must also paint.** `IconRenderCheckTest`
   (`androidApp/src/test/kotlin/com/metrolist/android/icons/`) composes the real
   render path on Robolectric's native graphics, reads the pixels back and fails
@@ -584,8 +597,8 @@ hand-written**, and these rules are part of the project, not advice:
   is ignored by git. Never edit a file under `_site/` — it is deleted and
   rewritten on every build — and never commit a built page.
 - **Every fact on the site comes from the repository or from the release.**
-  Versions and channels from `version.txt` (lines 1-3 the APK, 4-6 the desktop
-  edition), release notes from `CHANGELOG.dev.md` and `CHANGELOG.md`, features
+  Versions and channels from `version.apk.txt` (APK lines 1-3) and
+  `version.de.txt` (desktop lines 1-3), release notes from `CHANGELOG.dev.md` and `CHANGELOG.md`, features
   from the `README.md` feature table, install steps from `INSTALL-GUIDE.md`,
   credits from `contributorsde.json` and
   `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`, and
@@ -635,8 +648,8 @@ hand-written**, and these rules are part of the project, not advice:
   copy.
 - **The build checks its own output.** `python3 site/build.py --out _site` exits
   1 when a page is missing, a page lost its stylesheet link, a link is `href="#"`,
-  the home page does not reach `terms.html`, or a version from `version.txt` is
-  absent. The check runs inside the build, so the workflow gets it for free and
+  the home page does not reach `terms.html`, or a version from `version.apk.txt` or
+  `version.de.txt` is absent. The check runs inside the build, so the workflow gets it for free and
   the run fails instead of publishing a page that cannot be used.
 
 ### The website lives in the desktop branch
@@ -645,8 +658,8 @@ hand-written**, and these rules are part of the project, not advice:
 `python3 site/build.py --out _site` and `pages-deploy.yml` publishes that build
 to `gh-pages` and as the Pages artifact at
 <https://piboh.github.io/axolotl-music/>. Nothing here is edited for a release:
-the download list and both versions come from the Releases API and `version.txt`
-at build time, so a new APK reaches the site and the changelog by existing.
+the download list and both versions come from the Releases API and
+`version.apk.txt`/`version.de.txt` at build time, so a new APK reaches the site and the changelog by existing.
 
 ### Relay and Render
 
@@ -693,7 +706,7 @@ The root `README.md` follows the layout of `PiBOH/Arena-AI`: a centred logo and
 name, badges (release, downloads, license, last commit, platform and stack), an
 About paragraph, a two-column feature table, Install, Build from source,
 Versioning and automatic releases, Project structure, Privacy, License and a
-support footer. Facts in it come from `version.txt` and the workflows, never
+support footer. Facts in it come from `version.apk.txt`, `version.de.txt` and the workflows, never
 from memory.
 
 ### CHANGELOG and TODO
@@ -714,6 +727,18 @@ Two files, one record:
 - An `AGENTS.md`-only change never goes in the CHANGELOG.
 
 ### Attributions — one home, mandatory
+
+**Single reference:** [`Licences_attributions.md`](Licences_attributions.md) on
+`axolotl-music-de`
+(`https://github.com/PiBOH/axolotl-music/blob/axolotl-music-de/Licences_attributions.md`)
+is the **single reference** for every third-party and other licence or
+attribution in the repository. The same file is replicated verbatim on
+`axolotl-music-apk`. Update the desktop copy first and mirror it on the APK
+branch in the same change. No other file keeps a competing licence list: the
+in-app About data (`THIRD_PARTY_NOTICES.md`, `contributorsde.json`), README
+notes, source headers and `rules.md` may point to it or carry the in-app slice,
+but any licence or credit they mention must already be in
+`Licences_attributions.md`, and new entries are added there first.
 
 **Every credit in the app lives inside `Settings > About > Licenses &
 attribution`** (`LicensesDetailScreen`) and nowhere else: a third-party library,
@@ -775,19 +800,20 @@ message, a release note or the chat is a citation that does not exist.
   other mobile targets render the same settings. Android-only pages (storage,
   backup, updates, Android Auto, devtools, benchmark, integrations) are hosts in
   `androidApp/src/main/kotlin/com/metrolist/android/ui/screens/settings/`.
-- The root is one list of cards in the reference edition's order, with the
-  rows that only this app has folded into the card they belong to: app update
-  and the platform integrations, then appearance, lyrics, player and audio,
-  **device sync**, content and equalizer, then translation and privacy, storage
-  and backup, and about last (devtools joins it when it is unlocked). A card is
-  drawn only when the host offers one of its pages, so there is no empty card,
-  and a new page joins an existing card instead of becoming a new root section.
-  The cards carry no heading text and their rows are joined into one rounded
-  surface with hairline dividers, as the reference draws them.
-- **The root offers no launcher-icon picker.** The app ships one mark, the dark
-  master `icon_dark.png`, so the theme section lists no *App icon* row: the
-  generator still writes the monochrome layer and the alternate backgrounds,
-  but the launcher always uses the master itself, never a recoloured copy.
+- **The root is Metrolist 14.1.0's root.** On 2026-12-13 the owner had this
+  screen reset and rebuilt from upstream's own registry, so
+  `rememberMetrolistSettingsRegistry` is upstream's file with three changes of
+  this project in it: `DEVICE_SYNC` joins *Playback*, the update page is its own
+  last section (*Updates*, because an update does not belong under the app's
+  about), and that page is registered only when the host supplies the relay.
+  The five headed groups are Interface, Playback, Privacy & security, Storage &
+  data and Application & about; the root filters out a page the host does not
+  offer, so a card is never empty. A new page joins an existing group; a new
+  root section is a decision for the owner.
+- **The root offers no launcher-icon picker.** The app ships one mark, the
+  master `logo.png`, so the theme section lists no *App icon* row: the generator
+  writes the one adaptive icon and its monochrome layer, and the launcher always
+  uses the master itself, never a recoloured copy.
 - **The player has an alternate Apple Music layout.** `PlayerType.APPLE` opens
   `ApplePlayerScreen` (`shared/ui/player/ApplePlayerScreen.kt`), drawn from
   scratch in the reference's shape: full-bleed artwork, title and artist with an
@@ -885,31 +911,11 @@ message, a release note or the chat is a citation that does not exist.
   and the video SponsorBlock categories — are not invented. The render check
   opens *Theme & Colors* from Appearance and *SponsorBlock* from Player, and
   fails if their controls are drawn inline in the parent again.
-- **The order of the rows is the reference edition's, where the reference lists
-  the row.** `SettingsLayout.kt` holds both tables: the sections of every page
-  and the rows inside every section, so no page keeps a private list. The row
-  order was reconstructed from `vivizzz007/vivi-music` at commit
-  `e41b101f28d0808` (2026-11-23, `main`), read in a temporary clone outside this
-  repository, by reading the order its settings screens compose their items in
-  and matching each of our rows on its English label — information only: no
-  file, identifier, layout or string of that repository is present here, which
-  is what the HARD RULE requires. Thirty-nine of our rows are placed by the
-  reference: twenty-nine carry the same label, ten more are listed under a
-  different one in a section where both editions have the concept
-  (`persistentQueue` against "Persistent queue", `loudnessLevel` against "Audio
-  normalization", `lyricsPosition` against "Lyrics text position"). Those
-  follow its order in the sections that hold them; the rows only this fork has
-  follow in the order the app shipped them, marked as such in the table.
-- **The rest is declared, not invented.** Every other page and section keeps
-  this repository's own order, because the reference composes a different set of
-  rows there (it is a different app, with crossfade, motion artwork and JioSaavn
-  options of its own) and a row order cannot be reconstructed from a screen that
-  does not list the row. A page is not "aligned with the reference" when the
-  reference has nothing to align to. A pair is left out rather than guessed
-  when only the concept is close: our "Hide short songs" against their "Hide
-  YouTube Shorts", our "Lyrics alignment" against their "Active lyric line",
-  `explicitOnly`, `classicRecommendations`, `hidePlaylistRecommendations` and
-  the lyrics accessibility rows have no counterpart to place them by.
+- **The row order is upstream's.** `SettingsOrdering.kt` is upstream 14.1.0's
+  file, so every page lays its rows out the way Metrolist does. The
+  `SettingsLayout` table this project kept from 14.0.1 is deleted with it: that
+  order is no longer this app's, and a page that diverges from upstream is a
+  defect unless the owner asks for it.
 - **About carries Axolotl's own links first.** `aboutCommunityLinks` in
   `shared/…/ui/screens/AboutContent.kt` lists the developer (PiBOH), the site, the
   source and the community; these are the only links in the About body.
@@ -972,9 +978,7 @@ same standard the desktop settings are held to.
 - **Composed, not merely compiled.** `SettingsRenderCheckTest`
   (`androidApp/src/test/kotlin/com/metrolist/android/settings/`) renders the real
   `SharedSettingsScreen` and the real `AboutScreen` on Robolectric's native
-  graphics and asserts on the result: the root cards' first rows (updates,
-  appearance, player, device sync, content, privacy, storage, about) are on
-  screen in that order, every
+  graphics and asserts on the result: the root groups' rows (Interface, Playback with **Device Sync**, Privacy & security, Storage & data, Application & about, then the Updates section) are on screen in that order, every
   row the viewport draws whole has a non-zero box and visible ink in its icon
   gutter (the row's left 48 dp, compared against the row's own container colour,
   so a tint equal to the surface fails), every registry category draws all of
@@ -1026,8 +1030,8 @@ ignored.
 
 - **A credential never enters a tracked file.** A key, token, cookie, keystore
   password or private endpoint belongs in an ignored `.env`, a GitHub secret or
-  Sites → Secrets. `version.txt`, the changelogs, the tests and the docs carry
-  none, and a test that needs a key takes it from the environment and skips
+  Sites → Secrets. `version.apk.txt`, `version.de.txt`, the changelogs, the tests and the docs
+  carry none, and a test that needs a key takes it from the environment and skips
   without it.
 - **The check before a push** is `python scripts/secret_scan.py` from the
   repository root: tracked files only, no dependency, exit 1 on a hit. It looks
@@ -1036,16 +1040,43 @@ ignored.
 - **A dependency advisory** is fixed by moving to the patched version, not by
   suppressing the alert. A false positive is dismissed on the alert itself with
   the reason, and that decision is written in this file with its date.
-- **Known exception (2026-12-02):** `AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw`,
-  in `BotGuardPoTokenMinter.kt` and `PageBoundPoTokenMinter.kt` of the imported
+- **Known exception (2026-12-02) — alert #1 resolved as false positive
+  (2026-12-18):** `AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw`, in
+  `BotGuardPoTokenMinter.kt` and `PageBoundPoTokenMinter.kt` of the imported
   Android tree. It is the YouTube web client key, public by design: it names the
   innertube client and authorises no user. It is allowlisted by value in
   `scripts/secret_scan.py`, so any other key in those files is still reported,
-  and no keystore, account or relay credential is added next to it.
+  and no keystore, account or relay credential is added next to it. Secret
+  scanning alert #1 was reviewed and resolved as `false_positive` on
+  2026-12-18; `python scripts/secret_scan.py` reports no credentials.
+
+### Cleanup — before every release commit, and when asked
+
+A release commit leaves no scratch behind on the machine. Do this **before** a
+commit that carries program code, and any time the owner asks for a cleanup or
+sends `/clean`:
+
+1. `cd android && ./gradlew --stop` — stop the Gradle daemons.
+2. Remove the outputs the work produced, all regenerable: the root `build/`
+   (screenshots, logs, extracted upstream trees, one-off scripts written for the
+   task), `android/.gradle` and `android/*/build`.
+3. Remove the caches those builds filled, because they are what actually takes
+   the disk: `~/.gradle/caches` and `~/.gradle/daemon`, the npm cache and the
+   system temp directory. Measured once: about **9.5 GB** in `~/.gradle` from one
+   day of APK builds.
+4. `adb kill-server` — no adb server is left running.
+5. Check `git status` for stray files and remove them from the working tree.
+
+Never remove the Android SDK, `.git`, a file the owner supplied (`logo.png` and
+the other brand masters), anything under `desktop/icons/`, or a directory the
+owner made (`.ignore/`, `.worktrees/`) without asking first. Say what was removed
+and what was kept, with the gigabytes. The cost of the next build is the point of
+the step: caches are rebuilt, not shipped.
 
 ### Pre-commit checklist
 
-Before any code commit: `version.txt` bumped, `CHANGELOG.md` entry written,
+Before any code commit: `version.de.txt` bumped (and `version.apk.txt` synced when
+it changed on the APK branch), `CHANGELOG.md` entry written,
 `TODO.md` updated, the affected module compiled, and the change pushed with the
 `v` prefix when it reaches program code.
 
@@ -1182,7 +1213,7 @@ verbatim.
 - On branch `axolotl-music-apk`, `cd android && ./gradlew :androidApp:assembleDebug`
   must end with exit 0 and write `android/androidApp/build/outputs/apk/debug/`;
   check the built APK's version with `aapt2 dump badging` (or the build log) —
-  `versionName` must be Metrolist's `x.y.z` plus the digit from `version.txt`.
+  `versionName` must be Metrolist's `x.y.z` plus the digit from `version.apk.txt`.
 - `scripts/verify-release.ps1` verifies a built installer end to end: version
   resource, SHA-256, image payload, packaged WebView, install, startup, uninstall
   and restore. `-SkipInstaller` checks the image and the WebView only.

@@ -608,6 +608,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
     }
 
     if (SettingsPageId.PLAYER_STYLE in host.availablePages) {
+        val isDesktop = host.platform == SettingsPlatform.DESKTOP
         val thumbnailChoices =
             listOf(
                 SettingsChoice(PlayerThumbnailStyle.COMPACT.name, stringResource(Res.string.compact_rounded)),
@@ -617,10 +618,11 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             settings.playerThumbnailStyle.takeIf { style -> thumbnailChoices.any { it.id == style.name } }
                 ?: PlayerThumbnailStyle.COMPACT
         val playerTypeChoices =
-            if (host.platform == SettingsPlatform.DESKTOP) {
+            if (isDesktop) {
                 listOf(
                     SettingsChoice(PlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
                     SettingsChoice(PlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
+                    SettingsChoice(PlayerType.APPLE.name, stringResource(Res.string.player_type_full_player)),
                 )
             } else {
                 listOf(
@@ -630,9 +632,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     SettingsChoice(PlayerType.APPLE.name, stringResource(Res.string.player_type_apple_v17)),
                 )
             }
+        // On desktop the Full Player choice is the Axolotl full-screen surface:
+        // desktopPlayerDesign keeps whether it is on, while Modern/Vintage pick
+        // the Metrolist full player layout below it.
         val selectedPlayerType =
-            if (host.platform == SettingsPlatform.DESKTOP && settings.playerType == PlayerType.CLASSIC) {
-                PlayerType.VINTAGE
+            if (isDesktop) {
+                when {
+                    settings.desktopPlayerDesign == DesktopPlayerDesign.AXOLOTL -> PlayerType.APPLE
+                    settings.playerType == PlayerType.APPLE || settings.playerType == PlayerType.CLASSIC -> PlayerType.VINTAGE
+                    else -> settings.playerType
+                }
             } else {
                 settings.playerType
             }
@@ -640,7 +649,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         // thumbnail switch and no rounded play button to offer, so those rows fold
         // away while it is the chosen player, and its seek bar offers the two slim
         // picks, stored apart so every player keeps the one chosen while it was open.
-        val isV17Player = selectedPlayerType == PlayerType.APPLE
+        // The desktop Full Player keeps its own controls, so this only applies on phones.
+        val isV17Player = !isDesktop && selectedPlayerType == PlayerType.APPLE
         val appleSliderChoices =
             listOf(
                 SettingsChoice(AppleSliderStyle.SLIM.name, stringResource(Res.string.slim)),
@@ -714,7 +724,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         playerTypeChoices.firstOrNull { it.id == selectedPlayerType.name }?.label ?: playerTypeChoices.first().label,
                     choices = playerTypeChoices,
                     selectedChoiceId = selectedPlayerType.name,
-                ) { settings.playerType = PlayerType.valueOf(it) }
+                ) { selected ->
+                    val type = PlayerType.valueOf(selected)
+                    settings.playerType = type
+                    if (isDesktop) {
+                        settings.desktopPlayerDesign =
+                            if (type == PlayerType.APPLE) DesktopPlayerDesign.AXOLOTL else DesktopPlayerDesign.METROLIST
+                    }
+                }
                 if (host.platform != SettingsPlatform.DESKTOP) {
                     switch(
                         id = "immersivePlayer",
@@ -744,32 +761,25 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     ) { settings.swapPlayerControls = it }
                 }
             }
-            if (host.platform == SettingsPlatform.DESKTOP) {
-                val desktopDesignChoices =
+            if (isDesktop) {
+                val desktopSurfaceChoices =
                     listOf(
                         SettingsChoice(DesktopPlayerDesign.AXOLOTL.name, stringResource(Res.string.desktop_design_axolotl)),
                         SettingsChoice(DesktopPlayerDesign.METROLIST.name, stringResource(Res.string.desktop_design_metrolist)),
                     )
                 group("desktopPlayers", stringResource(Res.string.desktop_players)) {
                     choice(
-                        id = "desktopPlayerDesign",
-                        title = stringResource(Res.string.desktop_player_design),
-                        valueLabel = desktopDesignChoices.first { it.id == settings.desktopPlayerDesign.name }.label,
-                        choices = desktopDesignChoices,
-                        selectedChoiceId = settings.desktopPlayerDesign.name,
-                    ) { settings.desktopPlayerDesign = DesktopPlayerDesign.valueOf(it) }
-                    choice(
                         id = "desktopMiniPlayerDesign",
                         title = stringResource(Res.string.desktop_mini_player_design),
-                        valueLabel = desktopDesignChoices.first { it.id == settings.desktopMiniPlayerDesign.name }.label,
-                        choices = desktopDesignChoices,
+                        valueLabel = desktopSurfaceChoices.first { it.id == settings.desktopMiniPlayerDesign.name }.label,
+                        choices = desktopSurfaceChoices,
                         selectedChoiceId = settings.desktopMiniPlayerDesign.name,
                     ) { settings.desktopMiniPlayerDesign = DesktopMiniPlayerDesign.valueOf(it) }
                     choice(
                         id = "desktopWindowedPlayerDesign",
                         title = stringResource(Res.string.desktop_windowed_player_design),
-                        valueLabel = desktopDesignChoices.first { it.id == settings.desktopWindowedPlayerDesign.name }.label,
-                        choices = desktopDesignChoices,
+                        valueLabel = desktopSurfaceChoices.first { it.id == settings.desktopWindowedPlayerDesign.name }.label,
+                        choices = desktopSurfaceChoices,
                         selectedChoiceId = settings.desktopWindowedPlayerDesign.name,
                     ) { settings.desktopWindowedPlayerDesign = DesktopWindowedPlayerDesign.valueOf(it) }
                 }

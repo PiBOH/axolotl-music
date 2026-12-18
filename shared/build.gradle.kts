@@ -245,19 +245,19 @@ tasks.matching { it.name == "lintAnalyzeAndroidHostTest" || it.name == "generate
     dependsOn(generateRoomMigrationTestSchemas, generateOpusTestFixture)
 }
 
-// version.txt is the single source of truth for the desktop edition: lines 4
-// and 6 carry its version and channel. The Android app's appVersion property
+// version.de.txt is the source of truth for the desktop edition: lines 1-3
+// carry its version, code and channel. The Android app's appVersion property
 // stays upstream's and this build does not read it.
 val desktopVersionLines: List<String> =
     rootProject
-        .file("version.txt")
+        .file("version.de.txt")
         .takeIf { it.exists() }
         ?.readLines()
         ?.map { it.trim() }
         ?.filter { it.isNotEmpty() && !it.startsWith("#") }
         ?: emptyList()
-val deVersion = desktopVersionLines.getOrNull(3) ?: "0.0.0"
-val deChannel = desktopVersionLines.getOrNull(5) ?: "stable"
+val deVersion = desktopVersionLines.getOrNull(0) ?: "0.0.0"
+val deChannel = desktopVersionLines.getOrNull(2) ?: "stable"
 val appVersion =
     if (deChannel.equals("stable", ignoreCase = true)) deVersion else "$deVersion-$deChannel"
 val innerTubeXVersion = providers.gradleProperty("innerTubeXVersion").get()

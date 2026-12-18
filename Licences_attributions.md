@@ -1,8 +1,12 @@
 # Licences and attributions
 
-This file is the repository-wide index of every third-party component both
-editions of Axolotl Music carry. It exists so a reader can see, in one place,
-what is bundled, under which licence, and where the full text is kept.
+This file is the **single reference** for every third-party and other licence
+and attribution in both editions of Axolotl Music:
+`https://github.com/PiBOH/axolotl-music/blob/axolotl-music-de/Licences_attributions.md`.
+The same file is replicated verbatim on `axolotl-music-apk`. It is the one
+index a reader needs: every other licence note in the repository points here,
+and no other file keeps a competing list. It exists so a reader can see, in one
+place, what is bundled, under which licence, and where the full text is kept.
 
 It is an index, not a second source of truth:
 
@@ -28,12 +32,23 @@ licence or is used in a way that keeps it.
 
 | Component | Source | Licence | What is used |
 | --- | --- | --- | --- |
-| Vivi Music (the owner's earlier edition) | `vivizzz007/vivi-music` | The owner's own work; no file is reused here | The *information architecture* of the settings screen only — which settings sit together, in what order, at what depth, and which of those rows open a page or a dialog of their own — re-expressed from scratch in this repository's own types. No code, string, asset, layout or artwork from it is present in either edition. Observed both in a temporary clone outside the repository and on the owner's device, and walked page by page on the device for the distribution (2026-12-04). |
-| Bitchord (visual reference only) | Installed app `com.music.bitchord` on the owner's device | No code, resource or asset redistributed | The Apple Music style full player, mini player and year-in-review layout were inspected on the device and rewritten from scratch with this repository's own composables, icons and strings. Nothing is copied, decompiled or extracted; no screenshot, font or drawable from it ships in either edition. |
+| Vivi Music (the owner's earlier edition) | `vivizzz007/vivi-music` | The owner's own work | The settings *information architecture* (which settings sit together, in what order and at what depth) was studied and re-expressed from scratch in this repository's own types (2026-12-04). On 2026-12-18 the Vivi canvas engine method was studied and re-implemented in the desktop shared module: a Vivi catalogue lookup that matches a track by title, artist and album (diacritic-insensitive, strict three-way match) and resolves its animated canvas artwork. No Vivi file, asset or artwork is copied into this repository. |
+| BitChord (`kushagrasinghx/BitChord`, `v1.10.1` Hotfix, commit `f4170ce`) | Source and installed app `com.music.bitchord`; earlier reference commit `a085ac6` | GPL-3.0 | UI: verbatim import of the BitChord `v1.10.1` Hotfix player UI module (`android/bitchordPlayer/` on the Android branch and `bitchordPlayer/` on the desktop branch, wired through `PlayerHost`), the Apple Wrapped style, and the BitChord desktop (UI) branch surface, plus the glass shapes, iOS switch and iOS menu panel ports on Android. Backend: verbatim import of BitChord's shared data, network and playback core into the desktop `bitchordBackend/` module (InnerTubeX stream catalog, NewPipe fallsafe and URL probing), used as the primary desktop audio stream resolver with Metrolist's resolver as last-resort fallback. Authorized by the owner on 2026-12-09 and extended on 2026-12-18 to the full `v1.10.1` Hotfix UI, backend and desktop (UI) branch. |
 | PixelPlayer Contributors | `PixelPlayerHQ/PixelPlayer` | MIT | Portions originally contributed to the public PixelPlayer repository; notice preserved in `licenses/AXOLOTL_CONTRIBUTORS.txt`. |
 | PixelPlayerOSS (upstream Android) | `PixelPlayerHQ/PixelPlayerOSS` | GPL-3.0 | Portions of the logic and architecture of the desktop edition are derived from it. |
-| Metrolist (Android edition) | `mostafaalagamy/Metrolist` | GPL-3.0 | The Android tree under `android/` is a fork imported with its original developer's authorisation; its notices and credit are kept intact (`contributorsde.json`, group `thirdparty`, and the About screen). Nothing else on that branch is copied from another player. |
+| Metrolist (`mostafaalagamy/Metrolist`, Metrolist-KMP) | `mostafaalagamy/Metrolist` | GPL-3.0 | Base codebase for the desktop and Android editions, imported with the original developer's authorisation (2026-12-09). The Android tree under `android/` is a fork; its notices and credit are kept intact (`contributorsde.json`, group `thirdparty`, and the About screen). On the desktop edition the latest Metrolist music-video engine was ported (`MusicVideoResolver`, `MusicVideoCounterpart`, the shared/Android/iOS/desktop `VideoPlayer` and desktop `LoopingVideoInput`) for songs that have a music video. |
 | InnerTubeX | `MetrolistGroup/innertubex` (`com.github.MetrolistGroup.innertubex`) | GPL-3.0 | YouTube Music client used by the fork. |
+
+## Additional third-party credits
+
+| Component | Source | Licence |
+| --- | --- | --- |
+| BitChord icon set (`V17AppleGlyphs`) and player UI icons | `kushagrasinghx/BitChord` | GPL-3.0 |
+| Convx transport marks (`V17AppleGlyphs`) | `cosmictaserdev-creator/Convx` | See repository |
+| Convx HIG credit glyphs (`HigGlyphs`) | `cosmictaserdev-creator/Convx` | Apache-2.0 |
+| Zemer Cipher (BotGuard PoToken and player cipher, Android) | `ZemerTeam/zemer-cipher` | GPL-3.0 |
+| ViviMusic Canvas catalogue (motion artwork index) | `ViviMusicGroup/vivimusicanvas` | GPL-3.0 |
+| Tidal public catalogue (motion artwork lookup) | `https://api.tidal.com` | Tidal terms of service |
 
 ## Bundled fonts
 
@@ -91,6 +106,10 @@ licence or is used in a way that keeps it.
 | Koin (core, compose, android) | `io.insert-koin:*` | Apache-2.0 |
 | kotlinx-datetime | `org.jetbrains.kotlinx:kotlinx-datetime` | Apache-2.0 |
 | Multiplatform Settings | `com.russhwolf:multiplatform-settings*` | Apache-2.0 |
+| jsoup (HTML parsing) | `org.jsoup:jsoup` | MIT |
+| NewPipeExtractor | `com.github.TeamNewPipe:NewPipeExtractor` | GPL-3.0 |
+| ONNX Runtime (compile-only, BitChord backend) | `com.microsoft.onnxruntime:onnxruntime` | MIT |
+| Coil 3 (image and artwork loading) | `io.coil-kt.coil3:*` | Apache-2.0 |
 
 ## Text parsing and romanization
 

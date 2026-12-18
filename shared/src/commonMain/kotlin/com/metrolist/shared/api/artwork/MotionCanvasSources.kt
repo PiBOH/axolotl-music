@@ -51,7 +51,7 @@ internal class MotionCanvasSources(
     )
 
     @Serializable
-    private data class ViviItem(
+    internal data class ViviItem(
         val song: String = "",
         val artist: String = "",
         val album: String = "",
@@ -75,26 +75,10 @@ internal class MotionCanvasSources(
     ): String? {
         if (title.isBlank() || artist.isBlank()) return null
         val manifest = viviManifest() ?: return null
-        val wantTitle = normalizeForMatch(title)
-        val wantArtist = normalizeForMatch(artist)
-        val wantAlbum = normalizeForMatch(album.orEmpty())
-        if (wantTitle.isEmpty() || wantArtist.isEmpty()) return null
-        val candidates =
-            manifest.items.filter { item ->
-                val itemTitle = normalizeForMatch(item.song)
-                val itemArtist = normalizeForMatch(item.artist)
-                val titleOk = itemTitle.isNotEmpty() && (wantTitle.contains(itemTitle) || itemTitle.contains(wantTitle))
-                val artistOk =
-                    itemArtist.isNotEmpty() && (wantArtist.contains(itemArtist) || itemArtist.contains(wantArtist))
-                titleOk && artistOk && item.url.isNotBlank()
-            }
-        // The album only picks between candidates: the same title and artist can
-        // sit on a single and on an album, and the catalogue's album name often
-        // carries a suffix ("Deluxe", "Remastered") the app's metadata lacks.
-        // Refusing the clip over that would hide it for most of a session.
-        val match =
-            candidates.firstOrNull { wantAlbum.isNotEmpty() && normalizeForMatch(it.album) == wantAlbum }
-                ?: candidates.firstOrNull()
+        // Vivi's strict 3-way match: song and artist must contain each other
+        // after normalisation, and the album must be equal. A loose album match
+        // surfaced clips for the wrong release, so the album is not a tie-breaker.
+        val match = matchViviItem(manifest.items, title, artist, album.orEmpty())
         if (match == null) {
             YtLogger.d(TAG, "ViviMusic canvas: no match")
             return null
@@ -258,14 +242,41 @@ internal class MotionCanvasSources(
     }
 }
 
-/** Lower case, letters and digits only, one space between words. */
+internal fun matchViviItem(
+    items: List<MotionCanvasSources.ViviItem>,
+    title: String,
+    artist: String,
+    album: String,
+): MotionCanvasSources.ViviItem? {
+    if (title.isBlank() || artist.isBlank()) return null
+    val wantTitle = normalizeForMatch(title)
+    val wantArtist = normalizeForMatch(artist)
+    val wantAlbum = normalizeForMatch(album)
+    if (wantTitle.isEmpty() || wantArtist.isEmpty()) return null
+    return items.firstOrNull { item ->
+        val itemTitle = normalizeForMatch(item.song)
+        val itemArtist = normalizeForMatch(item.artist)
+        val titleOk = itemTitle.isNotEmpty() && (wantTitle.contains(itemTitle) || itemTitle.contains(wantTitle))
+        val artistOk =
+            itemArtist.isNotEmpty() && (wantArtist.contains(itemArtist) || itemArtist.contains(wantArtist))
+        val albumOk = wantAlbum == normalizeForMatch(item.album)
+        titleOk && artistOk && albumOk && item.url.isNotBlank()
+    }
+}
+
+/**
+ * Vivi's comparison key: case-folded, diacritics removed, letters and digits
+ * only, one space between words. Common Latin accents are folded in shared
+ * code so Android, desktop and iOS compare a title the same way.
+ */
 internal fun normalizeForMatch(value: String): String =
     buildString(value.length) {
         var lastWasSpace = true
-        for (char in value) {
+        for (raw in value) {
+            val char = DIACRITIC_FOLD[raw.lowercaseChar()] ?: raw.lowercaseChar()
             when {
-                char.isLetterOrDigit() -> {
-                    append(char.lowercaseChar())
+                char in 'a'..'z' || char in '0'..'9' -> {
+                    append(char)
                     lastWasSpace = false
                 }
                 !lastWasSpace -> {
@@ -275,3 +286,32 @@ internal fun normalizeForMatch(value: String): String =
             }
         }
     }.trim()
+
+private val DIACRITIC_FOLD: Map<Char, Char> =
+    buildMap {
+        val groups =
+            listOf(
+                "a" to "àáâãäåāăą",
+                "c" to "çćĉċč",
+                "d" to "ďđ",
+                "e" to "èéêëēĕėęě",
+                "g" to "ĝğġģ",
+                "h" to "ĥħ",
+                "i" to "ìíîïĩīĭįı",
+                "j" to "ĵ",
+                "k" to "ķ",
+                "l" to "ĺļľŀł",
+                "n" to "ñńņňŉ",
+                "o" to "òóôõöøōŏőœ",
+                "r" to "ŕŗř",
+                "s" to "śŝşš",
+                "t" to "ţťŧ",
+                "u" to "ùúûüũūŭůűų",
+                "w" to "ŵ",
+                "y" to "ýÿŷ",
+                "z" to "źżž",
+            )
+        for ((plain, accented) in groups) {
+            for (char in accented) put(char, plain[0])
+        }
+    }

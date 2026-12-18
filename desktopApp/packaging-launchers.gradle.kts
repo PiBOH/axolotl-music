@@ -3,17 +3,17 @@ import org.gradle.api.tasks.bundling.Zip
 import java.io.File
 import java.nio.file.Files
 
-// Same rule as the module: version.txt lines 4 and 6 carry the desktop version.
+// Same rule as the module: version.de.txt carries the desktop version and channel.
 val appVersion =
     rootProject
-        .file("version.txt")
+        .file("version.de.txt")
         .takeIf { it.exists() }
         ?.readLines()
         ?.map { it.trim() }
         ?.filter { it.isNotEmpty() && !it.startsWith("#") }
         ?.let { lines ->
-            val version = lines.getOrNull(3) ?: "0.0.0"
-            val channel = lines.getOrNull(5)?.takeIf { it.isNotBlank() } ?: "stable"
+            val version = lines.getOrNull(0) ?: "0.0.0"
+            val channel = lines.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "stable"
             if (channel.equals("stable", ignoreCase = true)) version else "$version-$channel"
         } ?: "0.0.0"
 

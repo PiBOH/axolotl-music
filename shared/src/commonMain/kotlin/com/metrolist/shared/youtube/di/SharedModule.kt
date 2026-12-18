@@ -28,6 +28,7 @@ import com.metrolist.shared.youtube.playback.LocalAudioSource
 import com.metrolist.shared.youtube.playback.MetrolistPlayerConfigRepository
 import com.metrolist.shared.youtube.playback.PlatformTokenProvider
 import com.metrolist.shared.youtube.playback.StreamResolver
+import com.metrolist.shared.youtube.playback.StreamResolverDecorator
 import com.metrolist.shared.youtube.strategy.ClientHealthTracker
 import kotlinx.serialization.json.Json
 import org.koin.dsl.module
@@ -72,15 +73,17 @@ val sharedModule =
         }
 
         single<StreamResolver> {
-            DefaultStreamResolver(
-                extractor = get(),
-                innerTube = get(),
-                tokenProvider = getOrNull(),
-                clientHealthTracker = get(),
-                playerConfigRefresh = { get<YouTubeCipherService>().refreshAfterStreamRejection() },
-                musicVideoResolver = get(),
-                localAudioSource = getOrNull<LocalAudioSource>(),
-            )
+            val base =
+                DefaultStreamResolver(
+                    extractor = get(),
+                    innerTube = get(),
+                    tokenProvider = getOrNull(),
+                    clientHealthTracker = get(),
+                    playerConfigRefresh = { get<YouTubeCipherService>().refreshAfterStreamRejection() },
+                    musicVideoResolver = get(),
+                    localAudioSource = getOrNull<LocalAudioSource>(),
+                )
+            StreamResolverDecorator.decorate?.invoke(base) ?: base
         }
 
         single<MusicVideoResolver> { MusicVideoResolver() }

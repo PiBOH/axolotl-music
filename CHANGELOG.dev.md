@@ -1,3 +1,27 @@
+## [14.1.0.5_DE-2.0.0-beta15] - 2026-12-18
+
+### ✨ Added
+
+- [DE] **Full Player joins the existing player-type dropdown.** *Stile lettore → Tipo lettore* now offers *Full Player* next to Moderno and Vintage; it renders the Axolotl full player and stays synced with `desktopPlayerDesign`. Mini Player and Windowed Player remain in the Desktop players group.
+- [DE] **The desktop audio backend is rebuilt on BitChord v1.10.1 Hotfix.** The new `:bitchordBackend` module imports BitChord's shared data, network and stream-resolution core (InnerTubeX catalog, NewPipe failsafe, URL probe) and wraps it as the primary `StreamResolver` through `StreamResolverDecorator`; Metrolist's resolver remains the last-resort fallback. The backend compiles cleanly on the desktop JVM/Kotlin toolchain against InnerTubeX 0.13.1.
+- [DE] **The latest Metrolist video engine is ported.** `MusicVideoResolver`, `MusicVideoCounterpart`, their tests and the shared/Android/iOS/desktop `VideoPlayer` engine with the desktop `LoopingVideoInput` replace the old video path for songs that have a music video.
+- [DE] **Vivi canvas lookup is strict.** Vivi catalogue matching now needs title, artist and album to agree after case and diacritic folding; a loose album match no longer returns a clip for the wrong release, and `ViviCanvasMatchTest` covers the rule.
+- [DE] **`de-nightly` branch workflow.** `nightly-desktop.yml` builds the desktop packages and replaces the `de-nightly` branch with one commit holding the assets and `nightly.json`, the desktop sibling of `apk-nightly`.
+
+### 🔧 Changed
+
+- [DE] **Like, Downloaded, Top 100, Cache and Uploaded use the mobile library icons.** The five `library_cover_*.webp` files were copied from the Android edition's drawables into the shared Compose resources without changing the mobile files.
+- [DE] **Version metadata is split into `version.apk.txt` and `version.de.txt`.** `version.txt` is deleted; the APK file owns `14.1.0.5` / `155025` / `dev`, the DE file owns `2.0.0` / `480` / `beta15`, and every Gradle reader, packaging script and workflow reads the matching file. The APK version is synced on both branches.
+- [DE] **`Licences_attributions.md` is the single licence reference.** The desktop copy is canonical and replicated verbatim on `axolotl-music-apk`; `AGENTS.md`, `rules.md` and `THIRD_PARTY_NOTICES.md` point to it, and the BitChord UI/backend/desktop UI branch and Vivi canvas exceptions are recorded there with their authorization dates.
+
+### 🐛 Fixed
+
+- [DE] **BitChord backend builds and runs on the desktop toolchain.** `bitchordBackend` uses the project's Kotlin Multiplatform JVM target, `LoopingVideoInput` supplies its own cancellable OkHttp call, and the ported `VideoPlayer` no longer uses the experimental unnamed-variable syntax.
+- [DE] **macOS DMG styling no longer fails the build.** `patchDmg` runs `osascript` through `ProcessBuilder`, logs a warning and continues when the script fails, while the background, icon, `hdiutil` and Swift checks stay.
+- [DE] **Secret-scanning alert #1 resolved.** The public YouTube web client key in the Android tree was reviewed and resolved as `false_positive` on 2026-12-18; `scripts/secret_scan.py` reports 0 credentials.
+
+**Measured:** `:bitchordBackend:compileKotlinJvm` and `:desktopApp:compileKotlinJvm` pass; `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2 and `VideoDecoderConfigurationTest` 1/1 pass; all workflow YAML files parse; `python scripts/secret_scan.py` scans 3942 tracked files and reports 0 credentials. `:desktopApp:createDistributable` builds the 318 MB portable folder, and the copy in `.ignore/portable-axl/AxolotlMusic` starts with `AXOLOTL_CONFIG_DIR=.ignore/portable-axl/profile`, creates its SQLite database, settings, logs and temp files inside that profile, and loads the YouTube home feed (HTTP 200).
+
 ## [14.0.1.19_DE-2.0.0-beta14] - 2026-12-18
 
 ### 🔧 Changed

@@ -1,0 +1,131 @@
+name: Nightly Desktop
+
+# The nightly build of the desktop edition: the same packages the release
+# carries, built from `axolotl-music-de` on every non-docs change, every 3
+# hours and on demand, published on the `de-nightly` branch.
+#
+# The branch is a build artefact, never an edited copy: one commit per run,
+# carrying the desktop assets and `nightly.json` (version, DE version, channel,
+# commit, build time, size and SHA-256 of each asset). No tag and no GitHub
+# release is made here. This mirrors `apk-nightly` / `nightly-apk.yml`.
+
+on:
+  schedule:
+    - cron: '30 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - axolotl-music-de
+    paths-ignore:
+      - '**/*.md'
+      - 'licenses/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: de-nightly
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Build Windows packages
+    uses: ./.github/workflows/build-desktop-windows.yml
+    secrets: inherit
+
+  linux:
+    name: Build Linux packages
+    uses: ./.github/workflows/build-desktop-linux.yml
+    secrets: inherit
+
+  macos:
+    name: Build macOS packages
+    uses: ./.github/workflows/build-desktop-macos.yml
+    secrets: inherit
+
+  publish:
+    name: Publish the de-nightly branch
+    needs: [windows, linux, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the desktop branch
+        uses: actions/checkout@v4
+        with:
+          ref: axolotl-music-de
+
+      - name: Read the versions
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(grep -v '^#' version.apk.txt | sed -n '1p' | tr -d '\r\n' | xargs)"
+          DE_VERSION="$(grep -v '^#' version.de.txt | sed -n '1p' | tr -d '\r\n' | xargs)"
+          DE_CODE="$(grep -v '^#' version.de.txt | sed -n '2p' | tr -d '\r\n' | xargs)"
+          CHANNEL="$(grep -v '^#' version.de.txt | sed -n '3p' | tr -d '\r\n' | xargs)"
+          RELEASE="${APK}_DE-${DE_VERSION}"
+          if [ "$CHANNEL" != "stable" ]; then RELEASE="${RELEASE}-${CHANNEL}"; fi
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+          echo "de=$DE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$DE_CODE" >> "$GITHUB_OUTPUT"
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: nightly
+
+      - name: Write the nightly record
+        shell: bash
+        env:
+          APK: ${{ steps.version.outputs.apk }}
+          DE_VERSION: ${{ steps.version.outputs.de }}
+          DE_CODE: ${{ steps.version.outputs.code }}
+          CHANNEL: ${{ steps.version.outputs.channel }}
+          RELEASE: ${{ steps.version.outputs.release }}
+          BUILT_AT: ${{ steps.version.outputs.built_at }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path("nightly")
+          assets = [
+              {
+                  "name": asset.name,
+                  "size": asset.stat().st_size,
+                  "sha256": hashlib.sha256(asset.read_bytes()).hexdigest(),
+              }
+              for asset in sorted(root.iterdir())
+              if asset.is_file() and asset.name != "nightly.json"
+          ]
+          record = {
+              "version": os.environ["APK"],
+              "deVersion": os.environ["DE_VERSION"],
+              "deVersionCode": int(os.environ["DE_CODE"]),
+              "channel": os.environ["CHANNEL"],
+              "release": os.environ["RELEASE"],
+              "commit": os.environ["GITHUB_SHA"],
+              "builtAt": os.environ["BUILT_AT"],
+              "assets": assets,
+          }
+          (root / "nightly.json").write_text(json.dumps(record, indent=2) + "\n")
+          print(json.dumps(record, indent=2))
+          PY
+
+      - name: Replace the de-nightly branch
+        shell: bash
+        env:
+          RELEASE: ${{ steps.version.outputs.release }}
+        run: |
+          set -euo pipefail
+          cd nightly
+          git init -q -b de-nightly
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "nightly: $RELEASE (${{ github.sha }})"
+          git push --force \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:de-nightly

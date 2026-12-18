@@ -194,6 +194,7 @@ import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.DesktopPlayerDesign
+import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.defaultOpenTabScreen
@@ -282,7 +283,7 @@ internal fun DesktopExpandedPlayer(
     onFocus: () -> Unit,
     onBackgroundFocusChanged: (Boolean) -> Unit,
 ) {
-    if (Settings.shared.desktopPlayerDesign == DesktopPlayerDesign.AXOLOTL) {
+    if (Settings.shared.desktopPlayerDesign == DesktopPlayerDesign.AXOLOTL || Settings.shared.playerType == PlayerType.APPLE) {
         AxolotlPlayerScreen(onClose = { PlayerState.exitExpanded() })
     } else {
         FullscreenPlayerView(
@@ -1057,6 +1058,9 @@ private fun runDesktopApp(args: Array<String>) {
                 )
             }
             DesktopNativeCrashRecovery.start()
+            com.metrolist.shared.youtube.playback.StreamResolverDecorator.decorate = { base ->
+                com.metrolist.desktop.playback.BitChordStreamResolver(base)
+            }
             startKoin {
                 modules(
                     coreModule,

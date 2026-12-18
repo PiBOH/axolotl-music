@@ -48,9 +48,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          MOBILE="$(sed -n '1p' version.txt | tr -d '\r\n' | xargs)"
-          DE="$(sed -n '4p' version.txt | tr -d '\r\n' | xargs)"
-          CHANNEL="$(sed -n '6p' version.txt | tr -d '\r\n' | xargs)"
+          MOBILE="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
+          DE="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
+          CHANNEL="$(sed -n '3p' version.de.txt | tr -d '\r\n' | xargs)"
           VERSION="${MOBILE}_DE-${DE}"
           if [ "$CHANNEL" != "stable" ]; then VERSION="${VERSION}-${CHANNEL}"; fi
           mkdir -p dist

@@ -33,6 +33,7 @@ dependencyResolutionManagement {
                 includeGroup("com.github.nyxiereal.glyphmind")
                 includeGroup("com.github.MetrolistGroup.innertubex")
                 includeGroup("com.github.MetrolistGroup.quackjs")
+                includeGroup("com.github.TeamNewPipe")
             }
         }
         maven { setUrl("https://maven.aliyun.com/repository/public") }
@@ -50,6 +51,7 @@ rootProject.name = "axolotl-music"
 // module. There is no Android app in this build.
 include(":shared")
 include(":bitchordPlayer")
+include(":bitchordBackend")
 include(":listenTogetherProto")
 include(":opusDecoder")
 include(":desktopApp")

@@ -3,21 +3,25 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import java.net.URI
 
-// version.txt is the single source of truth: the release prefix version/code/
-// channel, then the DE version/code/channel. The human-readable release string
-// is "<prefix>_DE-<de>-<channel>" (the channel is dropped for a stable release).
-val versionLines: List<String> = rootProject.file("version.txt")
-    .takeIf { it.exists() }
-    ?.readLines()
-    ?.map { it.trim() }
-    ?.filter { it.isNotEmpty() && !it.startsWith("#") }
-    ?: emptyList()
+// version.apk.txt carries the release prefix version/code/channel and
+// version.de.txt carries the DE version/code/channel. The human-readable
+// release string is "<prefix>_DE-<de>-<channel>" (the channel is dropped for a
+// stable release).
+fun releaseVersionLines(fileName: String): List<String> =
+    rootProject.file(fileName)
+        .takeIf { it.exists() }
+        ?.readLines()
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() && !it.startsWith("#") }
+        ?: emptyList()
 
-val baseVersion: String = versionLines.getOrNull(0) ?: "0.0.0"
-val baseVersionCode: Int = versionLines.getOrNull(1)?.toIntOrNull() ?: 1
-val deVersion: String = versionLines.getOrNull(3) ?: "0.0.0"
-val deVersionCode: Int = versionLines.getOrNull(4)?.toIntOrNull() ?: 1
-val releaseChannel: String = versionLines.getOrNull(5) ?: "stable"
+val apkVersionLines = releaseVersionLines("version.apk.txt")
+val deVersionLines = releaseVersionLines("version.de.txt")
+val baseVersion: String = apkVersionLines.getOrNull(0) ?: "0.0.0"
+val baseVersionCode: Int = apkVersionLines.getOrNull(1)?.toIntOrNull() ?: 1
+val deVersion: String = deVersionLines.getOrNull(0) ?: "0.0.0"
+val deVersionCode: Int = deVersionLines.getOrNull(1)?.toIntOrNull() ?: 1
+val releaseChannel: String = deVersionLines.getOrNull(2) ?: "stable"
 
 val fullVersion: String = buildString {
     append(baseVersion).append("_DE-").append(deVersion)
@@ -452,7 +456,8 @@ compose.resources {
 // contributorsde.json is the offline fallback of the Contributors screen.
 // rootProject.file is required: project.file resolves inside desktop/, where these files do not exist.
 tasks.processResources {
-    from(rootProject.file("version.txt"))
+    from(rootProject.file("version.apk.txt"))
+    from(rootProject.file("version.de.txt"))
     from(rootProject.file("CHANGELOG.md"))
     from(rootProject.file("LICENSE"))
     from(rootProject.file("contributorsde.json"))
