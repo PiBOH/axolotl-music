@@ -11,8 +11,9 @@ place, what is bundled, under which licence, and where the full text is kept.
 It is an index, not a second source of truth:
 
 - the application shows these attributions in **Settings → About → Licences &
-  attribution**, built from `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`
-  and `contributorsde.json`;
+  attribution**, built from the in-app slice
+  `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md` and
+  `contributorsde.json`;
 - the licence texts themselves are bundled in
   `desktop/src/main/resources/licenses/texts/` and, on the Android branch, in
   `android/androidApp/src/main/assets/licenses/`;
@@ -25,85 +26,157 @@ owner. The master is used as it is: it is never recoloured, filtered or
 arbitrarily cropped, and no artwork from another player is part of it.
 
 Axolotl Music is released under the **GNU General Public License, version 3 only**
-(`GPL-3.0-only`, see `LICENSE`). Every component below is compatible with that
-licence or is used in a way that keeps it.
+(`GPL-3.0-only`, see `LICENSE`).
 
-## Lineage and upstream projects
+## Third-party notices
 
-| Component | Source | Licence | What is used |
-| --- | --- | --- | --- |
-| Vivi Music (the owner's earlier edition) | `vivizzz007/vivi-music` | The owner's own work | The settings *information architecture* (which settings sit together, in what order and at what depth) was studied and re-expressed from scratch in this repository's own types (2026-12-04). On 2026-12-18 the Vivi canvas engine method was studied and re-implemented in the desktop shared module: a Vivi catalogue lookup that matches a track by title, artist and album (diacritic-insensitive, strict three-way match) and resolves its animated canvas artwork. No Vivi file, asset or artwork is copied into this repository. |
-| BitChord (`kushagrasinghx/BitChord`, `v1.10.1` Hotfix, commit `f4170ce`) | Source and installed app `com.music.bitchord`; earlier reference commit `a085ac6` | GPL-3.0 | UI: verbatim import of the BitChord `v1.10.1` Hotfix player UI module (`android/bitchordPlayer/` on the Android branch and `bitchordPlayer/` on the desktop branch, wired through `PlayerHost`), the Apple Wrapped style, and the BitChord desktop (UI) branch surface, plus the glass shapes, iOS switch and iOS menu panel ports on Android. Backend: verbatim import of BitChord's shared data, network and playback core into the desktop `bitchordBackend/` module (InnerTubeX stream catalog, NewPipe fallsafe and URL probing), used as the primary desktop audio stream resolver with Metrolist's resolver as last-resort fallback. Authorized by the owner on 2026-12-09 and extended on 2026-12-18 to the full `v1.10.1` Hotfix UI, backend and desktop (UI) branch. |
-| PixelPlayer Contributors | `PixelPlayerHQ/PixelPlayer` | MIT | Portions originally contributed to the public PixelPlayer repository; notice preserved in `licenses/AXOLOTL_CONTRIBUTORS.txt`. |
-| PixelPlayerOSS (upstream Android) | `PixelPlayerHQ/PixelPlayerOSS` | GPL-3.0 | Portions of the logic and architecture of the desktop edition are derived from it. |
-| Metrolist (`mostafaalagamy/Metrolist`, Metrolist-KMP) | `mostafaalagamy/Metrolist` | GPL-3.0 | Base codebase for the desktop and Android editions, imported with the original developer's authorisation (2026-12-09). The Android tree under `android/` is a fork; its notices and credit are kept intact (`contributorsde.json`, group `thirdparty`, and the About screen). On the desktop edition the latest Metrolist music-video engine was ported (`MusicVideoResolver`, `MusicVideoCounterpart`, the shared/Android/iOS/desktop `VideoPlayer` and desktop `LoopingVideoInput`) for songs that have a music video. |
-| InnerTubeX | `MetrolistGroup/innertubex` (`com.github.MetrolistGroup.innertubex`) | GPL-3.0 | YouTube Music client used by the fork. |
+Axolotl Music DE is licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`; see `LICENSE`) and includes third-party open-source components, each under its own license as listed below.
 
-## Additional third-party credits
+Portions of this software were originally contributed to the public PixelPlayer repository under the MIT License. Those contributions remain licensed under the MIT License, and their notice is preserved as required in `licenses/AXOLOTL_CONTRIBUTORS.txt`. The MIT License is compatible with the GPL-3.0, so those portions are distributed here as part of a GPL-3.0-only program. Portions of the logic and architecture are derived from PixelPlayerOSS, which is GPL-3.0.
 
-| Component | Source | Licence |
+The full text of every license listed here is bundled in `licenses/texts/`.
+
+## PixelPlayer contributors
+
+| Component | Source / Repository | License |
 | --- | --- | --- |
-| BitChord icon set (`V17AppleGlyphs`) and player UI icons | `kushagrasinghx/BitChord` | GPL-3.0 |
-| Convx transport marks (`V17AppleGlyphs`) | `cosmictaserdev-creator/Convx` | See repository |
-| Convx HIG credit glyphs (`HigGlyphs`) | `cosmictaserdev-creator/Convx` | Apache-2.0 |
-| Zemer Cipher (BotGuard PoToken and player cipher, Android) | `ZemerTeam/zemer-cipher` | GPL-3.0 |
-| ViviMusic Canvas catalogue (motion artwork index) | `ViviMusicGroup/vivimusicanvas` | GPL-3.0 |
-| Tidal public catalogue (motion artwork lookup) | `https://api.tidal.com` | Tidal terms of service |
+| PixelPlayer Contributors | Theo Vilardo & open-source contributors · `https://github.com/PixelPlayerHQ/PixelPlayer` | MIT License |
+| PixelPlayerOSS (Upstream Android) | Theo Vilardo · maintained by lostf1sh · `https://github.com/PixelPlayerHQ/PixelPlayerOSS` | GPL-3.0 |
+| PixelPlayer Desktop (reference for the desktop edition and its lyrics system) | adlifarizi · `https://github.com/adlifarizi/PixelPlayerDesktop` | GPL-3.0 |
+
+## Metrolist (desktop and Android base)
+
+The desktop and Android editions build on Metrolist (Metrolist-KMP), imported
+with the authorization of its original developer and distributed under the
+GPL-3.0 Metrolist already carries. The Android app on branch `axolotl-music-apk`
+is a clone of Metrolist, imported under `android/` and used with the
+authorization of its original developer. Its notices and credit stay intact
+(`contributorsde.json`, group `thirdparty`, and the About screen). On the
+desktop edition the latest Metrolist music-video engine is ported
+(`MusicVideoResolver`, `MusicVideoCounterpart`, the shared/Android/iOS/desktop
+`VideoPlayer` and desktop `LoopingVideoInput`) for songs that have a music
+video.
+
+| Component | Source / Repository | License |
+| --- | --- | --- |
+| Metrolist (desktop and Android base) | mostafaalagamy & contributors · `https://github.com/mostafaalagamy/Metrolist` | GPL-3.0 |
+| Metrolist (`android/`) | mostafaalagamy & contributors · `https://github.com/mostafaalagamy/Metrolist` | GPL-3.0 |
+| InnerTubeX | MetrolistGroup · `https://github.com/MetrolistGroup/innertubex` | GPL-3.0 |
+
+## BitChord, Vivi Music and the Apple player credits
+
+BitChord (`kushagrasinghx/BitChord`, release `v1.10.1` Hotfix, commit
+`f4170ce`, on top of the earlier `06b6585` import; earlier reference commit
+`a085ac6`): UI — verbatim import of the BitChord `v1.10.1` Hotfix player UI
+module (`android/bitchordPlayer/` on the Android branch and `bitchordPlayer/`
+on the desktop branch, wired through `PlayerHost`), the Apple Wrapped style,
+and the BitChord desktop (UI) branch surface, plus the glass shapes, iOS switch
+and iOS menu panel ports on Android. Backend — verbatim import of BitChord's
+shared data, network and playback core into the desktop `bitchordBackend/`
+module (InnerTubeX stream catalog, NewPipe failsafe and URL probing), used as
+the primary desktop audio stream resolver with Metrolist's resolver as
+last-resort fallback. Authorized by the owner on 2026-12-09 and extended on
+2026-12-18 to the full `v1.10.1` Hotfix UI, backend and desktop (UI) branch.
+
+| Component | Source / Repository | License |
+| --- | --- | --- |
+| BitChord (`kushagrasinghx/BitChord`, `v1.10.1` Hotfix) | Kushagra Singh & contributors · `https://github.com/kushagrasinghx/BitChord` | GPL-3.0 |
+
+The Apple-style player marks (the lyrics bubble, its quotation marks and the
+three-row queue list) of `V17AppleGlyphs` on the Android branch are adopted from
+BitChord at the owner's request, and its marks are GPL-3.0 like this project:
+
+| Component | Source / Repository | License |
+| --- | --- | --- |
+| BitChord icon set (`V17AppleGlyphs`) | Kushagra Singh & contributors · `https://github.com/kushagrasinghx/BitChord` | GPL-3.0 |
+| BitChord player UI (`android/bitchordPlayer`, imported verbatim at commit `06b6585`: `NowPlayingScreen`, `PlayerLyrics`, `PlayerControls`, `PlayerQueue`, `PlayerHost`, their icons, chrome and motion) | Kushagra Singh & contributors · `https://github.com/kushagrasinghx/BitChord` | GPL-3.0 |
+| Zemer Cipher (`android/zemerCipher`, WebView BotGuard PoToken generator and player cipher) | ZemerTeam · `https://github.com/ZemerTeam/zemer-cipher` | GPL-3.0 |
+
+The v17 player's transport and pause marks — the overlapping double triangles
+and the two rounded bars of `V17AppleGlyphs` — are copied from Convx at the
+owner's request, at the sizes measured on it: 39.5 x 22.5 dp for the skip mark
+and two 12 x 36 dp bars for the pause.
+
+| Component | Source / Repository | License |
+| --- | --- | --- |
+| Convx transport marks (`V17AppleGlyphs`) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | see repository |
+| Convx HIG credits glyphs (`HigGlyphs`: star, filled star, ellipsis, from `core/hig`) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | Apache-2.0 |
+| ViviMusic Canvas catalogue (motion artwork index, read by the APK) | ViviMusicGroup · `https://github.com/ViviMusicGroup/vivimusicanvas` | GPL-3.0 |
+| Tidal public catalogue (motion artwork lookup, read by the APK) | Tidal · `https://api.tidal.com` | Tidal terms of service |
+
+The v17 player's Apple Music background and its quality badge are vivi music's
+own: the clear sleeve over its blurred self, masked by the same four-stop
+gradient, and the hairline pill under the scrubber at its own measurements. Its
+transport and action marks are the ones above.
+
+| Component | Source / Repository | License |
+| --- | --- | --- |
+| vivi music Apple background and quality badge | vivizzz007 · `https://github.com/vivizzz007/vivi-music` | GPL-3.0 |
+| Vivi Music (the owner's earlier edition) | vivizzz007 · `https://github.com/vivizzz007/vivi-music` | The owner's own work |
+
+The settings *information architecture* (which settings sit together, in what
+order and at what depth) was studied and re-expressed from scratch in this
+repository's own types (2026-12-04). On 2026-12-18 the Vivi canvas engine method
+was studied and re-implemented in the desktop shared module: a Vivi catalogue
+lookup that matches a track by title, artist and album (diacritic-insensitive,
+strict three-way match) and resolves its animated canvas artwork. No Vivi file,
+asset or artwork is copied into this repository.
 
 ## Bundled fonts
 
-| Asset | Source | Licence |
+| Asset | Source | License |
 | --- | --- | --- |
-| Google Sans Flex (`gflex_variable.ttf`) | `fonts.google.com/specimen/Google+Sans+Flex` | SIL Open Font License 1.1 |
-| Material Symbols (the in-app glyph set) | `fonts.google.com/icons` | Apache-2.0 (`android/assets/material-symbols/LICENSE`) |
+| Google Sans Flex (`gflex_variable.ttf`) | `https://fonts.google.com/specimen/Google+Sans+Flex` | SIL Open Font License 1.1 |
+| Material Symbols (the in-app glyph set) | `https://fonts.google.com/icons` | Apache-2.0 (`android/assets/material-symbols/LICENSE`) |
 
-## Native binaries and data shipped with the application
+## Native runtime audio engine
 
-| Component | Where | Licence |
+| Component | Source / Repository | License |
 | --- | --- | --- |
-| libmpv (`libmpv.so.2`, `mpv-2.dll`) | desktop audio engine | LGPL-2.1-or-later / GPL-2.0-or-later (build dependent) |
+| libmpv (`libmpv.so.2`, `mpv-2.dll`) | `https://github.com/mpv-player/mpv` | LGPL-2.1-or-later / GPL-2.0-or-later |
 | FFmpeg, through JavaCV | desktop transcoding and tagging | LGPL-2.1-or-later / GPL-2.0-or-later (build dependent) |
 | yt-dlp sidecars | desktop stream resolution | Unlicense |
 | bgutil YouTube POT provider | desktop stream resolution | See `bgutil-ytdlp-pot-provider` upstream |
 | `metro-wv2-helper.exe` | desktop WebView2 helper | Built from this repository's own sources |
-| SQLite | desktop library store (`sqlite-jdbc`) | Public domain (SQLite), Apache-2.0 (JDBC driver) |
+| SQLite (library store, `sqlite-jdbc`) | desktop library store | Public domain (SQLite), Apache-2.0 (JDBC driver) |
 
-## Desktop edition — user interface and Compose
+## User interface and Compose Multiplatform
 
-| Library | Coordinates | Licence |
+| Library | Coordinates / Source | License |
 | --- | --- | --- |
 | Compose Multiplatform (Desktop) | `org.jetbrains.compose:compose-desktop` | Apache-2.0 |
 | Compose Material 3 | `androidx.compose.material3` | Apache-2.0 |
 | Skiko (Skia Multiplatform Graphics) | `org.jetbrains.skiko:skiko-awt` | Apache-2.0 |
-| NavigationEvent Compose | `androidx.navigationevent:navigationevent-compose` | Apache-2.0 |
-| Reorderable LazyList | `sh.calvin.reorderable:reorderable` | Apache-2.0 |
-| MaterialKolor (M3 dynamic colours) | `com.materialkolor:material-kolor` | MIT |
-| FileKit (native file picker) | `io.github.vinceglb:filekit-dialogs` | MIT |
+| NavigationEvent Compose | `androidx.navigationevent:navigationevent-compose:1.1.1` | Apache-2.0 |
+| Reorderable LazyList | `sh.calvin.reorderable:reorderable:2.4.3` | Apache-2.0 |
+| MaterialKolor (M3 Dynamic Colors) | `com.materialkolor:material-kolor:2.0.2` | MIT |
+| FileKit (Native File Picker) | `io.github.vinceglb:filekit-dialogs:0.16.0` | MIT |
 | Lottie Compose | `com.airbnb.android:lottie-compose` | Apache-2.0 |
-| Smooth corner rect | `com.github.racra:smooth-corner-rect-android-compose` | See upstream |
+| Smooth corner rect | `com.github.racra:smooth-corner-rect-android-compose` | see upstream |
 
-## Desktop edition — audio metadata and platform integration
+## Audio metadata and platform integration
 
-| Library | Coordinates | Licence |
+| Library | Coordinates / Source | License |
 | --- | --- | --- |
-| JAudioTagger | `net.jthink:jaudiotagger` | LGPL-3.0 |
-| Vorbis Java Core | `org.gagravarr:vorbis-java-core` | Apache-2.0 |
-| Java Native Access (JNA) | `net.java.dev.jna:jna` | LGPL-2.1 / Apache-2.0 |
-| Directory Watcher | `io.methvin:directory-watcher` | Apache-2.0 |
-| DBus Java Core (MPRIS / Linux) | `com.github.hypfvieh:dbus-java-core` | LGPL-3.0 / Apache-2.0 |
-| Nucleus (tray, decorated window, media controls, launcher) | `dev.nucleusframework:*` | See upstream |
+| JAudioTagger | `net.jthink:jaudiotagger:3.0.1` | LGPL-3.0 |
+| Vorbis Java Core | `org.gagravarr:vorbis-java-core:0.8` | Apache-2.0 |
+| Java Native Access (JNA) | `net.java.dev.jna:jna:5.16.0` | LGPL-2.1 / Apache-2.0 |
+| Directory Watcher | `io.methvin:directory-watcher:0.19.1` | Apache-2.0 |
+| DBus Java Core (MPRIS / Linux) | `com.github.hypfvieh:dbus-java-core:5.1.0` | LGPL-3.0 / Apache-2.0 |
+| Nucleus (tray, decorated window, media controls, launcher) | `dev.nucleusframework:*` | see upstream |
 
 ## Data, serialization and networking
 
-| Library | Coordinates | Licence |
+| Library | Coordinates / Source | License |
 | --- | --- | --- |
 | Kotlin Standard Library | `org.jetbrains.kotlin:kotlin-stdlib` | Apache-2.0 |
-| Kotlin Coroutines (core, swing, guava) | `org.jetbrains.kotlinx:kotlinx-coroutines-*` | Apache-2.0 |
-| Kotlinx Serialization JSON | `org.jetbrains.kotlinx:kotlinx-serialization-json` | Apache-2.0 |
-| SnakeYAML | `org.yaml:snakeyaml` | Apache-2.0 |
-| OkHttp | `com.squareup.okhttp3:okhttp` | Apache-2.0 |
+| Kotlin Coroutines | `org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1` | Apache-2.0 |
+| Kotlin Coroutines Swing | `org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.1` | Apache-2.0 |
+| Kotlinx Serialization JSON | `org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0` | Apache-2.0 |
+| SnakeYAML | `org.yaml:snakeyaml:2.4` | Apache-2.0 |
+| OkHttp Client | `com.squareup.okhttp3:okhttp:4.12.0` | Apache-2.0 |
+| Koin Core & Compose | `io.insert-koin:koin-core:4.0.2` | Apache-2.0 |
 | Ktor client and server | `io.ktor:*` | Apache-2.0 |
-| Koin (core, compose, android) | `io.insert-koin:*` | Apache-2.0 |
 | kotlinx-datetime | `org.jetbrains.kotlinx:kotlinx-datetime` | Apache-2.0 |
 | Multiplatform Settings | `com.russhwolf:multiplatform-settings*` | Apache-2.0 |
 | jsoup (HTML parsing) | `org.jsoup:jsoup` | MIT |
@@ -113,16 +186,16 @@ licence or is used in a way that keeps it.
 
 ## Text parsing and romanization
 
-| Library | Coordinates | Licence |
+| Library | Coordinates / Source | License |
 | --- | --- | --- |
-| Kuromoji IPADIC (Japanese) | `com.atilika.kuromoji:kuromoji-ipadic` | Apache-2.0 |
-| Pinyin4j (Chinese) | `com.belerweb:pinyin4j` | BSD |
+| Kuromoji IPADIC (Japanese) | `com.atilika.kuromoji:kuromoji-ipadic:0.9.0` | Apache-2.0 |
+| Pinyin4j (Chinese) | `com.belerweb:pinyin4j:2.5.1` | BSD |
 | TinyPinyin | `com.github.promeG:tinypinyin` | Apache-2.0 |
-| ICU4J (Unicode / text) | `com.ibm.icu:icu4j` | Unicode-3.0 / ICU licence |
+| ICU4J (Unicode / Text) | `com.ibm.icu:icu4j:76.1` | Unicode-3.0 / ICU License |
 
 ## Android edition — platform and runtime
 
-| Library | Coordinates | Licence |
+| Library | Coordinates / Source | License |
 | --- | --- | --- |
 | AndroidX Core, Activity, Lifecycle, Browser, WorkManager | `androidx.core`, `androidx.activity`, `androidx.lifecycle`, `androidx.browser`, `androidx.work` | Apache-2.0 |
 | AndroidX Media3 (ExoPlayer, session, UI, datasource, decoder) | `androidx.media3:*` | Apache-2.0 |
@@ -139,7 +212,7 @@ licence or is used in a way that keeps it.
 | Kotlinx Protobuf / protobuf-javalite | `com.google.protobuf:protobuf-javalite` | BSD-3-Clause |
 | ZXing core and Android Embedded | `com.google.zxing:core`, `com.journeyapps:zxing-android-embedded` | Apache-2.0 |
 | uCrop (image cropping) | `com.github.yalantis:ucrop` | Apache-2.0 |
-| Shimmer (Compose placeholder) | `com.valentinilk.shimmer:compose-shimmer` | See upstream |
+| Shimmer (Compose placeholder) | `com.valentinilk.shimmer:compose-shimmer` | see upstream |
 | Markdown renderer (Mikepenz) | `com.mikepenz:multiplatform-markdown-renderer*` | Apache-2.0 |
 | NewPipeExtractor | `com.github.TeamNewPipe:NewPipeExtractor` | GPL-3.0 |
 | Guava | `com.google.guava:guava` | Apache-2.0 |
@@ -159,5 +232,5 @@ them; the signature of both APKs can be checked with
 If a component is missing from this index, or an entry names the wrong licence,
 open an issue at `https://github.com/PiBOH/axolotl-music/issues` with the
 component and its source. A missing attribution is a defect, not a detail: it is
-added to `THIRD_PARTY_NOTICES.md` (and to the About screen it feeds) in the same
-change that fixes it.
+added to `Licences_attributions.md` (and its in-app slice
+`THIRD_PARTY_NOTICES.md`) in the same change that fixes it.

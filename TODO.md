@@ -30,6 +30,15 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Make `Licences_attributions.md` the single repository-wide licence
       reference on both branches, document the rule in `AGENTS.md`, and keep the
       in-app `THIRD_PARTY_NOTICES.md` as its consistent slice.
+- [x] Merge every third-party notice into `Licences_attributions.md` in the
+      `THIRD_PARTY_NOTICES.md` format, keep the in-app slice consistent, and
+      replicate the merged file on `axolotl-music-apk`.
+- [x] Split Nightly Desktop assets over the GitHub 100 MB limit into 90 MiB
+      chunks recorded in `nightly.json`, and let the nightly tolerate a
+      cancelled macOS arm64 runner while Auto Release still requires both.
+- [x] Verify the portable build end to end (Full Player in Stile lettore,
+      mobile library icons, real BitChord playback) and exercise the Metrolist
+      fallback with `AXOLOTL_FORCE_METROLIST_FALLBACK=1`.
 - [ ] Keep `licenses/THIRD_PARTY_NOTICES.md` and `Licences_attributions.md`
       current whenever a dependency, a font or a bundled binary changes.
 

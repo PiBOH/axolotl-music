@@ -2,7 +2,18 @@ name: Build Desktop (macOS)
 
 on:
   workflow_call:
+    inputs:
+      allow-arm64-failure:
+        description: 'Let a failed arm64 job finish green (nightly runner capacity)'
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
+    inputs:
+      allow-arm64-failure:
+        description: 'Let a failed arm64 job finish green (nightly runner capacity)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,6 +30,7 @@ jobs:
           - os: macos-latest
             arch: arm64
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ inputs.allow-arm64-failure && matrix.arch == 'arm64' }}
     timeout-minutes: 45
     steps:
       - name: Checkout

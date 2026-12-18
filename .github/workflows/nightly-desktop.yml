@@ -6,8 +6,10 @@ name: Nightly Desktop
 #
 # The branch is a build artefact, never an edited copy: one commit per run,
 # carrying the desktop assets and `nightly.json` (version, DE version, channel,
-# commit, build time, size and SHA-256 of each asset). No tag and no GitHub
-# release is made here. This mirrors `apk-nightly` / `nightly-apk.yml`.
+# commit, build time, size and SHA-256 of each asset). Assets larger than the
+# GitHub 100 MB per-file limit are split into numbered chunks below 95 MB; the
+# record names each chunk and its source file. No tag and no GitHub release is
+# made here. This mirrors `apk-nightly` / `nightly-apk.yml`.
 
 on:
   schedule:
@@ -41,6 +43,9 @@ jobs:
   macos:
     name: Build macOS packages
     uses: ./.github/workflows/build-desktop-macos.yml
+    with:
+      # A missing arm64 runner must not block the nightly branch.
+      allow-arm64-failure: true
     secrets: inherit
 
   publish:
@@ -89,17 +94,53 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import hashlib, json, os, pathlib
+          import hashlib, json, os, pathlib, re
           root = pathlib.Path("nightly")
-          assets = [
-              {
+          limit = 95 * 1024 * 1024
+          chunk_size = 90 * 1024 * 1024
+          part_re = re.compile(r"^(.*)\.part-(\d{3})$")
+
+          for asset in sorted(root.iterdir()):
+              if not asset.is_file() or asset.name == "nightly.json":
+                  continue
+              if asset.suffix.lower() == ".log":
+                  asset.unlink()
+                  continue
+              if asset.stat().st_size <= limit:
+                  continue
+              parts = 0
+              with asset.open("rb") as source:
+                  while True:
+                      data = source.read(chunk_size)
+                      if not data:
+                          break
+                      parts += 1
+                      (root / f"{asset.name}.part-{parts:03d}").write_bytes(data)
+              asset.unlink()
+              print(f"split {asset.name} into {parts} chunks")
+
+          assets = []
+          for asset in sorted(root.iterdir()):
+              if not asset.is_file() or asset.name == "nightly.json":
+                  continue
+              size = asset.stat().st_size
+              if size > limit:
+                  raise SystemExit(f"asset too large for GitHub: {asset.name} ({size} bytes)")
+              digest = hashlib.sha256()
+              with asset.open("rb") as source:
+                  for block in iter(lambda: source.read(1024 * 1024), b""):
+                      digest.update(block)
+              entry = {
                   "name": asset.name,
-                  "size": asset.stat().st_size,
-                  "sha256": hashlib.sha256(asset.read_bytes()).hexdigest(),
+                  "size": size,
+                  "sha256": digest.hexdigest(),
               }
-              for asset in sorted(root.iterdir())
-              if asset.is_file() and asset.name != "nightly.json"
-          ]
+              match = part_re.match(asset.name)
+              if match:
+                  entry["splitFrom"] = match.group(1)
+                  entry["part"] = int(match.group(2))
+              assets.append(entry)
+
           record = {
               "version": os.environ["APK"],
               "deVersion": os.environ["DE_VERSION"],

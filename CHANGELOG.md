@@ -1,3 +1,20 @@
+## [14.1.0.5_DE-2.0.0-beta16] - 2026-12-18
+
+### ✨ Added
+
+- [DE] **Metrolist fallback can be forced for diagnostics.**
+
+### 🔧 Changed
+
+- [DE] **`Licences_attributions.md` now merges every third-party notice in the `THIRD_PARTY_NOTICES.md` format.**
+
+### 🐛 Fixed
+
+- [DE] **Nightly desktop assets stay under GitHub's 100 MB file limit.**
+- [DE] **A missing macOS arm64 runner no longer blocks the nightly branch.**
+
+**Measured:** On the beta15 portable app in `.ignore/portable-axl/AxolotlMusic`, Settings → Aspetto → Stile lettore → Tipo lettore showed Full Player and switching to it wrote `desktopPlayerDesign=0`, `playerType=3`; Libreria showed the mobile icons for Piaciuti, Scaricati, La mia top 100, Cache and Caricati; playback of "Raya (Slowed)" advanced to 0:14/2:19 and created `profile-e2e/bitchord/innertubex_players`. The beta15 Nightly Desktop run `50356204365` failed only because GitHub cancelled the `macos-latest` arm64 job for runner capacity ("not acquired by Runner of type hosted"); Windows, Linux and macOS x64 jobs succeeded, and the downloaded assets measured 196–213 MB each, all over GitHub's 100 MB limit. On the rebuilt beta16 portable app: `:bitchordBackend:compileKotlinJvm`, `:desktopApp:compileKotlinJvm`, `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2, `VideoDecoderConfigurationTest` 1/1 and `:desktopApp:createDistributable` pass (318 MB); the Stile lettore dropdown shows Moderno, Vintage and Full Player (selected); Libreria shows the five mobile icons; playback of "Cool for the Summer" logs `BitChord backend initialized for desktop audio streams` and then `Started playback` (FFmpeg opus, 3:24); with `AXOLOTL_FORCE_METROLIST_FALLBACK=1` the log records `using Metrolist fallback`, playback starts, and `profile-e2e/bitchord` is not created.
+
 ## [14.1.0.5_DE-2.0.0-beta15] - 2026-12-18
 
 ### ✨ Added

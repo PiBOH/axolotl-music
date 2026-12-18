@@ -116,6 +116,10 @@ class BitChordStreamResolver(
         refresh: Boolean,
         excludedProfiles: Set<String>,
     ): PlaybackResource {
+        if (System.getenv("AXOLOTL_FORCE_METROLIST_FALLBACK") == "1") {
+            Logger.w(TAG, "AXOLOTL_FORCE_METROLIST_FALLBACK=1 for $videoId, using Metrolist fallback")
+            return fallback.resolveRemote(videoId, hints, audioQuality, sourceSong, refresh, excludedProfiles)
+        }
         return try {
             resolveWithBitChord(videoId, sourceSong)
         } catch (cancelled: CancellationException) {
