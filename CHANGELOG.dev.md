@@ -1,3 +1,9 @@
+## [14.1.0.5_DE-2.0.0-beta16] - 2026-12-18
+
+### 🔧 Changed
+
+- [APK] **`Licences_attributions.md` is the merged third-party notice index.** The file is replicated verbatim from `axolotl-music-de` in the `THIRD_PARTY_NOTICES.md` format, merging the third-party notices with the previous licence index while keeping the in-app `licenses/THIRD_PARTY_NOTICES.md` as its runtime slice.
+
 ## [14.1.0.5_DE-2.0.0-beta15] - 2026-12-18
 
 ### 🔧 Changed

@@ -32,6 +32,9 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       branches and document the rule in `AGENTS.md`.
 - [x] Resolve secret-scanning alert #1 as a false positive and record the date
       in `AGENTS.md` (`2026-12-18`).
+- [x] Merge the third-party notices into `Licences_attributions.md` in the
+      `THIRD_PARTY_NOTICES.md` format and replicate the canonical file verbatim
+      from `axolotl-music-de`.
 - [ ] Keep `licenses/THIRD_PARTY_NOTICES.md` and `Licences_attributions.md`
       current whenever a dependency, a font or a bundled binary changes.
 

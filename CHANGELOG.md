@@ -1,3 +1,9 @@
+## [14.1.0.5_DE-2.0.0-beta16] - 2026-12-18
+
+### 🔧 Changed
+
+- [APK] **`Licences_attributions.md` is the merged third-party notice index.**
+
 ## [14.1.0.5_DE-2.0.0-beta15] - 2026-12-18
 
 ### 🔧 Changed
