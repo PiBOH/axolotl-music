@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.lyrics.words.FixedMotionDurationScale
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -106,6 +105,7 @@ internal fun IntervalIndicator(
     val expanded = visible || holdOpen || (delayedClose && open)
 
     val hasVisibleRing by remember { derivedStateOf { animAlpha.value > 0f } }
+    val isActiveGap by remember { derivedStateOf { visible } }
     val lastLayoutH = remember { intArrayOf(-1) }
     Box(
         modifier =
@@ -127,25 +127,16 @@ internal fun IntervalIndicator(
         contentAlignment = Alignment.Center,
     ) {
         if (surfaceVisible && hasVisibleRing) {
-            WavyCircularProgressIndicator(
-                progress = {
-                    if (gapEndMs > gapStartMs) {
-                        ((currentPositionMs() - gapStartMs).toFloat() / (gapEndMs - gapStartMs).toFloat()).coerceIn(0f, 1f)
-                    } else {
-                        0f
-                    }
-                },
-                animate = isPlaying && visible,
+            BouncingNotes(
+                color = color,
+                isPlaying = isPlaying && isActiveGap,
                 modifier =
                     Modifier
-                        .size(36.dp)
                         .graphicsLayer {
                             this.alpha = animAlpha.value
                             scaleX = animScale.value
                             scaleY = animScale.value
                         },
-                color = color,
-                trackColor = color.copy(alpha = 0.4f),
             )
         }
     }

@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -1182,12 +1183,18 @@ fun LyricsView(
                 }
 
                 lyrics.isEmpty() -> {
-                    Text(
-                        text = noLyricsText,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = secondaryTextColor,
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
+                    ) {
+                        BouncingNotes(color = textColor, isPlaying = isPlaying && isVisible)
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = noLyricsText,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = secondaryTextColor,
+                        )
+                    }
                 }
 
                 else -> {

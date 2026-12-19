@@ -1,3 +1,13 @@
+## [14.1.0.5_DE-2.0.0-beta17] - 2026-12-19
+
+### ✨ Added
+
+- [DE] **The full player is cloned from the beta9 freeze release.** `AxolotlPlayerScreen` now follows `ExpandedPlayerScreen` of `de-legacy-2.0.0-beta9`: the header keeps the collapse button, *Now Playing* and the miniplayer, equalizer, audio device, speed, sleep timer and queue actions; the left column stacks the expressive hero card over the lyrics panel (provider label, synced/plain marker, the lyrics menu with alignment, size and offset editor); the right column docks the queue panel by default and drops to a full-panel slide-over below 800 dp. The hero card follows `DesktopLandscapeHeroPlayer`: wavy seek with both times, click-weighted transport buttons, circular shuffle/repeat, shape-morphing favorite and play/pause, vertical volume bar, and a stacked layout below 460 dp.
+- [DE] **The right-hand queue panel is rebuilt from the beta9 `QueueSidePanel`.** The *Up next* header shows the song count with a locate button when the playing row is off screen, plus shuffle, repeat and a clear button with a confirmation dialog backed by the new `PlayerState.clearQueue()`. The list is reorderable with drag handles, highlights the playing row, and each row carries artwork, title, artist, duration, a context menu (`remove_from_queue`) and removal with an Undo snackbar.
+- [DE] **Tracks without words show the three bouncing notes in every DE player.** `BouncingNotes`, ported from the beta9 `BubblesLine`, replaces the ring in synced-lyric gaps (`IntervalIndicator`), and the empty-lyrics branch of the shared `LyricsView` now draws the notes above its text. Every DE player surface that renders the shared `LyricsView` gets the animation when a song carries no lyrics.
+
+**Measured:** `:shared:compileKotlinDesktop` and `:desktopApp:compileKotlinJvm` pass, and `DesktopPlayersUiTest` 9/9 passes. The regenerated `desktopApp/build/reports/axolotl-players/full-player.png` shows the header actions, the hero card with 0:00/3:00, the docked *A seguire* queue panel with the active row highlighted, and the three bouncing notes above "Nessun testo per questo brano" in the lyrics panel.
+
 ## [14.1.0.5_DE-2.0.0-beta16] - 2026-12-18
 
 ### ✨ Added

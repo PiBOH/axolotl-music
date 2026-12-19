@@ -4427,6 +4427,13 @@ object PlayerState {
         persistPlaybackState()
     }
 
+    fun clearQueue() {
+        if (isListenTogetherGuest() || Settings.shared.isQueueLocked) return
+        stop()
+        queue.setQueue(emptyList(), -1)
+        queueChanged()
+    }
+
     internal fun togglePlayInternal() {
         val playing =
             if (castManager.state.value.isConnected) {

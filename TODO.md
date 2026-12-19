@@ -92,6 +92,10 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Resolve secret-scanning alert #1 as a false positive and record the date
       in `AGENTS.md` (`2026-12-18`).
 - [x] Add the `de-nightly` desktop nightly workflow and branch layout.
+- [x] Clone the beta9 full player from the freeze release (header, hero card,
+      lyrics panel with menu and docked/reorderable "Up next" queue panel, plus
+      the compact slide-over) and use the beta9 bouncing notes for tracks without
+      lyrics in every DE player that renders the shared lyrics view.
 - [x] Fall back cleanly when `osascript` fails while styling the macOS DMG.
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.
