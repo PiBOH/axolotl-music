@@ -1,184 +1,136 @@
+## [14.1.0.5_DE-2.0.0-beta17] - 2026-12-19
+
+### ✨ Added
+
+- [DE] **The full player is cloned from the beta9 freeze release.**
+- [DE] **The right-hand queue panel is rebuilt from the beta9 `QueueSidePanel`.**
+- [DE] **Tracks without words show the three bouncing notes in every DE player.**
+
+**Measured:** `:shared:compileKotlinDesktop` and `:desktopApp:compileKotlinJvm` pass, and `DesktopPlayersUiTest` 9/9 passes. The regenerated `desktopApp/build/reports/axolotl-players/full-player.png` shows the header actions, the hero card with 0:00/3:00, the docked *A seguire* queue panel with the active row highlighted, and the three bouncing notes above "Nessun testo per questo brano" in the lyrics panel.
+
 ## [14.1.0.5_DE-2.0.0-beta16] - 2026-12-18
+
+### ✨ Added
+
+- [DE] **Metrolist fallback can be forced for diagnostics.**
 
 ### 🔧 Changed
 
-- [APK] **`Licences_attributions.md` is the merged third-party notice index.**
+- [DE] **`Licences_attributions.md` now merges every third-party notice in the `THIRD_PARTY_NOTICES.md` format.**
+
+### 🐛 Fixed
+
+- [DE] **Nightly desktop assets stay under GitHub's 100 MB file limit.**
+- [DE] **A missing macOS arm64 runner no longer blocks the nightly branch.**
+
+**Measured:** On the beta15 portable app in `.ignore/portable-axl/AxolotlMusic`, Settings → Aspetto → Stile lettore → Tipo lettore showed Full Player and switching to it wrote `desktopPlayerDesign=0`, `playerType=3`; Libreria showed the mobile icons for Piaciuti, Scaricati, La mia top 100, Cache and Caricati; playback of "Raya (Slowed)" advanced to 0:14/2:19 and created `profile-e2e/bitchord/innertubex_players`. The beta15 Nightly Desktop run `50356204365` failed only because GitHub cancelled the `macos-latest` arm64 job for runner capacity ("not acquired by Runner of type hosted"); Windows, Linux and macOS x64 jobs succeeded, and the downloaded assets measured 196–213 MB each, all over GitHub's 100 MB limit. On the rebuilt beta16 portable app: `:bitchordBackend:compileKotlinJvm`, `:desktopApp:compileKotlinJvm`, `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2, `VideoDecoderConfigurationTest` 1/1 and `:desktopApp:createDistributable` pass (318 MB); the Stile lettore dropdown shows Moderno, Vintage and Full Player (selected); Libreria shows the five mobile icons; playback of "Cool for the Summer" logs `BitChord backend initialized for desktop audio streams` and then `Started playback` (FFmpeg opus, 3:24); with `AXOLOTL_FORCE_METROLIST_FALLBACK=1` the log records `using Metrolist fallback`, playback starts, and `profile-e2e/bitchord` is not created.
 
 ## [14.1.0.5_DE-2.0.0-beta15] - 2026-12-18
 
+### ✨ Added
+
+- [DE] **Full Player joins the existing player-type dropdown.**
+- [DE] **The desktop audio backend is rebuilt on BitChord v1.10.1 Hotfix.**
+- [DE] **The latest Metrolist video engine is ported.**
+- [DE] **Vivi canvas lookup is strict.**
+- [DE] **`de-nightly` branch workflow.**
+
 ### 🔧 Changed
 
-- [APK] **Version metadata is split into two files.**
-- [APK] **`Licences_attributions.md` is the single licence reference.**
+- [DE] **Like, Downloaded, Top 100, Cache and Uploaded use the mobile library icons.**
+- [DE] **Version metadata is split into `version.apk.txt` and `version.de.txt`.**
+- [DE] **`Licences_attributions.md` is the single licence reference.**
 
 ### 🐛 Fixed
 
-- [APK] **Secret-scanning alert #1 resolved.**
+- [DE] **BitChord backend builds and runs on the desktop toolchain.**
+- [DE] **macOS DMG styling no longer fails the build.**
+- [DE] **Secret-scanning alert #1 resolved.**
 
-## [14.1.0.5_DE-2.0.0-beta8] - 2026-12-15
+**Measured:** `:bitchordBackend:compileKotlinJvm` and `:desktopApp:compileKotlinJvm` pass; `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2 and `VideoDecoderConfigurationTest` 1/1 pass; all workflow YAML files parse; `python scripts/secret_scan.py` scans 3942 tracked files and reports 0 credentials. `:desktopApp:createDistributable` builds the 318 MB portable folder, and the copy in `.ignore/portable-axl/AxolotlMusic` starts with `AXOLOTL_CONFIG_DIR=.ignore/portable-axl/profile`, creates its SQLite database, settings, logs and temp files inside that profile, and loads the YouTube home feed (HTTP 200).
+
+## [14.0.1.19_DE-2.0.0-beta14] - 2026-12-18
+
+### 🔧 Changed
+
+- [DE] **Every runtime write stays inside `~/.axolotlmusic`.**
+- [DE] **The builtin library collections use the regenerated covers.**
+- [DE] **The window, taskbar and tray icon is the master `logo.png`.**
+
+### 🐛 Fixed
+
+- [DE] **The taskbar button of the running window shows the new logo.**
+- [DE] **The sign-in window no longer writes `.openjfx` in the user home.**
+
+**Measured:** the rebuilt beta14 installer (`AxolotlMusic-14.0.1.19_DE-2.0.0-beta14-setup.exe`, installed silently to `C:\Program Files\AxolotlMusic`, Start Menu shortcut `Axolotl Music\Axolotl Music.lnk`) matches the packaged image by SHA-256 for the exe, the config and both app jars. On the installed app with sandbox profiles: a fresh `.vivimusic` fixture was imported (`legacyViviProfileImported=true`, the old files copied to `.axolotlmusic/legacy-vivi`, the `.vivimusic` tree digest unchanged); `--youtube-webview-check` opened `Axolotl Music - YouTube Music sign-in` with `java-webview` and `javafx-cache` under `.axolotlmusic` and no `.openjfx` in the user home; no files were written outside `.axolotlmusic`/`.vivimusic` (only empty OS directories); the mini player default rests on the bottom edge, the three players switch individually from Settings and survive a restart, and the library shows the new-logo collection covers. No optimization was in scope: the beta13 baseline (7420/8022 ms startup, 112.3 ms library opening, 1052.1 ms synced lyrics) is unchanged.
+
+## [14.0.1.19_DE-2.0.0-beta13] - 2026-12-15
 
 ### ✨ Added
 
-- [APK] **The launcher icon picker is back with two marks.**
+- [DE] **The pre-freeze sign-in WebView is back.**
 
 ### 🔧 Changed
 
-- [APK] **The canvas stays for the whole track, like the Apple player.**
-- [APK] **The artwork settings are the motion artwork page.**
-- [APK] **YouTube tokens come from ZemerTeam/zemer-cipher.**
+- [DE] **The Windows installer clears the old edition's leftovers first.**
+- [DE] **The Start Menu shortcut survives the upgrade cleanup.**
+- [DE] **Stale old-logo vectors are gone.**
 
-### 🐛 Fixed
+**Measured:** 9 `DesktopPlayersUiTest` cases pass, and `DesktopScreensPerfProbeTest` reports the baseline before any optimization: library opening median 112.3 ms (redraws 156.7 / 110.3 / 100.9 / 112.6 / 112.3) and synced lyrics render median 1052.1 ms (1199.5 / 1082.1 / 1052.1 / 1005.0 / 983.0) in the headless Compose scene. The real app's `[Startup]` trace reaches `shell-frame` at 4702 ms and `app-frame` at 7420 ms of JVM uptime with `:desktopApp:run`, and `app-frame` at 8022 ms when started from the packaged classpath. `fast-anything` v3.0.0 measured the Gradle run wrapper as 23.98 s over 7 runs (whole-workload only: its Java function profiler does not accept classpath apps). The JavaFX sign-in window opened with the title `Axolotl Music - YouTube Music sign-in`.
 
-- [APK] **The v17 player's three dots open the player menu.**
-
-## [14.1.0.4_DE-2.0.0-beta8] - 2026-12-13
-
-### 🔧 Changed
-
-- [APK] **The search screen follows vivi music.**
-- [APK] **The launcher icon and the About logo carry the owner's new mark.**
-- [APK] **The v17 player hides the rows it does not use.**
-
-### 🐛 Fixed
-
-- [APK] **The nightly update stops offering itself once installed.**
-- [APK] **The buffered run of the v17 scrubber is visible.**
-- [APK] **The portrait lyric line sits where the title does.**
-
-## [14.1.0.3_DE-2.0.0-beta8] - 2026-12-13
-
-### 🐛 Fixed
-
-- [APK] **The launcher icon keeps the mark inside the mask.**
-- [APK] **The About logo has no background again.**
-- [APK] **Library shows Metrolist's own collection covers.**
-
-## [14.1.0.2_DE-2.0.0-beta8] - 2026-12-13
-
-### 🔧 Changed
-
-- [APK] **Home, Search and Library are Metrolist's screens with nothing of ours drawn over them.**
-- [APK] **The settings switch is upstream's again.**
-- [APK] **The launcher has one icon again, drawn from `logo.png`.**
-- [APK] **`android/desktopApp` leaves this branch.**
-
-## [14.1.0.1_DE-2.0.0-beta8] - 2026-12-13
+## [14.0.1.19_DE-2.0.0-beta12] - 2026-12-14
 
 ### ✨ Added
 
-- [APK] **The Android edition carries Metrolist 14.1.0.**
+- [DE] **The lyrics menu carries alignment and size inline.**
+- [DE] **A device change moves the live output.**
+- [DE] **The speed dialog has the frozen presets.**
 
-### 🔧 Changed
+**Measured:** 9 `DesktopPlayersUiTest` cases pass, including a click on *Speed* → *1.5x* that asserts `playbackSpeed == 1.5f`, a click through the lyrics menu that changes alignment and text size, and a persistence case that rebuilds `Settings` from the same store. `AudioOutputSwitchTest` passes both cases: opening the line again reaches the new mixer and falls back to the default for a missing one, and `AudioRenderer.switchAudioOutput` creates a second line. The four PNG shots are regenerated, the mini bar still rests on the bottom edge of the content.
 
-- [APK] **The update manager is upstream's new installer, with this fork's source on top.**
-- [APK] **A silent install is only asked for when this build may install its own update.**
-- [APK] **The three Axolotl areas came through.**
-- [APK] **The settings root is Metrolist's, rebuilt from upstream.**
-- [APK] **The icons, the aliases and the brand stay ours.**
-- [APK] **The build compiles against Android SDK platform 37.2.**
-- [APK] **The taskbar-progress row is removed for now.**
-
-### 🐛 Fixed
-
-- [APK] **The v17 player still hides the video rows it cannot draw.**
-
-## [14.0.1.20_DE-2.0.0-beta8] - 2026-12-09
-
-### 🔧 Changed
-
-- [APK] **The v17 lyrics page is BitChord's panel.**
-- [APK] **The action row is BitChord's, and so are its two last marks.**
-- [APK] **The v17 queue leads with the word Queue.**
-- [APK] **The quality pill is gone.**
-
-## [14.0.1.19_DE-2.0.0-beta8] - 2026-12-08
-
-### 🔧 Changed
-
-- [APK] **The v17 player's background and quality pill are vivi music's, and its transport is rounded the way BitChord rounds it.**
-
-## [14.0.1.18_DE-2.0.0-beta7] - 2026-12-08
+## [14.0.1.19_DE-2.0.0-beta11] - 2026-12-14
 
 ### ✨ Added
 
-- [APK] **The v17 player says what it is playing.**
-- [APK] **Every queue row carries its star.**
-
-### 🔧 Changed
-
-- [APK] **The background is vivi music's blur, not a frosted band.**
-- [APK] **The transport marks are Convx's own, at its own size.**
-- [APK] **The inline lyric line is BitChord's.**
-- [APK] **The bottom actions mark the page that is open.**
-- [APK] **The lyrics page leads with the sleeve at 40 dp.**
-
-## [14.0.1.17_DE-2.0.0-beta7] - 2026-12-08
-
-### ✨ Added
-
-- [APK] **The v17 player has its own queue, drawn from scratch.**
-- [APK] **The queue's measurements are Convx's, read off the device.**
-- [APK] **Two more marks are BitChord's.**
-
-### 🔧 Changed
-
-- [APK] **A queue row's artwork is its drag handle.**
-## [14.0.1.16_DE-2.0.0-beta7] - 2026-12-08
-
-### 🔧 Changed
-
-- [APK] **Nightly updates come from the `apk-nightly` branch, where the nightlies are.**
-- [APK] **Every build carries the last pass, not only the debug one.**
-
-## [14.0.1.15_DE-2.0.0-beta7] - 2026-12-07
+- [DE] **The full player carries the frozen header.**
+- [DE] **The audio output is a real setting.**
+- [DE] **The windowed player pins and restores.**
 
 ### 🐛 Fixed
 
-- [APK] **The v17 transport and utility row sit where they were measured.**
+- [DE] **The header lost its "VolumeUp" icon path once, not the function.**
 
-### 🔧 Changed
+**Measured:** `DesktopPlayersUiTest` renders the full player, the mini bar and the windowed player at 420x160 and 1100x220, asserts all five header controls, opens the audio-device dialog and the pin button, and writes `desktopApp/build/reports/axolotl-players/{full-player,mini-player-v2,mini-player-resting-bottom,windowed-player}.png` with `captureToImage`. The mini bar rests on the bottom edge of the content area in `mini-player-resting-bottom.png`. `LegacyViviProfileRuntimeTest` and `LegacyViviLibraryImportTest` pass.
 
-- [APK] **The v17 player wears the reference's own marks.**
-- [APK] **The title block is one compact pair, it sits lower, and the discs hang off it.**
-- [BOT] **The nightly APK builds on every change, every 3 hours and on demand.**
-- [APK] **The transport moves like the reference's.**
-
-## [14.0.1.14_DE-2.0.0-beta7] - 2026-12-07
-
-### 🔧 Changed
-
-- [APK] **The v17 player has its own seek style.**
-- [APK] **Rows the v17 player has no use for fold away.**
-
-## [14.0.1.13_DE-2.0.0-beta7] - 2026-12-07
-
-### 🔧 Changed
-
-- [APK] **The v17 player now wears vivi music's own ruler.**
-- [APK] **The utility row is the reference's, and the line under it is gone.**
-- [APK] **The queue was left as it is, on purpose.**
-
-## [14.0.1.12_DE-2.0.0-beta7] - 2026-12-06
+## [14.0.1.19_DE-2.0.0-beta10] - 2026-12-13
 
 ### ✨ Added
 
-- [APK] **The Apple Music v17 player is rewritten to the layout it names.**
-- [APK] **Its three modes are the same player.**
-- [APK] **The overflow and the devices entry are real.**
-
-### 🔧 Changed
-
-- [APK] **The volume bar is Android's own media volume.**
-- [APK] **The v17 rhythm is the reference's measured ruler.**
-- [APK] **The bottom row is the phone's real output.**
-- [BOT] **The nightlies have their own branch and their own bot.**
-- [APK] **The settings switches are Material 3 again.**
+- [DE] **The three players of the frozen edition are back, and each one is the default on its own surface.**
+- [DE] **Every desktop write goes to `~/.axolotlmusic`, and the VIVI profile is read once.**
+- [DE] **The old local library is imported too, not only copied.**
+- [DE] **The mini player rests at the bottom of the content.**
 
 ### 🐛 Fixed
 
-- [APK] **The inline lyric line was empty until the lyrics page had been opened.**
-- [APK] **The utility row stayed dead while paused.**
-- [APK] **The lyrics could not be left except by closing the player.**
+- [DE] **The logo is the new one everywhere.**
+
+**Measured:** the seeded profile at `~/.vivimusic` was imported by a real run of the app (volume 0.41, theme DARK, scale 1.15, ListenBrainz, `legacyViviProfileImported=true`); the old local song and playlist were in `~/.axolotlmusic/axolotlmusic.db`; the copied files were byte-identical to the old ones; a file-timestamp diff of `~/.local`, `~/.config`, `~/.cache`, `%LOCALAPPDATA%`, `%APPDATA%` and the install folder showed no new app file. The five desktop-player UI tests pass, and Inno Setup 7 compiled `dist/AxolotlMusic-14.0.1.19_DE-2.0.0-beta10-setup.exe` from `desktopApp/build/compose/binaries/main/app/AxolotlMusic`.
+
+## [14.0.1.19_DE-2.0.0-beta9] - 2026-12-08
+
+### 🔧 Changed
+
+- [DE] **The Lyrics page exposes only what the player reads.**
+- [DE] **Seventeen unreachable 1.55 pages are deleted, and Intro is native again.**
+- [DE] **The macOS job bundles libmpv again, and still refuses a Homebrew path.**
+- [DE] **The beta9 Windows package carries the release.**
+- [APK] **The Device Sync page is the QR scanner.**
+
+### 🐛 Fixed
+
+- [DE] **The downloaded Windows setup is executed instead of handed to the shell.**
+- [APK] **An update that downloaded now reaches the installer.**
 
 ## [6.0.8.11_DE-2.0.0-beta7] - 2026-12-02
 
@@ -192,10 +144,56 @@
 
 - [DE] **The desktop icon set is regenerated.**
 - [APK] **The launcher family is regenerated from the transparent master.**
-- [APK] **The builtin playlist covers, the installer bitmaps and the site output are ours too.**
-- [APK] **Every remaining icon is this project's own artwork.**
 - [APK] **About's community link is Telegram.**
 - [APK] **The Android build accepts the JDK it asks for.**
+
+## [14.0.1.2_DE-2.0.0-beta6] - 2026-12-01
+
+### 🔧 Changed
+
+- [DE] **The settings root is grouped the way the Android settings app is.**
+
+## [14.0.1.2_DE-2.0.0-beta5] - 2026-11-30
+
+### ✨ Added
+
+- [APK] **GMS and FOSS are built at the same time.**
+
+### 🐛 Fixed
+
+- [DE] **The publish job creates the release it just built.**
+
+## [14.0.1.2_DE-2.0.0-beta4] - 2026-11-30
+
+### ✨ Added
+
+- [APK] **The release builds its own APKs.**
+- [DE] **A release cannot be published without both APKs.**
+
+### 🐛 Fixed
+
+- [DE] **The Android job survives the runner's own toolchain.**
+
+## [14.0.1.2_DE-2.0.0-beta3] - 2026-11-30
+
+### 🔧 Changed
+
+- [DE] **`version.txt` names the Android edition first.**
+- [APK] **The APK is built from those same lines.**
+- [DE] **The Windows setup always creates the Start Menu shortcut and offers the desktop one as a task, not a requirement.**
+- [DE] **The Windows setup is compressed, and the saving is measured against the same payload.**
+- [DE] **The lyrics path was verified on the packaged build, not just compiled.**
+
+## [6.0.8.11_DE-2.0.0-beta2] - 2026-11-29
+
+### 🔧 Changed
+
+- [DE] **The CI triggers follow the branches the repository actually has.**
+- [BOT] **The bot dispatch reaches the repository that exists.**
+
+### 🐛 Fixed
+
+- [DE] **A push no longer turns `Release Manifest` and `Deploy Website` red while the site branch is missing.**
 
 ## [6.0.8.11_DE-2.0.0-beta1] - 2026-11-29
 
@@ -206,33 +204,12 @@
 - [DE] **`System` holds the performance monitor and the developer options.**
 - [DE] **`CHANGELOG.dev.md` is back.**
 - [DE] **`contributorsde.json` people are listed in `Licenses & attribution`.**
-- [APK] **The APK is the project's own package.**
-- [APK] **Two signed variants ship from one application.**
-- [APK] **The launcher icon is the Axolotl Music mark, in every variant.**
-- [APK] **The Android edition starts from Metrolist.**
 
 ### 🔧 Changed
 
 - [DE] **The desktop edition is versioned `2.0.0-betaN`.**
 - [DE] **The dead read-only rows of the archived pages are gone.**
 - [DE] **The documentation states the rules the code follows.**
-- [APK] **The update check points at this repository.**
-- [APK] **The APK ships inside the desktop release.**
-- [APK] **The APK releases are signed with their own key.**
-- [BOT] **The bot posts the APKs like any other release asset.**
-- [APK] **Device Sync reaches the phone.**
-- [APK] **About speaks as Axolotl Music.**
-- [APK] **The snapshot now moves the phone.**
-- [APK] **Device Sync is proven on the phone, not only described.**
-- [APK] **The icon picker carries five variants of our own.**
-- [APK] **The APK version is Metrolist's own plus our fourth digit, and `version.txt` says so.**
-
-- [APK] **A settings category opens on its sections, and the real rows sit one tap behind them.**
-- [APK] **A snapshot seeks only the track it names.**
-- [APK] **The settings no longer promise what the app does not do.**
-- [APK] **Every icon the app asks for is checked, so one cannot go missing quietly.**
-- [APK] **The launcher-icon picker and the onboarding logo paint again.**
-- [APK] **The Settings screens and About are checked as they are drawn, not as they compile.**
 
 ### 🐛 Fixed
 
