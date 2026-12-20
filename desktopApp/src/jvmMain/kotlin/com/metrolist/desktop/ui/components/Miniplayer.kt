@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -115,6 +116,12 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
+
+private fun expandFromMiniplayer() {
+    PlayerState.showMiniplayer = false
+    PlayerState.enterExpanded()
+    ComposeTrayManager.showWindow()
+}
 
 @Composable
 fun MiniplayerWindow() {
@@ -308,7 +315,10 @@ private fun StandardMiniplayer(
                                         iterations = 1,
                                         initialDelayMillis = 10000,
                                         velocity = 30.dp,
-                                    ),
+                                    )
+                                    .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                                        expandFromMiniplayer()
+                                    },
                         )
 
                         Row(
@@ -530,7 +540,10 @@ private fun FocusModeMiniplayer(
                                         iterations = 1,
                                         initialDelayMillis = 10000,
                                         velocity = 30.dp,
-                                    ),
+                                    )
+                                    .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                                        expandFromMiniplayer()
+                                    },
                         )
                         ArtistSubtitle(
                             artists = PlayerState.currentTrack?.artists.orEmpty(),

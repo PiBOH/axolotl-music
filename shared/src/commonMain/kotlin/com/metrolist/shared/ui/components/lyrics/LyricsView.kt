@@ -1234,7 +1234,11 @@ fun LyricsView(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = PaddingValues(top = fadeTop, bottom = fadeBottom),
                             ) {
-                                itemsIndexed(unsyncedDisplayLyrics, key = { _, indexedEntry -> indexedEntry.first }) { _, indexedEntry ->
+                                itemsIndexed(
+                                    unsyncedDisplayLyrics,
+                                    key = { _, indexedEntry -> indexedEntry.first },
+                                    contentType = { _, _ -> "lyricLine" },
+                                ) { _, indexedEntry ->
                                     val (index, entry) = indexedEntry
                                     val displayText =
                                         combineBackgroundText(
@@ -1273,7 +1277,7 @@ fun LyricsView(
                                     )
                                 }
                                 if (!provider.isNullOrEmpty() || validSongwriters.isNotEmpty()) {
-                                    item(key = "provider") {
+                                    item(key = "provider", contentType = "lyricProvider") {
                                         Column(
                                             modifier =
                                                 Modifier
@@ -1343,6 +1347,13 @@ fun LyricsView(
                                 itemsIndexed(
                                     items = processedItems,
                                     key = { index, _ -> itemKeys[index] },
+                                    contentType = { _, listItem ->
+                                        when (listItem) {
+                                            is LyricsListItem.Line -> "lyricLine"
+                                            is LyricsListItem.Indicator -> "lyricIndicator"
+                                            is LyricsListItem.Provider -> "lyricProvider"
+                                        }
+                                    },
                                 ) { index, listItem ->
                                     val itemKey = itemKeys[index]
                                     val itemAlpha =

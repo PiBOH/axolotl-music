@@ -103,7 +103,6 @@ import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
-import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
@@ -233,11 +232,6 @@ fun LyricsDrawer(
         onClose = { UiState.showLyricsDrawer = false },
         isVisible = !PlayerState.isExpanded && !UiState.videoFullscreenObscuresPlayer,
     )
-}
-
-private fun openCurrentTrackCollection() {
-    val song = PlayerState.currentTrack ?: return
-    PlaylistAlbumState.openSongAlbum(song)
 }
 
 @Composable
@@ -678,7 +672,7 @@ fun StandardBottomPlayer(
                                             enabled = PlayerState.currentTrack != null,
                                             indication = null,
                                             interactionSource = remember { MutableInteractionSource() },
-                                        ) { openCurrentTrackCollection() },
+                                        ) { PlayerState.enterExpanded() },
                             )
 
                             Row(
@@ -917,7 +911,7 @@ fun StandardBottomPlayer(
                                                 enabled = PlayerState.currentTrack != null,
                                                 indication = null,
                                                 interactionSource = remember { MutableInteractionSource() },
-                                            ) { openCurrentTrackCollection() },
+                                            ) { PlayerState.enterExpanded() },
                                 )
 
                                 Row(

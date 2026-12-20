@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.desktop.state.app.UiState
+import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AsyncImage
 import com.metrolist.shared.model.RepeatMode
@@ -78,6 +79,7 @@ fun AxolotlMiniPlayerBar(modifier: Modifier = Modifier) {
     val isShuffle = PlayerState.shuffleEnabled
     val repeatMode = PlayerState.repeatMode
     val artist = song.artists.joinToString(", ") { it.name }.ifBlank { song.album?.name.orEmpty() }
+    val artistId = song.artists.firstNotNullOfOrNull { it.id }
 
     var scrubFraction by remember { mutableStateOf<Float?>(null) }
     val fraction = (if (duration > 0) position.toFloat() / duration else 0f).coerceIn(0f, 1f)
@@ -123,12 +125,17 @@ fun AxolotlMiniPlayerBar(modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(
-                        modifier = Modifier.weight(1f).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { PlayerState.enterExpanded() },
+                        modifier = Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AsyncImage(
                             url = PlayerState.currentArtworkUrl.orEmpty(),
-                            modifier = Modifier.size(52.dp),
+                            modifier =
+                                Modifier
+                                    .size(52.dp)
+                                    .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                                        PlayerState.enterExpanded()
+                                    },
                             shape = CircleShape,
                             artworkPreview = PlayerState.artworkPreview,
                         )
@@ -141,7 +148,11 @@ fun AxolotlMiniPlayerBar(modifier: Modifier = Modifier) {
                                 color = colors.onPrimaryContainer,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = if (isPlaying) Modifier.basicMarquee() else Modifier,
+                                modifier =
+                                    (if (isPlaying) Modifier.basicMarquee() else Modifier)
+                                        .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                                            PlayerState.enterExpanded()
+                                        },
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -150,6 +161,12 @@ fun AxolotlMiniPlayerBar(modifier: Modifier = Modifier) {
                                 color = colors.onPrimaryContainer.copy(alpha = 0.75f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier =
+                                    Modifier.clickable(
+                                        enabled = artistId != null,
+                                        indication = null,
+                                        interactionSource = remember { MutableInteractionSource() },
+                                    ) { artistId?.let { ArtistState.fetchArtistData(it) } },
                             )
                         }
                     }
@@ -180,13 +197,17 @@ fun AxolotlMiniPlayerBar(modifier: Modifier = Modifier) {
                         modifier =
                             Modifier
                                 .weight(1f)
-                                .padding(end = if (isMedium) 4.dp else 8.dp)
-                                .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { PlayerState.enterExpanded() },
+                                .padding(end = if (isMedium) 4.dp else 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AsyncImage(
                             url = PlayerState.currentArtworkUrl.orEmpty(),
-                            modifier = Modifier.size(artworkSize),
+                            modifier =
+                                Modifier
+                                    .size(artworkSize)
+                                    .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                                        PlayerState.enterExpanded()
+                                    },
                             shape = CircleShape,
                             artworkPreview = PlayerState.artworkPreview,
                         )
@@ -200,7 +221,11 @@ fun AxolotlMiniPlayerBar(modifier: Modifier = Modifier) {
                                     color = colors.onPrimaryContainer,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    modifier = if (isPlaying) Modifier.basicMarquee() else Modifier,
+                                    modifier =
+                                        (if (isPlaying) Modifier.basicMarquee() else Modifier)
+                                            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                                                PlayerState.enterExpanded()
+                                            },
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
@@ -209,6 +234,12 @@ fun AxolotlMiniPlayerBar(modifier: Modifier = Modifier) {
                                     color = colors.onPrimaryContainer.copy(alpha = 0.75f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
+                                    modifier =
+                                        Modifier.clickable(
+                                            enabled = artistId != null,
+                                            indication = null,
+                                            interactionSource = remember { MutableInteractionSource() },
+                                        ) { artistId?.let { ArtistState.fetchArtistData(it) } },
                                 )
                             }
                             Spacer(Modifier.width(if (isMedium) 6.dp else 8.dp))

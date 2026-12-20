@@ -19,6 +19,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Materialize the APK version from the Android branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          # version.apk.txt is owned by axolotl-music-apk; this branch tracks only version.de.txt.
+          git fetch --no-tags --depth=1 origin axolotl-music-apk
+          git show FETCH_HEAD:version.apk.txt > version.apk.txt
+          sed -n '1p' version.apk.txt
+
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
 
@@ -83,7 +92,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          # version.apk.txt line 1 = mobile version; version.de.txt line 1 = DE version.
+          # version.apk.txt line 1 (from the Android branch) = mobile version; version.de.txt line 1 = DE version.
           $mobileVersion = (Get-Content version.apk.txt)[0].Trim()
           $deVersion = (Get-Content version.de.txt)[0].Trim()
           $channel = (Get-Content version.de.txt)[2].Trim()
@@ -117,7 +126,7 @@ jobs:
           if (-not $iscc) { throw "Inno Setup compiler (ISCC.exe) not found under Program Files" }
           Write-Host "Using Inno Setup compiler: $iscc"
           $compileLog = Join-Path $output 'innosetup.log'
-          $icons = Join-Path $env:GITHUB_WORKSPACE 'desktop\icons'
+          $icons = Join-Path $env:GITHUB_WORKSPACE 'desktopOld\icons'
           & $iscc `
             "/DAppVersion=$fullVersion" `
             "/DInstallerVersion=$installerVersion" `

@@ -194,7 +194,6 @@ import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.DesktopPlayerDesign
-import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.defaultOpenTabScreen
@@ -283,7 +282,7 @@ internal fun DesktopExpandedPlayer(
     onFocus: () -> Unit,
     onBackgroundFocusChanged: (Boolean) -> Unit,
 ) {
-    if (Settings.shared.desktopPlayerDesign == DesktopPlayerDesign.AXOLOTL || Settings.shared.playerType == PlayerType.APPLE) {
+    if (Settings.shared.desktopPlayerDesign == DesktopPlayerDesign.AXOLOTL) {
         AxolotlPlayerScreen(onClose = { PlayerState.exitExpanded() })
     } else {
         FullscreenPlayerView(
@@ -370,6 +369,7 @@ private fun DesktopWindowScope.AppContent(
             DesktopImageLoader.create(context)
         }
         UpdateArtworkTheme()
+        com.metrolist.desktop.sync.DeviceSyncRuntime()
         SupportPrompt()
         val matugenEnabled = Settings.shared.matugenTheme
         LaunchedEffect(matugenEnabled) {
@@ -1252,7 +1252,7 @@ private fun runDesktopApp(args: Array<String>) {
             rememberWindowState(
                 placement = windowPlacement,
                 position = savedPosition?.let { WindowPosition(it.x.dp, it.y.dp) } ?: WindowPosition(Alignment.Center),
-                size = DpSize(savedWidth.coerceAtLeast(800).dp, savedHeight.coerceAtLeast(500).dp),
+                size = DpSize(savedWidth.coerceAtLeast(640).dp, savedHeight.coerceAtLeast(500).dp),
             )
 
         var lastFloatingSize by remember { mutableStateOf(windowState.size) }
@@ -1352,7 +1352,7 @@ private fun runDesktopApp(args: Array<String>) {
             undecorated = isLinux && !useSystemWindowFrame,
             transparent = false,
             icon = logoPainter,
-            minimumSize = DpSize(800.dp, 500.dp),
+            minimumSize = DpSize(640.dp, 500.dp),
         ) {
             LaunchedEffect(awtFrame, taoWindow) {
                 val frame = awtFrame
@@ -1453,7 +1453,7 @@ private fun runDesktopApp(args: Array<String>) {
             LaunchedEffect(awtFrame) {
                 val frame = awtFrame ?: return@LaunchedEffect
                 try {
-                    frame.minimumSize = java.awt.Dimension(800, 500)
+                    frame.minimumSize = java.awt.Dimension(640, 500)
                 } catch (_: Exception) {
                 }
             }

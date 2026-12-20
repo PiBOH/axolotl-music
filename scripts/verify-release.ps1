@@ -6,7 +6,8 @@
 .DESCRIPTION
     Checks, in order:
 
-      1. the version the setup carries against version.apk.txt and version.de.txt;
+      1. the version the setup carries against version.de.txt and the APK version
+         (version.apk.txt, materialized from the Android branch);
       2. the payload of the jpackage app image (JavaFX Web, icudtl.dat, libmpv,
          the innertube and lyrics jars, no database driver);
       3. the packaged WebView, by running AxolotlMusic.exe --webview-self-test
@@ -43,7 +44,7 @@
     The setup.exe to verify. Default: build\installer\AxolotlMusic-<version>-setup.exe
 
 .PARAMETER AppImage
-    The jpackage app image. Default: desktop\build\compose\binaries\main\app\AxolotlMusic
+    The jpackage app image. Default: desktopApp\build\compose\binaries\main\app\AxolotlMusic
 
 .PARAMETER WebViewTimeoutSeconds
     How long the packaged WebView may take to load. Default 120.
@@ -124,7 +125,7 @@ $fullVersion = "${mobileVersion}_DE-$deVersion"
 if ($releaseChannel -ne 'stable') { $fullVersion = "$fullVersion-$releaseChannel" }
 
 if (-not $Installer) { $Installer = Join-Path $repoRoot "build\installer\AxolotlMusic-$fullVersion-setup.exe" }
-if (-not $AppImage) { $AppImage = Join-Path $repoRoot 'desktop\build\compose\binaries\main\app\AxolotlMusic' }
+if (-not $AppImage) { $AppImage = Join-Path $repoRoot 'desktopApp\build\compose\binaries\main\app\AxolotlMusic' }
 if (-not $ReportPath) { $ReportPath = Join-Path $repoRoot "build\release-verification-$fullVersion" }
 
 $Installer = [IO.Path]::GetFullPath($Installer)

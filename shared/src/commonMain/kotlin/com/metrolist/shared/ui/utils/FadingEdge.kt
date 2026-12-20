@@ -6,7 +6,7 @@
 package com.metrolist.shared.ui.utils
 
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -22,67 +22,45 @@ fun Modifier.fadingEdge(
 ) = graphicsLayer {
     alpha = 0.99f
     this.blendMode = blendMode
-}.drawWithContent {
-    drawContent()
-    if (top != null) {
-        drawRect(
-            brush =
-                Brush.verticalGradient(
-                    colors =
-                        listOf(
-                            Color.Transparent,
-                            Color.Black,
-                        ),
-                    startY = 0f,
-                    endY = top.toPx(),
-                ),
-            blendMode = BlendMode.DstIn,
-        )
-    }
-    if (bottom != null) {
-        drawRect(
-            brush =
-                Brush.verticalGradient(
-                    colors =
-                        listOf(
-                            Color.Black,
-                            Color.Transparent,
-                        ),
-                    startY = size.height - bottom.toPx(),
-                    endY = size.height,
-                ),
-            blendMode = BlendMode.DstIn,
-        )
-    }
-    if (left != null) {
-        drawRect(
-            brush =
-                Brush.horizontalGradient(
-                    colors =
-                        listOf(
-                            Color.Black,
-                            Color.Transparent,
-                        ),
-                    startX = 0f,
-                    endX = left.toPx(),
-                ),
-            blendMode = BlendMode.DstIn,
-        )
-    }
-    if (right != null) {
-        drawRect(
-            brush =
-                Brush.horizontalGradient(
-                    colors =
-                        listOf(
-                            Color.Transparent,
-                            Color.Black,
-                        ),
-                    startX = size.width - right.toPx(),
-                    endX = size.width,
-                ),
-            blendMode = BlendMode.DstIn,
-        )
+}.drawWithCache {
+    val topBrush =
+        top?.let {
+            Brush.verticalGradient(
+                colors = listOf(Color.Transparent, Color.Black),
+                startY = 0f,
+                endY = it.toPx(),
+            )
+        }
+    val bottomBrush =
+        bottom?.let {
+            Brush.verticalGradient(
+                colors = listOf(Color.Black, Color.Transparent),
+                startY = size.height - it.toPx(),
+                endY = size.height,
+            )
+        }
+    val leftBrush =
+        left?.let {
+            Brush.horizontalGradient(
+                colors = listOf(Color.Black, Color.Transparent),
+                startX = 0f,
+                endX = it.toPx(),
+            )
+        }
+    val rightBrush =
+        right?.let {
+            Brush.horizontalGradient(
+                colors = listOf(Color.Transparent, Color.Black),
+                startX = size.width - it.toPx(),
+                endX = size.width,
+            )
+        }
+    onDrawWithContent {
+        drawContent()
+        if (topBrush != null) drawRect(topBrush, blendMode = BlendMode.DstIn)
+        if (bottomBrush != null) drawRect(bottomBrush, blendMode = BlendMode.DstIn)
+        if (leftBrush != null) drawRect(leftBrush, blendMode = BlendMode.DstIn)
+        if (rightBrush != null) drawRect(rightBrush, blendMode = BlendMode.DstIn)
     }
 }
 

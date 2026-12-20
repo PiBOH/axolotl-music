@@ -122,23 +122,21 @@ class LegacyViviProfileRuntimeTest {
     }
 
     @Test
-    fun eachDesignPersistsOnItsOwnKey() {
+    fun oneDesignPersistsAndDrivesAllThreeSurfaces() {
         val first = Settings(defaultKmpSettings())
         first.desktopPlayerDesign = DesktopPlayerDesign.METROLIST
-        first.desktopMiniPlayerDesign = DesktopMiniPlayerDesign.METROLIST
-        first.desktopWindowedPlayerDesign = DesktopWindowedPlayerDesign.AXOLOTL
         flushDesktopSettings()
 
         val second = Settings(defaultKmpSettings())
         assertEquals(DesktopPlayerDesign.METROLIST, second.desktopPlayerDesign)
         assertEquals(DesktopMiniPlayerDesign.METROLIST, second.desktopMiniPlayerDesign)
-        assertEquals(DesktopWindowedPlayerDesign.AXOLOTL, second.desktopWindowedPlayerDesign)
+        assertEquals(DesktopWindowedPlayerDesign.METROLIST, second.desktopWindowedPlayerDesign)
 
-        second.desktopMiniPlayerDesign = DesktopMiniPlayerDesign.AXOLOTL
+        second.desktopPlayerDesign = DesktopPlayerDesign.AXOLOTL
         flushDesktopSettings()
 
         val third = Settings(defaultKmpSettings())
-        assertEquals(DesktopPlayerDesign.METROLIST, third.desktopPlayerDesign)
+        assertEquals(DesktopPlayerDesign.AXOLOTL, third.desktopPlayerDesign)
         assertEquals(DesktopMiniPlayerDesign.AXOLOTL, third.desktopMiniPlayerDesign)
         assertEquals(DesktopWindowedPlayerDesign.AXOLOTL, third.desktopWindowedPlayerDesign)
     }

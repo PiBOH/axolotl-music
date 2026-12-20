@@ -250,6 +250,15 @@ fun rememberMetrolistSettingsRegistry(
         MetrolistIcons.Outlined.AddLink,
         SettingsTone.BLUE,
     )
+    // Desktop pairing page: the host offers it in availablePages and draws it
+    // in pageContent; the registry only supplies the card and page heading.
+    customPage(
+        SettingsPageId.DEVICE_SYNC,
+        "Device Sync",
+        "Pair the desktop with the Android app",
+        MetrolistIcons.Outlined.Devices,
+        SettingsTone.CYAN,
+    )
 
     // The root is one list of cards in the reference edition's order, with the
     // rows that only this app has folded into the card they belong to: app

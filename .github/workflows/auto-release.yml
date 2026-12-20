@@ -63,6 +63,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Materialize the APK version from the Android branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          # version.apk.txt is owned by axolotl-music-apk; this branch tracks only version.de.txt.
+          git fetch --no-tags --depth=1 origin axolotl-music-apk
+          git show FETCH_HEAD:version.apk.txt > version.apk.txt
+          sed -n '1p' version.apk.txt
+
       - name: Resolve version
         id: version
         shell: bash
@@ -71,7 +80,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          # version.apk.txt line 1 = mobile version; version.de.txt line 1 = DE version, line 3 = DE channel.
+          # version.apk.txt line 1 (from axolotl-music-apk) = mobile version; version.de.txt line 1 = DE version, line 3 = DE channel.
           MOBILE_VERSION="$(sed -n '1p' version.apk.txt | tr -d '\r\n' | xargs)"
           DE_VERSION="$(sed -n '1p' version.de.txt | tr -d '\r\n' | xargs)"
           if [[ "$EVENT_NAME" == "workflow_dispatch" && -n "$VERSION_INPUT" ]]; then

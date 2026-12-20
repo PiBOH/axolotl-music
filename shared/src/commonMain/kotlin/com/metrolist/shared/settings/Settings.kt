@@ -438,11 +438,24 @@ class Settings(
     var playerType by preference(PlayerType.MODERN)
     var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
 
-    // The desktop edition's own three players are the default; each surface
-    // can be switched to the base's player on its own.
+    // One desktop player choice drives all three surfaces: the Axolotl full
+    // player, capsule mini player and windowed player travel together, just
+    // as the base's Modern and Vintage players do. Old per-surface keys are ignored.
     var desktopPlayerDesign by preference(DesktopPlayerDesign.AXOLOTL)
-    var desktopMiniPlayerDesign by preference(DesktopMiniPlayerDesign.AXOLOTL)
-    var desktopWindowedPlayerDesign by preference(DesktopWindowedPlayerDesign.AXOLOTL)
+    val desktopMiniPlayerDesign: DesktopMiniPlayerDesign
+        get() =
+            if (desktopPlayerDesign == DesktopPlayerDesign.AXOLOTL) {
+                DesktopMiniPlayerDesign.AXOLOTL
+            } else {
+                DesktopMiniPlayerDesign.METROLIST
+            }
+    val desktopWindowedPlayerDesign: DesktopWindowedPlayerDesign
+        get() =
+            if (desktopPlayerDesign == DesktopPlayerDesign.AXOLOTL) {
+                DesktopWindowedPlayerDesign.AXOLOTL
+            } else {
+                DesktopWindowedPlayerDesign.METROLIST
+            }
     var useRoundedRectPlayButton by preference(false)
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
@@ -752,6 +765,10 @@ class Settings(
     var deviceSyncPairId by preference("")
     var deviceSyncPeerDeviceId by preference("")
     var deviceSyncPeerName by preference("")
+    var deviceSyncVolumeOverlay by preference(true)
+    var deviceSyncAutoResync by preference(true)
+    var deviceSyncMode by preference("relay")
+    var deviceSyncRelayUrl by preference("")
 
     var deviceConnectEnabled by preference(false)
     var deviceConnectDeviceId by preference("")

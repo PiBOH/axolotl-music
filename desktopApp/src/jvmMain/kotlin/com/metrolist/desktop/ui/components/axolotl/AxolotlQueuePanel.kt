@@ -81,7 +81,6 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.QueueRemoval
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.MetrolistIconsFilled
@@ -122,9 +121,8 @@ fun AxolotlQueuePanel(
     val isPlaying = PlayerState.isPlaying
     val isShuffleOn = PlayerState.shuffleEnabled
     val repeatMode = PlayerState.repeatMode
-    val isQueueLocked = Settings.shared.isQueueLocked
     val isGuest = PlayerState.isListenTogetherGuest()
-    val canEdit = !isQueueLocked && !isGuest
+    val canEdit = !isGuest
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
     var showClearDialog by remember { mutableStateOf(false) }

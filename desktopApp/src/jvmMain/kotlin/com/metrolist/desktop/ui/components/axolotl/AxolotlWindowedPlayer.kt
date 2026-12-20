@@ -5,6 +5,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AsyncImage
 import com.metrolist.desktop.utils.ComposeTrayManager
@@ -61,6 +65,13 @@ fun AxolotlWindowedPlayer(
     val isFavorite = PlayerState.isLiked(song.id)
     val isShuffle = PlayerState.shuffleEnabled
     val repeatMode = PlayerState.repeatMode
+    val artistId = song.artists.firstNotNullOfOrNull { it.id }
+    val artist = song.artists.joinToString(", ") { it.name }
+    val expandPlayer: () -> Unit = {
+        PlayerState.showMiniplayer = false
+        PlayerState.enterExpanded()
+        ComposeTrayManager.showWindow()
+    }
 
     val playPauseCorner by animateDpAsState(
         targetValue = if (isPlaying) 10.dp else 20.dp,
@@ -91,15 +102,31 @@ fun AxolotlWindowedPlayer(
                         color = colors.onPrimaryContainer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.basicMarquee(),
+                        modifier =
+                            Modifier
+                                .basicMarquee()
+                                .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                                    expandPlayer()
+                                },
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = song.artists.joinToString(", ") { it.name },
+                        text = artist,
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onPrimaryContainer.copy(alpha = 0.75f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier =
+                            Modifier.clickable(
+                                enabled = artistId != null,
+                                indication = null,
+                                interactionSource = remember { MutableInteractionSource() },
+                            ) {
+                                artistId?.let {
+                                    ArtistState.fetchArtistData(it)
+                                    ComposeTrayManager.showWindow()
+                                }
+                            },
                     )
                 }
 

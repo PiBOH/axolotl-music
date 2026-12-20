@@ -132,14 +132,14 @@ sha256sums=('{sha256}')
 
 build() {{
     cd "$srcdir/axolotl-music"
-    ./gradlew :desktop:createDistributable --no-daemon
+    ./gradlew :desktopApp:createDistributable --no-daemon
 }}
 
 package() {{
-    local appdir="$srcdir/axolotl-music/desktop/build/compose/binaries/main/app/AxolotlMusic"
+    local appdir="$srcdir/axolotl-music/desktopApp/build/compose/binaries/main/app/AxolotlMusic"
     install -d "$pkgdir/opt/axolotl-music"
     cp -a "$appdir/." "$pkgdir/opt/axolotl-music/"
-    install -Dm644 "$srcdir/axolotl-music/desktop/icons/logo_axolotl.png" \
+    install -Dm644 "$srcdir/axolotl-music/desktopOld/icons/logo_axolotl.png" \
         "$pkgdir/usr/share/icons/hicolor/512x512/apps/axolotl-music.png"
     install -d "$pkgdir/usr/share/applications" "$pkgdir/usr/bin"
     cat > "$pkgdir/usr/share/applications/axolotl-music.desktop" <<'DESKTOP'

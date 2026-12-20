@@ -13,7 +13,7 @@
 ; page. When `WizardImageFile` / `WizardSmallImageFile` are not declared, that
 ; artwork is what the user sees, so the setup advertised Inno Setup instead of
 ; Axolotl Music. Both are declared below and point at the brand bitmaps kept in
-; `desktop/icons` (the same mark as the app icon): the images already existed,
+; `desktopOld/icons` (the same mark as the app icon): the images already existed,
 ; nothing referenced them.
 ;
 ; ---------------------------------------------------------------------------
@@ -80,19 +80,19 @@
 ; absolute paths anyway.
 #define RepoRoot AddBackslash(SourcePath) + "..\.."
 #ifndef IconFile
-#define IconFile RepoRoot + "\desktop\icons\logo_axolotl.ico"
+#define IconFile RepoRoot + "\desktopOld\icons\logo_axolotl.ico"
 #endif
 #ifndef WizardImageFile
-#define WizardImageFile RepoRoot + "\desktop\icons\logo_axolotl_wizard.bmp"
+#define WizardImageFile RepoRoot + "\desktopOld\icons\logo_axolotl_wizard.bmp"
 #endif
 #ifndef WizardImageFileDark
-#define WizardImageFileDark RepoRoot + "\desktop\icons\logo_axolotl_wizard_dark.bmp"
+#define WizardImageFileDark RepoRoot + "\desktopOld\icons\logo_axolotl_wizard_dark.bmp"
 #endif
 #ifndef WizardSmallImageFileDark
-#define WizardSmallImageFileDark RepoRoot + "\desktop\icons\logo_axolotl_small_dark.bmp"
+#define WizardSmallImageFileDark RepoRoot + "\desktopOld\icons\logo_axolotl_small_dark.bmp"
 #endif
 #ifndef WizardSmallImageFile
-#define WizardSmallImageFile RepoRoot + "\desktop\icons\logo_axolotl_small.bmp"
+#define WizardSmallImageFile RepoRoot + "\desktopOld\icons\logo_axolotl_small.bmp"
 #endif
 
 #define AppName "Axolotl Music"

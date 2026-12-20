@@ -51,7 +51,6 @@ rootProject.name = "axolotl-music"
 // module. There is no Android app in this build.
 include(":shared")
 include(":bitchordPlayer")
-include(":bitchordBackend")
 include(":listenTogetherProto")
 include(":opusDecoder")
 include(":desktopApp")

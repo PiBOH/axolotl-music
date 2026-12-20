@@ -1,0 +1,28 @@
+name: Refresh the site downloads
+
+# The site lives on gh-pages and is published by deploy.yml there. That branch
+# cannot run a schedule or react to releases (GitHub only fires those on the
+# default branch), so this workflow on axolotl-music-de asks deploy.yml to
+# rebuild data/releases.json and publish the site whenever a release changes and
+# once an hour. GITHUB_TOKEN may dispatch workflow_dispatch (unlike push), so
+# the deploy really starts; it commits the manifest back to gh-pages itself.
+
+on:
+  release:
+    types: [published, edited, released, unpublished, deleted]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  refresh:
+    name: Rebuild the manifest and deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch the site deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref gh-pages

@@ -58,6 +58,15 @@ jobs:
         with:
           ref: axolotl-music-de
 
+      - name: Materialize the APK version from the Android branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          # version.apk.txt is owned by axolotl-music-apk; this branch tracks only version.de.txt.
+          git fetch --no-tags --depth=1 origin axolotl-music-apk
+          git show FETCH_HEAD:version.apk.txt > version.apk.txt
+          sed -n '1p' version.apk.txt
+
       - name: Read the versions
         id: version
         shell: bash

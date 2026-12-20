@@ -247,7 +247,7 @@ class DesktopPlayersUiTest {
             bar.assertExists()
             saveShot(bar, "mini-player-v2")
             saveShot(onRoot(), "mini-player-resting-bottom")
-            Settings.shared.desktopMiniPlayerDesign = DesktopMiniPlayerDesign.METROLIST
+            Settings.shared.desktopPlayerDesign = DesktopPlayerDesign.METROLIST
             waitForIdle()
             onNodeWithTag("axolotl-mini-player").assertDoesNotExist()
         }
@@ -275,22 +275,20 @@ class DesktopPlayersUiTest {
             onNodeWithTag("axolotl-windowed-pin").assertExists()
             onNodeWithTag("axolotl-windowed-pin").performClick()
             saveShot(window, "windowed-player")
-            Settings.shared.desktopWindowedPlayerDesign = DesktopWindowedPlayerDesign.METROLIST
+            Settings.shared.desktopPlayerDesign = DesktopPlayerDesign.METROLIST
             waitForIdle()
             onNodeWithTag("axolotl-windowed-player").assertDoesNotExist()
         }
 
     @Test
-    fun switchingOneSurfaceLeavesTheOthers() {
+    fun onePlayerChoiceDrivesAllThreeSurfaces() {
         Settings.shared.desktopPlayerDesign = DesktopPlayerDesign.AXOLOTL
-        Settings.shared.desktopMiniPlayerDesign = DesktopMiniPlayerDesign.AXOLOTL
-        Settings.shared.desktopWindowedPlayerDesign = DesktopWindowedPlayerDesign.AXOLOTL
-
-        Settings.shared.desktopMiniPlayerDesign = DesktopMiniPlayerDesign.METROLIST
-
-        assertEquals(DesktopPlayerDesign.AXOLOTL, Settings.shared.desktopPlayerDesign)
-        assertEquals(DesktopMiniPlayerDesign.METROLIST, Settings.shared.desktopMiniPlayerDesign)
+        assertEquals(DesktopMiniPlayerDesign.AXOLOTL, Settings.shared.desktopMiniPlayerDesign)
         assertEquals(DesktopWindowedPlayerDesign.AXOLOTL, Settings.shared.desktopWindowedPlayerDesign)
+
+        Settings.shared.desktopPlayerDesign = DesktopPlayerDesign.METROLIST
+        assertEquals(DesktopMiniPlayerDesign.METROLIST, Settings.shared.desktopMiniPlayerDesign)
+        assertEquals(DesktopWindowedPlayerDesign.METROLIST, Settings.shared.desktopWindowedPlayerDesign)
     }
 
     private fun song() =

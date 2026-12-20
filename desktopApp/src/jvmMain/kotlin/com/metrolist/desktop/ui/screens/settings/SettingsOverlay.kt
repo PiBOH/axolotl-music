@@ -131,6 +131,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
     val customPages =
         buildSet {
             add(SettingsPageId.STORAGE)
+            add(SettingsPageId.DEVICE_SYNC)
             add(SettingsPageId.BACKUP_RESTORE)
             add(SettingsPageId.UPDATES)
             add(SettingsPageId.ABOUT)
@@ -556,6 +557,10 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                             LibraryState.navigateToAutoPlaylist("downloaded")
                                         },
                                     )
+                                }
+
+                                SettingsPageId.DEVICE_SYNC -> {
+                                    DeviceSyncScreen(colorScheme)
                                 }
 
                                 SettingsPageId.BACKUP_RESTORE -> {

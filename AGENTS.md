@@ -23,7 +23,7 @@ Only the following external sources and tools are permitted within their strictl
    * **Authorization Record:** Granted to the repository owner by `nyx` (Metrolist lead developer) on `2026-12-09`. (Note: `desktopApp` replaces the legacy DE line; as of `2026-12-13`, `android/desktopApp` is excluded from the APK branch).
 
 2. **BitChord (`kushagrasinghx/BitChord`, release `v1.10.1` Hotfix) — UI, backend and desktop UI branch**
-   * **Scope:** Verbatim import of BitChord `v1.10.1` Hotfix (commit `f4170ce`, on top of the earlier `06b6585` import) for the player UI module (`android/bitchordPlayer/` and the desktop `bitchordPlayer/` module, wired via `PlayerHost`), the Apple Wrapped style, and the BitChord desktop (UI) branch surface. Also verbatim import of BitChord's shared data, network and playback core into the desktop `bitchordBackend/` module, which is the primary desktop audio stream resolver (InnerTubeX catalog, NewPipe failsafe) with Metrolist's latest video engine kept for music videos.
+   * **Scope:** Verbatim import of BitChord `v1.10.1` Hotfix (commit `f4170ce`, on top of the earlier `06b6585` import) for the player UI module (`android/bitchordPlayer/` and the desktop `bitchordPlayer/` module, wired via `PlayerHost`), the Apple Wrapped style, and the BitChord desktop (UI) branch surface. Also verbatim import of BitChord's shared data, network and playback core into `desktopApp/src/jvmMain/kotlin/com/music/bitchord/` (moved verbatim from the retired `bitchordBackend/` module in beta18), which is the primary desktop audio stream resolver (InnerTubeX catalog, NewPipe failsafe) with Metrolist's latest video engine kept for music videos.
    * **Restrictions:** Do **not** import BitChord's general Android app, unrelated screens, telemetry, branding or general assets beyond the authorized UI module and shared backend core.
    * **Binding Conditions:** Keep license, provenance, and credit intact in `Licences_attributions.md` (the single reference) and in `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`.
    * **Authorization Record:** Requested by owner on `2026-12-09`; extended by the owner on `2026-12-18` to the full BitChord `v1.10.1` Hotfix UI and backend, including the BitChord desktop (UI) branch (GPL-3.0).
@@ -72,10 +72,8 @@ platform.
 - **Language/build**: Kotlin 2.x, Java 21 toolchain, Gradle Kotlin DSL.
 - **Desktop UI**: Compose Multiplatform with Material 3 (expressive), a palette
   generated from the current artwork.
-- **Audio engine**: libmpv through JNA (`data/player/mpv/`), streams resolved by
-  `:innertube` and handed over with the headers mpv needs.
-- **Storage**: one JSON store (`~/.axolotlmusic/device-sync.json`) plus
-  `settings.json`; no database engine, no driver, no ORM.
+- **Audio engine**: the BitChord backend in `desktopApp` (InnerTubeX catalog, NewPipe failsafe) plus Metrolist's latest video engine for music videos, streamed through the shared player.
+- **Storage**: Metrolist's shared Room database (`shared`) plus `settings.json`; `device-sync.json` (`~/.axolotlmusic/device-sync.json`) keeps the Device Sync pairing identity.
 
 ## 2. Architecture and module structure
 
@@ -83,13 +81,16 @@ platform.
 
 | Module | Type | Role |
 |---|---|---|
-| `desktop` | Kotlin JVM + Compose Multiplatform | The application (Windows / Linux / macOS) |
-| `innertube` | Kotlin JVM | YouTube Music inner-API client |
-| `lyricsProvider` | Kotlin JVM | Lyrics providers + shared lyric model |
-| `spotify` | Kotlin JVM | Spotify auth + playlist import |
-| `sync` | Kotlin JVM | Device-sync model + WebSocket client |
+| `desktopApp` | Kotlin/JVM + Compose Multiplatform | The desktop application (Windows / Linux / macOS). Carries the desktop UI, the BitChord backend (`com/music/bitchord/`) and the Device Sync client (`com/piboh/axolotl/sync/`). |
+| `shared` | Kotlin Multiplatform | Shared library, Room database, settings, models and UI used by both editions |
+| `bitchordPlayer` | Kotlin Multiplatform | BitChord v1.10.1 Hotfix player UI module |
+| `listenTogetherProto` | Kotlin Multiplatform | Listen Together protobuf models |
+| `opusDecoder` | Kotlin Multiplatform | Opus decoder |
 | `sync-server` | Node.js (not a Gradle module) | WebSocket relay for device pairing + mailbox |
 | `listen-together-server` | Node.js (not a Gradle module) | Listen Together rooms (create, approve, relay, reconnect) |
+
+`desktopOld/` is the retired legacy DE tree (the old `desktop/` module): it is
+not in `settings.gradle.kts`, is not compiled and is kept for reference only.
 
 Both Node services are ours, deployed on Render from `render.yaml` (services
 `axolotl-device-sync` and `axolotl-listen-together`), and both are licensed
@@ -99,15 +100,17 @@ Settings can override them.
 
 Key paths:
 
-- `desktop/src/main/kotlin/com/piboh/axolotl/desktop/` — the application
-  (`data/`, `domain/`, `presentation/`, `platform/`, `ui/theme/`, `di/`).
-- `desktop/src/main/composeResources/drawable/` — the 154 vector icons.
-- `desktop/src/main/resources/icons/` — `icon.ico`, `icon.icns`, `icon.png`.
+- `desktopApp/src/jvmMain/kotlin/com/metrolist/desktop/` — the application (state, UI, Device Sync runtime, updates).
+- `desktopApp/src/jvmMain/kotlin/com/music/bitchord/` — BitChord backend sources (audio stream resolver, InnerTubeX, NewPipe failsafe).
+- `desktopApp/src/jvmMain/kotlin/com/piboh/axolotl/sync/` — Device Sync wire model, WebSocket client and relay default URL.
+- `shared/src/commonMain/kotlin/` — shared Metrolist base (models, Room database, settings, UI, settings registry).
+- `desktopOld/` — retired legacy DE tree; not compiled.
 - `installer/windows/` — the Inno Setup script.
 - `.github/workflows/` — CI (per-OS desktop builds + auto-release).
 
-`innertube`, `lyricsProvider`, `spotify` and `sync` are **pure JVM**: do not
-introduce Android or platform desktop dependencies there, or you break the build.
+`desktopApp` is a JVM module; the multiplatform code lives in `shared`,
+`bitchordPlayer`, `listenTogetherProto` and `opusDecoder`. Do not introduce
+Android-only dependencies into the shared modules or the desktop breaks.
 
 ## 3. Code conventions and development guidelines
 
@@ -164,8 +167,9 @@ introduce Android or platform desktop dependencies there, or you break the build
 
 - `axolotl-music-de` (default) — program code, docs, `version.de.txt`, workflows,
   releases. It is the desktop line under its current name: every link,
-  workflow and release points here, and the site is built from it. It carries
-  the synced `version.apk.txt` from `axolotl-music-apk` for release naming.
+  workflow and release points here. It carries only `version.de.txt`;
+  `version.apk.txt` is ignored on this branch and the release workflows
+  materialize it from `axolotl-music-apk` for release naming.
 - **`gh-pages` is the published build, never an edited copy.** The website is
   generated from `axolotl-music-de` by `site/build.py`, and `pages-deploy.yml`
   publishes that one build twice: it force-pushes the built `_site` tree to
@@ -228,28 +232,33 @@ introduce Android or platform desktop dependencies there, or you break the build
 
 ### Versioning
 
-The old single version file is gone. Two files carry the versions and are
-present on both branches:
+The old single version file is gone. Each branch carries only its own edition's
+file; the other edition's file is never committed there:
 
-- `version.de.txt` — desktop edition: line 1 `2.0.0`, line 2 the DE version
-  code, line 3 the channel (`beta<N>`). The human-readable desktop version is
-  `2.0.0-beta<N>`; every released desktop change bumps the code on line 2 and
-  `N` on line 3 by one. A docs-only change bumps nothing.
-- `version.apk.txt` — Android edition: line 1 the full `x.y.z.w` (Metrolist's
-  first three digits plus our fourth), line 2 its version code, line 3 its
-  channel (`dev`). The first three digits are Metrolist's and are never
-  rewritten; only the fourth moves per update we ship, together with line 2.
-  `android/androidApp/build.gradle.kts` reads this file directly.
+- `version.de.txt` — desktop edition, authoritative on `axolotl-music-de`: line 1
+  `2.0.0`, line 2 the DE version code, line 3 the channel (`beta<N>`). The
+  human-readable desktop version is `2.0.0-beta<N>`; every released desktop
+  change bumps the code on line 2 and `N` on line 3 by one. A docs-only change
+  bumps nothing.
+- `version.apk.txt` — Android edition, authoritative on `axolotl-music-apk`: line
+  1 the full `x.y.z.w` (Metrolist's first three digits plus our fourth), line 2
+  its version code, line 3 its channel (`dev`). The first three digits are
+  Metrolist's and are never rewritten; only the fourth moves per update we ship,
+  together with line 2. `android/androidApp/build.gradle.kts` reads this file
+  directly.
 
 Comments start with `#` and are ignored. The human-readable release string is
 `<version.apk.txt line 1>_DE-<version.de.txt line 1>` with `-<channel>` appended
 when the desktop channel is not `stable` — for example
-`14.1.0.5_DE-2.0.0-beta15` — and it is the `v` commit prefix. The branch that
-owns an edition keeps its file authoritative and syncs the other edition's file
-from the other branch: `axolotl-music-de` mirrors the APK file from
-`axolotl-music-apk`, and `axolotl-music-apk` mirrors the DE file from
-`axolotl-music-de`. Every Gradle reader, packaging script, workflow and site
-generator reads these two files; nothing reads the removed file.
+`14.1.0.5_DE-2.0.0-beta15` — and it is the `v` commit prefix. On
+`axolotl-music-de` `version.apk.txt` is in `.gitignore`: every desktop workflow
+(`auto-release.yml`, `build-desktop-*.yml`, `nightly-desktop.yml`) fetches it
+from `axolotl-music-apk` with `git show FETCH_HEAD:version.apk.txt` before Gradle,
+packaging, release naming or the site build reads it, so the APK line 1 always
+comes from the branch that owns it. `axolotl-music-apk` mirrors `version.de.txt`
+from `axolotl-music-de` as before. Every Gradle reader, packaging script,
+workflow and site generator reads these two files; nothing reads the removed
+file.
 
 ### Releases
 
@@ -477,7 +486,12 @@ generator reads these two files; nothing reads the removed file.
 
 ### Device Sync — the shared protocol
 
-- **One protocol, two apps.** `sync/` (the desktop client), `sync-server/` and
+- **One protocol, two apps.** The desktop client lives in
+  `desktopApp/src/jvmMain/kotlin/com/piboh/axolotl/sync/` with the engine in
+  `desktopApp/src/jvmMain/kotlin/com/metrolist/desktop/sync/`
+  (`DesktopSyncManager`, `LanSyncRelay`, `SyncIdentityStore`,
+  `DeviceSyncRuntime`) and its page in
+  `desktopApp/.../ui/screens/settings/DeviceSyncScreen.kt`; `sync-server/` and
   the phone's client (`android/shared/…/devicesync/` on branch
   `axolotl-music-apk`) use the same message types and field names: `pair_request`,
   `pair_join`, `sync_push`, `sync_pull`, `unpair` and `ping` out; `pair_code`,

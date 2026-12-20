@@ -97,6 +97,20 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       the compact slide-over) and use the beta9 bouncing notes for tracks without
       lyrics in every DE player that renders the shared lyrics view.
 - [x] Fall back cleanly when `osascript` fails while styling the macOS DMG.
+- [x] Reimplement the Device Sync screen and its engine inside `desktopApp`
+      (beta9 `com.piboh.axolotl.sync` protocol, Relay and LAN pairing, QR code,
+      Sync volume and Automatic resync), and verify the page and LAN QR in the
+      running app on `.ignore/portable-axl`.
+- [x] Merge the BitChord backend and `sync` sources into `desktopApp`, rename
+      `desktop` to `desktopOld`, and point the workflows, installer and scripts
+      at the new paths.
+- [x] Track only `version.de.txt` on the DE branch; the workflows fetch
+      `version.apk.txt` from `axolotl-music-apk`.
+- [x] Drive all three desktop players from one Tipo lettore choice, open the
+      artist from the mini and windowed players, and keep queue edits enabled.
+- [x] Cut per-frame allocations in `LyricsView` (item `contentType`) and
+      `FadingEdge` (`drawWithCache`); probe 1186.2 → 1161.5 ms lyrics and
+      161.6 → 156.7 ms library.
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.
 - [ ] Deploy `listen-together-server` as `axolotl-listen-together` on Render and

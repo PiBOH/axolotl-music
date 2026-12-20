@@ -91,8 +91,10 @@ configurations.matching { it.name.startsWith("jvm") }.configureEach {
 // Axolotl Music DE keeps its own identity on the authorized Metrolist base.
 group = "com.piboh.axolotl.desktop"
 
-// version.de.txt carries the desktop version, code and channel; version.apk.txt
-// line 1 carries the release prefix. Both files are read with comments stripped.
+// version.de.txt carries the desktop version, code and channel. version.apk.txt
+// is not tracked on this branch: the workflows materialize it from the Android
+// branch, and a local checkout fetches it the same way. Line 1 is the release
+// prefix; both files are read with comments stripped.
 fun releaseVersionLines(fileName: String): List<String> =
     rootProject
         .file(fileName)
@@ -302,7 +304,6 @@ kotlin {
                 implementation(project(":shared")) {
                     exclude(group = "org.xerial", module = "sqlite-jdbc")
                 }
-                implementation(project(":bitchordBackend"))
                 implementation(libs.compose.desktop)
                 implementation("io.coil-kt.coil3:coil-compose:${libs.versions.coil.get()}") {
                     exclude(group = "org.jetbrains.skiko", module = "skiko")
@@ -337,12 +338,22 @@ kotlin {
 
                 implementation(libs.ktor.client.core)
                 implementation(libs.ktor.client.cio)
+                implementation(libs.ktor.client.okhttp)
                 implementation(libs.ktor.client.websockets)
+                implementation(libs.ktor.server.cio)
+                implementation(libs.ktor.server.websockets)
                 implementation(libs.ktor.client.content.negotiation)
                 implementation(libs.ktor.serialization.json)
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.kotlinx.datetime)
                 implementation(libs.kotlinx.coroutines.swing)
+                // Device Sync: LAN relay (Ktor server + mDNS) and the pair QR code.
+                implementation(libs.jmdns)
+                implementation(libs.zxing.core)
+                // Sources of the former :bitchordBackend module, now compiled here.
+                implementation("org.jsoup:jsoup:1.22.2")
+                implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.3")
+                compileOnly("com.microsoft.onnxruntime:onnxruntime:1.20.0")
                 implementation(libs.filekit.dialogs)
                 implementation(libs.dbus.java.core)
                 implementation(libs.koin.core)
