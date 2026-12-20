@@ -1,10 +1,11 @@
 /* Axolotl Music: progressive enhancement.
  *
  * The pages are complete without this file: every version, note and download
- * link below is in the HTML. This script refreshes them from data/releases.json,
- * which .github/workflows/update-releases.yml rewrites every hour, so a visitor
- * never calls the GitHub API. The API is the fallback for the one case the
- * static file cannot cover, a copy of the site published without it.
+ * link is in the HTML. This script refreshes them from data/releases.json,
+ * which the release workflow rebuilds on every release and every hour. When the
+ * data file is missing or older than 75 minutes (for example while a deploy is
+ * pending), the script asks the GitHub Releases API directly, so download links
+ * never stay behind a release. A failure in both leaves the static HTML intact.
  */
 (() => {
   "use strict";
@@ -12,6 +13,7 @@
   const DATA_URL = "data/releases.json";
   const API_URL = "https://api.github.com/repos/PiBOH/axolotl-music/releases?per_page=60";
   const REPO = "PiBOH/axolotl-music";
+  const FRESH_FOR_MS = 75 * 60 * 1000;
 
   /* ---------------------------------------------------------------- helpers */
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -116,25 +118,36 @@
   };
 
   const loadManifest = async () => {
+    let local = null;
     try {
-      const local = await fetch(DATA_URL, { cache: "no-cache" });
-      if (local.ok) {
-        const parsed = normalize(await local.json());
-        if (parsed) return { ...parsed, origin: "local" };
+      const response = await fetch(DATA_URL, { cache: "no-store" });
+      if (response.ok) {
+        const parsed = normalize(await response.json());
+        if (parsed) local = { ...parsed, origin: "local" };
       }
     } catch (error) {
-      /* the fallback below is the whole point of this block */
+      /* keep going: the live API below covers a missing or broken file */
     }
+    const generated = local && local.generated_at ? Date.parse(local.generated_at) : NaN;
+    const fresh = Number.isFinite(generated) && Date.now() - generated < FRESH_FOR_MS;
+    if (local && fresh) return local;
     try {
-      const live = await fetch(API_URL, { headers: { Accept: "application/vnd.github+json" } });
+      const live = await fetch(API_URL, {
+        cache: "no-store",
+        headers: { Accept: "application/vnd.github+json" },
+      });
       if (live.ok) {
         const parsed = normalize(await live.json());
-        if (parsed) return { ...parsed, origin: "live" };
+        if (parsed) {
+          const liveTag = parsed.releases[0] && parsed.releases[0].tag;
+          const version = local && local.version && local.version.release === liveTag ? local.version : {};
+          return { ...parsed, version, origin: "live" };
+        }
       }
     } catch (error) {
-      /* both sources are gone; the static HTML still stands */
+      /* keep the local manifest when the API is unreachable or rate limited */
     }
-    return null;
+    return local;
   };
 
   const versionOf = (manifest) => {
@@ -159,7 +172,7 @@
   const desktopVersion = (version) =>
     version && version.de_version
       ? `${version.de_version}${version.de_channel ? `-${version.de_channel}` : ""}`
-      : "2.0.0-beta7";
+      : "latest";
 
   /* --------------------------------------------------------------- markdown */
   const inline = (text) =>
@@ -526,6 +539,9 @@
     $$("[data-release-link]").forEach((node) => {
       if (latest.url) node.href = latest.url;
     });
+    if (values.release && /(?:^|\/)download\.html$/.test(location.pathname)) {
+      document.title = `Download · Axolotl Music ${values.release}`;
+    }
   };
 
   const renderHomeNotes = (manifest) => {
@@ -545,11 +561,11 @@
 
     const head = $("#dl-head");
     if (head) {
-      head.innerHTML = `<p class="eyebrow">Latest release</p>
+      head.innerHTML = `<p class="section-label">Latest release</p>
         <h1>Axolotl Music <span data-version="release">${esc(releaseLabel(version))}</span></h1>
         <p>Published <time datetime="${esc(latest.published || "")}">${esc(day(latest.published))}</time> ·
-          Desktop <b>${esc(desktopVersion(version))}</b> ·
-          Android <b>${esc(version.apk_version || "n/a")}</b>${version.apk_channel ? ` (${esc(version.apk_channel)})` : ""} ·
+          Desktop <b data-version="de">${esc(desktopVersion(version))}</b> ·
+          Android <b data-version="apk">${esc(version.apk_version || "n/a")}</b>${version.apk_channel ? ` (${esc(version.apk_channel)})` : ""} ·
           <a href="${esc(latest.url || `https://github.com/${REPO}/releases`)}" rel="noopener">on GitHub</a></p>`;
     }
 
@@ -559,17 +575,13 @@
       const list = group(keys, pattern);
       if (!list.length) return "";
       return `<article class="feature">
-        <span class="icon-tile">${svg[icon] || svg.file}</span>
-        <h3>${esc(title)}</h3>
-        <p>${esc(note)}</p>
-        <ul class="asset-list">${list
-          .map(
-            (asset) => `<li class="asset"><a href="${esc(asset.url)}" rel="noopener">${esc(asset.name)}</a>
-              <span class="tag">${esc(asset.label)}</span>
-              <span class="size">${esc(bytes(asset.size))}</span></li>`
-          )
-          .join("")}</ul>
-      </article>`;
+          <div class="feature-top"><span class="icon-tile">${svg[icon] || svg.file}</span><span class="feature-label">${esc(title)}</span></div>
+          <div><p>${esc(note)}</p><ul class="asset-list">${list
+            .map(
+              (asset) => `<li class="asset"><a href="${esc(asset.url)}" rel="noopener">${esc(asset.name)}</a><span class="tag">${esc(asset.label)}</span><span class="size">${esc(bytes(asset.size))}</span></li>`
+            )
+            .join("")}</ul></div>
+        </article>`;
     };
 
     host.innerHTML = `<div class="dl-section" id="desktop">
@@ -588,8 +600,8 @@
         </div>
       </div>
 
-      <div class="dl-section">
-        <div class="dl-section-head"><h2>Every file</h2><p>Sizes and SHA-256 come from the release itself.</p></div>
+      <div class="dl-section" id="files">
+        <div class="dl-section-head"><h2>Every file</h2><p>Sizes and SHA-256 come from the release itself. Click a hash to copy it.</p></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Platform</th><th>File</th><th class="num">Size</th><th>SHA-256</th></tr></thead>
@@ -618,10 +630,10 @@
     if (status) {
       const generated = manifest.generated_at ? new Date(manifest.generated_at) : null;
       status.textContent = manifest.origin === "live"
-        ? "Live from the GitHub Releases API: the static manifest was unavailable."
-        : `Read from this site's own data file${
+        ? "Read live from the GitHub Releases API because the site's data file was out of date."
+        : `Read from this site's release data${
             generated ? `, refreshed ${generated.toLocaleString()}` : ""
-          }. No API call was made for this page.`;
+          }.`;
     }
 
     const months = [...new Set(releases.map((release) => String(release.published || "").slice(0, 7)))]

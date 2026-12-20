@@ -19,9 +19,11 @@ There is one workflow, `Publish the site` (`.github/workflows/deploy.yml`). It r
 It writes here and nowhere else. Nothing in the other branches builds, copies or force-pushes this
 tree, so a change committed here stays until someone changes it here.
 
-A `schedule` trigger exists only on a repository's default branch, so this branch has no cron. The
-data is refreshed on every deploy instead, and the pages fall back to the Releases API on their own
-when the file is missing.
+A `schedule` trigger and release events only fire on a repository's default branch, so the companion
+workflow `site-refresh.yml` lives there (`axolotl-music-de`). It asks `deploy.yml` to run on every
+release change and once an hour, so the manifest and the live download links follow each release
+without a manual step. The pages also read the Releases API directly when `data/releases.json` is
+missing or older than 75 minutes, and keep the static HTML if both sources fail.
 
 ## What is where
 
@@ -42,9 +44,12 @@ data/releases.json     the manifest: every release, every asset, its size and it
 scripts/build-manifest.py  rebuilds that manifest; not part of the published tree
 ```
 
-Pages are complete without JavaScript: every version, note and download link is in the HTML, and the
-script only refreshes them from `data/releases.json`. A visitor never calls the GitHub API for the
-release list, which is why the manifest is committed rather than fetched in the browser.
+The version metadata in the manifest comes from `version.apk.txt` and `version.de.txt` on
+`axolotl-music-de`, with the latest release tag as a fallback.
+
+Pages include every version, note and download link in the HTML, and the script refreshes them from
+`data/releases.json`. A visitor normally reads only that committed file; the GitHub API is called
+from the browser only when the file is missing or stale.
 
 ## The rules the design follows
 

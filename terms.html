@@ -55,54 +55,53 @@
     <header class="section-head" data-reveal>
       <p class="eyebrow">Terms &amp; Conditions</p>
       <h1>Terms &amp; Conditions</h1>
-      <p>Short, because the project is small: these are the terms this website and the downloads it
-      links to are offered under.</p>
+      <p>These terms cover this website and the downloads it links to.</p>
     </header>
 
     <article class="card prose">
       <h2>1. This site</h2>
-      <p>The website at <code>piboh.github.io/axolotl-music</code> is a set of static pages published
-      from the project's <code>gh-pages</code> branch by GitHub Pages. The versions, files, sizes and
-      checksums it shows come from <code>data/releases.json</code>, which a GitHub Actions workflow
-      rebuilds from the GitHub Releases API once an hour; the release page on GitHub is the authority
-      when the two disagree. The site is documentation for Axolotl Music, offered free of charge, with
-      no account, no advertising and no telemetry.</p>
+      <p>The site at <code>piboh.github.io/axolotl-music</code> is a set of static pages published from
+      the project's <code>gh-pages</code> branch by GitHub Pages. Versions, files, sizes and checksums
+      come from <code>data/releases.json</code>, which a GitHub Actions workflow rebuilds from the
+      GitHub Releases API when a release changes and every hour. If that file is missing or out of
+      date, the page reads the GitHub Releases API directly. When the page and the release disagree,
+      the release page on GitHub is authoritative. The site has no accounts, advertising or
+      telemetry.</p>
 
       <h2>2. The software</h2>
-      <p>Axolotl Music is free software distributed under <code>GPL-3.0-only</code>. Your rights and
-      obligations come from that licence, not from this page: you may use, study, change and
-      redistribute the program under its terms, and it is provided <strong>without warranty</strong>,
-      as the licence states. The full text is in the repository and on the
+      <p>Axolotl Music is free software under <code>GPL-3.0-only</code>. The licence defines your
+      rights and obligations: you may use, study, change and redistribute the program under its terms,
+      and it comes <strong>without warranty</strong>. The full text is in the repository and on the
       <a href="licenses.html">licences page</a>.</p>
 
       <h2>3. Downloads</h2>
-      <p>Every download link points at an asset attached to a release of
+      <p>Every download link points to an asset attached to a release of
       <a href="https://github.com/PiBOH/axolotl-music/releases" rel="noopener">github.com/PiBOH/axolotl-music</a>.
-      Verify what you downloaded against <code>SHA256SUMS</code> in the same release; a mirror or a file
-      from anywhere else is not ours. The installers and APKs are signed builds of the source in that
-      repository, and the APK signatures can be checked with
+      Check your download against <code>SHA256SUMS</code> in the same release; files from any other
+      source are not ours. The installers and APKs are signed builds of the source in that repository.
+      Check the APK signatures with
       <code>apksigner verify --print-certs AxolotlMusic-&lt;version&gt;-&lt;flavour&gt;.apk</code>.</p>
 
       <h2>4. Third-party services</h2>
-      <p>Axolotl Music can connect to YouTube Music, Jellyfin, Navidrome and Subsonic, and the
-      device-sync relay is a small service run for these builds. Those services are not ours, have their
-      own terms, and you are responsible for how you use your account with them. This project is
-      unofficial and not affiliated with YouTube, Google or any service it can connect to. The app does
-      not host, upload or distribute any music, and it does not bypass DRM: Premium-only features still
-      require your own subscription.</p>
+      <p>Axolotl Music can connect to YouTube Music, Jellyfin, Navidrome and Subsonic. The device-sync
+      relay is a small service run for these builds. Those services have their own terms, and you are
+      responsible for how you use your account with them. This project is unofficial and not
+      affiliated with YouTube, Google or any service it can connect to. The app does not host, upload
+      or distribute music, and it does not bypass DRM: subscription-only features still need your own
+      subscription.</p>
 
       <h2>5. Your data</h2>
-      <p>The applications keep their library and settings on your own machine. The site sets no cookie;
-      the only thing it stores in your browser is the theme you chose, and only if you press the theme
-      button. Device sync sends playback metadata (track, queue, index and position) through the relay
-      while you have it enabled and paired, and nothing else.</p>
+      <p>The apps keep your library and settings on your machine. This site sets no cookies. It stores
+      only the theme you choose, and only when you press the theme button. While device sync is enabled
+      and paired, it sends playback metadata (track, queue, index and position) through the relay and
+      nothing else.</p>
 
       <h2>6. Changes</h2>
-      <p>These terms can change with the project; the version on this page is the one that applies.
-      Questions, corrections and reports belong in
+      <p>These terms can change as the project changes; the text on this page is the current version.
+      Send questions, corrections and reports to
       <a href="https://github.com/PiBOH/axolotl-music/issues" rel="noopener">the issue tracker</a>.</p>
 
-      <p class="muted small">Last updated 5 December 2026.</p>
+      <p class="muted small">Last updated 20 December 2026.</p>
     </article>
   </section>
 
@@ -115,7 +114,7 @@
         <img src="assets/logo.png" alt="" width="34" height="34">
         <span>Axolotl Music</span>
       </a>
-      <p>Desktop <span data-version="de">2.0.0-beta7</span> · Android <span data-version="apk">14.0.1.10</span> (dev) ·
+      <p>Desktop <span data-version="de">2.0.0-beta17</span> · Android <span data-version="apk">14.1.0.5</span> (dev) ·
       GPL-3.0-only. Not affiliated with YouTube, Google or any service it can connect to.</p>
     </div>
     <div>
@@ -149,7 +148,7 @@
   </div>
   <div class="container footer-note">
     <p>Axolotl Music is free software under GPL-3.0-only; it is provided without warranty.</p>
-    <p>Site data refreshed hourly by GitHub Actions; no API call is made for you.</p>
+    <p>Release data refreshes automatically from GitHub Releases.</p>
   </div>
 </footer>
 

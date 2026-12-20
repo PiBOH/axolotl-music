@@ -55,9 +55,9 @@
     <header class="section-head" data-reveal>
       <p class="eyebrow">Install</p>
       <h1>Install Axolotl Music</h1>
-      <p>Grab the file for your system from the <a href="download.html">download page</a>. Every
-      installer in a release is a build of the source in the repository, and its hash is in
-      <code>SHA256SUMS</code> next to it.</p>
+      <p>Get the file for your system from the <a href="download.html">download page</a>. Each
+      installer is built from the source in the repository, and its hash is listed in
+      <code>SHA256SUMS</code> in the same release.</p>
     </header>
 
     <div class="grid grid--3">
@@ -69,9 +69,9 @@
         <p>Windows 10 or 11, x64. Run <code>AxolotlMusic-&lt;version&gt;-setup.exe</code>, choose a folder
         and finish, or install the <code>.msi</code> with your own tooling.</p>
         <ul>
-          <li>The Start Menu shortcut is always created, for all users.</li>
-          <li>The desktop shortcut is an opt-in task, never silent.</li>
-          <li>The setup is compressed with LZMA2 solid compression.</li>
+          <li>The Start Menu shortcut is created for all users.</li>
+          <li>The desktop shortcut is optional and never created silently.</li>
+          <li>The setup uses LZMA2 solid compression.</li>
         </ul>
       </article>
 
@@ -106,11 +106,11 @@
 
     <div class="card callout section--tight" id="android">
       <h2>Android</h2>
-      <p>Two signed APKs ship in every release. <code>gms</code> keeps the Android Auto descriptor for
-      devices with Play Services; <code>foss</code> drops it. Both carry
-      <code>com.piboh.axolotl</code>, both are labelled <strong>Axolotl Music</strong>, and both read
-      their version from <code>version.txt</code>, currently
-      <b data-version="apk">14.0.1.10</b>, code <b data-version="apk-code">155010</b>.</p>
+      <p>Each release has two signed APKs. The <code>gms</code> build keeps the Android Auto descriptor
+      for devices with Play Services; the <code>foss</code> build drops it. Both use the package
+      <code>com.piboh.axolotl</code>, are labelled <strong>Axolotl Music</strong> and read their
+      version from <code>version.apk.txt</code>: currently
+      <b data-version="apk">14.1.0.5</b>, code <b data-version="apk-code">155025</b>.</p>
       <p>Android 8 or newer. Allow installation from your browser or file manager, open the APK and
       confirm. Updating over an older build keeps your library; the signature must match.</p>
       <p class="btn-row"><a class="btn" href="download.html#android">Get the APKs</a></p>
@@ -138,7 +138,7 @@
         (<code>%USERPROFILE%\.axolotlmusic</code> on Windows).</p>
         <ul>
           <li><code>device-sync.json</code>: library, playlists, histories, pairing data.</li>
-          <li><code>settings.json</code>: options, hand-editable and watched while the app runs.</li>
+          <li><code>settings.properties</code>: options and preferences; <code>settings-blobs/</code> holds the saved playback session and queue.</li>
           <li><code>backups/</code>: the weekly full backups.</li>
         </ul>
         <p>Backup and restore are in <strong>Settings → Backup &amp; Restore</strong>: a full-device
@@ -168,10 +168,9 @@
         <h3>Build from source</h3>
         <pre><code>git clone https://github.com/PiBOH/axolotl-music
 cd axolotl-music
-./gradlew :desktop:run                 # run it
-./gradlew :desktop:createDistributable # app image</code></pre>
-        <p>A JDK 21 or newer is required. On Windows, <code>libmpv-2.dll</code> is downloaded by
-        <code>:desktop:setupMpvWindows</code> during the first build.</p>
+./gradlew :desktopApp:run                 # run it
+./gradlew :desktopApp:createDistributable # app image</code></pre>
+        <p>A JDK 25.0.5.1 or newer is required; the build checks the version and stops on older Java.</p>
       </article>
     </div>
   </section>
@@ -183,8 +182,8 @@ cd axolotl-music
     </header>
     <div class="card prose">
       <h3>No sound on Windows</h3>
-      <p>Check that the packaged folder holds <code>libmpv-2.dll</code> and <code>vulkan-1.dll</code>; a
-      build that skipped <code>:desktop:setupMpvWindows</code> has the first one missing.</p>
+      <p>Check that Windows sends audio to the right output device and that the track is available.
+      Playback failures from the audio engine are written to <code>playback.log</code> in the data folder.</p>
       <h3>The window is slow after a resize</h3>
       <p>The renderer is chosen per host (Direct3D, Metal, OpenGL). Start with
       <code>--fps-log=fps.log</code> and read the recorded frame rate before changing anything.</p>
@@ -206,7 +205,7 @@ cd axolotl-music
         <img src="assets/logo.png" alt="" width="34" height="34">
         <span>Axolotl Music</span>
       </a>
-      <p>Desktop <span data-version="de">2.0.0-beta7</span> · Android <span data-version="apk">14.0.1.10</span> (dev) ·
+      <p>Desktop <span data-version="de">2.0.0-beta17</span> · Android <span data-version="apk">14.1.0.5</span> (dev) ·
       GPL-3.0-only. Not affiliated with YouTube, Google or any service it can connect to.</p>
     </div>
     <div>
@@ -240,7 +239,7 @@ cd axolotl-music
   </div>
   <div class="container footer-note">
     <p>Axolotl Music is free software under GPL-3.0-only; it is provided without warranty.</p>
-    <p>Site data refreshed hourly by GitHub Actions; no API call is made for you.</p>
+    <p>Release data refreshes automatically from GitHub Releases.</p>
   </div>
 </footer>
 

@@ -7,7 +7,7 @@ reader. Every field the pages use comes from this file: the tag, the date, the
 notes and every asset with its size, its label and its SHA-256.
 
 Run by `.github/workflows/deploy.yml` before the tree is published, and usable by
-hand from the repository root of this branch:
+hand from the repository root of the site branch:
 
     GH_TOKEN=<token> python3 scripts/build-manifest.py
 """
@@ -42,20 +42,31 @@ def api(path, raw=False):
     return body if raw else json.loads(body.decode("utf-8"))
 
 
-def version_values():
-    """version.txt is the single source of truth for both editions."""
+def version_lines(name):
+    """Read the three value lines of one version file, comments removed."""
     try:
-        document = api("/repos/%s/contents/version.txt?ref=%s" % (REPO, BRANCH))
+        document = api("/repos/%s/contents/%s?ref=%s" % (REPO, name, BRANCH))
         text = base64.b64decode(document["content"]).decode("utf-8", "replace")
-        lines = [
+        return [
             line.strip()
             for line in text.splitlines()
             if line.strip() and not line.strip().startswith("#")
-        ]
-        return lines[:6]
+        ][:3]
     except (urllib.error.URLError, KeyError, ValueError) as error:
-        print("version.txt unavailable:", error, file=sys.stderr)
+        print("%s unavailable:" % name, error, file=sys.stderr)
         return []
+
+
+def version_values():
+    """version.apk.txt and version.de.txt are the sources for the two editions."""
+    apk = version_lines("version.apk.txt")
+    de = version_lines("version.de.txt")
+    values = {}
+    if len(apk) >= 3:
+        values.update({"apk_version": apk[0], "apk_code": apk[1], "apk_channel": apk[2]})
+    if len(de) >= 3:
+        values.update({"de_version": de[0], "de_code": de[1], "de_channel": de[2]})
+    return values
 
 
 def platform_of(name):
@@ -162,17 +173,7 @@ def main():
             }
         )
 
-    lines = version_values()
-    version = {}
-    if len(lines) >= 6:
-        version = {
-            "apk_version": lines[0],
-            "apk_code": lines[1],
-            "apk_channel": lines[2],
-            "de_version": lines[3],
-            "de_code": lines[4],
-            "de_channel": lines[5],
-        }
+    version = version_values()
     if out and out[0]["tag"]:
         tag = out[0]["tag"]
         if "_DE-" in tag:

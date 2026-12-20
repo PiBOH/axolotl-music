@@ -54,22 +54,20 @@
     <header class="section-head">
       <p class="section-label">Troubleshooting</p>
       <h1>Something went wrong</h1>
-      <p class="lede">Nothing is broken on your side yet. In nine cases out of ten the message you
-      saw is on this page already, with the step that fixes it. Search for the code, read the
-      section that matches where it happened, and you are done in a minute.</p>
+      <p class="lede">Most error messages you see are listed here with the step that fixes them. Search
+      for the code, then read the section for where it happened.</p>
     </header>
 
     <div class="card errors-intro">
-      <h2>Your install is probably fine</h2>
-      <p>Axolotl Music names what it cannot do instead of failing silently. A playback failure is an
-      message from libmpv and it is written to <code>playback.log</code> together with the stream it
-      was handed; a code starting with <code>E</code> is ours and covers signing in, the library,
-      device sync and backups; a <code>SPOT-</code> code comes from the Spotify sign-in and the
-      playlist import.</p>
+      <h2>What the codes mean</h2>
+      <p>Axolotl Music reports what it cannot do instead of failing silently. A playback failure is a
+      libmpv message written to <code>playback.log</code> together with the stream it was handed. Codes
+      starting with <code>E</code> come from our code and cover sign-in, the library, device sync and
+      backups. <code>SPOT-</code> codes come from Spotify sign-in and playlist import.</p>
       <ul>
         <li>Copy the code or the first line of the message, then search this page for it.</li>
-        <li>Nothing matches? Open an issue and paste it there: the report form asks for exactly that.</li>
-        <li>The index below is read from the repository itself, so it is never out of date.</li>
+        <li>No match? Open an issue and paste the code there; the report form asks for it.</li>
+        <li>The index below is read directly from the repository, so it stays current.</li>
       </ul>
     </div>
 
@@ -93,7 +91,7 @@
         <img src="assets/logo.png" alt="" width="36" height="36">
         <span>Axolotl Music</span>
       </a>
-      <p>Desktop <span data-version="de">2.0.0-beta7</span> · Android <span data-version="apk">14.0.1.10</span> (dev) ·
+      <p>Desktop <span data-version="de">2.0.0-beta17</span> · Android <span data-version="apk">14.1.0.5</span> (dev) ·
       GPL-3.0-only. Not affiliated with YouTube, Google or any service it can connect to.</p>
     </div>
     <div>
@@ -127,7 +125,7 @@
   </div>
   <div class="container footer-note">
     <p>Axolotl Music is free software under GPL-3.0-only; it is provided without warranty.</p>
-    <p>Site data refreshed by GitHub Actions; no API call is made for you.</p>
+    <p>The error index is read directly from the repository.</p>
   </div>
 </footer>
 

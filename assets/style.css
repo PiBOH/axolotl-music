@@ -1568,6 +1568,20 @@ a.chip:hover {
   margin-bottom: clamp(1.4rem, 3vw, 2.2rem);
 }
 
+.showcase-head > div:first-child {
+  flex: 1 1 30rem;
+  min-width: 0;
+}
+
+.showcase-head h2 {
+  margin-bottom: 0.7rem;
+}
+
+.showcase-head .lede {
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
 .view-switch {
   display: flex;
   flex-wrap: wrap;
@@ -2778,8 +2792,176 @@ td.sha code[data-copied="1"] {
   }
 }
 
-/* --- Motion preferences --------------------------------------------------- */
-@media (prefers-reduced-motion: reduce) {
+/* --- Desktop motion ------------------------------------------------------- */
+/* Motion is forced on for desktop visitors, whatever the system's
+   reduced-motion preference says. Only narrow screens keep the switch. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tab-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes float-card {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(0.35deg);
+  }
+}
+
+@keyframes drift-orb {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-12%, -10%, 0) scale(1.14);
+  }
+}
+
+@keyframes pulse-play {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 42%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--primary) 0%, transparent);
+  }
+}
+
+@keyframes lyric-breathe {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes progress-sheen {
+  0%,
+  100% {
+    filter: saturate(1) brightness(1);
+  }
+  50% {
+    filter: saturate(1.35) brightness(1.2);
+  }
+}
+
+@media (min-width: 901px) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .hero-layout {
+    animation: rise-in 650ms var(--motion-expressive) both !important;
+  }
+
+  .hero-signal {
+    animation: float-card 9s ease-in-out infinite !important;
+  }
+
+  .hero-signal::after {
+    animation: drift-orb 12s ease-in-out infinite alternate !important;
+  }
+
+  .panel:not([hidden]) {
+    animation: panel-in 480ms var(--motion-expressive) both !important;
+  }
+
+  .view-switch button[aria-selected="true"] {
+    animation: tab-pop 320ms var(--motion-spatial) both !important;
+  }
+
+  .mock-play {
+    animation: pulse-play 2.8s ease-in-out infinite !important;
+  }
+
+  .lyr-line.on {
+    animation: lyric-breathe 3.8s ease-in-out infinite !important;
+  }
+
+  .mock-progress i {
+    animation: progress-sheen 2.6s ease-in-out infinite !important;
+  }
+
+  .brand img,
+  .icon-tile svg,
+  .platform-row .chev,
+  .btn svg,
+  .mock-art img {
+    transition: transform var(--duration-base) var(--motion-spatial),
+      color var(--duration-fast) var(--motion-standard);
+  }
+
+  .brand:hover img {
+    transform: rotate(-8deg) scale(1.08);
+  }
+
+  .feature:hover .icon-tile svg,
+  .platform-row:hover .icon-tile svg {
+    transform: scale(1.12) rotate(-5deg);
+  }
+
+  .platform-row:hover .chev {
+    transform: translateX(5px);
+  }
+
+  .btn:not(.btn--icon):hover svg {
+    transform: translateY(2px);
+  }
+
+  .mock:hover .mock-art img {
+    transform: scale(1.04);
+  }
+
+  .stat,
+  .card {
+    transition: transform var(--duration-base) var(--motion-expressive),
+      background var(--duration-base) var(--motion-standard);
+  }
+
+  .stat:hover {
+    transform: translateY(-3px);
+  }
+
+  [data-reveal] {
+    transition-duration: 700ms;
+  }
+}
+
+/* --- Motion preferences (narrow screens only) ----------------------------- */
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
