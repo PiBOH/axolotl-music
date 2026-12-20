@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-20T12:29:33+00:00",
+ "generated_at": "2026-12-20T16:59:24+00:00",
  "source": "GitHub Releases API",
  "repo": "PiBOH/axolotl-music",
  "version": {
@@ -34,7 +34,7 @@
     "size": 199665621,
     "sha256": "9029e1013ea9197ead1c909b398f27abe52270c9a302afae31c05a6996597bb7",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta17/AxolotlMusic-14.1.0.5_DE-2.0.0-beta17-arm64.dmg",
-    "downloads": 1,
+    "downloads": 3,
     "platform": "macos",
     "label": "Apple silicon"
    },
@@ -171,7 +171,7 @@
      "size": 199665621,
      "sha256": "9029e1013ea9197ead1c909b398f27abe52270c9a302afae31c05a6996597bb7",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta17/AxolotlMusic-14.1.0.5_DE-2.0.0-beta17-arm64.dmg",
-     "downloads": 1,
+     "downloads": 3,
      "platform": "macos",
      "label": "Apple silicon"
     },
