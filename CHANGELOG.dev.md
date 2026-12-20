@@ -1,3 +1,20 @@
+## [14.1.0.5_DE-2.0.0-beta18] - 2026-12-20
+
+### ✨ Added
+
+- [DE] **Device Sync is rebuilt inside the new desktop app.** Settings → Device Sync (custom page in `SettingsOverlay`) shows this desktop's name, ID and connection state, the Sync volume and Automatic resync switches, Relay/LAN pairing, the relay URL with Save, Generate QR code (ZXing QR drawn with cached Path and Brush) and Join with a pairing code. The engine in `desktopApp/src/jvmMain/kotlin/com/metrolist/desktop/sync` (`DesktopSyncManager`, `DeviceSyncRuntime`, `LanSyncRelay`, `SyncIdentityStore`) speaks the beta9 `com.piboh.axolotl.sync` protocol over the Render relay or a local Ktor CIO WebSocket relay; `Settings` stores `deviceSyncVolumeOverlay`, `deviceSyncAutoResync`, `deviceSyncMode` and `deviceSyncRelayUrl`; `Main.kt` starts `DeviceSyncRuntime()`.
+- [DE] **The desktop repository is one app module.** `desktop` is now `desktopOld`; the BitChord backend and `sync` sources moved into `desktopApp/src/jvmMain/kotlin/com` (`com.music.my` and `com.piboh.axolotl.sync`), `settings.gradle.kts` only lists `:shared`, `:bitchordPlayer`, `:listenTogetherProto`, `:opusDecoder` and `:desktopApp`, `zxing-core` is added for QR, and installer, workflow, AUR and verify-release paths point to `desktopOld/icons`.
+- [DE] **Only `version.de.txt` lives on the DE branch.** `version.apk.txt` is removed from the index and ignored; every desktop workflow (`auto-release`, build desktop Windows/Linux/macOS, nightly) fetches it from `axolotl-music-apk` with `git show FETCH_HEAD:version.apk.txt`.
+- [DE] **`site-refresh.yml` dispatches the site deploy.** The default branch reacts to release events and hourly to rebuild the `gh-pages` manifest.
+
+### 🔧 Changed
+
+- [DE] **One Tipo lettore choice drives all three desktop players.** `desktopPlayerDesign` selects the Axolotl or Metrolist family for full, mini and windowed players; `desktopMiniPlayerDesign` and `desktopWindowedPlayerDesign` are computed getters and the two per-surface dropdowns are removed from Aspetto.
+- [DE] **Mini players and the windowed player open the artist and the player.** Clicking an artist in `AxolotlMiniPlayerBar`, `Miniplayer` or `AxolotlWindowedPlayer` opens the artist page (and restores the main window from the windowed player); clicking the title or artwork expands the player. Queue edits in the mini player and the full-player queue panel are no longer blocked by `isQueueLocked`, and the queue panel still drops to the slide-over below 800 dp.
+- [DE] **Compose hot paths allocate less.** `LyricsView` sets `contentType` on every lazy item (line, indicator, provider) so the LazyColumn reuses slots while scrolling, and `FadingEdge` draws through `drawWithCache` with its gradient brushes cached per size instead of rebuilt every frame.
+
+**Measured:** `./gradlew :desktopApp:compileKotlinJvm :desktopApp:compileTestKotlinJvm` passes; `DesktopDeviceSyncTest` 2/2 (LAN pairing and real playback sync, 5.5 s) and `DesktopScreensPerfProbeTest` 2/2 pass. `DesktopScreensPerfProbeTest` reports lyrics render median 1186.2 → 1161.5 ms and library opening 161.6 → 156.7 ms after the Compose changes; the lyrics probe is animation-bound (~1072 ms of virtual frame time comes from the entrance and line animations), so composition-only edits move it only a few percent, and `fast-anything` reported no measured hotspot (`opportunities: []`). The beta18 app ran from `.worktrees/de` on the `.ignore/portable-axl/profile` profile: Settings → Device Sync showed the desktop identity, switched to LAN, generated QR code `148083` with `ws://192.168.3.52:50367`, the Ktor relay logged `Responding at http://<redacted-ip>:50367`, Cancel cleared the code, and the app closed with `BUILD SUCCESSFUL`.
+
 ## [14.1.0.5_DE-2.0.0-beta17] - 2026-12-19
 
 ### ✨ Added

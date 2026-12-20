@@ -1,3 +1,20 @@
+## [14.1.0.5_DE-2.0.0-beta18] - 2026-12-20
+
+### ✨ Added
+
+- [DE] **Device Sync is rebuilt inside the new desktop app.**
+- [DE] **The desktop repository is one app module.**
+- [DE] **Only `version.de.txt` lives on the DE branch.**
+- [DE] **`site-refresh.yml` dispatches the site deploy.**
+
+### 🔧 Changed
+
+- [DE] **One Tipo lettore choice drives all three desktop players.**
+- [DE] **Mini players and the windowed player open the artist and the player.**
+- [DE] **Compose hot paths allocate less.**
+
+**Measured:** `./gradlew :desktopApp:compileKotlinJvm :desktopApp:compileTestKotlinJvm` passes; `DesktopDeviceSyncTest` 2/2 (LAN pairing and real playback sync, 5.5 s) and `DesktopScreensPerfProbeTest` 2/2 pass. `DesktopScreensPerfProbeTest` reports lyrics render median 1186.2 → 1161.5 ms and library opening 161.6 → 156.7 ms after the Compose changes; the lyrics probe is animation-bound (~1072 ms of virtual frame time comes from the entrance and line animations), so composition-only edits move it only a few percent, and `fast-anything` reported no measured hotspot (`opportunities: []`). The beta18 app ran from `.worktrees/de` on the `.ignore/portable-axl/profile` profile: Settings → Device Sync showed the desktop identity, switched to LAN, generated QR code `148083` with `ws://192.168.3.52:50367`, the Ktor relay logged `Responding at http://<redacted-ip>:50367`, Cancel cleared the code, and the app closed with `BUILD SUCCESSFUL`.
+
 ## [14.1.0.5_DE-2.0.0-beta17] - 2026-12-19
 
 ### ✨ Added
