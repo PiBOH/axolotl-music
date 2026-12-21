@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-20T20:35:44+00:00",
+ "generated_at": "2026-12-21T00:26:13+00:00",
  "source": "GitHub Releases API",
  "repo": "PiBOH/axolotl-music",
  "version": {
@@ -23,7 +23,7 @@
     "size": 210333989,
     "sha256": "110d739966a15eb5b5161e8e5a951c82fbeb50c179a486c62d18bce28bd49155",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-setup.exe",
-    "downloads": 1,
+    "downloads": 4,
     "platform": "windows",
     "label": "Installer (Inno Setup)"
    },
@@ -131,7 +131,7 @@
     "size": 1276,
     "sha256": "45409bd44871db05ea6f45fc0e7cb8aec757cd8ece99deaab44492e4ff00ed42",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/SHA256SUMS",
-    "downloads": 1,
+    "downloads": 2,
     "platform": "other",
     "label": "Checksums"
    },
@@ -160,7 +160,7 @@
      "size": 210333989,
      "sha256": "110d739966a15eb5b5161e8e5a951c82fbeb50c179a486c62d18bce28bd49155",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-setup.exe",
-     "downloads": 1,
+     "downloads": 4,
      "platform": "windows",
      "label": "Installer (Inno Setup)"
     },
@@ -268,7 +268,7 @@
      "size": 1276,
      "sha256": "45409bd44871db05ea6f45fc0e7cb8aec757cd8ece99deaab44492e4ff00ed42",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/SHA256SUMS",
-     "downloads": 1,
+     "downloads": 2,
      "platform": "other",
      "label": "Checksums"
     },
