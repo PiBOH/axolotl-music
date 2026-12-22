@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T15:56:02+00:00",
+ "generated_at": "2026-12-22T21:30:49+00:00",
  "source": "GitHub Releases API",
  "repo": "PiBOH/axolotl-music",
  "version": {
@@ -32,7 +32,7 @@
     "size": 200617662,
     "sha256": "1f24223938ddac65ec5526bb28ff8daf7c5ef337a87cf5afbd01b9ee69c60815",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-arm64.dmg",
-    "downloads": 3,
+    "downloads": 4,
     "platform": "macos",
     "label": "Apple silicon"
    },
@@ -113,7 +113,7 @@
     "size": 17030554,
     "sha256": "b5edbb4685e4e376f9b7c1700e589264ba64530b58e795ea3652147855b0f82e",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5-gms.apk",
-    "downloads": 7,
+    "downloads": 8,
     "platform": "android",
     "label": "GMS build"
    },
@@ -169,7 +169,7 @@
      "size": 200617662,
      "sha256": "1f24223938ddac65ec5526bb28ff8daf7c5ef337a87cf5afbd01b9ee69c60815",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-arm64.dmg",
-     "downloads": 3,
+     "downloads": 4,
      "platform": "macos",
      "label": "Apple silicon"
     },
@@ -250,7 +250,7 @@
      "size": 17030554,
      "sha256": "b5edbb4685e4e376f9b7c1700e589264ba64530b58e795ea3652147855b0f82e",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5-gms.apk",
-     "downloads": 7,
+     "downloads": 8,
      "platform": "android",
      "label": "GMS build"
     },
