@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T00:43:05+00:00",
+ "generated_at": "2026-12-22T07:36:28+00:00",
  "source": "GitHub Releases API",
  "repo": "PiBOH/axolotl-music",
  "version": {
@@ -113,7 +113,7 @@
     "size": 17030554,
     "sha256": "b5edbb4685e4e376f9b7c1700e589264ba64530b58e795ea3652147855b0f82e",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5-gms.apk",
-    "downloads": 4,
+    "downloads": 6,
     "platform": "android",
     "label": "GMS build"
    },
@@ -250,7 +250,7 @@
      "size": 17030554,
      "sha256": "b5edbb4685e4e376f9b7c1700e589264ba64530b58e795ea3652147855b0f82e",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5-gms.apk",
-     "downloads": 4,
+     "downloads": 6,
      "platform": "android",
      "label": "GMS build"
     },
