@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon.png" width="120" alt="Axolotl Music DE">
+  <img src="logo.png" width="120" alt="Axolotl Music DE">
 </p>
 
 <h1 align="center">Axolotl Music DE</h1>
