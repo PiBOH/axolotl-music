@@ -89,6 +89,7 @@ enum class SettingsHostChoice {
     APP_LANGUAGE,
     LYRICS_TARGET_LANGUAGE,
     APP_ICON,
+    APP_LOGO,
     ARTIST_ICON_SOURCE,
     ARTIST_BANNER_SOURCE,
 }

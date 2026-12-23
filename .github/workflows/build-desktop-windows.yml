@@ -133,7 +133,7 @@ jobs:
             "/DVersionInfoVersion=$installerVersion.0" `
             "/DSourceDir=$source" `
             "/DOutputDir=$output" `
-            "/DIconFile=$icons\logo_axolotl.ico" `
+            "/DIconFile=$env:GITHUB_WORKSPACE\desktopApp\src\desktopMain\resources\logo.ico" `
             "/DWizardImageFile=$icons\logo_axolotl_wizard.bmp" `
             "/DWizardSmallImageFile=$icons\logo_axolotl_small.bmp" `
             "/DWizardImageFileDark=$icons\logo_axolotl_wizard_dark.bmp" `

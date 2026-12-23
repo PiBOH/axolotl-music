@@ -1,7 +1,7 @@
 name: 🐛 Bug Report (Axolotl Music)
 description: Something is broken in the Desktop Edition? Help us fix it!
 title: "[Bug][DE]: "
-labels: ["bug", "triage", "desktop"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
@@ -132,8 +132,8 @@ body:
     id: app-version
     attributes:
       label: 📦 Axolotl Music Version
-      description: "e.g. 6.4.10_DE-1.33.43 (channel: stable / nightly / beta / rc / alpha). Check Settings -> About."
-      placeholder: e.g. 6.4.10_DE-1.33.43 (nightly)
+      description: "e.g. 14.1.0.5_DE-2.0.0-beta18 (channel: stable / beta / nightly). Check Settings -> About."
+      placeholder: e.g. 14.1.0.5_DE-2.0.0-beta18
     validations:
       required: true
 

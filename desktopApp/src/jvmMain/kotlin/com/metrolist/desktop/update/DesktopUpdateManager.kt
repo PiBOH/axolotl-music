@@ -5,9 +5,8 @@
 
 package com.metrolist.desktop.update
 
+import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.shared.BuildConfig
-import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.update_not_published_stable
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.update.NIGHTLY_TAG
@@ -15,8 +14,7 @@ import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.update.checkNightly
 import com.metrolist.shared.update.followsNightlyUpdates
 import com.metrolist.shared.utils.OsUtil
-import com.sun.jna.platform.win32.Advapi32Util
-import com.sun.jna.platform.win32.WinReg
+import com.metrolist.shared.utils.XdgUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -30,7 +28,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.Call
 import okhttp3.Request
-import org.jetbrains.compose.resources.getString
+import java.awt.Desktop
+import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Files
@@ -38,16 +37,46 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
+/** Snapshot of an in-progress update download (percent + bytes + speed). */
+data class DownloadProgress(
+    val downloadedBytes: Long,
+    val totalBytes: Long,
+    val speedBytesPerSecond: Long,
+) {
+    val percent: Int
+        get() = if (totalBytes <= 0) 0 else ((downloadedBytes * 100) / totalBytes).toInt().coerceIn(0, 100)
+}
+
+/**
+ * In-app updater modelled on the 1.55 one, now covering every desktop package:
+ * Windows setup.exe/.msi, macOS dmg/pkg, Linux deb/rpm/AppImage, and the
+ * nightly channel published as `nightly.json` on the `de-nightly` branch.
+ *
+ * Downloads go to `~/.axolotlmusic/updates/<name>.part` and are renamed only
+ * after the size and SHA-256 check pass. Installers older than 7 days and
+ * stale `.part` files older than 1 hour are removed at startup.
+ */
 object DesktopUpdateManager {
     private const val API_BASE = "https://api.github.com/repos/PiBOH/axolotl-music"
     internal const val RELEASES_URL = "$API_BASE/releases?per_page=50"
-    private const val REGISTRY_PATH = "Software\\Metrolist\\Desktop"
-    private const val MAX_MANAGER_BYTES = 128L * 1024 * 1024
+    private const val NIGHTLY_RAW_BASE = "https://raw.githubusercontent.com/PiBOH/axolotl-music/de-nightly"
+    private const val CACHE_SOURCE = "desktop-github-releases-axolotl-v2"
+    private const val INSTALLER_MAX_AGE_MS = 7L * 24L * 60L * 60L * 1000L
+    private const val PARTIAL_SUFFIX = ".part"
 
     private val client = sharedOkHttpClient
     private val json = Json { ignoreUnknownKeys = true }
-    private val mutableDownloadProgress = MutableStateFlow<Int?>(null)
-    val downloadProgress = mutableDownloadProgress.asStateFlow()
+
+    val updatesDir: File = File(XdgUtils.getXdgStateHome(), "updates")
+
+    private val _downloadProgress = MutableStateFlow<DownloadProgress?>(null)
+    val downloadProgress = _downloadProgress.asStateFlow()
+
+    private val _downloadedInstaller = MutableStateFlow<File?>(null)
+    val downloadedInstaller = _downloadedInstaller.asStateFlow()
+
+    private val _installerCount = MutableStateFlow(0)
+    val installerCount = _installerCount.asStateFlow()
 
     @Volatile private var activeDownload: Call? = null
 
@@ -57,17 +86,77 @@ object DesktopUpdateManager {
         val inApp: Boolean,
     )
 
+    init {
+        runCatching {
+            cleanupExpiredInstallers()
+            _installerCount.value = installedInstallers(BuildConfig.APP_VERSION).size
+        }
+    }
+
+    /**
+     * Removes completed installers older than seven days and `.part` files from
+     * interrupted downloads older than one hour.
+     */
+    fun cleanupExpiredInstallers(now: Long = System.currentTimeMillis()) {
+        updatesDir.mkdirs()
+        val cutoff = now - INSTALLER_MAX_AGE_MS
+        val partialCutoff = now - 60L * 60L * 1000L
+        updatesDir
+            .listFiles { file -> file.isFile && file.lastModified() < cutoff }
+            ?.forEach { it.delete() }
+        updatesDir
+            .listFiles { file ->
+                file.isFile && file.name.endsWith(PARTIAL_SUFFIX) && file.lastModified() < partialCutoff
+            }?.forEach { it.delete() }
+    }
+
+    /** Files previously downloaded by this updater (installers only). */
+    fun downloadedInstallers(): List<File> {
+        cleanupExpiredInstallers()
+        return updatesDir
+            .listFiles { file -> file.isFile && !file.name.endsWith(PARTIAL_SUFFIX) }
+            ?.sortedByDescending { it.lastModified() }
+            .orEmpty()
+    }
+
+    /** Installers that carry the currently running version's name. */
+    fun installedInstallers(version: String): List<File> =
+        downloadedInstallers().filter { it.name.contains(version) }
+
+    fun deleteInstalledInstallers() {
+        installedInstallers(BuildConfig.APP_VERSION).forEach { it.delete() }
+        _installerCount.value = installedInstallers(BuildConfig.APP_VERSION).size
+    }
+
+    fun deleteInstaller(file: File) {
+        runCatching { file.delete() }
+        if (_downloadedInstaller.value == file) _downloadedInstaller.value = null
+        _installerCount.value = installedInstallers(BuildConfig.APP_VERSION).size
+    }
+
+    /** The complete, already-downloaded installer for this release, if present. */
+    fun downloadedInstallerFor(release: GitHubDesktopRelease?): File? {
+        val asset = release?.installer ?: return null
+        return File(updatesDir, asset.name).takeIf { it.isFile && it.length() == asset.size }
+    }
+
+    /** Re-derives the on-disk installer for [release] and refreshes the count. */
+    fun syncWithStatus(release: GitHubDesktopRelease?) {
+        _downloadedInstaller.value = downloadedInstallerFor(release)
+        _installerCount.value = installedInstallers(BuildConfig.APP_VERSION).size
+    }
+
     suspend fun checkForRecovery(): Result<RecoveryRelease?> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val releasesJson = getReleaseJson(RELEASES_URL)
-                // A crash offers the nightly even on the stable channel, since it may already carry the fix.
-                (findUpdate(releasesJson, BuildConfig.APP_VERSION) ?: newNightly(parseReleases(releasesJson), confirm = false))
+                val releases = fetchAllReleases()
+                (releases.firstOrNull { !it.isNightly && isNewerDesktopVersion(it.version, BuildConfig.APP_VERSION) }
+                    ?: newNightly(releases, confirm = false))
                     ?.let {
                         RecoveryRelease(
                             it.version,
                             it.url,
-                            it.canInstall(installationRoot() != null),
+                            it.canInstall(),
                         )
                     }
             }
@@ -77,7 +166,7 @@ object DesktopUpdateManager {
         withContext(Dispatchers.IO) {
             runCatching {
                 Settings.shared.lastUpdateCheckAttemptTimestamp = System.currentTimeMillis()
-                val releases = parseReleases(getReleaseJson(RELEASES_URL))
+                val releases = fetchAllReleases()
                 currentCoroutineContext().ensureActive()
                 Settings.shared.cachedUpdateReleasesJson = json.encodeToString(releases)
                 Settings.shared.lastUpdateCheckTimestamp = System.currentTimeMillis()
@@ -88,11 +177,11 @@ object DesktopUpdateManager {
     suspend fun cachedReleases(): List<GitHubDesktopRelease> =
         withContext(Dispatchers.IO) {
             runCatching {
-                if (Settings.shared.updateCacheSource != "desktop-github-releases-metrolist-v1") {
+                if (Settings.shared.updateCacheSource != CACHE_SOURCE) {
                     Settings.shared.cachedUpdateReleasesJson = ""
                     Settings.shared.lastUpdateCheckTimestamp = 0L
                     Settings.shared.lastUpdateCheckAttemptTimestamp = 0L
-                    Settings.shared.updateCacheSource = "desktop-github-releases-metrolist-v1"
+                    Settings.shared.updateCacheSource = CACHE_SOURCE
                 }
                 parseReleases(Settings.shared.cachedUpdateReleasesJson)
             }.getOrDefault(emptyList())
@@ -104,7 +193,71 @@ object DesktopUpdateManager {
             .filter { !it.draft && (ReleaseVersion.parse(it.version) != null || it.isNightly) }
             .sortedByDescending { ReleaseVersion.parse(it.version) }
 
-    /** The nightly when it differs from the installed package and this platform has a build. */
+    private fun fetchAllReleases(): List<GitHubDesktopRelease> {
+        val releases = parseReleases(getReleaseJson(RELEASES_URL))
+        val nightly = runCatching { fetchNightlyRelease() }.getOrNull()
+        return if (nightly == null) releases else (releases + nightly).sortedByDescending { ReleaseVersion.parse(it.version) }
+    }
+
+    private fun fetchNightlyRelease(): GitHubDesktopRelease? {
+        val record = fetchNightlyRecord()
+        val assets = buildNightlyAssets(record)
+        return GitHubDesktopRelease(
+            tagName = NIGHTLY_TAG,
+            draft = false,
+            prerelease = true,
+            body = null,
+            publishedAt = record.builtAt.ifBlank { null },
+            assets = assets,
+            targetCommit = record.commit.ifBlank { null },
+            nightlyRelease = record.release.ifBlank { "${record.version}_DE-${record.deVersion}-${record.channel}" },
+        )
+    }
+
+    private fun fetchNightlyRecord(): NightlyRecord {
+        val request =
+            Request
+                .Builder()
+                .url("$NIGHTLY_RAW_BASE/nightly.json")
+                .header("User-Agent", "Axolotl-Music-Desktop/${BuildConfig.APP_VERSION}")
+                .build()
+        return client.newCall(request).execute().use { response ->
+            check(response.isSuccessful) { "Nightly record returned ${response.code}" }
+            json.decodeFromString<NightlyRecord>(checkNotNull(response.body).string())
+        }
+    }
+
+    private fun buildNightlyAssets(record: NightlyRecord): List<GitHubDesktopAsset> {
+        val groups = LinkedHashMap<String, MutableList<NightlyAsset>>()
+        record.assets
+            .filter { it.name != "nightly.json" && it.size > 0 }
+            .forEach { asset ->
+                val base = asset.splitFrom?.takeIf { it.isNotBlank() } ?: asset.name
+                groups.getOrPut(base) { mutableListOf() }.add(asset)
+            }
+        return groups.map { (baseName, parts) ->
+            val sorted = parts.sortedWith(compareBy<NightlyAsset> { it.part ?: 0 }.thenBy { it.name })
+            GitHubDesktopAsset(
+                name = baseName,
+                state = "uploaded",
+                size = sorted.sumOf { it.size },
+                digest = "sha256:${combinedSha256(sorted)}",
+                downloadUrl = "$NIGHTLY_RAW_BASE/${sorted.first().name}",
+            )
+        }
+    }
+
+    private fun combinedSha256(parts: List<NightlyAsset>): String {
+        if (parts.size == 1 && parts[0].part == null && parts[0].splitFrom.isNullOrBlank()) {
+            return parts[0].sha256.lowercase()
+        }
+        val digest = MessageDigest.getInstance("SHA-256")
+        parts.forEach { digest.update(it.sha256.lowercase().toByteArray(Charsets.US_ASCII)) }
+        return digest.digest().toHex()
+    }
+
+    private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
+
     internal fun newNightly(
         releases: List<GitHubDesktopRelease>,
         confirm: Boolean,
@@ -118,7 +271,7 @@ object DesktopUpdateManager {
     }
 
     internal fun availableUpdate(releases: List<GitHubDesktopRelease>): GitHubDesktopRelease? =
-        releases.firstOrNull { isNewerDesktopVersion(it.version, BuildConfig.APP_VERSION) }
+        releases.firstOrNull { !it.isNightly && isNewerDesktopVersion(it.version, BuildConfig.APP_VERSION) }
             ?: newNightly(releases, confirm = true)
                 ?.takeIf { followsNightlyUpdates(Settings.shared.updateChannel, BuildConfig.APP_VERSION) }
 
@@ -128,66 +281,232 @@ object DesktopUpdateManager {
         includePrereleases: Boolean = true,
     ): GitHubDesktopRelease? =
         parseReleases(releasesJson)
-            .firstOrNull { (includePrereleases || !it.prerelease) && isNewerDesktopVersion(it.version, currentVersion) }
+            .firstOrNull { !it.isNightly && (includePrereleases || !it.prerelease) && isNewerDesktopVersion(it.version, currentVersion) }
 
     suspend fun canInstall(release: GitHubDesktopRelease): Boolean =
-        withContext(Dispatchers.IO) { release.canInstall(installationRoot() != null) }
+        withContext(Dispatchers.IO) { release.canInstall() }
 
     fun cancelDownload() {
         activeDownload?.cancel()
     }
 
+    /**
+     * Downloads the installer for [release] into [updatesDir] using a `.part`
+     * file, verifies every chunk/asset against its SHA-256 and total size, then
+     * moves it to its final name. A no-op when the complete installer is already
+     * on disk.
+     */
+    suspend fun downloadInstaller(release: GitHubDesktopRelease): Result<File> =
+        withContext(Dispatchers.IO) {
+            try {
+                cleanupExpiredInstallers()
+                val plan = buildDownloadPlan(release)
+                val destination = File(updatesDir, plan.fileName)
+                if (destination.isFile && destination.length() == plan.totalSize) {
+                    _downloadedInstaller.value = destination
+                    _installerCount.value = installedInstallers(BuildConfig.APP_VERSION).size
+                    return@withContext Result.success(destination)
+                }
+                _downloadProgress.value = DownloadProgress(0, plan.totalSize, 0)
+                val file = downloadPlan(plan, destination)
+                _downloadedInstaller.value = file
+                _installerCount.value = installedInstallers(BuildConfig.APP_VERSION).size
+                AppLogger.log("cache", "update installer ready: ${file.name} (${file.length()} bytes)")
+                Result.success(file)
+            } catch (e: CancellationException) {
+                _downloadProgress.value = null
+                throw e
+            } catch (error: Throwable) {
+                _downloadProgress.value = null
+                AppLogger.warning("Updates", "Update download failed", error)
+                Result.failure(error)
+            }
+        }
+
+    private fun buildDownloadPlan(release: GitHubDesktopRelease): DownloadPlan {
+        if (release.isNightly) {
+            val record = fetchNightlyRecord()
+            val logical = buildNightlyReleaseFromRecord(record)
+            val asset = checkNotNull(logical.installer) { "The nightly does not contain an installer for this system" }
+            val parts =
+                record.assets
+                    .filter { (it.splitFrom?.takeIf(String::isNotBlank) ?: it.name) == asset.name }
+                    .sortedWith(compareBy<NightlyAsset> { it.part ?: 0 }.thenBy { it.name })
+            check(parts.isNotEmpty()) { "Nightly asset ${asset.name} is missing" }
+            val chunks =
+                parts.map { part ->
+                    check(part.size > 0) { "Nightly asset ${part.name} has an invalid size" }
+                    check(isSha256Hex(part.sha256)) { "Nightly asset ${part.name} is missing a valid SHA-256" }
+                    DownloadChunk("$NIGHTLY_RAW_BASE/${part.name}", part.size, part.sha256.lowercase())
+                }
+            val total = parts.sumOf { it.size }
+            check(total == asset.size) { "Nightly asset ${asset.name} size mismatch" }
+            return DownloadPlan(asset.name, total, chunks)
+        }
+        val asset = checkNotNull(release.installer) { "Release ${release.version} does not contain an installer for this system" }
+        check(asset.state == "uploaded") { "The update asset is not ready" }
+        check(asset.size > 0) { "The update asset has an invalid size" }
+        val digest = parseGitHubSHA256(asset.digest).toHex()
+        return DownloadPlan(asset.name, asset.size, listOf(DownloadChunk(asset.downloadUrl, asset.size, digest)))
+    }
+
+    private fun buildNightlyReleaseFromRecord(record: NightlyRecord): GitHubDesktopRelease =
+        GitHubDesktopRelease(
+            tagName = NIGHTLY_TAG,
+            draft = false,
+            prerelease = true,
+            body = null,
+            publishedAt = record.builtAt.ifBlank { null },
+            assets = buildNightlyAssets(record),
+            targetCommit = record.commit.ifBlank { null },
+            nightlyRelease = record.release.ifBlank { "${record.version}_DE-${record.deVersion}-${record.channel}" },
+        )
+
+    private fun isSha256Hex(value: String): Boolean =
+        value.length == 64 && value.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }
+
+    private suspend fun downloadPlan(
+        plan: DownloadPlan,
+        destination: File,
+    ): File {
+        updatesDir.mkdirs()
+        val partial = File(updatesDir, destination.name + PARTIAL_SUFFIX)
+        Files.deleteIfExists(partial.toPath())
+        Files.deleteIfExists(destination.toPath())
+        var downloaded = 0L
+        var lastSampleAt = System.currentTimeMillis()
+        var lastSampleBytes = 0L
+        var speed = 0L
+        try {
+            partial.outputStream().buffered().use { output ->
+                for (chunk in plan.chunks) {
+                    currentCoroutineContext().ensureActive()
+                    val request =
+                        Request
+                            .Builder()
+                            .url(chunk.url)
+                            .header("User-Agent", "Axolotl-Music-Desktop/${BuildConfig.APP_VERSION}")
+                            .build()
+                    val call = client.newCall(request)
+                    activeDownload = call
+                    call.execute().use { response ->
+                        check(response.isSuccessful) { "Update download returned HTTP ${response.code}" }
+                        val body = checkNotNull(response.body)
+                        val contentLength = body.contentLength()
+                        check(contentLength < 0 || contentLength == chunk.size) { "Update download size mismatch" }
+                        val digest = MessageDigest.getInstance("SHA-256")
+                        var chunkRead = 0L
+                        body.byteStream().buffered().use { input ->
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                currentCoroutineContext().ensureActive()
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                chunkRead += read
+                                check(chunkRead <= chunk.size) { "Update download exceeded its expected size" }
+                                output.write(buffer, 0, read)
+                                digest.update(buffer, 0, read)
+                                downloaded += read
+                                val now = System.currentTimeMillis()
+                                val elapsed = now - lastSampleAt
+                                if (elapsed >= 500) {
+                                    speed = ((downloaded - lastSampleBytes) * 1000L) / elapsed
+                                    lastSampleAt = now
+                                    lastSampleBytes = downloaded
+                                }
+                                _downloadProgress.value = DownloadProgress(downloaded, plan.totalSize, speed)
+                                if (elapsed >= 500) partial.setLastModified(now)
+                            }
+                        }
+                        check(chunkRead == chunk.size) { "Update download was incomplete" }
+                        chunk.sha256?.let { expected ->
+                            check(MessageDigest.isEqual(digest.digest(), parseHex(expected))) {
+                                "Update SHA-256 verification failed"
+                            }
+                        }
+                    }
+                    activeDownload = null
+                }
+            }
+            check(downloaded == plan.totalSize) { "Update download was incomplete" }
+            currentCoroutineContext().ensureActive()
+            Files.move(partial.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            return destination
+        } catch (error: Throwable) {
+            runCatching { Files.deleteIfExists(partial.toPath()) }
+            throw error
+        } finally {
+            activeDownload = null
+        }
+    }
+
+    private fun parseHex(hex: String): ByteArray {
+        require(isSha256Hex(hex)) { "Invalid SHA-256 value" }
+        return hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+    }
+
+    /**
+     * Opens a downloaded installer with the OS handler. Returns false when the
+     * file is missing or no handler accepted it.
+     */
+    fun openInstaller(file: File): Boolean {
+        if (!file.isFile) return false
+        val opened =
+            runCatching {
+                if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                    Desktop.getDesktop().open(file)
+                    true
+                } else {
+                    false
+                }
+            }.getOrDefault(false)
+        if (opened) return true
+        val command =
+            when {
+                OsUtil.isWindows -> listOf(file.absolutePath)
+                OsUtil.isMac -> listOf("open", file.absolutePath)
+                else -> listOf("xdg-open", file.absolutePath)
+            }
+        return runCatching {
+            ProcessBuilder(command).start()
+            true
+        }.getOrDefault(false)
+    }
+
+    /** Downloads (if needed) and opens the installer for [version]. */
     suspend fun downloadAndLaunch(
         version: String,
         onLaunched: suspend () -> Unit = {},
     ): Result<Unit> =
         withContext(Dispatchers.IO) {
-            mutableDownloadProgress.value = null
             runCatching {
-                val root = checkNotNull(installationRoot()) { "Metrolist installation was not found" }.root
-                val release = getRelease("$API_BASE/releases/tags/v$version")
-                val errorMsg = getString(Res.string.update_not_published_stable)
-                check(release.tagName == "v$version" && release.canInstall(registeredInstallation = true)) { errorMsg }
-                val expectedName = "metrolist-installer-windows-x64-$version.exe"
-                val asset =
-                    checkNotNull(release.installer) {
-                        "Release v$version does not contain $expectedName"
+                val release = findRelease(version)
+                val existing = downloadedInstallerFor(release)
+                val installer =
+                    if (existing != null) {
+                        _downloadedInstaller.value = existing
+                        existing
+                    } else {
+                        downloadInstaller(release).getOrThrow()
                     }
-                check(asset.state == "uploaded") { "The update manager is not ready" }
-                check(asset.size in 1..MAX_MANAGER_BYTES) { "The update manager has an invalid size" }
-                val expectedDigest = parseGitHubSHA256(asset.digest)
-
-                val managerDirectory = root.resolve("manager")
-                Files.createDirectories(managerDirectory)
-                val partial = managerDirectory.resolve("MetrolistManager.new.exe")
-                val destination = managerDirectory.resolve("MetrolistManager.exe")
-                Files.deleteIfExists(partial)
-                try {
-                    download(asset, partial, expectedDigest)
-                    Files.move(
-                        partial,
-                        destination,
-                        StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING,
-                    )
-                } finally {
-                    Files.deleteIfExists(partial)
-                }
-
                 currentCoroutineContext().ensureActive()
-                withContext(NonCancellable) {
-                    ProcessBuilder(
-                        destination.toString(),
-                        "update",
-                        "--pid",
-                        ProcessHandle.current().pid().toString(),
-                    ).directory(managerDirectory.toFile()).start()
-                    onLaunched()
-                }
-                Unit
+                check(openInstaller(installer)) { "Could not open the downloaded installer" }
+                withContext(NonCancellable) { onLaunched() }
             }.onFailure { if (it is CancellationException) throw it }
-                .also { activeDownload = null }
         }
+
+    private fun findRelease(version: String): GitHubDesktopRelease {
+        val releases = fetchAllReleases()
+        releases.firstOrNull { !it.isNightly && it.version == version }?.let { return it }
+        releases.firstOrNull { it.isNightly && it.version == version }?.let { return it }
+        // Tags have no leading "v" on this repository; keep the prefixed fallback for older tags.
+        val tagCandidates = listOf(version, "v$version")
+        for (tag in tagCandidates) {
+            val found = runCatching { getRelease("$API_BASE/releases/tags/$tag") }.getOrNull()
+            if (found != null) return found
+        }
+        error("Release $version was not found")
+    }
 
     private fun getRelease(url: String): GitHubDesktopRelease = json.decodeFromString(getReleaseJson(url))
 
@@ -205,81 +524,41 @@ object DesktopUpdateManager {
             checkNotNull(response.body).string()
         }
     }
-
-    private suspend fun download(
-        asset: GitHubDesktopAsset,
-        destination: Path,
-        expectedDigest: ByteArray,
-    ) {
-        val request =
-            Request
-                .Builder()
-                .url(asset.downloadUrl)
-                .header("User-Agent", "Axolotl-Music-Desktop/${BuildConfig.APP_VERSION}")
-                .build()
-        val call = client.newCall(request)
-        activeDownload = call
-        try {
-            currentCoroutineContext().ensureActive()
-            call.execute().use { response ->
-                check(response.isSuccessful) { "Manager download returned ${response.code}" }
-                val body = checkNotNull(response.body)
-                check(body.contentLength() < 0 || body.contentLength() == asset.size) { "Manager download size mismatch" }
-                body.byteStream().buffered().use { input ->
-                    Files.newOutputStream(destination).buffered().use { output ->
-                        copyVerifiedUpdate(input, output, asset.size, expectedDigest) { mutableDownloadProgress.value = it }
-                    }
-                }
-            }
-        } finally {
-            activeDownload = null
-        }
-    }
-
-    private fun installationRoot(): DesktopInstallation? =
-        runCatching {
-            if (!OsUtil.isWindows) return null
-            if (!Advapi32Util.registryKeyExists(WinReg.HKEY_CURRENT_USER, REGISTRY_PATH)) return null
-            val root =
-                Path.of(
-                    Advapi32Util.registryGetStringValue(
-                        WinReg.HKEY_CURRENT_USER,
-                        REGISTRY_PATH,
-                        "InstallLocation",
-                    ),
-                )
-            val registeredVersion =
-                Advapi32Util.registryGetStringValue(
-                    WinReg.HKEY_CURRENT_USER,
-                    REGISTRY_PATH,
-                    "Version",
-                )
-            val marker = json.decodeFromString<DesktopInstallMarker>(Files.readString(root.resolve("manager/install.json")))
-            check(marker.schema == 1 && marker.appId == "com.metrolist.desktop" && marker.version == registeredVersion) {
-                "Metrolist installation metadata is invalid"
-            }
-            check(Files.isRegularFile(root.resolve("app/Metrolist.exe"))) { "Metrolist installation is incomplete" }
-            check(
-                isRunningRegisteredDesktop(
-                    root,
-                    ProcessHandle
-                        .current()
-                        .info()
-                        .command()
-                        .orElse(null),
-                ),
-            ) {
-                "The running application is not the registered installation"
-            }
-            DesktopInstallation(root, registeredVersion)
-        }.getOrNull()
 }
 
+private data class DownloadChunk(
+    val url: String,
+    val size: Long,
+    val sha256: String?,
+)
+
+private data class DownloadPlan(
+    val fileName: String,
+    val totalSize: Long,
+    val chunks: List<DownloadChunk>,
+)
+
 @Serializable
-private data class DesktopInstallMarker(
-    val schema: Int,
-    val appId: String,
-    val version: String,
+private data class NightlyPart(
+    val name: String,
+    val size: Long = 0,
+    val sha256: String = "",
+    val splitFrom: String? = null,
+    val part: Int? = null,
+)
+
+private typealias NightlyAsset = NightlyPart
+
+@Serializable
+private data class NightlyRecord(
+    val version: String = "",
+    val deVersion: String = "",
+    val deVersionCode: Int = 0,
+    val channel: String = "",
+    val release: String = "",
+    val commit: String = "",
+    val builtAt: String = "",
+    val assets: List<NightlyPart> = emptyList(),
 )
 
 @Serializable
@@ -291,35 +570,38 @@ data class GitHubDesktopRelease(
     @SerialName("published_at") val publishedAt: String? = null,
     val assets: List<GitHubDesktopAsset>,
     @SerialName("target_commitish") val targetCommit: String? = null,
+    @SerialName("nightly_release") val nightlyRelease: String? = null,
 ) {
     // This desktop line tags a release `<prefix>_DE-<de>-<channel>`, so the
     // comparable version is the part after `_DE-`.
-    val version: String get() = tagName.removePrefix("v").substringAfter("_DE-", tagName.removePrefix("v"))
+    val version: String
+        get() =
+            if (isNightly) {
+                nightlyRelease?.takeIf { it.isNotBlank() } ?: NIGHTLY_TAG
+            } else {
+                tagName.removePrefix("v").substringAfter("_DE-", tagName.removePrefix("v"))
+            }
+
     val isNightly: Boolean get() = tagName == NIGHTLY_TAG
 
     /** Nightlies share one tag, so their package digest tells them apart. */
     val updateKey: String get() = if (isNightly) "$NIGHTLY_TAG:${nightlyAsset?.digest}" else version
 
-    // Nightly assets keep fixed names so their download links never change.
-    val nightlyAsset: GitHubDesktopAsset?
-        get() =
-            assets.firstOrNull { asset ->
-                asset.state == "uploaded" &&
-                    when {
-                        OsUtil.isWindows -> asset.name.endsWith("-windows.zip")
-                        OsUtil.isMac -> asset.name.contains("-macos", ignoreCase = true)
-                        else -> asset.name.endsWith("-linux-${desktopArchitecture()}.AppImage")
-                    }
-            }
-    // Axolotl Music ships platform installers from its release page; there is no
-    // self-updating manager like Metrolist's, so the update page links to the release.
-    val installer: GitHubDesktopAsset? get() = null
-    val url: String get() =
-        nightlyAsset?.takeIf { isNightly }?.downloadUrl
-            ?: "https://github.com/PiBOH/axolotl-music/releases/tag/$tagName"
+    /** The logical nightly package for this platform (parts are joined at download time). */
+    val nightlyAsset: GitHubDesktopAsset? get() = if (isNightly) installer else null
 
-    internal fun canInstall(registeredInstallation: Boolean): Boolean =
-        registeredInstallation && !draft && !prerelease && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
+    /** Installer chosen for the host OS and architecture (installer first, archive fallback). */
+    val installer: GitHubDesktopAsset? get() = selectInstallerAsset(assets)
+
+    val url: String
+        get() =
+            if (isNightly) {
+                "https://github.com/PiBOH/axolotl-music/tree/de-nightly"
+            } else {
+                "https://github.com/PiBOH/axolotl-music/releases/tag/$tagName"
+            }
+
+    internal fun canInstall(): Boolean = !draft && installer != null
 }
 
 @Serializable
@@ -330,6 +612,46 @@ data class GitHubDesktopAsset(
     val digest: String? = null,
     @SerialName("browser_download_url") val downloadUrl: String,
 )
+
+/** Picks the best package for the current OS/arch and distro. */
+internal fun selectInstallerAsset(assets: List<GitHubDesktopAsset>): GitHubDesktopAsset? {
+    val usable = assets.filter { it.state == "uploaded" && it.size > 0 }
+    if (usable.isEmpty()) return null
+    val arch = desktopArchitecture()
+    fun matchesArch(name: String): Boolean {
+        val lower = name.lowercase()
+        val hasArm = lower.contains("arm64") || lower.contains("aarch64")
+        val hasX64 = lower.contains("x64") || lower.contains("amd64") || lower.contains("x86_64")
+        return if (arch == "arm64") hasArm || !hasX64 else hasX64 || !hasArm
+    }
+    val preferred =
+        when {
+            OsUtil.isWindows -> listOf("-setup.exe", ".exe", ".msi")
+            OsUtil.isMac -> listOf(".dmg", ".pkg")
+            else -> {
+                if (isDebianBased()) listOf(".deb", ".AppImage", ".rpm") else listOf(".AppImage", ".deb", ".rpm")
+            }
+        }
+    for (extension in preferred) {
+        usable
+            .firstOrNull { it.name.endsWith(extension, ignoreCase = true) && matchesArch(it.name) }
+            ?.let { return it }
+    }
+    for (extension in preferred) {
+        usable
+            .firstOrNull { it.name.endsWith(extension, ignoreCase = true) }
+            ?.let { return it }
+    }
+    return null
+}
+
+private fun isDebianBased(): Boolean =
+    runCatching {
+        val osRelease = File("/etc/os-release")
+        if (!osRelease.isFile) return@runCatching false
+        val text = osRelease.readText().lowercase()
+        listOf("debian", "ubuntu", "linuxmint", "pop!_os", "elementary", "kali", "zorin", "mx").any { text.contains("id=$it") || text.contains("id_like=\"$it") || text.contains(" $it") }
+    }.getOrDefault(false)
 
 internal fun parseGitHubSHA256(value: String?): ByteArray {
     val digest = value?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
@@ -348,16 +670,6 @@ internal fun isNewerDesktopVersion(
     return candidateVersion > currentVersion
 }
 
-private data class DesktopInstallation(
-    val root: Path,
-    val version: String,
-)
-
-internal fun isRunningRegisteredDesktop(
-    root: Path,
-    command: String?,
-): Boolean = command != null && runCatching { Files.isSameFile(root.resolve("app/Metrolist.exe"), Path.of(command)) }.getOrDefault(false)
-
 internal suspend fun copyVerifiedUpdate(
     input: InputStream,
     output: OutputStream,
@@ -374,15 +686,15 @@ internal suspend fun copyVerifiedUpdate(
         currentCoroutineContext().ensureActive()
         val count = input.read(buffer)
         if (count < 0) break
-        check(downloaded + count <= expectedSize) { "Manager download exceeded its expected size" }
+        check(downloaded + count <= expectedSize) { "Update download exceeded its expected size" }
         output.write(buffer, 0, count)
         digest.update(buffer, 0, count)
         downloaded += count
         onProgress(((downloaded * 100) / expectedSize).toInt())
     }
     currentCoroutineContext().ensureActive()
-    check(downloaded == expectedSize) { "Manager download was incomplete" }
-    check(MessageDigest.isEqual(digest.digest(), expectedDigest)) { "Manager SHA-256 verification failed" }
+    check(downloaded == expectedSize) { "Update download was incomplete" }
+    check(MessageDigest.isEqual(digest.digest(), expectedDigest)) { "Update SHA-256 verification failed" }
 }
 
 internal fun desktopUpdateCheckIsDue(

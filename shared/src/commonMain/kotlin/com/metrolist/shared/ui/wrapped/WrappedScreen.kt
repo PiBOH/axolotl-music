@@ -119,7 +119,6 @@ import com.metrolist.shared.db.refreshYouTubeHistory
 import com.metrolist.shared.db.wrappedStatisticsSnapshot
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
-import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.generated.resources.n_album
 import com.metrolist.shared.generated.resources.n_artist
 import com.metrolist.shared.generated.resources.n_song
@@ -160,6 +159,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.WrappedStyle
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.appLogoPainter
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.playback.PlaybackController
@@ -185,7 +185,6 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
@@ -528,7 +527,7 @@ private fun WrappedReport(
             title = title,
             timeLabel = stringResource(Res.string.wrapped_measured_time),
             imageColors = wrappedShareColors(),
-            logo = painterResource(Res.drawable.logo),
+            logo = appLogoPainter(),
             footer = shareFooter,
         )
     }

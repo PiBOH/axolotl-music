@@ -36,7 +36,6 @@ import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.finish
 import com.metrolist.shared.generated.resources.log_in
-import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.generated.resources.no
 import com.metrolist.shared.generated.resources.onboarding_begin_setup
 import com.metrolist.shared.generated.resources.onboarding_crash_reports_description
@@ -52,9 +51,9 @@ import com.metrolist.shared.generated.resources.privacy_policy
 import com.metrolist.shared.generated.resources.restore_from_backup
 import com.metrolist.shared.generated.resources.side_menu_welcome
 import com.metrolist.shared.generated.resources.yes
+import com.metrolist.shared.ui.components.appLogoPainter
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.isCrashReportingAvailable
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -139,7 +138,7 @@ internal fun IosOnboarding(onComplete: (sendCrashReports: Boolean, login: Boolea
                 ),
             welcomeContent = { modifier ->
                 Image(
-                    painterResource(Res.drawable.logo),
+                    appLogoPainter(),
                     contentDescription = null,
                     colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
                     modifier = modifier,

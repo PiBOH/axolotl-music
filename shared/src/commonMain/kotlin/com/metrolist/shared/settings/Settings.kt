@@ -456,6 +456,9 @@ class Settings(
             } else {
                 DesktopWindowedPlayerDesign.METROLIST
             }
+    // Logo number under logos/ painted by the desktop app (Settings > Appearance).
+    // gen_icons.py --logo N still picks the logo baked into the installer and app icon.
+    var desktopLogo by preference(1)
     var useRoundedRectPlayButton by preference(false)
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
@@ -797,6 +800,9 @@ class Settings(
     var devtoolsUnlocked by preference(DevtoolsUnlockedKey, false)
     var devtoolsPlaybackClient by preference(DevtoolsPlaybackClientKey, "AUTO")
     var devtoolsBenchmarkClients by preference(DevtoolsBenchmarkClientsKey, "")
+    var devtoolsMonitorEnabled by preference(false)
+    var devtoolsMonitorMode by preference("OVERLAY")
+    var devtoolsOverlayMovable by preference(true)
     var desktopRenderBackend by preference(DesktopRenderBackendKey, "AUTO")
 
     /** Disabling Devtools clears playback overrides because playback reads them even while Devtools are hidden. */

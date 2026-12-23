@@ -194,6 +194,23 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             }
         }
         if (host.platform == SettingsPlatform.DESKTOP) {
+            val logoChoices = host.hostChoices[SettingsHostChoice.APP_LOGO].orEmpty()
+            if (logoChoices.isNotEmpty()) {
+                val selectedLogo =
+                    logoChoices.firstOrNull { it.id == settings.desktopLogo.toString() }?.id ?: logoChoices.first().id
+                group("appLogo", stringResource(Res.string.appearance_logo)) {
+                    choice(
+                        id = "desktopLogo",
+                        title = stringResource(Res.string.appearance_logo),
+                        description = stringResource(Res.string.appearance_logo_description),
+                        valueLabel = logoChoices.firstOrNull { it.id == selectedLogo }?.label,
+                        choices = logoChoices,
+                        selectedChoiceId = selectedLogo,
+                    ) { host.onHostChoiceSelected(SettingsHostChoice.APP_LOGO, it) }
+                }
+            }
+        }
+        if (host.platform == SettingsPlatform.DESKTOP) {
             group("libraryGrid", stringResource(Res.string.library)) {
                 choice(
                     id = "libraryGridColumns",

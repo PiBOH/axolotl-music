@@ -19,11 +19,14 @@ internal object WindowsAppIdentity {
         }.onFailure { AppLogger.warning("WindowsAppIdentity", "Unable to set Windows process identity", it) }
     }
 
-    fun register(displayName: String) {
+    fun register(displayName: String, iconFile: File? = null) {
         if (!OsUtil.isWindows) return
         runCatching {
-            val resources = System.getProperty("compose.application.resources.dir")?.let(::File) ?: return@runCatching
-            val icon = resolveWindowsIdentityIcon(resources) ?: error("Packaged Windows identity icon is missing")
+            val resources = System.getProperty("compose.application.resources.dir")?.let(::File)
+            val icon =
+                iconFile?.takeIf(File::isFile)
+                    ?: resources?.let(::resolveWindowsIdentityIcon)
+                    ?: error("Packaged Windows identity icon is missing")
             val key = "Software\\Classes\\AppUserModelId\\$appId"
             Advapi32Util.registryCreateKey(WinReg.HKEY_CURRENT_USER, key)
             Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, key, "DisplayName", displayName)

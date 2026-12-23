@@ -1,6 +1,6 @@
 2.0.0
-483
-beta18
+484
+beta19
 # version.de.txt - the desktop release metadata, read by the workflows and by
 # desktopApp/build.gradle.kts, shared/build.gradle.kts and desktop/build.gradle.kts.
 # Three value lines, then these notes:

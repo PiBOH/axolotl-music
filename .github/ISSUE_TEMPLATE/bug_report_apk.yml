@@ -1,0 +1,144 @@
+name: 🐛 Bug Report (Axolotl Music Android)
+description: Something is broken in the Android app (APK)? Help us fix it!
+title: "[Bug][APK]: "
+labels: ["bug", "Android"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 🛠️ Bug Report — Axolotl Music (Android app)
+        Thank you for reporting! Please fill out the form below.
+        > This template is for the **Android app** (`gms` and `foss` APKs).
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-flight Checklist
+      options:
+        - label: I am running the [latest Axolotl Music release](https://github.com/PiBOH/axolotl-music/releases).
+          required: true
+        - label: I checked for duplicate issues.
+          required: true
+        - label: I tested the latest version (this bug still happens there).
+          required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: 📍 Where does the bug happen?
+      description: Select the area of the app.
+      options:
+        - 🎵 Music Player (Now Playing)
+        - 🎚️ Queue / Lyrics
+        - 📚 Library / Playlists
+        - 🔍 Search
+        - ⚙️ Settings
+        - 🔄 Updates / Installer
+        - 📱 Devices / Sync (pairing with the desktop app)
+        - 🎨 UI / Visuals / Theme
+        - 🔔 Notifications / Playback service
+        - ❓ Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 📉 How often does it happen?
+      options:
+        - 🔴 Every time (100%)
+        - 🟠 Often (> 50%)
+        - 🟡 Sometimes (< 50%)
+        - 🟢 Rarely (Once or twice)
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce-steps
+    attributes:
+      label: 🔄 Steps to Reproduce
+      description: Clear steps lead to a faster fix!
+      placeholder: |
+        1. Go to ...
+        2. Tap on ...
+        3. See error
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: 🆚 Expected vs. Actual
+      description: What happened vs. what should have happened.
+      placeholder: |
+        Expected: Music starts playing.
+        Actual: The app closes immediately.
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: "---"
+
+  - type: dropdown
+    id: flavor
+    attributes:
+      label: 📦 Which APK did you install?
+      options:
+        - gms (with Play Services)
+        - foss (without Google services)
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: 📱 Device model
+      description: "e.g. Pixel 8, Samsung Galaxy S23"
+      placeholder: e.g. Pixel 8
+    validations:
+      required: true
+
+  - type: dropdown
+    id: android-version
+    attributes:
+      label: 🤖 Android version
+      options:
+        - Android 16
+        - Android 15
+        - Android 14
+        - Android 13
+        - Android 12 or older
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: 📦 Axolotl Music version
+      description: "e.g. 14.1.0.5 (check Settings -> About)."
+      placeholder: e.g. 14.1.0.5
+    validations:
+      required: true
+
+  - type: input
+    id: device-sync
+    attributes:
+      label: 📱 Paired with the desktop app?
+      description: Was Device Sync paired with a desktop when the bug happened?
+      placeholder: e.g. Yes, paired over the relay / No, standalone
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 📄 Logs / Screenshots / Screen recording
+      description: Paste logs or drag & drop screenshots here (check Developer Options for logs).
+      render: shell

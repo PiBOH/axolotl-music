@@ -57,6 +57,7 @@ import com.metrolist.desktop.ui.components.LocalCaptionBarInsets
 import com.metrolist.desktop.ui.components.rememberMetroEqProfilePicker
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.DesktopFontManager
+import com.metrolist.desktop.utils.DesktopLogo
 import com.metrolist.desktop.utils.SentryManager
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.shared.generated.resources.Res
@@ -74,6 +75,7 @@ import com.metrolist.shared.generated.resources.app_font_invalid
 import com.metrolist.shared.generated.resources.app_font_maple_mono
 import com.metrolist.shared.generated.resources.app_font_system
 import com.metrolist.shared.generated.resources.app_language_system
+import com.metrolist.shared.generated.resources.appearance_logo_n
 import com.metrolist.shared.generated.resources.device_language
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.settings_artist_source_custom
@@ -188,6 +190,10 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                     )
                 }.sortedBy(SettingsChoice::label)
                 .toList()
+    val logoChoices =
+        DesktopLogo.available().map { number ->
+            SettingsChoice(number.toString(), stringResource(Res.string.appearance_logo_n, number))
+        }
     val homeSections = settingsHomeSections(HomeState.uiState)
     val scope = rememberCoroutineScope()
     var installedFontOptions by remember { mutableStateOf<Set<FontOption>?>(null) }
@@ -492,6 +498,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                 SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsTargetLanguageChoices,
                                 SettingsHostChoice.ARTIST_ICON_SOURCE to artistSourceChoices,
                                 SettingsHostChoice.ARTIST_BANNER_SOURCE to artistSourceChoices,
+                                SettingsHostChoice.APP_LOGO to logoChoices,
                             ),
                         onHostChoiceSelected = { choice, value ->
                             when (choice) {
@@ -513,6 +520,10 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                 }
 
                                 SettingsHostChoice.APP_ICON -> {
+                                }
+
+                                SettingsHostChoice.APP_LOGO -> {
+                                    Settings.shared.desktopLogo = value.toIntOrNull() ?: 1
                                 }
 
                                 SettingsHostChoice.ARTIST_ICON_SOURCE -> {

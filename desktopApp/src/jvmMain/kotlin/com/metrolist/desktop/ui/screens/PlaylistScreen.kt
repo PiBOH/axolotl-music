@@ -80,7 +80,6 @@ import com.metrolist.shared.generated.resources.edit_playlist
 import com.metrolist.shared.generated.resources.edit_playlist_cover
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.http_status_code
-import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.playlist_cover_update_failed
@@ -110,6 +109,7 @@ import com.metrolist.shared.settings.SavedPlaylistSongSorting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.appLogoPainter
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.PlaylistOrderControls
@@ -137,7 +137,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 import java.util.IdentityHashMap
@@ -714,7 +713,7 @@ fun PlaylistScreen(
                             )
                         } else {
                             Image(
-                                painterResource(Res.drawable.logo),
+                                appLogoPainter(),
                                 contentDescription = null,
                                 modifier =
                                     Modifier.size(72.dp).clip(

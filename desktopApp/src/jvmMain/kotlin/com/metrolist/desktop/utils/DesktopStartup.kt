@@ -24,13 +24,17 @@ internal class DesktopStartup {
             // Shutdown must clean up even if the window closes before IO returns to Main.
             initialized = true
         }
+        StartupMetrics.markBackendReady()
         trace("backend")
     }
 
     fun frameDrawn(backendReady: Boolean) {
         if (backendReady) firstFrame.complete(Unit)
         val frame = if (backendReady) appFrame else firstFrame
-        if (frame.complete(Unit)) trace(if (backendReady) "app-frame" else "shell-frame")
+        if (frame.complete(Unit)) {
+            if (backendReady) StartupMetrics.markAppFrame() else StartupMetrics.markShellFrame()
+            trace(if (backendReady) "app-frame" else "shell-frame")
+        }
     }
 
     fun trace(stage: String) {

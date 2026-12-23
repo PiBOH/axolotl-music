@@ -1,7 +1,7 @@
 name: 🚀 Feature Request (Axolotl Music)
 description: Have an idea for the Desktop Edition? Pitch it!
 title: "[Feat][DE]: "
-labels: ["enhancement", "triage", "desktop"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:

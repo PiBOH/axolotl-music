@@ -37,9 +37,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.close
-import com.metrolist.shared.generated.resources.downloading_percent
 import com.metrolist.shared.generated.resources.general
-import com.metrolist.shared.generated.resources.percent_symbol
 import com.metrolist.shared.generated.resources.settings_check_releases_summary
 import com.metrolist.shared.generated.resources.settings_release_overview
 import com.metrolist.shared.generated.resources.update_downloading_manager
@@ -50,14 +48,17 @@ import com.metrolist.shared.generated.resources.updates_changelogs
 import com.metrolist.shared.generated.resources.updates_check
 import com.metrolist.shared.generated.resources.updates_checking
 import com.metrolist.shared.generated.resources.updates_date
+import com.metrolist.shared.generated.resources.updates_delete_installers
 import com.metrolist.shared.generated.resources.updates_error
 import com.metrolist.shared.generated.resources.updates_install
+import com.metrolist.shared.generated.resources.updates_installers_downloaded
 import com.metrolist.shared.generated.resources.updates_installing_title
 import com.metrolist.shared.generated.resources.updates_last_check
 import com.metrolist.shared.generated.resources.updates_nightly_builds
 import com.metrolist.shared.generated.resources.updates_nightly_builds_desc
 import com.metrolist.shared.generated.resources.updates_no_updates
 import com.metrolist.shared.generated.resources.updates_notifications
+import com.metrolist.shared.generated.resources.updates_open_installer
 import com.metrolist.shared.generated.resources.updates_release_notes_title
 import com.metrolist.shared.generated.resources.updates_retry
 import com.metrolist.shared.generated.resources.updates_size
@@ -81,6 +82,8 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
     val formatFileSize = rememberFileSizeFormatter()
     var expandedRelease by remember { mutableStateOf<GitHubDesktopRelease?>(null) }
     val progress by DesktopUpdateManager.downloadProgress.collectAsState()
+    val downloadedInstaller by DesktopUpdateManager.downloadedInstaller.collectAsState()
+    val installerCount by DesktopUpdateManager.installerCount.collectAsState()
     val pending = UiState.availableUpdate
     val busy = UiState.isCheckingForUpdates || UiState.isDownloadingUpdate || UiState.updateManagerStarted
     val nightlyBuilds = followsNightlyUpdates(Settings.shared.updateChannel, BuildConfig.APP_VERSION)
@@ -135,6 +138,7 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                                                 UiState.updateManagerStarted -> Res.string.updates_installing_title
                                                 UiState.isDownloadingUpdate -> Res.string.update_downloading_manager
                                                 UiState.updateDownloadError != null -> Res.string.updates_retry
+                                                downloadedInstaller != null -> Res.string.updates_open_installer
                                                 UiState.canInstallUpdate -> Res.string.updates_install
                                                 else -> Res.string.action_download
                                             },
@@ -152,9 +156,16 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
         if (UiState.isCheckingForUpdates || UiState.isDownloadingUpdate) {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val downloadProgress = progress
-                if (UiState.isDownloadingUpdate && downloadProgress != null) {
-                    LinearWavyProgressIndicator(progress = { downloadProgress / 100f }, modifier = Modifier.fillMaxWidth())
-                    Text(stringResource(Res.string.downloading_percent, downloadProgress, stringResource(Res.string.percent_symbol)))
+                if (UiState.isDownloadingUpdate && downloadProgress != null && downloadProgress.totalBytes > 0) {
+                    LinearWavyProgressIndicator(
+                        progress = { downloadProgress.percent / 100f },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        "${downloadProgress.percent}% · ${formatFileSize(downloadProgress.downloadedBytes)} / " +
+                            "${formatFileSize(downloadProgress.totalBytes)} · " +
+                            "${formatFileSize(downloadProgress.speedBytesPerSecond)}/s",
+                    )
                 } else {
                     LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
@@ -165,6 +176,25 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                     ) { Text(stringResource(Res.string.cancel)) }
                 }
             }
+        }
+        if (installerCount > 0) {
+            Material3SettingsGroup(
+                colorScheme = colorScheme,
+                items =
+                    listOf(
+                        Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.Delete,
+                            title = { Text(stringResource(Res.string.updates_installers_downloaded, installerCount)) },
+                            onClick = { DesktopUpdateManager.deleteInstalledInstallers() },
+                            trailingContent = {
+                                TextButton(
+                                    onClick = { DesktopUpdateManager.deleteInstalledInstallers() },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text(stringResource(Res.string.updates_delete_installers)) }
+                            },
+                        ),
+                    ),
+            )
         }
         Column(Modifier.padding(horizontal = 16.dp)) {
             UpdateInfo(

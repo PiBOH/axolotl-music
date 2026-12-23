@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
@@ -68,7 +69,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -122,16 +122,22 @@ import com.metrolist.desktop.ui.screens.DesktopOnboarding
 import com.metrolist.desktop.ui.screens.LastFmArtistBrowser
 import com.metrolist.desktop.ui.screens.LastFmArtistBrowserHost
 import com.metrolist.desktop.ui.screens.settings.ApplicationLogsDialog
+import com.metrolist.desktop.ui.screens.settings.DevToolsFloatingWindow
+import com.metrolist.desktop.ui.screens.settings.DevToolsOverlay
 import com.metrolist.desktop.ui.screens.settings.IntegrationsOverlay
 import com.metrolist.desktop.ui.screens.settings.SettingsOverlay
 import com.metrolist.desktop.ui.theme.MetrolistTheme
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.DesktopImageLoader
+import com.metrolist.desktop.utils.DesktopLogo
 import com.metrolist.desktop.utils.DesktopNativeCrashRecovery
 import com.metrolist.desktop.utils.DesktopSingleInstance
 import com.metrolist.desktop.utils.DesktopStartup
 import com.metrolist.desktop.utils.DesktopUrlHandler
+import com.metrolist.desktop.utils.DevToolsMode
+import com.metrolist.desktop.utils.DevToolsMonitor
+import com.metrolist.desktop.utils.StartupMetrics
 import com.metrolist.desktop.utils.MatugenColors
 import com.metrolist.desktop.utils.NativeMemoryTrimmer
 import com.metrolist.desktop.utils.STOP_OMARCHY_URL
@@ -141,6 +147,8 @@ import com.metrolist.desktop.utils.SystemMediaManager
 import com.metrolist.desktop.utils.ThemeUtils
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.WindowsAppIdentity
+import com.metrolist.desktop.utils.monitorTitleBarText
+import com.metrolist.desktop.utils.rememberDesktopLogoPainter
 import com.metrolist.desktop.utils.allowMainQueueInAwtRunLoop
 import com.metrolist.desktop.utils.configureDesktopJvmErrorFile
 import com.metrolist.desktop.utils.configureLinuxWebKitRenderer
@@ -215,9 +223,11 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.LoadingScreen
+import com.metrolist.shared.ui.components.LocalAppLogo
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.appLogoPainter
 import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
 import com.metrolist.shared.ui.navigation.LocalNavigator
@@ -269,7 +279,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.sql.DriverManager
 import java.util.concurrent.atomic.AtomicBoolean
-import javax.imageio.ImageIO
 import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
 import kotlin.system.exitProcess
@@ -324,6 +333,20 @@ fun DesktopWindowScope.App(
 
 @Composable
 private fun DesktopWindowScope.AppContent(
+    navigator: Navigator,
+    onMaximized: () -> Unit,
+    toggleWindowFullscreen: () -> Unit,
+    checkDarkMode: (Boolean) -> Unit,
+    isLinux: Boolean,
+) {
+    val appLogo = rememberDesktopLogoPainter()
+    CompositionLocalProvider(LocalAppLogo provides appLogo) {
+        AppContentBody(navigator, onMaximized, toggleWindowFullscreen, checkDarkMode, isLinux)
+    }
+}
+
+@Composable
+private fun DesktopWindowScope.AppContentBody(
     navigator: Navigator,
     onMaximized: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
@@ -668,6 +691,21 @@ private fun DesktopWindowScope.AppContent(
                     dismissActionContentColor = scheme.inverseOnSurface,
                 )
             }
+            val monitorEnabled by DevToolsMonitor.enabled.collectAsState()
+            val monitorMode by DevToolsMonitor.mode.collectAsState()
+            if (monitorEnabled) {
+                when (monitorMode) {
+                    DevToolsMode.OVERLAY -> {
+                        DevToolsOverlay()
+                    }
+
+                    DevToolsMode.WINDOW -> {
+                        DevToolsFloatingWindow(onClose = { DevToolsMonitor.setMode(DevToolsMode.OVERLAY) })
+                    }
+
+                    DevToolsMode.TITLE_BAR -> {}
+                }
+            }
         }
 
         if (UiState.showFloatingSearch) {
@@ -783,6 +821,7 @@ private fun shutdownApp(onComplete: () -> Unit) {
                 runCatching { SongCacheManager.release() }
                 runCatching { DownloadManager.release() }
                 runCatching { SystemMediaManager.shutdown() }
+                runCatching { DevToolsMonitor.stop() }
                 runCatching { AppState.release() }
                 runCatching { PlayerState.player.release() }
                 runCatching { DesktopImageLoader.release() }
@@ -1000,6 +1039,7 @@ private fun runDesktopApp(args: Array<String>) {
     // Initialize logging only after settings migration to avoid java.util.prefs/JUL class-init deadlocks.
     AppLogger.initialize(applicationScope)
     AppLogger.setEnabled(settings.enableLogging)
+    DevToolsMonitor.load()
     if (OsUtil.isMac) allowMainQueueInAwtRunLoop()
     flushDesktopCredentialWarnings()
     startup.trace("settings")
@@ -1022,7 +1062,10 @@ private fun runDesktopApp(args: Array<String>) {
             applicationScope.launch(Dispatchers.IO) {
                 startup.firstFrame.await()
                 startup.windowShown.await()
-                WindowsAppIdentity.register(getString(Res.string.app_name))
+                WindowsAppIdentity.register(
+                    getString(Res.string.app_name),
+                    DesktopLogo.windowsIdentityIcon(DesktopLogo.effective(Settings.shared.desktopLogo)),
+                )
             }
         } else {
             null
@@ -1288,8 +1331,7 @@ private fun runDesktopApp(args: Array<String>) {
             UiState.isNativeFullscreen = windowState.placement == WindowPlacement.Fullscreen
         }
 
-        @Suppress("DEPRECATION")
-        val logoPainter = painterResource("logo.png")
+        val logoPainter = rememberDesktopLogoPainter()
 
         val startRoute =
             remember {
@@ -1340,11 +1382,16 @@ private fun runDesktopApp(args: Array<String>) {
         }
 
         val appTitle = if (BuildConfig.DEBUG) "Axolotl Music Debug" else "Axolotl Music"
+        val monitorEnabled by DevToolsMonitor.enabled.collectAsState()
+        val monitorMode by DevToolsMonitor.mode.collectAsState()
+        val monitorStats by DevToolsMonitor.stats.collectAsState()
+        val monitorSuffix =
+            if (monitorEnabled && monitorMode == DevToolsMode.TITLE_BAR) monitorStats.monitorTitleBarText() else ""
         val windowTitle =
-            PlayerState.currentTrack?.takeIf { it.title.isNotBlank() }?.let { track ->
+            (PlayerState.currentTrack?.takeIf { it.title.isNotBlank() }?.let { track ->
                 val artists = track.artists.joinToString { it.displayName }
                 if (artists.isBlank()) track.title else stringResource(Res.string.window_title_now_playing, track.title, artists)
-            } ?: appTitle
+            } ?: appTitle) + monitorSuffix
         DesktopWindow(
             onCloseRequest = { minimizeToTrayOrClose() },
             title = windowTitle,
@@ -1359,6 +1406,7 @@ private fun runDesktopApp(args: Array<String>) {
                 if (frame != null) {
                     while (!frame.isShowing) delay(16L)
                     startup.windowShown.complete(Unit)
+                    StartupMetrics.markWindowShown()
                     startup.firstFrame.await()
                     val renderApi = frame.findRenderApi()
                     softwareRendering = renderApi == GraphicsApi.SOFTWARE_FAST || renderApi == GraphicsApi.SOFTWARE_COMPAT
@@ -1371,6 +1419,7 @@ private fun runDesktopApp(args: Array<String>) {
                     )
                 } else {
                     startup.windowShown.complete(Unit)
+                    StartupMetrics.markWindowShown()
                     startup.firstFrame.await()
                     softwareRendering = false
                     AppLogger.info("Main", "Native Wayland backend active (Tao EGL)")
@@ -1407,18 +1456,20 @@ private fun runDesktopApp(args: Array<String>) {
                 }
                 return@DesktopWindow
             }
-            LaunchedEffect(awtFrame) {
+            val logoNumber = DesktopLogo.effective(Settings.shared.desktopLogo)
+            LaunchedEffect(awtFrame, logoNumber) {
                 val frame = awtFrame ?: return@LaunchedEffect
                 runCatching {
-                    val icon =
-                        withContext(Dispatchers.IO) {
-                            Thread
-                                .currentThread()
-                                .contextClassLoader
-                                .getResourceAsStream("logo.png")
-                                ?.use(ImageIO::read)
-                        }
+                    val icon = withContext(Dispatchers.IO) { DesktopLogo.awtImage(logoNumber) }
                     if (icon != null) (frame as? Frame)?.iconImage = icon
+                }
+                if (OsUtil.isWindows) {
+                    runCatching {
+                        val iconFile = withContext(Dispatchers.IO) { DesktopLogo.windowsIdentityIcon(logoNumber) }
+                        if (iconFile != null) {
+                            WindowsAppIdentity.register(appTitle, iconFile)
+                        }
+                    }
                 }
             }
 

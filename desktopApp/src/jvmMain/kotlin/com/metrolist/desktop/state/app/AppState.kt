@@ -21,8 +21,8 @@ import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.copied
-import com.metrolist.shared.generated.resources.could_not_download_update_manager
 import com.metrolist.shared.generated.resources.update_failed
+import com.metrolist.shared.generated.resources.updates_download_failed
 import com.metrolist.shared.generated.resources.updates_available_title
 import com.metrolist.shared.generated.resources.updates_title
 import com.metrolist.shared.settings.Settings
@@ -34,6 +34,7 @@ import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.tryOpenUrl
 import dev.nucleusframework.share.ShareException
 import dev.nucleusframework.share.ShareSheet
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -45,6 +46,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
+import java.io.File
 import kotlin.time.Duration.Companion.hours
 
 object AppState {
@@ -81,6 +83,7 @@ object AppState {
         if (UiState.availableUpdate?.updateKey != update?.updateKey) UiState.updateDownloadError = null
         UiState.availableUpdate = update
         UiState.canInstallUpdate = UiState.availableUpdate?.let { DesktopUpdateManager.canInstall(it) } == true
+        DesktopUpdateManager.syncWithStatus(update)
     }
 
     fun setFollowNightlyUpdates(enabled: Boolean) {
@@ -90,6 +93,7 @@ object AppState {
             UiState.availableUpdate = null
             UiState.canInstallUpdate = false
             UiState.updateDownloadError = null
+            DesktopUpdateManager.syncWithStatus(null)
         }
         checkForUpdates()
     }
@@ -189,6 +193,12 @@ object AppState {
     fun installUpdate() {
         val release = UiState.availableUpdate ?: return
         if (UiState.isDownloadingUpdate || UiState.isCheckingForUpdates || UiState.updateManagerStarted) return
+        val downloaded = DesktopUpdateManager.downloadedInstallerFor(release)
+        if (downloaded != null) {
+            DesktopUpdateManager.syncWithStatus(release)
+            launchInstaller(downloaded)
+            return
+        }
         UiState.isDownloadingUpdate = true
         UiState.updateDownloadError = null
         updateDownloadJob =
@@ -198,20 +208,30 @@ object AppState {
                         openUpdateRelease(release)
                         return@launch
                     }
-                    DesktopUpdateManager
-                        .downloadAndLaunch(release.version) {
-                            withContext(Dispatchers.Main) { UiState.updateManagerStarted = true }
-                        }.fold(
-                            onSuccess = {},
-                            onFailure = {
-                                AppLogger.warning("Updates", "Update manager download failed", it)
-                                UiState.updateDownloadError = getString(Res.string.could_not_download_update_manager)
-                            },
-                        )
+                    DesktopUpdateManager.downloadInstaller(release).fold(
+                        onSuccess = { file ->
+                            DesktopUpdateManager.syncWithStatus(release)
+                            AppLogger.log("cache", "Update ${release.version} ready: ${file.name}")
+                        },
+                        onFailure = { error ->
+                            if (error is CancellationException) return@fold
+                            AppLogger.warning("Updates", "Update download failed", error)
+                            UiState.updateDownloadError = getString(Res.string.updates_download_failed)
+                        },
+                    )
                 } finally {
                     UiState.isDownloadingUpdate = false
                 }
             }
+    }
+
+    private fun launchInstaller(file: File) {
+        AppLogger.log("cache", "Opening update installer: ${file.name}")
+        if (DesktopUpdateManager.openInstaller(file)) {
+            UiState.updateManagerStarted = true
+        } else {
+            scope.launch { UiState.updateDownloadError = getString(Res.string.updates_download_failed) }
+        }
     }
 
     fun openUpdateRelease(release: GitHubDesktopRelease) {

@@ -1,3 +1,22 @@
+## [14.1.0.5_DE-2.0.0-beta19] - 2026-12-23
+
+### ✨ Added
+
+- [DE] **Developer options is a five-section tree.**
+- [DE] **The 1.55 logging functions live in the single `AppLogger`.**
+- [DE] **The 1.55 performance monitor is back.**
+- [DE] **Device Sync uses the Material 3 two-card layout.**
+- [DE] **The in-app updater follows the 1.55 style on every desktop package and the nightly channel.**
+- [DE] **The desktop and packaging icons are 30 % larger.**
+- [DE] **Multi-logo: the in-app logo is chosen in Settings → Appearance.**
+
+### 🔧 Changed
+
+- [DE] **The shared screens read one logo helper.**
+- [DE] **`desktopApp` ships the runtime logos as resources.**
+
+**Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain` passes after the multi-logo changes. `python scripts/gen_icons.py --logo 1` regenerates `logo.png`, `logo_dark.png`, `logo.ico` and `logo.icns`, publishes `desktopApp/src/desktopMain/resources/logos/1/logo.png`, `logos/2/logo.png` and `logos/logos.txt` (`1`, `2`), and reports that `logos/1/logo.svg` and `logos/2/logo.svg` are missing: both folders currently ship only the PNG, so `DesktopLogo` takes the PNG fallback until the SVG sources are added and the script is rerun. The app was not started for this batch, so the logo picker, the runtime icon swap and the other UI changes were not checked in a running window.
+
 ## [14.1.0.5_DE-2.0.0-beta18] - 2026-12-20
 
 ### ✨ Added
