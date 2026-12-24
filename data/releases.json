@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T17:05:36+00:00",
+ "generated_at": "2026-12-24T17:53:17+00:00",
  "source": "GitHub Releases API",
  "repo": "PiBOH/axolotl-music",
  "version": {
@@ -7,113 +7,113 @@
   "de_code": "485",
   "de_channel": "beta20",
   "apk_version": "14.1.0.5",
-  "release": "14.1.0.5_DE-2.0.0-beta18",
+  "release": "14.1.0.5_DE-2.0.0-beta20",
   "repo": "PiBOH/axolotl-music"
  },
  "latest": {
-  "tag": "14.1.0.5_DE-2.0.0-beta18",
-  "name": "Axolotl Music 14.1.0.5_DE 2.0.0-beta18",
-  "published": "2026-12-20T17:25:06Z",
+  "tag": "14.1.0.5_DE-2.0.0-beta20",
+  "name": "Axolotl Music 14.1.0.5_DE 2.0.0-beta20",
+  "published": "2026-12-24T17:51:51Z",
   "prerelease": true,
-  "url": "https://github.com/PiBOH/axolotl-music/releases/tag/14.1.0.5_DE-2.0.0-beta18",
-  "body": "## Axolotl Music 14.1.0.5_DE 2.0.0\n**Release channel:** `beta18`\n\n### ✨ Added\n\n- [DE] **Device Sync is rebuilt inside the new desktop app.**\n- [DE] **The desktop repository is one app module.**\n- [DE] **Only `version.de.txt` lives on the DE branch.**\n- [DE] **`site-refresh.yml` dispatches the site deploy.**\n\n### 🔧 Changed\n\n- [DE] **One Tipo lettore choice drives all three desktop players.**\n- [DE] **Mini players and the windowed player open the artist and the player.**\n- [DE] **Compose hot paths allocate less.**\n\n**Measured:** `./gradlew:desktopApp:compileKotlinJvm:desktopApp:compileTestKotlinJvm` passes; `DesktopDeviceSyncTest` 2/2 (LAN pairing and real playback sync, 5.5 s) and `DesktopScreensPerfProbeTest` 2/2 pass. `DesktopScreensPerfProbeTest` reports lyrics render median 1186.2 → 1161.5 ms and library opening 161.6 → 156.7 ms after the Compose changes; the lyrics probe is animation-bound (~1072 ms of virtual frame time comes from the entrance and line animations), so composition-only edits move it only a few percent, and `fast-anything` reported no measured hotspot (`opportunities: []`). The beta18 app ran from `.worktrees/de` on the `.ignore/portable-axl/profile` profile: Settings → Device Sync showed the desktop identity, switched to LAN, generated QR code `148083` with `ws://192.168.3.52:50367`, the Ktor relay logged `Responding at http://<redacted-ip>:50367`, Cancel cleared the code, and the app closed with `BUILD SUCCESSFUL`.\n\n\n### ✨ Added\n\n- [DE] **The full player is cloned from the beta9 freeze release.**\n- [DE] **The right-hand queue panel is rebuilt from the beta9 `QueueSidePanel`.**\n- [DE] **Tracks without words show the three bouncing notes in every DE player.**\n\n**Measured:** `:shared:compileKotlinDesktop` and `:desktopApp:compileKotlinJvm` pass, and `DesktopPlayersUiTest` 9/9 passes. The regenerated `desktopApp/build/reports/axolotl-players/full-player.png` shows the header actions, the hero card with 0:00/3:00, the docked *A seguire* queue panel with the active row highlighted, and the three bouncing notes above \"Nessun testo per questo brano\" in the lyrics panel.\n\n\n### ✨ Added\n\n- [DE] **Metrolist fallback can be forced for diagnostics.**\n\n### 🔧 Changed\n\n- [DE] **`Licences_attributions.md` now merges every third-party notice in the `THIRD_PARTY_NOTICES.md` format.**\n\n### 🐛 Fixed\n\n- [DE] **Nightly desktop assets stay under GitHub's 100 MB file limit.**\n- [DE] **A missing macOS arm64 runner no longer blocks the nightly branch.**\n\n**Measured:** On the beta15 portable app in `.ignore/portable-axl/AxolotlMusic`, Settings → Aspetto → Stile lettore → Tipo lettore showed Full Player and switching to it wrote `desktopPlayerDesign=0`, `playerType=3`; Libreria showed the mobile icons for Piaciuti, Scaricati, La mia top 100, Cache and Caricati; playback of \"Raya (Slowed)\" advanced to 0:14/2:19 and created `profile-e2e/bitchord/innertubex_players`. The beta15 Nightly Desktop run `50356204365` failed only because GitHub cancelled the `macos-latest` arm64 job for runner capacity (\"not acquired by Runner of type hosted\"); Windows, Linux and macOS x64 jobs succeeded, and the downloaded assets measured 196–213 MB each, all over GitHub's 100 MB limit. On the rebuilt beta16 portable app: `:bitchordBackend:compileKotlinJvm`, `:desktopApp:compileKotlinJvm`, `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2, `VideoDecoderConfigurationTest` 1/1 and `:desktopApp:createDistributable` pass (318 MB); the Stile lettore dropdown shows Moderno, Vintage and Full Player (selected); Libreria shows the five mobile icons; playback of \"Cool for the Summer\" logs `BitChord backend initialized for desktop audio streams` and then `Started playback` (FFmpeg opus, 3:24); with `AXOLOTL_FORCE_METROLIST_FALLBACK=1` the log records `using Metrolist fallback`, playback starts, and `profile-e2e/bitchord` is not created.\n\n\n### ✨ Added\n\n- [DE] **Full Player joins the existing player-type dropdown.**\n- [DE] **The desktop audio backend is rebuilt on BitChord v1.10.1 Hotfix.**\n- [DE] **The latest Metrolist video engine is ported.**\n- [DE] **Vivi canvas lookup is strict.**\n- [DE] **`de-nightly` branch workflow.**\n\n### 🔧 Changed\n\n- [DE] **Like, Downloaded, Top 100, Cache and Uploaded use the mobile library icons.**\n- [DE] **Version metadata is split into `version.apk.txt` and `version.de.txt`.**\n- [DE] **`Licences_attributions.md` is the single licence reference.**\n\n### 🐛 Fixed\n\n- [DE] **BitChord backend builds and runs on the desktop toolchain.**\n- [DE] **macOS DMG styling no longer fails the build.**\n- [DE] **Secret-scanning alert #1 resolved.**\n\n**Measured:** `:bitchordBackend:compileKotlinJvm` and `:desktopApp:compileKotlinJvm` pass; `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2 and `VideoDecoderConfigurationTest` 1/1 pass; all workflow YAML files parse; `python scripts/secret_scan.py` scans 3942 tracked files and reports 0 credentials. `:desktopApp:createDistributable` builds the 318 MB portable folder, and the copy in `.ignore/portable-axl/AxolotlMusic` starts with `AXOLOTL_CONFIG_DIR=.ignore/portable-axl/profile`, creates its SQLite database, settings, logs and temp files inside that profile, and loads the YouTube home feed (HTTP 200).\n\n### 📝 Commits\n- v14.1.0.5_DE-2.0.0-beta18: rebuild Device Sync in desktopApp, merge modules and cut Compose allocations\n\n---\nThis release was built automatically from commit `f54f5a70e7936611efc42b59ec4715ac0cd9b0db`.\n",
+  "url": "https://github.com/PiBOH/axolotl-music/releases/tag/14.1.0.5_DE-2.0.0-beta20",
+  "body": "## Axolotl Music 14.1.0.5_DE 2.0.0\n**Release channel:** `beta20`\n\n### 🔧 Changed\n\n- [DE] **The multi-logo picker draws the bundled SVG logos and logs the source.**\n\n### 🐛 Fixed\n\n- [DE] **The packaged runtime carries the module DevToolsMonitor needs.**\n\n**Measured:** `./gradlew:desktopApp:compileKotlinJvm --console=plain` passes. The beta19 portable log recorded `Logo 1 loaded from logos/1/logo.svg (vector)` and `Logo 2 loaded from logos/2/logo.svg (vector)` when the logo was switched in About without a restart. In that portable app on `.ignore/portable-axl/profile` (volume `0.0`, playback paused), the beta18 points were checked again: clicking `Ziki Hexum` in the bottom mini bar opened the artist page (`Ziki Hexum`, 519 subscribers); in the 760×720 window the full player had no docked queue and the Queue button opened the full-panel slide-over with the 9 tracks; Aspetto → Stile lettore showed one *Tipo lettore* dropdown (Moderno, Vintage, Full Player selected) and no per-surface player dropdowns; the 420×160 \"Mini lettore\" windowed player opened from the full-player header and from the mini bar PiP, the pin switched always-on-top off and on, its title closed it and restored the full player, and its artist name restored the main window on the artist page. The test profile was restored to 1080×720 and the original playback state after the checks.\n\n\n### ✨ Added\n\n- [DE] **Developer options is a five-section tree.**\n- [DE] **The 1.55 logging functions live in the single `AppLogger`.**\n- [DE] **The 1.55 performance monitor is back.**\n- [DE] **Device Sync uses the Material 3 two-card layout.**\n- [DE] **The in-app updater follows the 1.55 style on every desktop package and the nightly channel.**\n- [DE] **The desktop and packaging icons are 30 % larger.**\n- [DE] **Multi-logo: the in-app logo is chosen in Settings → Appearance.**\n\n### 🔧 Changed\n\n- [DE] **The shared screens read one logo helper.**\n- [DE] **`desktopApp` ships the runtime logos as resources.**\n\n**Measured:** `./gradlew:desktopApp:compileKotlinJvm --console=plain` passes after the multi-logo changes. `python scripts/gen_icons.py --logo 1` regenerates `logo.png`, `logo_dark.png`, `logo.ico` and `logo.icns`, publishes `desktopApp/src/desktopMain/resources/logos/1/logo.png`, `logos/2/logo.png` and `logos/logos.txt` (`1`, `2`), and reports that `logos/1/logo.svg` and `logos/2/logo.svg` are missing: both folders currently ship only the PNG, so `DesktopLogo` takes the PNG fallback until the SVG sources are added and the script is rerun. The app was not started for this batch, so the logo picker, the runtime icon swap and the other UI changes were not checked in a running window.\n\n\n### ✨ Added\n\n- [DE] **Device Sync is rebuilt inside the new desktop app.**\n- [DE] **The desktop repository is one app module.**\n- [DE] **Only `version.de.txt` lives on the DE branch.**\n- [DE] **`site-refresh.yml` dispatches the site deploy.**\n\n### 🔧 Changed\n\n- [DE] **One Tipo lettore choice drives all three desktop players.**\n- [DE] **Mini players and the windowed player open the artist and the player.**\n- [DE] **Compose hot paths allocate less.**\n\n**Measured:** `./gradlew:desktopApp:compileKotlinJvm:desktopApp:compileTestKotlinJvm` passes; `DesktopDeviceSyncTest` 2/2 (LAN pairing and real playback sync, 5.5 s) and `DesktopScreensPerfProbeTest` 2/2 pass. `DesktopScreensPerfProbeTest` reports lyrics render median 1186.2 → 1161.5 ms and library opening 161.6 → 156.7 ms after the Compose changes; the lyrics probe is animation-bound (~1072 ms of virtual frame time comes from the entrance and line animations), so composition-only edits move it only a few percent, and `fast-anything` reported no measured hotspot (`opportunities: []`). The beta18 app ran from `.worktrees/de` on the `.ignore/portable-axl/profile` profile: Settings → Device Sync showed the desktop identity, switched to LAN, generated QR code `148083` with `ws://192.168.3.52:50367`, the Ktor relay logged `Responding at http://<redacted-ip>:50367`, Cancel cleared the code, and the app closed with `BUILD SUCCESSFUL`.\n\n\n### ✨ Added\n\n- [DE] **The full player is cloned from the beta9 freeze release.**\n- [DE] **The right-hand queue panel is rebuilt from the beta9 `QueueSidePanel`.**\n- [DE] **Tracks without words show the three bouncing notes in every DE player.**\n\n**Measured:** `:shared:compileKotlinDesktop` and `:desktopApp:compileKotlinJvm` pass, and `DesktopPlayersUiTest` 9/9 passes. The regenerated `desktopApp/build/reports/axolotl-players/full-player.png` shows the header actions, the hero card with 0:00/3:00, the docked *A seguire* queue panel with the active row highlighted, and the three bouncing notes above \"Nessun testo per questo brano\" in the lyrics panel.\n\n\n### ✨ Added\n\n- [DE] **Metrolist fallback can be forced for diagnostics.**\n\n### 🔧 Changed\n\n- [DE] **`Licences_attributions.md` now merges every third-party notice in the `THIRD_PARTY_NOTICES.md` format.**\n\n### 🐛 Fixed\n\n- [DE] **Nightly desktop assets stay under GitHub's 100 MB file limit.**\n- [DE] **A missing macOS arm64 runner no longer blocks the nightly branch.**\n\n**Measured:** On the beta15 portable app in `.ignore/portable-axl/AxolotlMusic`, Settings → Aspetto → Stile lettore → Tipo lettore showed Full Player and switching to it wrote `desktopPlayerDesign=0`, `playerType=3`; Libreria showed the mobile icons for Piaciuti, Scaricati, La mia top 100, Cache and Caricati; playback of \"Raya (Slowed)\" advanced to 0:14/2:19 and created `profile-e2e/bitchord/innertubex_players`. The beta15 Nightly Desktop run `50356204365` failed only because GitHub cancelled the `macos-latest` arm64 job for runner capacity (\"not acquired by Runner of type hosted\"); Windows, Linux and macOS x64 jobs succeeded, and the downloaded assets measured 196–213 MB each, all over GitHub's 100 MB limit. On the rebuilt beta16 portable app: `:bitchordBackend:compileKotlinJvm`, `:desktopApp:compileKotlinJvm`, `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2, `VideoDecoderConfigurationTest` 1/1 and `:desktopApp:createDistributable` pass (318 MB); the Stile lettore dropdown shows Moderno, Vintage and Full Player (selected); Libreria shows the five mobile icons; playback of \"Cool for the Summer\" logs `BitChord backend initialized for desktop audio streams` and then `Started playback` (FFmpeg opus, 3:24); with `AXOLOTL_FORCE_METROLIST_FALLBACK=1` the log records `using Metrolist fallback`, playback starts, and `profile-e2e/bitchord` is not created.\n\n\n### ✨ Added\n\n- [DE] **Full Player joins the existing player-type dropdown.**\n- [DE] **The desktop audio backend is rebuilt on BitChord v1.10.1 Hotfix.**\n- [DE] **The latest Metrolist video engine is ported.**\n- [DE] **Vivi canvas lookup is strict.**\n- [DE] **`de-nightly` branch workflow.**\n\n### 🔧 Changed\n\n- [DE] **Like, Downloaded, Top 100, Cache and Uploaded use the mobile library icons.**\n- [DE] **Version metadata is split into `version.apk.txt` and `version.de.txt`.**\n- [DE] **`Licences_attributions.md` is the single licence reference.**\n\n### 🐛 Fixed\n\n- [DE] **BitChord backend builds and runs on the desktop toolchain.**\n- [DE] **macOS DMG styling no longer fails the build.**\n- [DE] **Secret-scanning alert #1 resolved.**\n\n**Measured:** `:bitchordBackend:compileKotlinJvm` and `:desktopApp:compileKotlinJvm` pass; `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2 and `VideoDecoderConfigurationTest` 1/1 pass; all workflow YAML files parse; `python scripts/secret_scan.py` scans 3942 tracked files and reports 0 credentials. `:desktopApp:createDistributable` builds the 318 MB portable folder, and the copy in `.ignore/portable-axl/AxolotlMusic` starts with `AXOLOTL_CONFIG_DIR=.ignore/portable-axl/profile`, creates its SQLite database, settings, logs and temp files inside that profile, and loads the YouTube home feed (HTTP 200).\n\n### 📝 Commits\n- v14.1.0.5_DE-2.0.0-beta20: ship logo SVG sources, fix monitor runtime and verify players\n- v14.1.0.5_DE-2.0.0-beta19: Dev Tools tree, 1.55 logger and monitor, Device Sync M3, updater, +30% icons, multi-logo picker\n- feat(DE): preparing for multi logo support\n- logo update\n\n---\nThis release was built automatically from commit `97ec88ec27222fcee970d917b480ac8bb4ba8671`.\n",
   "assets": [
    {
-    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-setup.exe",
-    "size": 210333989,
-    "sha256": "110d739966a15eb5b5161e8e5a951c82fbeb50c179a486c62d18bce28bd49155",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-setup.exe",
-    "downloads": 13,
+    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-setup.exe",
+    "size": 210963265,
+    "sha256": "1063e58d7afa3cc6864003f191e55709198106bde47337641b93e45bcb205669",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-setup.exe",
+    "downloads": 0,
     "platform": "windows",
     "label": "Installer (Inno Setup)"
    },
    {
-    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-arm64.dmg",
-    "size": 200617662,
-    "sha256": "1f24223938ddac65ec5526bb28ff8daf7c5ef337a87cf5afbd01b9ee69c60815",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-arm64.dmg",
-    "downloads": 4,
+    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.dmg",
+    "size": 201530647,
+    "sha256": "91e914e5f63645d3ea16e159bb5f9b8be08deb163104b222d075b250afcd5e7e",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.dmg",
+    "downloads": 0,
     "platform": "macos",
     "label": "Apple silicon"
    },
    {
-    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-arm64.pkg",
-    "size": 215535484,
-    "sha256": "17c75419330609a5be238720d9baef56cfb7570aa3d4854a6cf1b7002e23d8de",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-arm64.pkg",
-    "downloads": 1,
+    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.pkg",
+    "size": 216336720,
+    "sha256": "1acb54764b9826c7ff93c5cd5ad027e417b83d4dc943ff7b526a58f5ea71faec",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.pkg",
+    "downloads": 0,
     "platform": "macos",
     "label": "Apple silicon (pkg)"
    },
    {
-    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-x64.dmg",
-    "size": 206640497,
-    "sha256": "4a4d3caca2844cf47c18d13bec0f38d6cfddf952e7754bbe5afa6855565086a2",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-x64.dmg",
-    "downloads": 1,
+    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.dmg",
+    "size": 207679948,
+    "sha256": "794ab66dae9d9986b79ac461857a3875438685d6c7ae722b3fbce368bba6a724",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.dmg",
+    "downloads": 0,
     "platform": "macos",
     "label": "Intel"
    },
    {
-    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-x64.pkg",
-    "size": 221244025,
-    "sha256": "13333b4a8e81a88f631c8f255276fca32ae10cfd0217f8d48badcb04f3797d46",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18-x64.pkg",
-    "downloads": 1,
+    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.pkg",
+    "size": 222047757,
+    "sha256": "402a4ef6fa5479e28c684d8e2e1844b35da34d2a92ed90ff813994d5c4c6a1d9",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.pkg",
+    "downloads": 0,
     "platform": "macos",
     "label": "Intel (pkg)"
    },
    {
     "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-AUR.tar.gz",
-    "size": 1588,
-    "sha256": "4c137402d634b06c9ee3a3b7f205e1a78ba2f505f90387845fd4fdef902b32d8",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-AUR.tar.gz",
-    "downloads": 2,
+    "size": 1591,
+    "sha256": "de97fd3097b8de58339f86e8da27ce298f319b90333e6fd503a1af8a0b9df743",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-AUR.tar.gz",
+    "downloads": 0,
     "platform": "linux",
     "label": "Arch (AUR)"
    },
    {
-    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta18.AppImage",
-    "size": 224729592,
-    "sha256": "5f142e8cbc1edc1e656f56ae99cc533af9a8020e14a2d917f553c65174901761",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18.AppImage",
-    "downloads": 4,
+    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.AppImage",
+    "size": 225380856,
+    "sha256": "647ba2f47137be2a65ecabbb55cedd1c856b3c92451d4ecdb8219f6687fae10a",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.AppImage",
+    "downloads": 0,
     "platform": "linux",
     "label": "AppImage"
    },
    {
-    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta18.deb",
-    "size": 212224730,
-    "sha256": "b10e9c834bfd47361309dbfa6a3a6f59031dd62dc913c37ea1dd75a96a59227a",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18.deb",
-    "downloads": 5,
+    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.deb",
+    "size": 212808988,
+    "sha256": "55836f033e54b8f5a5cdf161c5e6f6f95f3f1f3740d179419743b461d14f297e",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.deb",
+    "downloads": 0,
     "platform": "linux",
     "label": "Debian/Ubuntu"
    },
    {
-    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta18.rpm",
-    "size": 212365491,
-    "sha256": "488d95c149092ee7e6fcf8eab31ad158bd2cf6d152fe0db6d1e3b0e51f193728",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5_DE-2.0.0-beta18.rpm",
-    "downloads": 2,
+    "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.rpm",
+    "size": 212979809,
+    "sha256": "9ccb6e2a55e8d6bcbd70622502b71a85bd27020e7f4aa4f011ab5d9f7ba1527c",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.rpm",
+    "downloads": 0,
     "platform": "linux",
     "label": "Fedora/RHEL"
    },
    {
     "name": "AxolotlMusic-14.1.0.5-foss.apk",
-    "size": 17030486,
-    "sha256": "c6309da4545162ea9af8d93c42eb979da9aaf5afefdd508010591fc5e25a629f",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5-foss.apk",
-    "downloads": 4,
+    "size": 17030542,
+    "sha256": "0b7d10177beef57781fedcf99609bd9e581eceed4e1bea3ff1a2bffb006a59a2",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5-foss.apk",
+    "downloads": 0,
     "platform": "android",
     "label": "FOSS build"
    },
    {
     "name": "AxolotlMusic-14.1.0.5-gms.apk",
-    "size": 17030554,
-    "sha256": "b5edbb4685e4e376f9b7c1700e589264ba64530b58e795ea3652147855b0f82e",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/AxolotlMusic-14.1.0.5-gms.apk",
-    "downloads": 10,
+    "size": 17030606,
+    "sha256": "4a40f05666a918e17c0c3b9755e44714bc59e68413d873823607b784dec3c85e",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5-gms.apk",
+    "downloads": 0,
     "platform": "android",
     "label": "GMS build"
    },
@@ -121,32 +121,168 @@
     "name": "INSTALL-GUIDE.md",
     "size": 2616,
     "sha256": "51a565c66f826ef275aeb6fd01fb3a89f714f77dedaf60ee603e004bf8997aa5",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/INSTALL-GUIDE.md",
-    "downloads": 1,
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/INSTALL-GUIDE.md",
+    "downloads": 0,
     "platform": "other",
     "label": "Guide"
    },
    {
     "name": "SHA256SUMS",
     "size": 1276,
-    "sha256": "45409bd44871db05ea6f45fc0e7cb8aec757cd8ece99deaab44492e4ff00ed42",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/SHA256SUMS",
-    "downloads": 6,
+    "sha256": "761d49e1cd2eeea9dc77419a5593a6fa23688df825839ae2094d429948775ec9",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/SHA256SUMS",
+    "downloads": 0,
     "platform": "other",
     "label": "Checksums"
    },
    {
     "name": "innosetup.log",
-    "size": 81619,
-    "sha256": "3f9ef43f3c8453eb9e5e54088130c9dc7a68013479f26dd26ea08fb3cc8eadcb",
-    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta18/innosetup.log",
-    "downloads": 1,
+    "size": 82227,
+    "sha256": "ac25ca64dc2ea80730ce113e0b0c01aaf3da1206a779aa36eadc9b586a046d45",
+    "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/innosetup.log",
+    "downloads": 0,
     "platform": "other",
     "label": "Release file"
    }
   ]
  },
  "releases": [
+  {
+   "tag": "14.1.0.5_DE-2.0.0-beta20",
+   "name": "Axolotl Music 14.1.0.5_DE 2.0.0-beta20",
+   "published": "2026-12-24T17:51:51Z",
+   "prerelease": true,
+   "url": "https://github.com/PiBOH/axolotl-music/releases/tag/14.1.0.5_DE-2.0.0-beta20",
+   "body": "## Axolotl Music 14.1.0.5_DE 2.0.0\n**Release channel:** `beta20`\n\n### 🔧 Changed\n\n- [DE] **The multi-logo picker draws the bundled SVG logos and logs the source.**\n\n### 🐛 Fixed\n\n- [DE] **The packaged runtime carries the module DevToolsMonitor needs.**\n\n**Measured:** `./gradlew:desktopApp:compileKotlinJvm --console=plain` passes. The beta19 portable log recorded `Logo 1 loaded from logos/1/logo.svg (vector)` and `Logo 2 loaded from logos/2/logo.svg (vector)` when the logo was switched in About without a restart. In that portable app on `.ignore/portable-axl/profile` (volume `0.0`, playback paused), the beta18 points were checked again: clicking `Ziki Hexum` in the bottom mini bar opened the artist page (`Ziki Hexum`, 519 subscribers); in the 760×720 window the full player had no docked queue and the Queue button opened the full-panel slide-over with the 9 tracks; Aspetto → Stile lettore showed one *Tipo lettore* dropdown (Moderno, Vintage, Full Player selected) and no per-surface player dropdowns; the 420×160 \"Mini lettore\" windowed player opened from the full-player header and from the mini bar PiP, the pin switched always-on-top off and on, its title closed it and restored the full player, and its artist name restored the main window on the artist page. The test profile was restored to 1080×720 and the original playback state after the checks.\n\n\n### ✨ Added\n\n- [DE] **Developer options is a five-section tree.**\n- [DE] **The 1.55 logging functions live in the single `AppLogger`.**\n- [DE] **The 1.55 performance monitor is back.**\n- [DE] **Device Sync uses the Material 3 two-card layout.**\n- [DE] **The in-app updater follows the 1.55 style on every desktop package and the nightly channel.**\n- [DE] **The desktop and packaging icons are 30 % larger.**\n- [DE] **Multi-logo: the in-app logo is chosen in Settings → Appearance.**\n\n### 🔧 Changed\n\n- [DE] **The shared screens read one logo helper.**\n- [DE] **`desktopApp` ships the runtime logos as resources.**\n\n**Measured:** `./gradlew:desktopApp:compileKotlinJvm --console=plain` passes after the multi-logo changes. `python scripts/gen_icons.py --logo 1` regenerates `logo.png`, `logo_dark.png`, `logo.ico` and `logo.icns`, publishes `desktopApp/src/desktopMain/resources/logos/1/logo.png`, `logos/2/logo.png` and `logos/logos.txt` (`1`, `2`), and reports that `logos/1/logo.svg` and `logos/2/logo.svg` are missing: both folders currently ship only the PNG, so `DesktopLogo` takes the PNG fallback until the SVG sources are added and the script is rerun. The app was not started for this batch, so the logo picker, the runtime icon swap and the other UI changes were not checked in a running window.\n\n\n### ✨ Added\n\n- [DE] **Device Sync is rebuilt inside the new desktop app.**\n- [DE] **The desktop repository is one app module.**\n- [DE] **Only `version.de.txt` lives on the DE branch.**\n- [DE] **`site-refresh.yml` dispatches the site deploy.**\n\n### 🔧 Changed\n\n- [DE] **One Tipo lettore choice drives all three desktop players.**\n- [DE] **Mini players and the windowed player open the artist and the player.**\n- [DE] **Compose hot paths allocate less.**\n\n**Measured:** `./gradlew:desktopApp:compileKotlinJvm:desktopApp:compileTestKotlinJvm` passes; `DesktopDeviceSyncTest` 2/2 (LAN pairing and real playback sync, 5.5 s) and `DesktopScreensPerfProbeTest` 2/2 pass. `DesktopScreensPerfProbeTest` reports lyrics render median 1186.2 → 1161.5 ms and library opening 161.6 → 156.7 ms after the Compose changes; the lyrics probe is animation-bound (~1072 ms of virtual frame time comes from the entrance and line animations), so composition-only edits move it only a few percent, and `fast-anything` reported no measured hotspot (`opportunities: []`). The beta18 app ran from `.worktrees/de` on the `.ignore/portable-axl/profile` profile: Settings → Device Sync showed the desktop identity, switched to LAN, generated QR code `148083` with `ws://192.168.3.52:50367`, the Ktor relay logged `Responding at http://<redacted-ip>:50367`, Cancel cleared the code, and the app closed with `BUILD SUCCESSFUL`.\n\n\n### ✨ Added\n\n- [DE] **The full player is cloned from the beta9 freeze release.**\n- [DE] **The right-hand queue panel is rebuilt from the beta9 `QueueSidePanel`.**\n- [DE] **Tracks without words show the three bouncing notes in every DE player.**\n\n**Measured:** `:shared:compileKotlinDesktop` and `:desktopApp:compileKotlinJvm` pass, and `DesktopPlayersUiTest` 9/9 passes. The regenerated `desktopApp/build/reports/axolotl-players/full-player.png` shows the header actions, the hero card with 0:00/3:00, the docked *A seguire* queue panel with the active row highlighted, and the three bouncing notes above \"Nessun testo per questo brano\" in the lyrics panel.\n\n\n### ✨ Added\n\n- [DE] **Metrolist fallback can be forced for diagnostics.**\n\n### 🔧 Changed\n\n- [DE] **`Licences_attributions.md` now merges every third-party notice in the `THIRD_PARTY_NOTICES.md` format.**\n\n### 🐛 Fixed\n\n- [DE] **Nightly desktop assets stay under GitHub's 100 MB file limit.**\n- [DE] **A missing macOS arm64 runner no longer blocks the nightly branch.**\n\n**Measured:** On the beta15 portable app in `.ignore/portable-axl/AxolotlMusic`, Settings → Aspetto → Stile lettore → Tipo lettore showed Full Player and switching to it wrote `desktopPlayerDesign=0`, `playerType=3`; Libreria showed the mobile icons for Piaciuti, Scaricati, La mia top 100, Cache and Caricati; playback of \"Raya (Slowed)\" advanced to 0:14/2:19 and created `profile-e2e/bitchord/innertubex_players`. The beta15 Nightly Desktop run `50356204365` failed only because GitHub cancelled the `macos-latest` arm64 job for runner capacity (\"not acquired by Runner of type hosted\"); Windows, Linux and macOS x64 jobs succeeded, and the downloaded assets measured 196–213 MB each, all over GitHub's 100 MB limit. On the rebuilt beta16 portable app: `:bitchordBackend:compileKotlinJvm`, `:desktopApp:compileKotlinJvm`, `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2, `VideoDecoderConfigurationTest` 1/1 and `:desktopApp:createDistributable` pass (318 MB); the Stile lettore dropdown shows Moderno, Vintage and Full Player (selected); Libreria shows the five mobile icons; playback of \"Cool for the Summer\" logs `BitChord backend initialized for desktop audio streams` and then `Started playback` (FFmpeg opus, 3:24); with `AXOLOTL_FORCE_METROLIST_FALLBACK=1` the log records `using Metrolist fallback`, playback starts, and `profile-e2e/bitchord` is not created.\n\n\n### ✨ Added\n\n- [DE] **Full Player joins the existing player-type dropdown.**\n- [DE] **The desktop audio backend is rebuilt on BitChord v1.10.1 Hotfix.**\n- [DE] **The latest Metrolist video engine is ported.**\n- [DE] **Vivi canvas lookup is strict.**\n- [DE] **`de-nightly` branch workflow.**\n\n### 🔧 Changed\n\n- [DE] **Like, Downloaded, Top 100, Cache and Uploaded use the mobile library icons.**\n- [DE] **Version metadata is split into `version.apk.txt` and `version.de.txt`.**\n- [DE] **`Licences_attributions.md` is the single licence reference.**\n\n### 🐛 Fixed\n\n- [DE] **BitChord backend builds and runs on the desktop toolchain.**\n- [DE] **macOS DMG styling no longer fails the build.**\n- [DE] **Secret-scanning alert #1 resolved.**\n\n**Measured:** `:bitchordBackend:compileKotlinJvm` and `:desktopApp:compileKotlinJvm` pass; `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2 and `VideoDecoderConfigurationTest` 1/1 pass; all workflow YAML files parse; `python scripts/secret_scan.py` scans 3942 tracked files and reports 0 credentials. `:desktopApp:createDistributable` builds the 318 MB portable folder, and the copy in `.ignore/portable-axl/AxolotlMusic` starts with `AXOLOTL_CONFIG_DIR=.ignore/portable-axl/profile`, creates its SQLite database, settings, logs and temp files inside that profile, and loads the YouTube home feed (HTTP 200).\n\n### 📝 Commits\n- v14.1.0.5_DE-2.0.0-beta20: ship logo SVG sources, fix monitor runtime and verify players\n- v14.1.0.5_DE-2.0.0-beta19: Dev Tools tree, 1.55 logger and monitor, Device Sync M3, updater, +30% icons, multi-logo picker\n- feat(DE): preparing for multi logo support\n- logo update\n\n---\nThis release was built automatically from commit `97ec88ec27222fcee970d917b480ac8bb4ba8671`.\n",
+   "assets": [
+    {
+     "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-setup.exe",
+     "size": 210963265,
+     "sha256": "1063e58d7afa3cc6864003f191e55709198106bde47337641b93e45bcb205669",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-setup.exe",
+     "downloads": 0,
+     "platform": "windows",
+     "label": "Installer (Inno Setup)"
+    },
+    {
+     "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.dmg",
+     "size": 201530647,
+     "sha256": "91e914e5f63645d3ea16e159bb5f9b8be08deb163104b222d075b250afcd5e7e",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.dmg",
+     "downloads": 0,
+     "platform": "macos",
+     "label": "Apple silicon"
+    },
+    {
+     "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.pkg",
+     "size": 216336720,
+     "sha256": "1acb54764b9826c7ff93c5cd5ad027e417b83d4dc943ff7b526a58f5ea71faec",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.pkg",
+     "downloads": 0,
+     "platform": "macos",
+     "label": "Apple silicon (pkg)"
+    },
+    {
+     "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.dmg",
+     "size": 207679948,
+     "sha256": "794ab66dae9d9986b79ac461857a3875438685d6c7ae722b3fbce368bba6a724",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.dmg",
+     "downloads": 0,
+     "platform": "macos",
+     "label": "Intel"
+    },
+    {
+     "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.pkg",
+     "size": 222047757,
+     "sha256": "402a4ef6fa5479e28c684d8e2e1844b35da34d2a92ed90ff813994d5c4c6a1d9",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.pkg",
+     "downloads": 0,
+     "platform": "macos",
+     "label": "Intel (pkg)"
+    },
+    {
+     "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-AUR.tar.gz",
+     "size": 1591,
+     "sha256": "de97fd3097b8de58339f86e8da27ce298f319b90333e6fd503a1af8a0b9df743",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-AUR.tar.gz",
+     "downloads": 0,
+     "platform": "linux",
+     "label": "Arch (AUR)"
+    },
+    {
+     "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.AppImage",
+     "size": 225380856,
+     "sha256": "647ba2f47137be2a65ecabbb55cedd1c856b3c92451d4ecdb8219f6687fae10a",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.AppImage",
+     "downloads": 0,
+     "platform": "linux",
+     "label": "AppImage"
+    },
+    {
+     "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.deb",
+     "size": 212808988,
+     "sha256": "55836f033e54b8f5a5cdf161c5e6f6f95f3f1f3740d179419743b461d14f297e",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.deb",
+     "downloads": 0,
+     "platform": "linux",
+     "label": "Debian/Ubuntu"
+    },
+    {
+     "name": "AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.rpm",
+     "size": 212979809,
+     "sha256": "9ccb6e2a55e8d6bcbd70622502b71a85bd27020e7f4aa4f011ab5d9f7ba1527c",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.rpm",
+     "downloads": 0,
+     "platform": "linux",
+     "label": "Fedora/RHEL"
+    },
+    {
+     "name": "AxolotlMusic-14.1.0.5-foss.apk",
+     "size": 17030542,
+     "sha256": "0b7d10177beef57781fedcf99609bd9e581eceed4e1bea3ff1a2bffb006a59a2",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5-foss.apk",
+     "downloads": 0,
+     "platform": "android",
+     "label": "FOSS build"
+    },
+    {
+     "name": "AxolotlMusic-14.1.0.5-gms.apk",
+     "size": 17030606,
+     "sha256": "4a40f05666a918e17c0c3b9755e44714bc59e68413d873823607b784dec3c85e",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5-gms.apk",
+     "downloads": 0,
+     "platform": "android",
+     "label": "GMS build"
+    },
+    {
+     "name": "INSTALL-GUIDE.md",
+     "size": 2616,
+     "sha256": "51a565c66f826ef275aeb6fd01fb3a89f714f77dedaf60ee603e004bf8997aa5",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/INSTALL-GUIDE.md",
+     "downloads": 0,
+     "platform": "other",
+     "label": "Guide"
+    },
+    {
+     "name": "SHA256SUMS",
+     "size": 1276,
+     "sha256": "761d49e1cd2eeea9dc77419a5593a6fa23688df825839ae2094d429948775ec9",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/SHA256SUMS",
+     "downloads": 0,
+     "platform": "other",
+     "label": "Checksums"
+    },
+    {
+     "name": "innosetup.log",
+     "size": 82227,
+     "sha256": "ac25ca64dc2ea80730ce113e0b0c01aaf3da1206a779aa36eadc9b586a046d45",
+     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/innosetup.log",
+     "downloads": 0,
+     "platform": "other",
+     "label": "Release file"
+    }
+   ]
+  },
   {
    "tag": "14.1.0.5_DE-2.0.0-beta18",
    "name": "Axolotl Music 14.1.0.5_DE 2.0.0-beta18",
