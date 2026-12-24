@@ -174,6 +174,11 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       the current BitChord bottom action row, 3-dot menu and lyric animations,
       and integrate the v17 player settings under Appearance -> Player style
       (DIY stickers excluded).
+- [x] Rebuild the v17 lyrics screen to clone Convx's lyrics page: the 64 dp
+      fading-edge list, 30 sp extra-bold lines, word-by-word karaoke sweep
+      with glow and word swell, 14 % inactive lines, tap-to-seek, auto-scroll
+      that pauses on drag with the *Recenter lyrics* pill, the end note and the
+      empty note.
 - [x] Offer both owner logos (`logos/1`, `logos/2`) for the launcher icon and
       the in-app/About logo, leaving the library screen's category artwork alone.
 - [ ] Add inline lyrics to the Convx v17 player.

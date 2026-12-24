@@ -6001,4 +6001,7 @@
 <string name="v17_output_canvas">Animated canvas</string>
 <string name="v17_output_canvas_wifi_only">Load canvas on Wi-Fi only</string>
 <string name="v17_no_lyrics_available">No lyrics for this song</string>
+<string name="v17_lyrics_end">The end :)</string>
+<string name="v17_lyrics_recenter">Recenter lyrics</string>
+<string name="v17_lyrics_escaped">Looks like the lyrics escaped this canvas :)</string>
 </resources>

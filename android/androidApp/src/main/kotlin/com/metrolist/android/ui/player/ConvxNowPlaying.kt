@@ -122,6 +122,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -134,7 +135,7 @@ import com.metrolist.android.ui.components.AnimatedCoverVideo
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.v17_audio_mode
 import com.metrolist.shared.generated.resources.v17_audio_output
-import com.metrolist.shared.generated.resources.v17_no_lyrics_available
+import com.metrolist.shared.generated.resources.v17_lyrics_escaped
 import com.metrolist.shared.generated.resources.v17_output_canvas
 import com.metrolist.shared.generated.resources.v17_output_canvas_wifi_only
 import com.metrolist.shared.generated.resources.v17_output_unknown
@@ -151,12 +152,10 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.settings.Settings as AppSettings
-import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.playback.PlaybackPosition
 import com.music.bitchord.ui.player.V17ActionRow
 import com.music.bitchord.ui.player.V17AudioOutputSheet
 import com.music.bitchord.ui.player.V17DeviceCaption
-import com.music.bitchord.ui.player.V17LyricsPanel
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
@@ -210,7 +209,7 @@ fun ConvxNowPlaying(
     val currentIndex = uiState.currentQueueIndex
 
     LaunchedEffect(song.id) { viewModel.loadLyrics(song) }
-    val lines = remember(uiState.lyrics) { uiState.lyrics.map { LyricLine(timeMs = it.time, text = it.text) } }
+    val lines = remember(uiState.lyrics) { uiState.lyrics }
     val playbackPosition = remember { PlaybackPosition() }
     playbackPosition.report(positionState, isPlaying = uiState.isPlaying)
     LaunchedEffect(song.id) { playbackPosition.seeks++ }
@@ -428,24 +427,28 @@ fun ConvxNowPlaying(
                                                         CircularProgressIndicator(color = ink, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
                                                     } else {
                                                         Text(
-                                                            text = stringResource(Res.string.v17_no_lyrics_available),
-                                                            color = secondaryInk,
-                                                            fontSize = 15.sp,
+                                                            text = stringResource(Res.string.v17_lyrics_escaped),
+                                                            color = ink.copy(alpha = 0.6f),
+                                                            fontSize = 20.sp,
+                                                            fontWeight = FontWeight.Bold,
+                                                            textAlign = TextAlign.Center,
+                                                            modifier = Modifier.padding(horizontal = 32.dp),
                                                         )
                                                     }
                                                 }
                                             } else {
-                                                V17LyricsPanel(
+                                                ConvxLyricsPane(
                                                     lines = lines,
-                                                    trackKey = "${song.id}#${uiState.currentQueueIndex}",
-                                                    position = playbackPosition,
-                                                    isPlaying = playing,
+                                                    playbackPosition = playbackPosition,
+                                                    isPlaying = uiState.isPlaying,
+                                                    ink = ink,
+                                                    clickToSeek = settings.lyricsClickToSeek,
                                                     onSeekToLine = { target ->
                                                         viewModel.seekToPosition(target)
                                                         playbackPosition.report(target, isPlaying = uiState.isPlaying)
                                                         playbackPosition.seeks++
                                                     },
-                                                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 4.dp),
+                                                    modifier = Modifier.fillMaxWidth().weight(1f),
                                                 )
                                             }
                                         }

@@ -108,6 +108,7 @@ On 2026-12-24 the owner authorized cloning Convx's Apple player v17 into the And
 | --- | --- | --- |
 | Convx Apple player v17 (`Player_v2`, queue, lyrics page, supporting player UI code and v17 player settings) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | GPL-3.0 |
 | Convx player glyph drawables (`android/androidApp/src/main/res/drawable/convx_*.xml`, copied from Convx's `flamingo_*` play, pause, rewind, forward, favorite, more and volume vectors) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | GPL-3.0 |
+| Flamingo lyrics renderer (`ConvxLyricsPane.kt`, the Convx FLAMINGO karaoke view adapted from Yos-X's Flamingo) | Yos-X and contributors · `https://github.com/shouryadixitisverycool/Flamingo` | GPL-3.0 |
 | ViviMusic Canvas catalogue (motion artwork index, read by the APK) | ViviMusicGroup · `https://github.com/ViviMusicGroup/vivimusicanvas` | GPL-3.0 |
 | Tidal public catalogue (motion artwork lookup, read by the APK) | Tidal · `https://api.tidal.com` | Tidal terms of service |
 

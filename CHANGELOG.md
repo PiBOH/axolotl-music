@@ -1,3 +1,11 @@
+## [14.1.0.7_DE-2.0.0-beta20] - 2026-12-24
+
+### 🔧 Changed
+
+- [APK] **The v17 lyrics screen is rebuilt to clone Convx's lyrics page.**
+
+**Measured:** `cd android && ./gradlew :androidApp:assembleFossDebug --no-configuration-cache` passes and installs on the phone `320345404578` (APK `14.1.0.7`). `ConvxLyricsPaneRenderTest` (Robolectric) passes: at 600 ms on a word-timed line *Hello* is full white while *world* sits at 18 %, and the plain line and end note paint; the image is `android/androidApp/build/reports/convx-lyrics-pane.png`. On the phone, with the media volume at 0 all the time and Spectre loaded: the lyrics page opens with the active line centred both while the controls are visible and after they hide (the first build had the line below centre because the initial scroll used a negative offset; `centerConvxLine` now scrolls to the item and then corrects by its measured distance); tapping *There's a ghost inside me* seeks to 1:59 and centres it, tapping *(We live, we love, we lie)* seeks to 2:14; a drag pauses the follow and shows the *Recenter lyrics* pill, and the pill returns to the active line without moving the seek position; resuming playback from 1:59 advanced the active line through *It all belongs to the other side*, *We live, we love, we lie* and *(We live, we love, we lie)*, each centred with the 550 ms follow; logcat has no fatal exception.
+
 ## [14.1.0.6_DE-2.0.0-beta18] - 2026-12-24
 
 ### ✨ Added
