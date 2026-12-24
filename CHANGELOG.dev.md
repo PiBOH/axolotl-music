@@ -1,3 +1,34 @@
+## [14.1.0.5_DE-2.0.0-beta20] - 2026-12-24
+
+### 🔧 Changed
+
+- [DE] **The multi-logo picker draws the bundled SVG logos and logs the source.** `logos/1/logo.svg` and `logos/2/logo.svg` are now vector sources, packaged under `desktopApp/src/desktopMain/resources/logos/` too, so `DesktopLogo` draws them through Skia instead of the PNG fallback and logs `logos/<N>/logo.svg (vector)` or `logos/<N>/logo.png (raster fallback)` on load. `SettingsLayout` lists the `appLogo` group in Aspetto in the page's render order, so the logo picker keeps its place above the library grid.
+
+### 🐛 Fixed
+
+- [DE] **The packaged runtime carries the module DevToolsMonitor needs.** `desktopApp/build.gradle.kts` adds `jdk.management` to the runtime modules, `DevToolsMonitor` resolves `gpuDevice` before its flows and turns a blank device name into `—`, and `.gitignore` covers the fetched `desktopOld/app-resources/windows/mpv/libmpv-2.dll` so the legacy folder no longer leaves the worktree dirty. `scripts/generate_library_covers.py` is tracked.
+
+**Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain` passes. The beta19 portable log recorded `Logo 1 loaded from logos/1/logo.svg (vector)` and `Logo 2 loaded from logos/2/logo.svg (vector)` when the logo was switched in About without a restart. In that portable app on `.ignore/portable-axl/profile` (volume `0.0`, playback paused), the beta18 points were checked again: clicking `Ziki Hexum` in the bottom mini bar opened the artist page (`Ziki Hexum`, 519 subscribers); in the 760×720 window the full player had no docked queue and the Queue button opened the full-panel slide-over with the 9 tracks; Aspetto → Stile lettore showed one *Tipo lettore* dropdown (Moderno, Vintage, Full Player selected) and no per-surface player dropdowns; the 420×160 "Mini lettore" windowed player opened from the full-player header and from the mini bar PiP, the pin switched always-on-top off and on, its title closed it and restored the full player, and its artist name restored the main window on the artist page. The test profile was restored to 1080×720 and the original playback state after the checks.
+
+## [14.1.0.5_DE-2.0.0-beta19] - 2026-12-23
+
+### ✨ Added
+
+- [DE] **Developer options is a five-section tree.** `DevtoolsSettings.kt` shows Diagnostica, Playback, Rendering, Monitor and Avanzate, with each row wired to a real setting or action and the existing flags kept in place.
+- [DE] **The 1.55 logging functions live in the single `AppLogger`.** Log sessions get their own folders, the live log dialog (`LiveLogDialog.kt`) follows the file in real time, and the support export builds one ZIP with the session logs.
+- [DE] **The 1.55 performance monitor is back.** `DevToolsMonitor.kt` samples animations, JVM heap, startup and playback timing; `DevToolsMonitorUi.kt` draws the overlay, the floating window and the title-bar suffix, and the System section holds the monitor row.
+- [DE] **Device Sync uses the Material 3 two-card layout.** `DeviceSyncScreen.kt` splits into a connection card and a pairing card with the 600/840 dp breakpoints and a three-state pairing card, keeping every beta9 function (identity, relay and LAN, QR code, join, sync volume, automatic resync).
+- [DE] **The in-app updater follows the 1.55 style on every desktop package and the nightly channel.** `DesktopUpdateManager.kt` reads the latest release or the `de-nightly` branch (`nightly.json`), reassembles split `.part-NNN` assets, checks SHA-256 and size, downloads into `~/.axolotlmusic/updates`, shows progress with speed and opens the installer; Settings → Updates renders it.
+- [DE] **The desktop and packaging icons are 30 % larger.** `scripts/gen_icons.py` scales the mark from `logos/1/logo.png` up inside the same canvas and regenerates `logo.png`, `logo_dark.png`, `logo.ico` and `logo.icns`; the Windows workflow passes `/DIconFile`, and the DE and APK issue templates use the existing labels.
+- [DE] **Multi-logo: the in-app logo is chosen in Settings → Appearance.** `Settings.desktopLogo` stores the number, the Appearance page lists every `logos/N` through `SettingsHostChoice.APP_LOGO`, and `DesktopLogo` renders `logos/<N>/logo.svg` with Skia when present and falls back to `logos/<N>/logo.png`; `rememberDesktopLogoPainter()` and the shared `LocalAppLogo`/`appLogoPainter()` apply the choice to the window, taskbar, tray, About, onboarding, playlist covers, Wrapped and the lyrics share dialog. `gen_icons.py` publishes every folder under `desktopApp/src/desktopMain/resources/logos/` with a `logos.txt` manifest, and the Windows AUMID icon is rewritten for the chosen logo.
+
+### 🔧 Changed
+
+- [DE] **The shared screens read one logo helper.** `LyricsShareDialog`, `PlaylistCoverImage`, `MobileApp`, `MobilePlaylistEditor`, `WrappedScreen`, `IosOnboarding`, `DesktopOnboarding`, `PlaylistScreen` and `AboutScreen` call `appLogoPainter()` instead of `painterResource(Res.drawable.logo)`, so the desktop choice reaches every screen.
+- [DE] **`desktopApp` ships the runtime logos as resources.** `desktopApp/build.gradle.kts` includes `logos/**` in `jvmProcessResources`, and `WindowsAppIdentity.register` accepts an icon file so the Windows identity follows the selected logo.
+
+**Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain` passes after the multi-logo changes. `python scripts/gen_icons.py --logo 1` regenerates `logo.png`, `logo_dark.png`, `logo.ico` and `logo.icns`, publishes `desktopApp/src/desktopMain/resources/logos/1/logo.png`, `logos/2/logo.png` and `logos/logos.txt` (`1`, `2`), and reports that `logos/1/logo.svg` and `logos/2/logo.svg` are missing: both folders currently ship only the PNG, so `DesktopLogo` takes the PNG fallback until the SVG sources are added and the script is rerun. The app was not started for this batch, so the logo picker, the runtime icon swap and the other UI changes were not checked in a running window.
+
 ## [14.1.0.5_DE-2.0.0-beta18] - 2026-12-20
 
 ### ✨ Added

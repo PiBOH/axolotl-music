@@ -111,6 +111,35 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Cut per-frame allocations in `LyricsView` (item `contentType`) and
       `FadingEdge` (`drawWithCache`); probe 1186.2 → 1161.5 ms lyrics and
       161.6 → 156.7 ms library.
+- [x] Rebuild Developer options as a five-section tree (Diagnostics, Playback,
+      Rendering, Monitor, Advanced), merge the 1.55 logging functions into the
+      single `AppLogger` (session folders, live log dialog, ZIP support export),
+      and restore the 1.55 performance monitor (overlay, floating window, title
+      bar) on top of the existing startup/playback metrics.
+- [x] Redesign Device Sync as two Material 3 cards with the 600/840 dp
+      breakpoints and a three-state pairing card, keeping every beta9 function.
+- [x] Replace the release-page updater with the in-app 1.55-style updater for
+      every desktop package and the nightly channel (`nightly.json`, split
+      `.part-NNN` reassembly, SHA-256 and size checks, `.part` downloads in
+      `~/.axolotlmusic/updates`, progress with speed, open installer).
+- [x] Enlarge the desktop/package icons by 30 % from `logos/1/logo.png`, point
+      the Windows installer icon at `desktopApp`, and add DE/APK issue templates
+      using the existing labels.
+- [x] Multi-logo: choose in-app logo N from `logos/N` in Settings → Appearance;
+      `DesktopLogo` renders `logos/<N>/logo.svg` with SVG when present and
+      `logo.png` as fallback, `gen_icons.py` publishes every folder under
+      `desktopApp/src/desktopMain/resources/logos/` with a `logos.txt` manifest,
+      and the window, taskbar, tray and shared logo pick up the choice at runtime.
+      `logos/1/logo.svg` and `logos/2/logo.svg` ship as vector sources, are copied
+      under `desktopApp/src/desktopMain/resources/logos/`, and the switch
+      Logo 1 → Logo 2 ran in the portable app without a restart.
+- [x] Verify the beta18 changes in the running portable app (760×720 window,
+      volume 0.0, paused): artist click in the bottom mini bar and the windowed
+      player, windowed player open/pin/title expand, the single *Tipo lettore*
+      dropdown, and the queue slide-over below 800 dp.
+- [ ] Run the `jetpack-compose-performance` audit and propose a measured
+      Compose optimization with `fast-anything` and `DesktopScreensPerfProbeTest`
+      (the beta18 pass cut allocations; the full audit stays open).
 - [ ] Devices screen: show a paired Android device with its own name instead of
       the generic fallback.
 - [ ] Deploy `listen-together-server` as `axolotl-listen-together` on Render and
