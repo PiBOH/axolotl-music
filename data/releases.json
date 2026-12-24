@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T17:53:17+00:00",
+ "generated_at": "2026-12-24T23:30:52+00:00",
  "source": "GitHub Releases API",
  "repo": "PiBOH/axolotl-music",
  "version": {
@@ -23,7 +23,7 @@
     "size": 210963265,
     "sha256": "1063e58d7afa3cc6864003f191e55709198106bde47337641b93e45bcb205669",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-setup.exe",
-    "downloads": 0,
+    "downloads": 2,
     "platform": "windows",
     "label": "Installer (Inno Setup)"
    },
@@ -32,7 +32,7 @@
     "size": 201530647,
     "sha256": "91e914e5f63645d3ea16e159bb5f9b8be08deb163104b222d075b250afcd5e7e",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.dmg",
-    "downloads": 0,
+    "downloads": 3,
     "platform": "macos",
     "label": "Apple silicon"
    },
@@ -41,7 +41,7 @@
     "size": 216336720,
     "sha256": "1acb54764b9826c7ff93c5cd5ad027e417b83d4dc943ff7b526a58f5ea71faec",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.pkg",
-    "downloads": 0,
+    "downloads": 1,
     "platform": "macos",
     "label": "Apple silicon (pkg)"
    },
@@ -50,7 +50,7 @@
     "size": 207679948,
     "sha256": "794ab66dae9d9986b79ac461857a3875438685d6c7ae722b3fbce368bba6a724",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.dmg",
-    "downloads": 0,
+    "downloads": 1,
     "platform": "macos",
     "label": "Intel"
    },
@@ -59,7 +59,7 @@
     "size": 222047757,
     "sha256": "402a4ef6fa5479e28c684d8e2e1844b35da34d2a92ed90ff813994d5c4c6a1d9",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.pkg",
-    "downloads": 0,
+    "downloads": 1,
     "platform": "macos",
     "label": "Intel (pkg)"
    },
@@ -68,7 +68,7 @@
     "size": 1591,
     "sha256": "de97fd3097b8de58339f86e8da27ce298f319b90333e6fd503a1af8a0b9df743",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-AUR.tar.gz",
-    "downloads": 0,
+    "downloads": 1,
     "platform": "linux",
     "label": "Arch (AUR)"
    },
@@ -77,7 +77,7 @@
     "size": 225380856,
     "sha256": "647ba2f47137be2a65ecabbb55cedd1c856b3c92451d4ecdb8219f6687fae10a",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.AppImage",
-    "downloads": 0,
+    "downloads": 1,
     "platform": "linux",
     "label": "AppImage"
    },
@@ -86,7 +86,7 @@
     "size": 212808988,
     "sha256": "55836f033e54b8f5a5cdf161c5e6f6f95f3f1f3740d179419743b461d14f297e",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.deb",
-    "downloads": 0,
+    "downloads": 1,
     "platform": "linux",
     "label": "Debian/Ubuntu"
    },
@@ -95,7 +95,7 @@
     "size": 212979809,
     "sha256": "9ccb6e2a55e8d6bcbd70622502b71a85bd27020e7f4aa4f011ab5d9f7ba1527c",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.rpm",
-    "downloads": 0,
+    "downloads": 1,
     "platform": "linux",
     "label": "Fedora/RHEL"
    },
@@ -104,7 +104,7 @@
     "size": 17030542,
     "sha256": "0b7d10177beef57781fedcf99609bd9e581eceed4e1bea3ff1a2bffb006a59a2",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5-foss.apk",
-    "downloads": 0,
+    "downloads": 2,
     "platform": "android",
     "label": "FOSS build"
    },
@@ -113,7 +113,7 @@
     "size": 17030606,
     "sha256": "4a40f05666a918e17c0c3b9755e44714bc59e68413d873823607b784dec3c85e",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5-gms.apk",
-    "downloads": 0,
+    "downloads": 3,
     "platform": "android",
     "label": "GMS build"
    },
@@ -122,7 +122,7 @@
     "size": 2616,
     "sha256": "51a565c66f826ef275aeb6fd01fb3a89f714f77dedaf60ee603e004bf8997aa5",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/INSTALL-GUIDE.md",
-    "downloads": 0,
+    "downloads": 1,
     "platform": "other",
     "label": "Guide"
    },
@@ -131,7 +131,7 @@
     "size": 1276,
     "sha256": "761d49e1cd2eeea9dc77419a5593a6fa23688df825839ae2094d429948775ec9",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/SHA256SUMS",
-    "downloads": 0,
+    "downloads": 1,
     "platform": "other",
     "label": "Checksums"
    },
@@ -140,7 +140,7 @@
     "size": 82227,
     "sha256": "ac25ca64dc2ea80730ce113e0b0c01aaf3da1206a779aa36eadc9b586a046d45",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/innosetup.log",
-    "downloads": 0,
+    "downloads": 1,
     "platform": "other",
     "label": "Release file"
    }
@@ -160,7 +160,7 @@
      "size": 210963265,
      "sha256": "1063e58d7afa3cc6864003f191e55709198106bde47337641b93e45bcb205669",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-setup.exe",
-     "downloads": 0,
+     "downloads": 2,
      "platform": "windows",
      "label": "Installer (Inno Setup)"
     },
@@ -169,7 +169,7 @@
      "size": 201530647,
      "sha256": "91e914e5f63645d3ea16e159bb5f9b8be08deb163104b222d075b250afcd5e7e",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.dmg",
-     "downloads": 0,
+     "downloads": 3,
      "platform": "macos",
      "label": "Apple silicon"
     },
@@ -178,7 +178,7 @@
      "size": 216336720,
      "sha256": "1acb54764b9826c7ff93c5cd5ad027e417b83d4dc943ff7b526a58f5ea71faec",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-arm64.pkg",
-     "downloads": 0,
+     "downloads": 1,
      "platform": "macos",
      "label": "Apple silicon (pkg)"
     },
@@ -187,7 +187,7 @@
      "size": 207679948,
      "sha256": "794ab66dae9d9986b79ac461857a3875438685d6c7ae722b3fbce368bba6a724",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.dmg",
-     "downloads": 0,
+     "downloads": 1,
      "platform": "macos",
      "label": "Intel"
     },
@@ -196,7 +196,7 @@
      "size": 222047757,
      "sha256": "402a4ef6fa5479e28c684d8e2e1844b35da34d2a92ed90ff813994d5c4c6a1d9",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-x64.pkg",
-     "downloads": 0,
+     "downloads": 1,
      "platform": "macos",
      "label": "Intel (pkg)"
     },
@@ -205,7 +205,7 @@
      "size": 1591,
      "sha256": "de97fd3097b8de58339f86e8da27ce298f319b90333e6fd503a1af8a0b9df743",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-AUR.tar.gz",
-     "downloads": 0,
+     "downloads": 1,
      "platform": "linux",
      "label": "Arch (AUR)"
     },
@@ -214,7 +214,7 @@
      "size": 225380856,
      "sha256": "647ba2f47137be2a65ecabbb55cedd1c856b3c92451d4ecdb8219f6687fae10a",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.AppImage",
-     "downloads": 0,
+     "downloads": 1,
      "platform": "linux",
      "label": "AppImage"
     },
@@ -223,7 +223,7 @@
      "size": 212808988,
      "sha256": "55836f033e54b8f5a5cdf161c5e6f6f95f3f1f3740d179419743b461d14f297e",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.deb",
-     "downloads": 0,
+     "downloads": 1,
      "platform": "linux",
      "label": "Debian/Ubuntu"
     },
@@ -232,7 +232,7 @@
      "size": 212979809,
      "sha256": "9ccb6e2a55e8d6bcbd70622502b71a85bd27020e7f4aa4f011ab5d9f7ba1527c",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20.rpm",
-     "downloads": 0,
+     "downloads": 1,
      "platform": "linux",
      "label": "Fedora/RHEL"
     },
@@ -241,7 +241,7 @@
      "size": 17030542,
      "sha256": "0b7d10177beef57781fedcf99609bd9e581eceed4e1bea3ff1a2bffb006a59a2",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5-foss.apk",
-     "downloads": 0,
+     "downloads": 2,
      "platform": "android",
      "label": "FOSS build"
     },
@@ -250,7 +250,7 @@
      "size": 17030606,
      "sha256": "4a40f05666a918e17c0c3b9755e44714bc59e68413d873823607b784dec3c85e",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5-gms.apk",
-     "downloads": 0,
+     "downloads": 3,
      "platform": "android",
      "label": "GMS build"
     },
@@ -259,7 +259,7 @@
      "size": 2616,
      "sha256": "51a565c66f826ef275aeb6fd01fb3a89f714f77dedaf60ee603e004bf8997aa5",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/INSTALL-GUIDE.md",
-     "downloads": 0,
+     "downloads": 1,
      "platform": "other",
      "label": "Guide"
     },
@@ -268,7 +268,7 @@
      "size": 1276,
      "sha256": "761d49e1cd2eeea9dc77419a5593a6fa23688df825839ae2094d429948775ec9",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/SHA256SUMS",
-     "downloads": 0,
+     "downloads": 1,
      "platform": "other",
      "label": "Checksums"
     },
@@ -277,7 +277,7 @@
      "size": 82227,
      "sha256": "ac25ca64dc2ea80730ce113e0b0c01aaf3da1206a779aa36eadc9b586a046d45",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/innosetup.log",
-     "downloads": 0,
+     "downloads": 1,
      "platform": "other",
      "label": "Release file"
     }
