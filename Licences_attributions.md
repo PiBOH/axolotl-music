@@ -101,6 +101,13 @@ and two 12 x 36 dp bars for the pause.
 | --- | --- | --- |
 | Convx transport marks (`V17AppleGlyphs`) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | see repository |
 | Convx HIG credits glyphs (`HigGlyphs`: star, filled star, ellipsis, from `core/hig`) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | Apache-2.0 |
+
+On 2026-12-24 the owner authorized cloning Convx's Apple player v17 into the Android edition (branch `axolotl-music-apk`, imported at commit `00377fe3b6ff63dfaa8abb385c6035eb137a596f`): the `Player_v2` player, its queue and lyrics pages, the supporting player UI code and its v17 player settings, with those settings integrated into this app's settings. Its code is GPL-3.0 like this project; files taken from `core/hig` stay under Apache-2.0.
+
+| Component | Source / Repository | License |
+| --- | --- | --- |
+| Convx Apple player v17 (`Player_v2`, queue, lyrics page, supporting player UI code and v17 player settings) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | GPL-3.0 |
+| Convx player glyph drawables (`android/androidApp/src/main/res/drawable/convx_*.xml`, copied from Convx's `flamingo_*` play, pause, rewind, forward, favorite, more and volume vectors) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | GPL-3.0 |
 | ViviMusic Canvas catalogue (motion artwork index, read by the APK) | ViviMusicGroup · `https://github.com/ViviMusicGroup/vivimusicanvas` | GPL-3.0 |
 | Tidal public catalogue (motion artwork lookup, read by the APK) | Tidal · `https://api.tidal.com` | Tidal terms of service |
 

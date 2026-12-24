@@ -45,6 +45,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.appLogoPainter
 import com.metrolist.shared.ui.components.PlaylistCoverMethodDialog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -243,8 +244,8 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
                                 model =
                                     editor.coverBytes ?: if (editor.removeCover) null else playlist.customThumbnail ?: playlist.thumbnail,
                                 contentDescription = null,
-                                fallback = painterResource(Res.drawable.logo),
-                                error = painterResource(Res.drawable.logo),
+                                fallback = appLogoPainter(),
+                                error = appLogoPainter(),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)),
                             )

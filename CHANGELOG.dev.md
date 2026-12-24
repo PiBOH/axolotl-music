@@ -1,3 +1,17 @@
+## [14.1.0.6_DE-2.0.0-beta18] - 2026-12-24
+
+### ✨ Added
+
+- [APK] **BitChord's stream resolver is the primary playback source, as on DE.** `:bitchordPlayer` now carries InnerTubeX and NewPipeExtractor v0.26.3 (plus OkHttp/Ktor/JSoup), `StreamResolverDecorator` wraps the shared resolver, and the Android wrapper syncs the YouTube session cookie and keeps Metrolist's `DefaultStreamResolver` as the fallback. ExoPlayer/Media3 stays the audio engine, so Device Sync keeps reading the same playback state.
+- [APK] **The v17 player is rebuilt in Convx's shape.** `ConvxNowPlaying` replaces the imported BitChord screen behind `V17PlayerSlot`: uniform 393×852 layout, Squared and Hero Blend looks, artwork-gradient, blur, glow, Apple Music, live/fluid mesh, glass, static and custom-gradient backdrops, pause shrink, horizontal swipe thumbnail with neighbour peek, thumbnail shadow and elevation, Up Next row, four seek styles (default, wavy, slim, waveform), transport, system volume stream bar, and the cover, lyrics and queue pages with the Convx queue (tap to play, remove, drag reorder when unlocked, lock toggle). The transport, star like, more dots and volume bar use Convx's own glyphs and metrics (mute slash, waves lighting with the volume level). The BitChord action row stays at the bottom with the output-device caption that brightens with the device volume; its output button opens the real `AudioOutputSheet`, and the 3-dot `PlayerMenu` and BitChord lyrics panel (so the current lyric animations stay) are kept as they were.
+- [APK] **The v17 player's settings are integrated under Appearance → Player style.** Artwork layout, player background, static colour, gradient preset and angle, thumbnail shadow and elevation, Up Next, hide volume bar, song/video switch, and the four slider styles are stored in `Settings` and rendered while the Apple v17 player is selected; the existing swipe thumbnail and swipe sensitivity rows are reused. The DIY sticker editor is the one part left out.
+- [APK] **Two selectable logos.** `generate_app_icons.py` reads `logos/1/logo.png` and `logos/2/logo.png`, writes both launcher families (`MainActivityOriginal` / `MainActivityNew`) and `Res.drawable.logo` / `logo2`; `appLogoPainter()` swaps the in-app/About logo with `Settings.shared.appIcon` while the library screen's Downloaded/Cached artwork is untouched.
+- [APK] **Convx is recorded as an authorized UI/code reference** in `AGENTS.md` (exception 8), `Licences_attributions.md` and the in-app `THIRD_PARTY_NOTICES.md`.
+
+### 🔧 Changed
+
+- [APK] **One logo picker for launcher and app.** Appearance → *App icon* selects between logo 1 and logo 2; the same choice drives the launcher alias and every in-app logo mark, and the old single-icon rule is updated to the two-master rule.
+
 ## [14.1.0.5_DE-2.0.0-beta20] - 2026-12-24
 
 ### 🔧 Changed

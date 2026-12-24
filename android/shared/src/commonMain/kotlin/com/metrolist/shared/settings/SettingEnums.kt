@@ -234,3 +234,28 @@ enum class GridItemSize {
 }
 
 enum class SongShareLink { YOUTUBE_MUSIC, SONG_LINK }
+
+enum class ConvxPlayerLook {
+    SQUARED,
+    HERO,
+}
+
+enum class ConvxPlayerBackgroundStyle {
+    DEFAULT,
+    GRADIENT,
+    BLUR,
+    GLOW_ANIMATED,
+    APPLE_MUSIC,
+    LIVE_MESH,
+    FLUID_MESH,
+    GLASS,
+    STATIC,
+    CUSTOM_GRADIENT,
+}
+
+enum class ConvxSliderStyle {
+    DEFAULT,
+    WAVY,
+    SLIM,
+    WAVEFORM,
+}

@@ -146,6 +146,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AddSongSheetContent
+import com.metrolist.shared.ui.components.appLogoPainter
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionLoadingPlaceholder
 import com.metrolist.shared.ui.components.CollectionPreviews
@@ -1163,7 +1164,7 @@ fun PlaylistScreen(
                                 )
                             } else {
                                 Image(
-                                    painterResource(Res.drawable.logo),
+                                    appLogoPainter(),
                                     contentDescription = null,
                                     modifier =
                                         Modifier

@@ -19,6 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.AnimatedCoverResolution
+import com.metrolist.shared.settings.ConvxPlayerBackgroundStyle
+import com.metrolist.shared.settings.ConvxPlayerLook
+import com.metrolist.shared.settings.ConvxSliderStyle
 import com.metrolist.shared.settings.CanvasSource
 import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.DensityScale
@@ -663,14 +666,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         // away while it is the chosen player, and its seek bar offers the two slim
         // picks, stored apart so every player keeps the one chosen while it was open.
         val isV17Player = selectedPlayerType == PlayerType.APPLE
-        val appleSliderChoices =
+        val v17SliderChoices =
             listOf(
-                SettingsChoice(AppleSliderStyle.SLIM.name, stringResource(Res.string.slim)),
-                SettingsChoice(AppleSliderStyle.SLIM_BUFFERED.name, stringResource(Res.string.slider_slim_buffered)),
+                SettingsChoice(ConvxSliderStyle.DEFAULT.name, stringResource(Res.string.v17_slider_default)),
+                SettingsChoice(ConvxSliderStyle.WAVY.name, stringResource(Res.string.v17_slider_wavy)),
+                SettingsChoice(ConvxSliderStyle.SLIM.name, stringResource(Res.string.slim)),
+                SettingsChoice(ConvxSliderStyle.WAVEFORM.name, stringResource(Res.string.v17_slider_waveform)),
             )
-        val selectedAppleSliderStyle =
-            settings.applePlayerSliderStyle.takeIf { style -> appleSliderChoices.any { it.id == style.name } }
-                ?: AppleSliderStyle.SLIM
+        val selectedV17SliderStyle =
+            settings.v17SliderStyle.takeIf { style -> v17SliderChoices.any { it.id == style.name } }
+                ?: ConvxSliderStyle.DEFAULT
         val playerBackgroundChoices =
             buildList {
                 add(SettingsChoice(PlayerBackgroundStyle.BLURRED_ARTWORK.name, stringResource(Res.string.blurred_artwork)))
@@ -797,15 +802,15 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     title = stringResource(Res.string.slider_style),
                     valueLabel =
                         if (isV17Player) {
-                            appleSliderChoices.first { it.id == selectedAppleSliderStyle.name }.label
+                            v17SliderChoices.first { it.id == selectedV17SliderStyle.name }.label
                         } else {
                             sliderChoices.first { it.id == selectedSliderStyle.name }.label
                         },
-                    choices = if (isV17Player) appleSliderChoices else sliderChoices,
-                    selectedChoiceId = if (isV17Player) selectedAppleSliderStyle.name else selectedSliderStyle.name,
+                    choices = if (isV17Player) v17SliderChoices else sliderChoices,
+                    selectedChoiceId = if (isV17Player) selectedV17SliderStyle.name else selectedSliderStyle.name,
                 ) { selected ->
                     if (isV17Player) {
-                        settings.applePlayerSliderStyle = AppleSliderStyle.valueOf(selected)
+                        settings.v17SliderStyle = ConvxSliderStyle.valueOf(selected)
                     } else {
                         val newStyle =
                             when (SliderStyle.valueOf(selected)) {
@@ -829,6 +834,151 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     range = 2f..10f,
                     steps = 7,
                 ) { settings.sliderTrackThicknessDp = it.roundToInt().toFloat() }
+            }
+            if (isV17Player) {
+                val v17LookChoices =
+                    listOf(
+                        SettingsChoice(ConvxPlayerLook.SQUARED.name, stringResource(Res.string.v17_player_look_squared)),
+                        SettingsChoice(ConvxPlayerLook.HERO.name, stringResource(Res.string.v17_player_look_hero)),
+                    )
+                val selectedV17Look =
+                    settings.v17PlayerLook.takeIf { look -> v17LookChoices.any { it.id == look.name } }
+                        ?: ConvxPlayerLook.SQUARED
+                val v17BackgroundChoices =
+                    ConvxPlayerBackgroundStyle.entries.map { style ->
+                        SettingsChoice(
+                            style.name,
+                            stringResource(
+                                when (style) {
+                                    ConvxPlayerBackgroundStyle.DEFAULT -> Res.string.v17_bg_default
+                                    ConvxPlayerBackgroundStyle.GRADIENT -> Res.string.v17_bg_gradient
+                                    ConvxPlayerBackgroundStyle.BLUR -> Res.string.v17_bg_blur
+                                    ConvxPlayerBackgroundStyle.GLOW_ANIMATED -> Res.string.v17_bg_glow_animated
+                                    ConvxPlayerBackgroundStyle.APPLE_MUSIC -> Res.string.v17_bg_apple_music
+                                    ConvxPlayerBackgroundStyle.LIVE_MESH -> Res.string.v17_bg_live_mesh
+                                    ConvxPlayerBackgroundStyle.FLUID_MESH -> Res.string.v17_bg_fluid_mesh
+                                    ConvxPlayerBackgroundStyle.GLASS -> Res.string.v17_bg_glass
+                                    ConvxPlayerBackgroundStyle.STATIC -> Res.string.v17_bg_static
+                                    ConvxPlayerBackgroundStyle.CUSTOM_GRADIENT -> Res.string.v17_bg_custom_gradient
+                                },
+                            ),
+                        )
+                    }
+                val selectedV17Background =
+                    settings.v17PlayerBackgroundStyle.takeIf { style -> v17BackgroundChoices.any { it.id == style.name } }
+                        ?: ConvxPlayerBackgroundStyle.GRADIENT
+                val v17StaticColorChoices =
+                    listOf(
+                        SettingsChoice("CHARCOAL", stringResource(Res.string.v17_color_charcoal)),
+                        SettingsChoice("NAVY", stringResource(Res.string.v17_color_navy)),
+                        SettingsChoice("PLUM", stringResource(Res.string.v17_color_plum)),
+                        SettingsChoice("FOREST", stringResource(Res.string.v17_color_forest)),
+                        SettingsChoice("SAND", stringResource(Res.string.v17_color_sand)),
+                        SettingsChoice("SLATE", stringResource(Res.string.v17_color_slate)),
+                    )
+                val selectedV17StaticColor =
+                    when (settings.v17StaticColor) {
+                        0xFF0F1B2D.toInt() -> "NAVY"
+                        0xFF23132E.toInt() -> "PLUM"
+                        0xFF10241B.toInt() -> "FOREST"
+                        0xFF2A2118.toInt() -> "SAND"
+                        0xFF24272C.toInt() -> "SLATE"
+                        else -> "CHARCOAL"
+                    }
+                val v17GradientChoices =
+                    listOf(
+                        SettingsChoice("DEFAULT", stringResource(Res.string.v17_bg_default)),
+                        SettingsChoice("SUNSET", stringResource(Res.string.v17_gradient_sunset)),
+                        SettingsChoice("OCEAN", stringResource(Res.string.v17_gradient_ocean)),
+                        SettingsChoice("FOREST", stringResource(Res.string.v17_gradient_forest)),
+                        SettingsChoice("TWILIGHT", stringResource(Res.string.v17_gradient_twilight)),
+                    )
+                val selectedV17Gradient =
+                    settings.v17GradientPreset.takeIf { preset -> v17GradientChoices.any { it.id == preset } }
+                        ?: "DEFAULT"
+                group("v17Player", stringResource(Res.string.v17_player_group)) {
+                    choice(
+                        id = "v17PlayerLook",
+                        title = stringResource(Res.string.v17_player_look),
+                        valueLabel = v17LookChoices.first { it.id == selectedV17Look.name }.label,
+                        choices = v17LookChoices,
+                        selectedChoiceId = selectedV17Look.name,
+                    ) { settings.v17PlayerLook = ConvxPlayerLook.valueOf(it) }
+                    choice(
+                        id = "v17PlayerBackground",
+                        title = stringResource(Res.string.v17_player_background),
+                        valueLabel = v17BackgroundChoices.first { it.id == selectedV17Background.name }.label,
+                        choices = v17BackgroundChoices,
+                        selectedChoiceId = selectedV17Background.name,
+                    ) { settings.v17PlayerBackgroundStyle = ConvxPlayerBackgroundStyle.valueOf(it) }
+                    choice(
+                        id = "v17StaticColor",
+                        title = stringResource(Res.string.v17_static_color),
+                        visible = selectedV17Background == ConvxPlayerBackgroundStyle.STATIC,
+                        valueLabel = v17StaticColorChoices.first { it.id == selectedV17StaticColor }.label,
+                        choices = v17StaticColorChoices,
+                        selectedChoiceId = selectedV17StaticColor,
+                    ) {
+                        settings.v17StaticColor =
+                            when (it) {
+                                "NAVY" -> 0xFF0F1B2D.toInt()
+                                "PLUM" -> 0xFF23132E.toInt()
+                                "FOREST" -> 0xFF10241B.toInt()
+                                "SAND" -> 0xFF2A2118.toInt()
+                                "SLATE" -> 0xFF24272C.toInt()
+                                else -> 0xFF1A1A1A.toInt()
+                            }
+                    }
+                    choice(
+                        id = "v17GradientPreset",
+                        title = stringResource(Res.string.v17_gradient_preset),
+                        visible = selectedV17Background == ConvxPlayerBackgroundStyle.CUSTOM_GRADIENT,
+                        valueLabel = v17GradientChoices.first { it.id == selectedV17Gradient }.label,
+                        choices = v17GradientChoices,
+                        selectedChoiceId = selectedV17Gradient,
+                    ) { settings.v17GradientPreset = it }
+                    inlineSlider(
+                        id = "v17GradientAngle",
+                        visible = selectedV17Background == ConvxPlayerBackgroundStyle.CUSTOM_GRADIENT,
+                        title = stringResource(Res.string.v17_gradient_angle),
+                        valueLabel = "${settings.v17GradientAngle.roundToInt()}°",
+                        value = settings.v17GradientAngle.coerceIn(0f, 360f),
+                        defaultValue = settings.defaultValue(settings::v17GradientAngle),
+                        range = 0f..360f,
+                        steps = 7,
+                    ) { settings.v17GradientAngle = it }
+                    switch(
+                        id = "v17ThumbnailShadow",
+                        title = stringResource(Res.string.v17_player_thumbnail_shadow),
+                        checked = settings.v17ShowThumbnailShadow,
+                        visible = selectedV17Look == ConvxPlayerLook.SQUARED,
+                    ) { settings.v17ShowThumbnailShadow = it }
+                    inlineSlider(
+                        id = "v17ThumbnailShadowElevation",
+                        visible = selectedV17Look == ConvxPlayerLook.SQUARED && settings.v17ShowThumbnailShadow,
+                        title = stringResource(Res.string.v17_player_thumbnail_shadow_elevation),
+                        valueLabel = settings.v17ThumbnailShadowElevation.roundToInt().toString(),
+                        value = settings.v17ThumbnailShadowElevation.coerceIn(0f, 24f),
+                        defaultValue = settings.defaultValue(settings::v17ThumbnailShadowElevation),
+                        range = 0f..24f,
+                        steps = 23,
+                    ) { settings.v17ThumbnailShadowElevation = it }
+                    switch(
+                        id = "v17ShowUpNext",
+                        title = stringResource(Res.string.v17_show_up_next),
+                        checked = settings.v17ShowUpNext,
+                    ) { settings.v17ShowUpNext = it }
+                    switch(
+                        id = "v17HideVolumeBar",
+                        title = stringResource(Res.string.v17_hide_volume_bar),
+                        checked = settings.v17HideVolumeBar,
+                    ) { settings.v17HideVolumeBar = it }
+                    switch(
+                        id = "v17ShowVideoSwitch",
+                        title = stringResource(Res.string.v17_show_video_switch),
+                        checked = settings.v17ShowVideoSwitch,
+                    ) { settings.v17ShowVideoSwitch = it }
+                }
             }
         }
     }

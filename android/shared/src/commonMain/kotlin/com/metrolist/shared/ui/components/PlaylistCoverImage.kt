@@ -30,7 +30,7 @@ fun PlaylistCoverImage(
     contentScale: ContentScale = ContentScale.Crop,
     previewUrl: String? = null,
 ) {
-    val placeholder = painterResource(Res.drawable.logo)
+    val placeholder = appLogoPainter()
     val coverModifier = modifier.background(MaterialTheme.colorScheme.secondaryContainer)
     if (url.isAutoPlaylistIcon()) {
         AutoPlaylistThumbnail(url, coverModifier)

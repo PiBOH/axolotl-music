@@ -1,5 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+val innerTubeXVersion = providers.gradleProperty("innerTubeXVersion").get()
+
 /*
  * BitChord's `sharedUi` module, imported verbatim as this app's Apple Music v17
  * player. The sources under `src/` are the reference's own (see
@@ -61,6 +63,16 @@ kotlin {
             api("io.coil-kt.coil3:coil-compose:${libs.versions.coil.get()}")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:${libs.versions.kotlinxSerialization.get()}")
+        }
+        jvmSharedMain.dependencies {
+            implementation(libs.okhttp)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.okhttp)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.json)
+            implementation("com.github.MetrolistGroup.innertubex:innertubex:$innerTubeXVersion")
+            implementation("org.jsoup:jsoup:1.22.2")
+            implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.3")
         }
         androidMain.dependencies {
             implementation("androidx.appcompat:appcompat:1.7.0")

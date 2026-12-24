@@ -179,6 +179,7 @@ import com.metrolist.shared.settings.WrappedStyle
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.appLogoPainter
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.playback.PlaybackController
@@ -751,7 +752,7 @@ private fun WrappedReport(
             title = title,
             timeLabel = stringResource(Res.string.wrapped_measured_time),
             imageColors = wrappedShareColors(),
-            logo = painterResource(Res.drawable.logo),
+            logo = appLogoPainter(),
             footer = shareFooter,
         )
     }

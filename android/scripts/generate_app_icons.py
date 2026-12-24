@@ -33,12 +33,12 @@ from pathlib import Path
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-# One transparent master, supplied by the owner. Its alpha is the mark and the
-# monochrome layer; its background is never painted by this script.
-MASTER = REPO_ROOT / "logo.png"
-# The second selectable launcher icon, the owner's logo2.jpg with its white
-# ground removed.
-ALT_MASTER = REPO_ROOT / "logo2.png"
+# Two transparent masters, supplied by the owner as `logos/<N>/logo.png`. Their
+# alpha is the mark and the monochrome layer; their background is never painted
+# by this script.
+MASTER = REPO_ROOT / "logos" / "1" / "logo.png"
+# The second selectable logo (launcher alias MainActivityNew, in-app logo2).
+ALT_MASTER = REPO_ROOT / "logos" / "2" / "logo.png"
 # The launcher still needs a solid tile behind the mark, and the master has no
 # background of its own, so the tile is this project's dark: the colour the icon
 # carried before the artwork arrived without one.
@@ -70,6 +70,7 @@ ADAPTIVE = """<?xml version="1.0" encoding="utf-8"?>
 </adaptive-icon>
 """
 ABOUT_LOGO = REPO_ROOT / "android" / "shared" / "src" / "commonMain" / "composeResources" / "drawable" / "logo.png"
+ABOUT_LOGO_2 = REPO_ROOT / "android" / "shared" / "src" / "commonMain" / "composeResources" / "drawable" / "logo2.png"
 
 LEGACY = """<?xml version="1.0" encoding="utf-8"?>
 <!-- Launchers before API 26 cannot mask adaptive icons, so stack the same layers. -->
@@ -378,14 +379,17 @@ def write_flatpak_icons() -> None:
 
 
 def write_about_logo() -> None:
-    """The About screen's mark: the owner's transparency, tinted by the theme.
+    """The in-app logos: the owner's transparency, one file per selectable logo.
 
-    The About card draws the logo through the palette, so it needs the cut-out
-    and not the square: the same picture the launcher foreground uses.
+    The About card, onboarding, share cards and playlist placeholders draw the
+    selected logo through the palette, so each one needs the cut-out and not
+    the square: the same picture the launcher foreground uses.
     """
     ABOUT_LOGO.parent.mkdir(parents=True, exist_ok=True)
-    artwork().resize((512, 512), Image.LANCZOS).save(ABOUT_LOGO, optimize=True)
+    artwork(MASTER).resize((512, 512), Image.LANCZOS).save(ABOUT_LOGO, optimize=True)
     print(f"wrote {ABOUT_LOGO.relative_to(REPO_ROOT).as_posix()}")
+    artwork(ALT_MASTER).resize((512, 512), Image.LANCZOS).save(ABOUT_LOGO_2, optimize=True)
+    print(f"wrote {ABOUT_LOGO_2.relative_to(REPO_ROOT).as_posix()}")
 
 
 def main() -> None:

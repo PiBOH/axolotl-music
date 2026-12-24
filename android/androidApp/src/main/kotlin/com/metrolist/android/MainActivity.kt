@@ -67,7 +67,7 @@ import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.LibraryFilterType
-import com.metrolist.android.ui.player.BitchordNowPlaying
+import com.metrolist.android.ui.player.ConvxNowPlaying
 import com.metrolist.shared.ui.player.V17PlayerSlot
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.defaultOpenTabRoot
@@ -283,10 +283,10 @@ class MainActivity : ComponentActivity() {
         if (navigationRestoration.shouldResetLibraryFilter(Settings.shared.defaultOpenTab)) {
             Settings.shared.libraryFilter = LibraryFilterType.DEFAULT
         }
-        // The Apple Music v17 player is BitChord's own screen, imported into
-        // `:bitchordPlayer`; the shared player asks for it here.
+        // The v17 player is the Convx-shaped screen, reusing the imported
+        // BitChord action row and lyrics panel; the shared player asks for it here.
         V17PlayerSlot.content = { viewModel, onClose, onNavigateToAlbum, onNavigateToArtist, onNavigateToListenTogether ->
-            BitchordNowPlaying(
+            ConvxNowPlaying(
                 viewModel = viewModel,
                 onClose = onClose,
                 onNavigateToAlbum = onNavigateToAlbum,

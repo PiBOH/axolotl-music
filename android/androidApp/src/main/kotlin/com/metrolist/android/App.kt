@@ -39,6 +39,7 @@ import com.metrolist.android.onboarding.LegacyInstallMigration
 import com.metrolist.android.onboarding.OnboardingManager
 import com.metrolist.android.onboarding.shouldApplyTvContinuePlaybackDefault
 import com.metrolist.android.playback.AudioCacheManager
+import com.metrolist.android.playback.BitChordStreamResolver
 import com.metrolist.android.playback.DownloadService
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.playback.PlayerConnection
@@ -86,6 +87,7 @@ import com.metrolist.shared.youtube.playback.AndroidContextProvider
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import com.metrolist.shared.youtube.playback.StreamResolverDecorator
 import com.zemer.cipher.ZemerCipher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -316,6 +318,7 @@ class App :
             Timber.plant(Timber.DebugTree())
         }
 
+        StreamResolverDecorator.decorate = { base -> BitChordStreamResolver(base) }
         val koinStart = SystemClock.elapsedRealtime()
         startKoin {
             androidContext(this@App)

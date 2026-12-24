@@ -1,3 +1,17 @@
+## [14.1.0.6_DE-2.0.0-beta18] - 2026-12-24
+
+### ✨ Added
+
+- [APK] **BitChord's stream resolver is the primary playback source, as on DE.**
+- [APK] **The v17 player is rebuilt in Convx's shape.**
+- [APK] **The v17 player's settings are integrated under Appearance → Player style.**
+- [APK] **Two selectable logos.**
+- [APK] **Convx is recorded as an authorized UI/code reference.**
+
+### 🔧 Changed
+
+- [APK] **One logo picker for launcher and app.**
+
 ## [14.1.0.5_DE-2.0.0-beta20] - 2026-12-24
 
 ### 🔧 Changed

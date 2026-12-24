@@ -91,6 +91,7 @@ import com.metrolist.shared.generated.resources.share_as_text
 import com.metrolist.shared.generated.resources.text_color
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.appLogoPainter
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.LazyListScrollbar
@@ -182,7 +183,7 @@ fun LyricsShareDialog(
     }
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val renderMutex = remember { Mutex() }
-    val logo = painterResource(Res.drawable.logo)
+    val logo = appLogoPainter()
     val appName = stringResource(Res.string.app_name)
     val direction = LocalLayoutDirection.current
     val storyBackgroundColor = MaterialTheme.colorScheme.surface

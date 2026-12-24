@@ -433,6 +433,18 @@ class Settings(
     // The v17 player's own seek style, stored apart so switching player keeps
     // the pick that was made while each one was open.
     var applePlayerSliderStyle by preference(AppleSliderStyle.SLIM)
+    // The v17 player cloned from Convx: its look, backdrop, sliders and rows.
+    var v17PlayerLook by preference(ConvxPlayerLook.SQUARED)
+    var v17PlayerBackgroundStyle by preference(ConvxPlayerBackgroundStyle.GRADIENT)
+    var v17SliderStyle by preference(ConvxSliderStyle.DEFAULT)
+    var v17ShowThumbnailShadow by preference(true)
+    var v17ThumbnailShadowElevation by preference(8f)
+    var v17ShowUpNext by preference(false)
+    var v17HideVolumeBar by preference(false)
+    var v17ShowVideoSwitch by preference(true)
+    var v17StaticColor by preference(0xFF1A1A1A.toInt())
+    var v17GradientPreset by preference("DEFAULT")
+    var v17GradientAngle by preference(90f)
     var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, 5f)
     var playbackSpeed by preference(PlaybackSpeedKey, 1f)
     var playbackPitch by preference(PlaybackPitchKey, 1f)

@@ -167,6 +167,16 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       `SettingsRenderCheckTest`.
 - [ ] Verify the launcher family on a device: the family is generated and the
       render check draws its previews, but no phone has installed this build.
+- [x] Use the DE method for playback on the APK: BitChord's InnerTubeX +
+      NewPipe resolver first (same session cookie), Metrolist's resolver as
+      fallback, ExoPlayer/Media3 kept so Device Sync reads the same state.
+- [x] Rebuild the v17 player from Convx's `Player_v2`, queue and pages, keeping
+      the current BitChord bottom action row, 3-dot menu and lyric animations,
+      and integrate the v17 player settings under Appearance -> Player style
+      (DIY stickers excluded).
+- [x] Offer both owner logos (`logos/1`, `logos/2`) for the launcher icon and
+      the in-app/About logo, leaving the library screen's category artwork alone.
+- [ ] Add inline lyrics to the Convx v17 player.
 - [ ] Carry the peer's volume, repeat mode and shuffle with a device-sync
       snapshot instead of leaving the phone's own.
 - [ ] Repair the device-sync relay on Render from `render.yaml` and pair a phone
