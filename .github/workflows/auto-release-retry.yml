@@ -7,8 +7,15 @@ name: Retry Auto Release after a lost macOS arm64 runner
 # cancellation is the only failure of the first attempt, rerun the failed jobs
 # once: only the arm64 build repeats, its artifact joins the attempt-1
 # artifacts, and the release job (a dependent of the failed job) publishes and
-# refreshes the site with every asset. A retry that fails too stays red for a
-# manual rerun.
+# refreshes the site with every asset.
+#
+# ONE automatic retry per run, never a loop. The guard is `run_attempt == 1`
+# on the run returned by the API: a rerun increments run_attempt, so attempt 2
+# or later never calls the rerun API again. If the single retry also loses the
+# arm64 runner, the workflow makes no further API call, writes an error
+# annotation and a job summary, and ends red: Auto Release stays failed, no
+# release is published without the arm64 DMG/PKG, and a human can rerun it
+# manually when runner capacity is back.
 
 on:
   workflow_run:
@@ -17,6 +24,12 @@ on:
 
 permissions:
   actions: write
+
+# One evaluation per Auto Release run; a duplicate event waits instead of
+# racing the same retry API call.
+concurrency:
+  group: auto-release-retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
 
 jobs:
   retry:
@@ -33,28 +46,47 @@ jobs:
         run: |
           set -euo pipefail
           gh run view "$RUN_ID" --repo "$REPO" --json attempt,conclusion,jobs > run.json
-          DECISION="$(python3 - <<'PY'
-          import json, sys
+          python3 - <<'PY'
+          import json, os, sys
           run = json.load(open("run.json"))
           failed = [j for j in run["jobs"] if j["conclusion"] not in ("success", "skipped")]
-          print("failed jobs:", [(j["name"], j["conclusion"]) for j in failed], file=sys.stderr)
-          retry = (
-              run["attempt"] == 1
-              and run["conclusion"] == "failure"
-              and len(failed) == 1
+          arm64_lost = (
+              len(failed) == 1
               and failed[0]["name"] == "macOS / macOS (arm64)"
               and failed[0]["conclusion"] == "cancelled"
           )
-          print("true" if retry else "false")
+          retry = arm64_lost and run["attempt"] == 1 and run["conclusion"] == "failure"
+          arm64_lost_again = arm64_lost and run["attempt"] >= 2
+          print("failed jobs:", [(j["name"], j["conclusion"]) for j in failed], file=sys.stderr)
+          print(
+              f"attempt={run['attempt']} conclusion={run['conclusion']} arm64_lost={arm64_lost} "
+              f"retry={retry} arm64_lost_again={arm64_lost_again}",
+              file=sys.stderr,
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"retry={'true' if retry else 'false'}\n")
+              out.write(f"arm64_lost_again={'true' if arm64_lost_again else 'false'}\n")
           PY
-          )"
-          echo "retry=$DECISION" >> "$GITHUB_OUTPUT"
-          echo "retry=$DECISION"
 
-      - name: Rerun the failed jobs
+      - name: Rerun the failed jobs (the single automatic retry)
         if: steps.decide.outputs.retry == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: gh run rerun "$RUN_ID" --failed --repo "$REPO"
+
+      - name: Report the lost arm64 runner after the single retry (no further rerun)
+        if: steps.decide.outputs.arm64_lost_again == 'true'
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          MESSAGE="macOS arm64 lost its hosted runner again after the single automatic retry (Auto Release run $RUN_ID, attempt 2 or later). This workflow does not rerun it again, so there is no loop. Auto Release stays failed and no release is published without the arm64 DMG/PKG. Rerun the failed jobs manually when a hosted macOS arm64 runner is available."
+          echo "::error::$MESSAGE"
+          {
+            echo "### Auto Release still needs a macOS arm64 runner"
+            echo ""
+            echo "$MESSAGE"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1

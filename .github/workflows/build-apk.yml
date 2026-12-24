@@ -34,14 +34,18 @@ jobs:
       # `android/build.gradle.kts` refuses to configure below Java 25.0.5.1
       # (CVE-2026-114938). The runner's JDK is not the patched release, so the
       # exact GA is fetched from Adoptium, which publishes it as jdk-25.0.5.1+2.
+      # api.adoptium.net answers 403 to GitHub runners (measured 24 Dec 2026 on
+      # every endpoint), so the same GA archive comes from the official Adoptium
+      # GitHub release and is checked against its published SHA-256.
       - name: Install Java 25.0.5.1
         shell: bash
         run: |
           set -euo pipefail
           JDK_DIR="$RUNNER_TEMP/jdk-25.0.5.1+2"
           curl -fsSL \
-            "https://api.adoptium.net/v3/binary/version/jdk-25.0.5.1%2B2/linux/x64/jdk/hotspot/normal/eclipse" \
+            "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz" \
             -o "$RUNNER_TEMP/jdk25.tar.gz"
+          echo "760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0  $RUNNER_TEMP/jdk25.tar.gz" | sha256sum -c -
           mkdir -p "$JDK_DIR"
           tar -xzf "$RUNNER_TEMP/jdk25.tar.gz" -C "$JDK_DIR" --strip-components=1
           "$JDK_DIR/bin/java" -version
