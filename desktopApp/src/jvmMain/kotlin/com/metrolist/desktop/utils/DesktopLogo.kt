@@ -56,8 +56,18 @@ object DesktopLogo {
     fun imageBitmap(number: Int): ImageBitmap? {
         val logo = effective(number)
         if (images.containsKey(logo)) return images[logo]
-        val loaded = loadSvg(logo) ?: loadPng(logo)
+        val svg = loadSvg(logo)
+        val loaded = svg ?: loadPng(logo)
         images[logo] = loaded
+        AppLogger.info(
+            "DesktopLogo",
+            "Logo $logo loaded from " +
+                when {
+                    svg != null -> "logos/$logo/logo.svg (vector)"
+                    loaded != null -> "logos/$logo/logo.png (raster fallback)"
+                    else -> "no logo resource, packaged icon is used"
+                },
+        )
         return loaded
     }
 

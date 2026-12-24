@@ -31,7 +31,7 @@ internal object SettingsLayout {
     private val sections: Map<SettingsPageId, List<String>> =
         mapOf(
             SettingsPageId.APPEARANCE to
-                listOf("theme", "libraryGrid", "displayDensity", "tabs", "playerAppearance", "gestures", "desktopLayouts"),
+                listOf("theme", "appLogo", "libraryGrid", "displayDensity", "tabs", "playerAppearance", "gestures", "desktopLayouts"),
             SettingsPageId.FONTS to listOf("fonts", "downloads"),
             SettingsPageId.THEME_COLORS to listOf("theme"),
             SettingsPageId.SPONSOR_BLOCK to listOf("sponsorBlock"),

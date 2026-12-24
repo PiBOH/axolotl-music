@@ -96,8 +96,8 @@ skills-lock.json
 
 # libmpv for the desktop app: 121 MB, fetched by :desktop:setupMpvWindows.
 # The 600 KB Vulkan loader beside it ships with the repository (see AGENTS.md).
-desktop/app-resources/windows/mpv/libmpv-2.dll
-desktop/app-resources/windows/mpv/*.7z
+desktopOld/app-resources/windows/mpv/libmpv-2.dll
+desktopOld/app-resources/windows/mpv/*.7z
 /.git_vecchio git da cui prendere spunto
 
 # Node dependencies

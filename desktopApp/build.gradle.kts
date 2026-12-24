@@ -864,6 +864,8 @@ compose.desktop {
                 "jdk.security.auth",
                 "jdk.crypto.ec",
                 "jdk.localedata",
+                // DevToolsMonitor reads com.sun.management.OperatingSystemMXBean.
+                "jdk.management",
                 "jdk.net",
             )
 

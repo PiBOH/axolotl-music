@@ -1,3 +1,15 @@
+## [14.1.0.5_DE-2.0.0-beta20] - 2026-12-24
+
+### 🔧 Changed
+
+- [DE] **The multi-logo picker draws the bundled SVG logos and logs the source.** `logos/1/logo.svg` and `logos/2/logo.svg` are now vector sources, packaged under `desktopApp/src/desktopMain/resources/logos/` too, so `DesktopLogo` draws them through Skia instead of the PNG fallback and logs `logos/<N>/logo.svg (vector)` or `logos/<N>/logo.png (raster fallback)` on load. `SettingsLayout` lists the `appLogo` group in Aspetto in the page's render order, so the logo picker keeps its place above the library grid.
+
+### 🐛 Fixed
+
+- [DE] **The packaged runtime carries the module DevToolsMonitor needs.** `desktopApp/build.gradle.kts` adds `jdk.management` to the runtime modules, `DevToolsMonitor` resolves `gpuDevice` before its flows and turns a blank device name into `—`, and `.gitignore` covers the fetched `desktopOld/app-resources/windows/mpv/libmpv-2.dll` so the legacy folder no longer leaves the worktree dirty. `scripts/generate_library_covers.py` is tracked.
+
+**Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain` passes. The beta19 portable log recorded `Logo 1 loaded from logos/1/logo.svg (vector)` and `Logo 2 loaded from logos/2/logo.svg (vector)` when the logo was switched in About without a restart. In that portable app on `.ignore/portable-axl/profile` (volume `0.0`, playback paused), the beta18 points were checked again: clicking `Ziki Hexum` in the bottom mini bar opened the artist page (`Ziki Hexum`, 519 subscribers); in the 760×720 window the full player had no docked queue and the Queue button opened the full-panel slide-over with the 9 tracks; Aspetto → Stile lettore showed one *Tipo lettore* dropdown (Moderno, Vintage, Full Player selected) and no per-surface player dropdowns; the 420×160 "Mini lettore" windowed player opened from the full-player header and from the mini bar PiP, the pin switched always-on-top off and on, its title closed it and restored the full player, and its artist name restored the main window on the artist page. The test profile was restored to 1080×720 and the original playback state after the checks.
+
 ## [14.1.0.5_DE-2.0.0-beta19] - 2026-12-23
 
 ### ✨ Added

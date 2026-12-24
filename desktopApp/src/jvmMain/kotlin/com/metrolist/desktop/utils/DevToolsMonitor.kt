@@ -88,6 +88,10 @@ object DevToolsMonitor {
     private val runtimeBean = ManagementFactory.getRuntimeMXBean()
     private val runtime = Runtime.getRuntime()
     private val memoryBean = ManagementFactory.getMemoryMXBean()
+    private val gpuDevice: String =
+        runCatching {
+            GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.getIDstring()
+        }.getOrNull().orEmpty().ifBlank { "—" }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val _enabled = MutableStateFlow(false)
@@ -111,11 +115,6 @@ object DevToolsMonitor {
     private var netUpBps = -1L
     private var netDownTotal = -1L
     private var netUpTotal = -1L
-
-    private val gpuDevice: String =
-        runCatching {
-            GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.getIDstring()
-        }.getOrDefault("—")
 
     fun load() {
         val settings = Settings.shared
