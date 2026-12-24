@@ -19,6 +19,9 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [ ] Fill the THIRD PARTY group in `contributorsde.json` with the people
       credited from other repositories.
 - [x] Rebuild the website as a generated site (`site/build.py`) published by `pages-deploy.yml`.
+- [x] Refresh the site manifest at the end of `Auto Release` (the workflow's
+      `GITHUB_TOKEN` does not emit `release`) and rerun the cancelled hosted
+      macOS arm64 job once automatically so the release keeps every artifact.
 
 ## Licensing
 

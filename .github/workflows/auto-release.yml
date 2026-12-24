@@ -291,6 +291,23 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # A release created with GITHUB_TOKEN does not emit the `release` event, so
+  # site-refresh.yml never hears about it. Dispatch the gh-pages deploy here
+  # instead: workflow_dispatch is the one event GITHUB_TOKEN may start, and
+  # site-refresh.yml stays as the manual and hourly fallback.
+  refresh-site:
+    name: Refresh the site manifest
+    needs: [ release ]
+    if: ${{ needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the site deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref gh-pages
+
   # The Telegram bot is deliberately NOT started from here. `PiBOH/axolotlmusic_bot`
   # polls this repository with its own cron (`upload-release.yml`, `17 * * * *`)
   # and posts whatever release it finds, so a release never launches the bot and
