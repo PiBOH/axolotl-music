@@ -36,7 +36,7 @@
     "Notes:",
     "- The order in the file is the order shown in the Contributors screen.",
     "- Add people by inserting a new object between the { } of the contributors",
-    "  array (mind the comma after the previous entry)."
+    "  array (mind the comma after the previous entry).."
   ],
   "contributors": [
     {
@@ -46,7 +46,7 @@
       "group": "developer"
     },
     {
-      "username": "PiBOH",
+      "username": "vivizzz007",
       "name": "AxolotlDH P ASHOKAN",
       "description": "Created the Android app that Axolotl Music is based on, and keeps the project — and its developer — in line.",
       "group": "developer"
@@ -66,12 +66,6 @@
       "name": "AdithyanSM",
       "description": "Contributes massively by testing Axolotl Music on Fedora linux.",
       "group": "supporter"
-    },
-    {
-      "username": "dumbshrn",
-      "name": "Sharon Thomas",
-      "description": "Created the foundation of the new UX — without him, this would not exist.",
-      "group": "contributor"
     }
   ]
 }
