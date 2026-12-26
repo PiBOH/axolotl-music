@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T00:07:23+00:00",
+ "generated_at": "2026-12-26T06:00:49+00:00",
  "source": "GitHub Releases API",
  "repo": "PiBOH/axolotl-music",
  "version": {
@@ -23,7 +23,7 @@
     "size": 210968315,
     "sha256": "3f3b9697579f5949fb99a4c1aaba9921d05d8c8791cd79af8f0288ce3b9accb1",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-setup.exe",
-    "downloads": 1,
+    "downloads": 2,
     "platform": "windows",
     "label": "Installer (Inno Setup)"
    },
@@ -160,7 +160,7 @@
      "size": 210968315,
      "sha256": "3f3b9697579f5949fb99a4c1aaba9921d05d8c8791cd79af8f0288ce3b9accb1",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.5_DE-2.0.0-beta20/AxolotlMusic-14.1.0.5_DE-2.0.0-beta20-setup.exe",
-     "downloads": 1,
+     "downloads": 2,
      "platform": "windows",
      "label": "Installer (Inno Setup)"
     },
