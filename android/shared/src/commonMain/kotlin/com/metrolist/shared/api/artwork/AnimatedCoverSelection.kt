@@ -36,6 +36,12 @@ enum class CanvasContentSource {
          */
         val defaultOrder = listOf(SPOTIFY_CANVAS, APPLE_MUSIC, VIVIMUSIC, TIDAL, CONVX, YOUTUBE_MUSIC_VIDEO)
 
+        /**
+         * The sources active on a fresh install: every provider except the
+         * music-video canvas, since pressing Video already shows that picture.
+         */
+        val defaultEnabled = entries.filterNot { it == YOUTUBE_MUSIC_VIDEO }.toSet()
+
         /** The order earlier builds wrote, kept so it can be read as the new one. */
         private const val LEGACY_DEFAULT_ORDER = "YOUTUBE_MUSIC_VIDEO,SPOTIFY_CANVAS,APPLE_MUSIC"
 
@@ -48,13 +54,21 @@ enum class CanvasContentSource {
         fun serialize(order: List<CanvasContentSource>): String =
             order.distinct().filter { it in defaultOrder }.joinToString(",") { it.name }
 
-        fun parseEnabled(csv: String): Set<CanvasContentSource> =
-            if (csv.isBlank()) entries.toSet() else csv.split(",").mapNotNull { token -> entries.find { it.name == token.trim() } }.toSet()
+        fun parseEnabled(csv: String): Set<CanvasContentSource> {
+            val trimmed = csv.trim()
+            if (trimmed.isEmpty()) return defaultEnabled
+            if (trimmed.equals("NONE", ignoreCase = true)) return emptySet()
+            return trimmed.split(",").mapNotNull { token -> entries.find { it.name == token.trim() } }.toSet()
+        }
 
-        /** The enabled sources as a stored CSV; "" means every source and "NONE" means none. */
+        /**
+         * The enabled sources as a stored CSV: "" is [defaultEnabled], "NONE"
+         * is none, and any other set is listed by name (all six when every
+         * source, music-video canvas included, is on).
+         */
         fun serializeEnabled(enabled: Set<CanvasContentSource>): String =
             when {
-                enabled.containsAll(entries) -> ""
+                enabled == defaultEnabled -> ""
                 enabled.isEmpty() -> "NONE"
                 else -> entries.filter { it in enabled }.joinToString(",") { it.name }
             }
@@ -181,7 +195,7 @@ fun selectAnimatedCoverUrl(
     animatedCoversEnabled: Boolean,
     failedUrls: Set<String> = emptySet(),
     contentOrder: List<CanvasContentSource> = CanvasContentSource.defaultOrder,
-    enabledSources: Set<CanvasContentSource> = CanvasContentSource.entries.toSet(),
+    enabledSources: Set<CanvasContentSource> = CanvasContentSource.defaultEnabled,
     pendingSources: Set<CanvasContentSource> = emptySet(),
 ): String? {
     for (source in contentOrder) {

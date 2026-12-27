@@ -177,8 +177,9 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Restore the BitChord v17 lyrics panel (`V17LyricsPanel`) in the Convx
       player after the clone was reverted, with the old empty-state note.
 - [x] Keep the Hero Blend foot blur and fade over every v17 background, add
-      Convx Canvas as a source, add per-source switches and manual ordering to
-      the canvas quick settings, brighten the output glyph with volume, switch
+      Convx Canvas as a source (with the YouTube Music video canvas off by
+      default, since Video shows it), add per-source switches and manual
+      ordering to the canvas quick settings, brighten the output glyph with volume, switch
       output devices live, draw the music video of video mode in the artwork's
       slot (cropped and faded like the artwork), route music video requests to
       Metrolist's own engine with the zemer WebView token attached to the SABR
