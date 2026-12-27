@@ -5087,10 +5087,11 @@
     <!-- Translators: Apple Music brand name; keep untranslated. -->
     <string name="canvas_source_auto">Auto</string>
     <string name="canvas_source">Motion artwork source</string>
-    <string name="canvas_source_auto_desc">Tries Apple Music, ViviMusic and Tidal and picks the best match for the current song.</string>
+    <string name="canvas_source_auto_desc">Uses the enabled canvas sources in their saved order.</string>
     <string name="canvas_source_apple_music_desc">Uses only Apple Music motion artwork.</string>
     <string name="canvas_source_vivimusic_desc">Uses only the ViviMusic motion artwork catalogue.</string>
     <string name="canvas_source_tidal_desc">Uses only Tidal motion artwork.</string>
+    <string name="canvas_source_convx_desc">Uses only the Convx Canvas motion artwork.</string>
     <string name="use_canvas">Use motion artwork</string>
     <string name="canvas_load_only_wifi">Load only on Wi-Fi</string>
     <string name="canvas_load_only_wifi_desc">Skip loading motion artwork on mobile data.</string>
@@ -5950,6 +5951,11 @@
 <string name="slider_slim_buffered">Slim with buffer</string>
 <string name="canvas_source_vivimusic" translatable="false">ViviMusic</string>
 <string name="canvas_source_tidal" translatable="false">Tidal</string>
+<string name="canvas_source_convx" translatable="false">Convx Canvas</string>
+<string name="v17_canvas_sources">Canvas sources</string>
+<string name="v17_canvas_settings">Canvas</string>
+<string name="v17_move_up">Move up</string>
+<string name="v17_move_down">Move down</string>
 <string name="sponsorblock_settings_title">SponsorBlock</string>
 <string name="wrapped_history_scope">Saved Axolotl Music and YouTube history, plus Last.fm when connected and loaded. The recent YouTube feed may omit older plays.</string>
 <string name="wrapped_merge_note">Includes saved Axolotl Music and YouTube history, plus Last.fm when connected and loaded. Uniquely matched artist and title pairs use the largest daily count. Unmatched Last.fm songs add plays; ambiguous matches are excluded. This can undercount separate plays. Listening time includes recorded durations only.</string>
@@ -6001,7 +6007,4 @@
 <string name="v17_output_canvas">Animated canvas</string>
 <string name="v17_output_canvas_wifi_only">Load canvas on Wi-Fi only</string>
 <string name="v17_no_lyrics_available">No lyrics for this song</string>
-<string name="v17_lyrics_end">The end :)</string>
-<string name="v17_lyrics_recenter">Recenter lyrics</string>
-<string name="v17_lyrics_escaped">Looks like the lyrics escaped this canvas :)</string>
 </resources>

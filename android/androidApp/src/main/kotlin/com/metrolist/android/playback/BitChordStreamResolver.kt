@@ -12,6 +12,7 @@ import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.youtube.playback.AndroidContextProvider
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.StreamResolver
 import com.music.bitchord.data.DebugLog
@@ -93,22 +94,37 @@ class BitChordStreamResolver(
     private suspend fun resolveWithBitChord(
         videoId: String,
         sourceSong: SongItem?,
+        download: Boolean = false,
+        requireM4a: Boolean = false,
     ): PlaybackResource {
         ensureInitialized()
         syncSession()
-        val url = BitChordResolver.resolve(videoId)
+        // Downloads go through BitChord's download selector: app-private files
+        // keep the best Opus (WebM), while a shared or custom destination needs
+        // an MP4/AAC rung, since MediaStore and the system players do not take
+        // the WebM a plain playback resolve hands back.
+        val stream =
+            if (download) {
+                BitChordResolver.resolveForDownload(videoId, DOWNLOAD_MAX_KBPS, requireM4a)
+            } else {
+                null
+            }
+        val url = stream?.url ?: BitChordResolver.resolve(videoId)
         val headers = runCatching { BitChordResolver.mediaHeadersFor(url) }.getOrDefault(emptyMap())
         val parsed = parseUrlParams(url)
         val mime = parsed["mime"]?.let { URLDecoder.decode(it, StandardCharsets.UTF_8.name()) }
+        val fallbackMime =
+            stream?.downloadMimeType
+                ?: if (url.contains("mime=audio%2Fwebm", ignoreCase = true)) "audio/webm" else "audio/mp4"
         return PlaybackResource(
             videoId = videoId,
             url = url,
             headers = headers,
-            loudnessDb = BitChordResolver.loudnessDbFor(videoId),
+            loudnessDb = if (download) null else runCatching { BitChordResolver.loudnessDbFor(videoId) }.getOrNull(),
             expiresAt = parsed["expire"]?.toLongOrNull()?.let { Instant.fromEpochSeconds(it) },
             itag = parsed["itag"]?.toIntOrNull(),
-            mimeType = mime ?: if (url.contains("mime=audio%2Fwebm", ignoreCase = true)) "audio/webm" else "audio/mp4",
-            bitrate = parsed["bitrate"]?.toIntOrNull(),
+            mimeType = mime ?: fallbackMime,
+            bitrate = stream?.kbps?.times(1000) ?: parsed["bitrate"]?.toIntOrNull(),
             durationSeconds = sourceSong?.duration?.takeIf { it > 0 }?.div(1000),
             clientName = "bitchord",
             profileId = "bitchord",
@@ -137,15 +153,26 @@ class BitChordStreamResolver(
         sourceSong: SongItem?,
         refresh: Boolean,
         excludedProfiles: Set<String>,
-    ): PlaybackResource =
-        try {
-            resolveWithBitChord(videoId, sourceSong)
+    ): PlaybackResource {
+        // Music video streams stay Metrolist's own video engine: BitChord's
+        // resolver is audio-only, and handing it a video request is what broke
+        // the player's video mode.
+        if (hints.wantVideo) {
+            return fallback.resolveRemote(videoId, hints, audioQuality, sourceSong, refresh, excludedProfiles)
+        }
+        // The download manager marks its requests with allowSabr; only those
+        // need the download selector and an MP4 container for exported copies.
+        val download = hints.allowSabr
+        val requireM4a = download && Settings.shared.downloadLocation != AudioCacheManager.LOCATION_INTERNAL
+        return try {
+            resolveWithBitChord(videoId, sourceSong, download = download, requireM4a = requireM4a)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
             Log.w(TAG, "BitChord stream resolution failed for $videoId, using Metrolist fallback", error)
             fallback.resolveRemote(videoId, hints, audioQuality, sourceSong, refresh, excludedProfiles)
         }
+    }
 
     private suspend fun resolvePreferringBitChord(
         videoId: String,
@@ -232,5 +259,6 @@ class BitChordStreamResolver(
 
     private companion object {
         const val TAG = "BitChordBackend"
+        const val DOWNLOAD_MAX_KBPS = 320
     }
 }

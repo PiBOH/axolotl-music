@@ -174,11 +174,16 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       the current BitChord bottom action row, 3-dot menu and lyric animations,
       and integrate the v17 player settings under Appearance -> Player style
       (DIY stickers excluded).
-- [x] Rebuild the v17 lyrics screen to clone Convx's lyrics page: the 64 dp
-      fading-edge list, 30 sp extra-bold lines, word-by-word karaoke sweep
-      with glow and word swell, 14 % inactive lines, tap-to-seek, auto-scroll
-      that pauses on drag with the *Recenter lyrics* pill, the end note and the
-      empty note.
+- [x] Restore the BitChord v17 lyrics panel (`V17LyricsPanel`) in the Convx
+      player after the clone was reverted, with the old empty-state note.
+- [x] Keep the Hero Blend foot blur and fade over every v17 background, add
+      Convx Canvas as a source, add per-source switches and manual ordering to
+      the canvas quick settings, brighten the output glyph with volume, switch
+      output devices live, draw the music video of video mode in the artwork's
+      slot (cropped and faded like the artwork), route music video requests to
+      Metrolist's own engine with the zemer WebView token attached to the SABR
+      video stream, and download exported files as MP4/AAC through
+      `resolveForDownload`.
 - [x] Offer both owner logos (`logos/1`, `logos/2`) for the launcher icon and
       the in-app/About logo, leaving the library screen's category artwork alone.
 - [ ] Add inline lyrics to the Convx v17 player.

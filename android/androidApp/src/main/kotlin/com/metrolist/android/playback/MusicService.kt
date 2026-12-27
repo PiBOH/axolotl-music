@@ -3252,6 +3252,15 @@ class MusicService :
 
     fun setVideoMode(wantVideo: Boolean) = videoMode.setVideoMode(wantVideo)
 
+    fun selectAudioDevice(id: Int?) {
+        val manager = getSystemService(AUDIO_SERVICE) as? AudioManager ?: return
+        val device =
+            id?.let { wanted ->
+                manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).firstOrNull { it.id == wanted }
+            }
+        player.setPreferredDevice(device)
+    }
+
     fun changeMusicVideoResolution(quality: MusicVideoQuality) = videoMode.changeMusicVideoResolution(quality)
 
     private suspend fun <T> withQueueLoading(

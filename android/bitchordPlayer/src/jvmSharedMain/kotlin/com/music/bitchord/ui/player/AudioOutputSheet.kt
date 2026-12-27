@@ -97,6 +97,8 @@ internal fun AudioOutputSheet(
     onToggleCanvas: () -> Unit,
     canvasOnCellular: Boolean,
     onToggleCanvasCellular: () -> Unit,
+    /** Replaces the built-in quick canvas dialog when the host supplies its own. */
+    canvasSettings: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val outputs = rememberAudioOutputs()
@@ -151,13 +153,17 @@ internal fun AudioOutputSheet(
             onOpenSettings = { canvasSettingsOpen = true },
         )
         if (canvasSettingsOpen) {
-            CanvasSettingsDialog(
-                canvasEnabled = canvasEnabled,
-                onToggleCanvas = onToggleCanvas,
-                cellularEnabled = canvasOnCellular,
-                onToggleCellular = onToggleCanvasCellular,
-                onDismiss = { canvasSettingsOpen = false },
-            )
+            if (canvasSettings != null) {
+                canvasSettings { canvasSettingsOpen = false }
+            } else {
+                CanvasSettingsDialog(
+                    canvasEnabled = canvasEnabled,
+                    onToggleCanvas = onToggleCanvas,
+                    cellularEnabled = canvasOnCellular,
+                    onToggleCellular = onToggleCanvasCellular,
+                    onDismiss = { canvasSettingsOpen = false },
+                )
+            }
         }
 
         Spacer(Modifier.height(10.dp))

@@ -14,7 +14,7 @@ import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.api.artwork.CanvasArtworkState
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
-import com.metrolist.shared.api.artwork.contentSourceOrder
+import com.metrolist.shared.api.artwork.effectiveCanvasContentSources
 import com.metrolist.shared.api.artwork.youtubeCanvasPlaybackClips
 import com.metrolist.shared.api.isLiveLyricsVideo
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
@@ -212,9 +212,17 @@ class PlayerViewModel(
                     (song.appleMusicTallAnimatedCoverUrl ?: song.appleMusicAnimatedCoverUrl),
                 CanvasContentSource.VIVIMUSIC to song.viviMusicAnimatedCoverUrl,
                 CanvasContentSource.TIDAL to song.tidalAnimatedCoverUrl,
+                CanvasContentSource.CONVX to song.convxAnimatedCoverUrl,
                 CanvasContentSource.YOUTUBE_MUSIC_VIDEO to song.musicVideoCanvas?.url,
             )
-        return Settings.shared.canvasSource.contentSourceOrder()
+        val (order, enabled) =
+            effectiveCanvasContentSources(
+                Settings.shared.canvasSource,
+                Settings.shared.canvasContentOrder,
+                Settings.shared.canvasEnabledSources,
+            )
+        return order
+            .filter { it in enabled }
             .firstNotNullOfOrNull { source ->
                 urls[source]?.takeIf { it.isNotBlank() }?.let { url ->
                     val video = song.musicVideoCanvas?.takeIf { it.url == url }
@@ -336,6 +344,10 @@ class PlayerViewModel(
                 _uiState.value.currentSong
                     ?.tidalAnimatedCoverUrl
                     .takeUnless { isNewSong }
+            val previousConvxAnimatedCoverUrl =
+                _uiState.value.currentSong
+                    ?.convxAnimatedCoverUrl
+                    .takeUnless { isNewSong }
             val previousMusicVideoCanvas =
                 _uiState.value.currentSong
                     ?.musicVideoCanvas
@@ -373,6 +385,8 @@ class PlayerViewModel(
                                     previousViviMusicAnimatedCoverUrl ?: preloaded?.viviMusicAnimatedCoverUrl,
                                 tidalAnimatedCoverUrl =
                                     previousTidalAnimatedCoverUrl ?: preloaded?.tidalAnimatedCoverUrl,
+                                convxAnimatedCoverUrl =
+                                    previousConvxAnimatedCoverUrl ?: preloaded?.convxAnimatedCoverUrl,
                                 musicVideoCanvas = previousMusicVideoCanvas ?: preloaded?.musicVideoCanvas,
                                 canvasState = preloaded?.canvasState ?: previousCanvasState,
                                 pendingCanvasSources =
@@ -419,7 +433,8 @@ class PlayerViewModel(
                         preloaded.spotifyAnimatedCoverUrl == null &&
                             preloaded.appleMusicAnimatedCoverUrl == null &&
                             preloaded.viviMusicAnimatedCoverUrl == null &&
-                            preloaded.tidalAnimatedCoverUrl == null
+                            preloaded.tidalAnimatedCoverUrl == null &&
+                            preloaded.convxAnimatedCoverUrl == null
                     ) ||
                     preloaded.canvasState == CanvasArtworkState.NOT_REQUESTED ||
                     preloaded.canvasState == CanvasArtworkState.LOADING ||
@@ -614,7 +629,7 @@ class PlayerViewModel(
                         (
                             it.musicVideoCanvas != null || it.spotifyAnimatedCoverUrl != null ||
                                 it.appleMusicAnimatedCoverUrl != null || it.viviMusicAnimatedCoverUrl != null ||
-                                it.tidalAnimatedCoverUrl != null
+                                it.tidalAnimatedCoverUrl != null || it.convxAnimatedCoverUrl != null
                         )
                 }?.let { canvasPreloader.rememberCurrent(it.id, it) }
         }.launchIn(viewModelScope)
@@ -626,7 +641,7 @@ class PlayerViewModel(
                     (
                         song.musicVideoCanvas != null || song.spotifyAnimatedCoverUrl != null ||
                             song.appleMusicAnimatedCoverUrl != null || song.viviMusicAnimatedCoverUrl != null ||
-                            song.tidalAnimatedCoverUrl != null
+                            song.tidalAnimatedCoverUrl != null || song.convxAnimatedCoverUrl != null
                     )
                 ) {
                     canvasPreloader.rememberCurrent(song.id, song)
@@ -1030,6 +1045,12 @@ class PlayerViewModel(
                                         } else {
                                             current.tidalAnimatedCoverUrl
                                         },
+                                    convxAnimatedCoverUrl =
+                                        if (source == CanvasContentSource.CONVX) {
+                                            url ?: current.convxAnimatedCoverUrl
+                                        } else {
+                                            current.convxAnimatedCoverUrl
+                                        },
                                     canvasState =
                                         if (source == CanvasContentSource.SPOTIFY_CANVAS) {
                                             if (url != null) CanvasArtworkState.AVAILABLE else CanvasArtworkState.UNAVAILABLE
@@ -1047,7 +1068,13 @@ class PlayerViewModel(
         if (!Settings.shared.isCanvasEnabled) {
             emptySet()
         } else {
-            Settings.shared.canvasSource.contentSourceOrder().toSet()
+            val (_, enabled) =
+                effectiveCanvasContentSources(
+                    Settings.shared.canvasSource,
+                    Settings.shared.canvasContentOrder,
+                    Settings.shared.canvasEnabledSources,
+                )
+            enabled
         }
 
     private suspend fun loadAnimatedCovers(
@@ -1131,6 +1158,16 @@ class PlayerViewModel(
                                 }
                             }
                         },
+                        CanvasContentSource.CONVX to {
+                            if (CanvasContentSource.CONVX !in enabledSources) {
+                                null
+                            } else {
+                                withContext(Dispatchers.IO) {
+                                    platform.cachedAnimatedCover(songId, CanvasContentSource.CONVX, resolution)
+                                        ?: animatedArtworkService.convxCanvas(song.title, artist, song.album?.name)
+                                }
+                            }
+                        },
                     ),
                 onResult = { source, url -> onResult(source, url, appleTall.takeIf { source == CanvasContentSource.APPLE_MUSIC }) },
             )
@@ -1140,6 +1177,7 @@ class PlayerViewModel(
             appleTall = appleTall,
             viviMusic = results[CanvasContentSource.VIVIMUSIC],
             tidal = results[CanvasContentSource.TIDAL],
+            convx = results[CanvasContentSource.CONVX],
         )
     }
 
@@ -1151,6 +1189,7 @@ class PlayerViewModel(
         val appleTall: String? = null,
         val viviMusic: String? = null,
         val tidal: String? = null,
+        val convx: String? = null,
     )
 
     private suspend fun preloadCanvas(song: SongItem): SongUiModel {
@@ -1188,6 +1227,10 @@ class PlayerViewModel(
             covers.tidal?.let {
                 withContext(Dispatchers.IO) { platform.preloadAnimatedCover(song.id, CanvasContentSource.TIDAL, it) }
             }
+        val convx =
+            covers.convx?.let {
+                withContext(Dispatchers.IO) { platform.preloadAnimatedCover(song.id, CanvasContentSource.CONVX, it) }
+            }
         return SongUiModel(
             id = song.id,
             title = song.title,
@@ -1200,6 +1243,7 @@ class PlayerViewModel(
             appleMusicTallAnimatedCoverUrl = appleTall,
             viviMusicAnimatedCoverUrl = viviMusic,
             tidalAnimatedCoverUrl = tidal,
+            convxAnimatedCoverUrl = convx,
             musicVideoCanvas = musicVideo,
             canvasState = if (covers.spotify != null) CanvasArtworkState.AVAILABLE else CanvasArtworkState.UNAVAILABLE,
         )
@@ -2313,6 +2357,7 @@ class PlayerViewModel(
         val appleMusicTallAnimatedCoverUrl: String? = null,
         val viviMusicAnimatedCoverUrl: String? = null,
         val tidalAnimatedCoverUrl: String? = null,
+        val convxAnimatedCoverUrl: String? = null,
         val musicVideoCanvas: MusicVideoCanvas? = null,
         val canvasState: CanvasArtworkState = CanvasArtworkState.NOT_REQUESTED,
         val pendingCanvasSources: Set<CanvasContentSource> = emptySet(),

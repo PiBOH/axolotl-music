@@ -6,4 +6,5 @@ enum class CanvasSource {
     APPLE_MUSIC,
     VIVIMUSIC,
     TIDAL,
+    CONVX,
 }

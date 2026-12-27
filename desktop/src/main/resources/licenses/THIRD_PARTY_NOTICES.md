@@ -55,7 +55,8 @@ On 2026-12-24 the owner authorized cloning Convx's Apple player v17 into the And
 | --- | --- | --- |
 | Convx Apple player v17 (`Player_v2`, queue, lyrics page, supporting player UI code and v17 player settings) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | GPL-3.0 |
 | Convx player glyph drawables (`convx_*.xml`, copied from Convx's `flamingo_*` play, pause, rewind, forward, favorite, more and volume vectors) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | GPL-3.0 |
-| Flamingo lyrics renderer (`ConvxLyricsPane.kt`, the Convx FLAMINGO karaoke view adapted from Yos-X's Flamingo) | Yos-X and contributors · `https://github.com/shouryadixitisverycool/Flamingo` | GPL-3.0 |
+| Convx hero foot live blur (`ConvxHeroBlur.kt`, adapted from Convx's `ArtistHero.kt` `heroFootLiveBlur` and `HeroBlurShader`) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | GPL-3.0 |
+| Convx Canvas source (`MotionCanvasSources.convx`, the `artwork-reference.koiiverse.cloud` endpoint and its `s`/`a`/`al` query shape from Convx's `ArtistVideoCanvasProvider`) | cosmictaserdev-creator · `https://github.com/cosmictaserdev-creator/Convx` | GPL-3.0 |
 | ViviMusic Canvas catalogue (motion artwork index, read by the APK) | ViviMusicGroup · `https://github.com/ViviMusicGroup/vivimusicanvas` | GPL-3.0 |
 | Tidal public catalogue (motion artwork lookup, read by the APK) | Tidal · `https://api.tidal.com` | Tidal terms of service |
 

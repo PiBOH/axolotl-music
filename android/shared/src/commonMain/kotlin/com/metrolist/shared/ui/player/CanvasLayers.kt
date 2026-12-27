@@ -16,8 +16,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.animatedArtworkSource
-import com.metrolist.shared.api.artwork.contentSourceOrder
 import com.metrolist.shared.api.artwork.animatedCoverCacheQuality
+import com.metrolist.shared.api.artwork.effectiveCanvasContentSources
 import com.metrolist.shared.api.artwork.selectAnimatedCoverUrl
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.viewmodels.PlayerViewModel.MusicVideoCanvas
@@ -76,7 +76,12 @@ internal class CanvasLayers {
         val allFailedUrls = failedUrls + failed.filter { it.first in owners }.map { it.second }
         val appleUrl =
             song.appleMusicTallAnimatedCoverUrl?.takeIf { preferTall && it !in allFailedUrls } ?: song.appleMusicAnimatedCoverUrl
-        val order = Settings.shared.canvasSource.contentSourceOrder()
+        val (order, enabledSources) =
+            effectiveCanvasContentSources(
+                Settings.shared.canvasSource,
+                Settings.shared.canvasContentOrder,
+                Settings.shared.canvasEnabledSources,
+            )
         val url =
             selectAnimatedCoverUrl(
                 canvasUrl = song.spotifyAnimatedCoverUrl,
@@ -84,13 +89,14 @@ internal class CanvasLayers {
                 animatedCoverUrl = appleUrl,
                 viviMusicUrl = song.viviMusicAnimatedCoverUrl,
                 tidalUrl = song.tidalAnimatedCoverUrl,
+                convxUrl = song.convxAnimatedCoverUrl,
                 canvasState = song.canvasState,
                 pendingSources = song.pendingCanvasSources,
                 canvasEnabled = Settings.shared.isCanvasEnabled,
                 animatedCoversEnabled = Settings.shared.isCanvasEnabled,
                 failedUrls = allFailedUrls,
                 contentOrder = order,
-                enabledSources = order.toSet(),
+                enabledSources = enabledSources,
             ) ?: return null
         val video = song.musicVideoCanvas?.takeIf { it.url == url }
         val cacheKey =
@@ -111,6 +117,10 @@ internal class CanvasLayers {
                     platform.canvasCacheKey(song.id, CanvasContentSource.TIDAL, "")
                 }
 
+                song.convxAnimatedCoverUrl -> {
+                    platform.canvasCacheKey(song.id, CanvasContentSource.CONVX, "")
+                }
+
                 else -> {
                     platform.canvasCacheKey(
                         song.albumId ?: song.id,
@@ -126,6 +136,7 @@ internal class CanvasLayers {
                 song.musicVideoCanvas?.url,
                 song.viviMusicAnimatedCoverUrl,
                 song.tidalAnimatedCoverUrl,
+                song.convxAnimatedCoverUrl,
             )
         return CanvasLayer(song.id, url, cacheKey, video, source, tall = url == song.appleMusicTallAnimatedCoverUrl)
     }

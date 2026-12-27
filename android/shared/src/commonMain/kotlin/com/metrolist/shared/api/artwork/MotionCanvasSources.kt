@@ -12,6 +12,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -26,7 +28,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The two motion-artwork catalogues this app reads besides Spotify and Apple.
+ * The motion-artwork catalogues this app reads besides Spotify and Apple.
  *
  * Both are public catalogues that answer by title, artist and album, and both
  * hand back a plain video URL — an mp4 or an HLS playlist — that any decoder
@@ -142,6 +144,76 @@ internal class MotionCanvasSources(
         return parsed
     }
 
+    // ---- Convx Canvas ----------------------------------------------------
+
+    @Serializable
+    private data class ConvxCanvas(
+        val animated: String? = null,
+        val videoUrl: String? = null,
+    )
+
+    private val convxCache = mutableMapOf<String, Pair<String, Long>>()
+    private val convxMutex = Mutex()
+
+    /**
+     * The clip the Convx artwork reference service returns for this track.
+     *
+     * The service answers by title, artist and album and hands back a static
+     * image and the animation: the animation wins, and its `videoUrl` is the
+     * fallback when `animated` is empty. Misses are cached for a minute too so
+     * repeat asks for the same track do not hit the endpoint again.
+     */
+    suspend fun convx(
+        title: String,
+        artist: String,
+        album: String?,
+    ): String? {
+        if (title.isBlank() || artist.isBlank()) return null
+        val cacheKey = listOf(title, artist, album.orEmpty()).joinToString("|") { it.trim().lowercase() }
+        val now = Clock.System.now().toEpochMilliseconds()
+        val cached = convxMutex.withLock { convxCache[cacheKey]?.takeIf { now - it.second < CONVX_CACHE_TTL_MS } }
+        if (cached != null) return cached.first.ifBlank { null }
+        val body =
+            try {
+                withTimeout(12.seconds) {
+                    httpClient
+                        .prepareGet(CONVX_URL) {
+                            parameter("s", title)
+                            parameter("a", artist)
+                            if (!album.isNullOrBlank()) parameter("al", album)
+                        }.readTextLimited(MAX_JSON_RESPONSE_BYTES)
+                }
+            } catch (_: TimeoutCancellationException) {
+                YtLogger.w(TAG, "Convx canvas lookup timed out")
+                return null
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                currentCoroutineContext().ensureActive()
+                YtLogger.w(TAG, "Convx canvas lookup failed (${error::class.simpleName})")
+                return null
+            }
+        if (!body.status.isSuccess() || body.body.isNullOrBlank()) return null
+        val parsed =
+            try {
+                json.decodeFromString<ConvxCanvas>(body.body)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                currentCoroutineContext().ensureActive()
+                return null
+            }
+        val url =
+            listOf(parsed.animated, parsed.videoUrl)
+                .firstOrNull { !it.isNullOrBlank() && it.startsWith("https://", ignoreCase = true) }
+        convxMutex.withLock {
+            if (convxCache.size > MAX_CONVX_CACHE_ENTRIES) convxCache.clear()
+            convxCache[cacheKey] = (url ?: "") to now
+        }
+        if (url != null) YtLogger.d(TAG, "Convx canvas: matched") else YtLogger.d(TAG, "Convx canvas: no match")
+        return url
+    }
+
     // ---- Tidal ------------------------------------------------------------
 
     private data class TidalHit(
@@ -247,6 +319,9 @@ internal class MotionCanvasSources(
         const val TAG = "MotionCanvas"
         const val VIVI_MANIFEST_URL = "https://vivimusicanvas.mkmdevilmi.workers.dev/canvas.json"
         const val TIDAL_SEARCH_URL = "https://api.tidal.com/v1/search"
+        const val CONVX_URL = "https://artwork-reference.koiiverse.cloud/"
+        const val CONVX_CACHE_TTL_MS = 60_000L
+        const val MAX_CONVX_CACHE_ENTRIES = 256
 
         /** Tidal's public embed-player token, the one its own web player sends. */
         const val TIDAL_TOKEN = "vNVdglQOjFJJGG2U"

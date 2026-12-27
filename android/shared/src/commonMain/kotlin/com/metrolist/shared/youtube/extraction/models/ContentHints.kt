@@ -29,6 +29,7 @@ fun SongItem.toContentHints(wantVideo: Boolean? = null): ContentHints {
     val liveHint = true.takeIf { isLive }
 
     val quality = Settings.shared.musicVideoQuality
+    val wantsVideo = !uploaded && (wantVideo ?: (isVideoSong || liveHint == true))
     return ContentHints(
         isExplicit = isExplicit,
         isKidsContent = kidsHint,
@@ -42,7 +43,7 @@ fun SongItem.toContentHints(wantVideo: Boolean? = null): ContentHints {
                 ?.takeIf { PlaybackClientCatalog.findDevtoolsOverride(it) != null }
                 ?: if (liveHint == true) "ANDROID" else null,
         sabrFirst = devtoolsPlaybackSelection == PlaybackClientCatalog.SABR_FIRST_ID,
-        wantVideo = !uploaded && (wantVideo ?: (isVideoSong || liveHint == true)),
+        wantVideo = wantsVideo,
         maxVideoHeight =
             when (quality) {
                 MusicVideoQuality.AUTO -> automaticVideoMaxHeight()
@@ -53,8 +54,10 @@ fun SongItem.toContentHints(wantVideo: Boolean? = null): ContentHints {
         // Audio is played the way the desktop edition and Convx play it: a
         // direct URL from the innertube resolver into the media player, with
         // no SABR stream to stall halfway through a track. SABR stays for
-        // downloads, which ask for it themselves.
-        allowSabr = false,
+        // downloads (which ask for it themselves) and for video, since YouTube
+        // serves the music video streams through SABR: disabling it leaves
+        // video mode with no playable stream.
+        allowSabr = wantsVideo,
     )
 }
 

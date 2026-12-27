@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.ui.components.AnimatedCoverVideo
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.playback.LocalPlayerSession
@@ -84,6 +85,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withTimeoutOrNull
+import org.koin.mp.KoinPlatform
 import kotlin.math.roundToInt
 
 /**
@@ -197,6 +199,17 @@ private object BitchordAudioOutputs {
 
     private var installed = false
 
+    /** The output the listener picked in the drawer, null for the system default. */
+    private var selectedId: Int? = null
+
+    fun select(context: Context, id: Int?) {
+        selectedId = id
+        val listed = BitchordHost.readAudioOutputs(context)
+        _devices.value = if (id != null) listed.map { it.copy(isActive = it.id == id) } else listed
+        val connection = runCatching { KoinPlatform.getKoinOrNull()?.getOrNull<PlayerConnection>() }.getOrNull()
+        connection?.selectAudioDevice(id)
+    }
+
     fun install(context: Context) {
         if (installed) return
         val manager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
@@ -213,7 +226,14 @@ private object BitchordAudioOutputs {
     }
 
     fun refresh(context: Context) {
-        _devices.value = BitchordHost.readAudioOutputs(context)
+        val listed = BitchordHost.readAudioOutputs(context)
+        val selected = selectedId
+        if (selected != null && listed.none { it.id == selected }) {
+            selectedId = null
+            _devices.value = listed
+        } else {
+            _devices.value = if (selected != null) listed.map { it.copy(isActive = it.id == selected) } else listed
+        }
     }
 }
 
@@ -424,7 +444,10 @@ private object BitchordHost : PlayerHost {
      * the player that owns the audio, and this host does not hold it. The picker
      * therefore names the routes and leaves the choice where Android keeps it.
      */
-    override fun selectAudioOutput(id: Int?) = Unit
+    override fun selectAudioOutput(id: Int?) {
+        val context = BitchordPlayerBridge.appContext ?: return
+        BitchordAudioOutputs.select(context, id)
+    }
 
     override val outputFormat: StateFlow<OutputFormatUi> = MutableStateFlow(OutputFormatUi())
 
@@ -680,6 +703,7 @@ fun BitchordNowPlaying(
                 it.appleMusicTallAnimatedCoverUrl,
                 it.viviMusicAnimatedCoverUrl,
                 it.tidalAnimatedCoverUrl,
+                it.convxAnimatedCoverUrl,
                 it.musicVideoCanvas?.url,
             )
         }

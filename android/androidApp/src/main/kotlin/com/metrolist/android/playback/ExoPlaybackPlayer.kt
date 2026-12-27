@@ -50,6 +50,9 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.util.EventLogger
 import com.metrolist.android.BuildConfig
 import com.metrolist.innertubex.sabr.ExperimentalSabrApi
+import com.metrolist.innertubex.sabr.SabrBootstrap
+import com.metrolist.innertubex.sabr.SabrChunk
+import com.metrolist.innertubex.sabr.SabrResponseDiagnostics
 import com.metrolist.innertubex.sabr.SabrVideoStream
 import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.metrolist.shared.deviceconnect.DcLocalPlaybackState
@@ -108,6 +111,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -117,6 +121,8 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
@@ -2500,13 +2506,13 @@ class ExoPlaybackPlayer(
             SabrInputStream(
                 mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
                 streamFactory = { initial, position ->
-                    SabrVideoStream(
+                    sabrVideoChunks(
                         httpClient = GlobalYouTube.client,
                         bootstrap = bootstrap,
+                        tokenSupplier = resource.sabrTokenSupplier,
                         playbackPositionMs = position,
                         initialPlayerTimeMs = initial,
-                        logger = MetrolistInnerTubeLogger,
-                    ).chunks()
+                    )
                 },
                 tempDirectory = context.cacheDir,
             ).also { activeVideoSource = it }
@@ -3861,6 +3867,41 @@ private fun buildAudioMediaSource(
 }
 
 @OptIn(ExperimentalSabrApi::class)
+private fun sabrVideoChunks(
+    httpClient: HttpClient,
+    bootstrap: SabrBootstrap,
+    tokenSupplier: (suspend () -> ByteArray?)?,
+    playbackPositionMs: () -> Long,
+    initialPlayerTimeMs: Long,
+    onResponse: (SabrResponseDiagnostics) -> Unit = {},
+): Flow<SabrChunk> {
+    fun stream(effective: SabrBootstrap): Flow<SabrChunk> =
+        SabrVideoStream(
+            httpClient = httpClient,
+            bootstrap = effective,
+            playbackPositionMs = playbackPositionMs,
+            onResponse = onResponse,
+            initialPlayerTimeMs = initialPlayerTimeMs,
+            logger = MetrolistInnerTubeLogger,
+        ).chunks()
+    // innertubex's SabrVideoStream has no token supplier hook: mint the per-video
+    // token once through the resource supplier and attach it to the bootstrap,
+    // or YouTube holds the video stream in attestation-pending.
+    if (bootstrap.poToken != null || tokenSupplier == null) return stream(bootstrap)
+    return flow {
+        val token =
+            try {
+                tokenSupplier()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                null
+            }
+        emitAll(stream(if (token != null && token.isNotEmpty()) bootstrap.copy(poToken = token) else bootstrap))
+    }
+}
+
+@OptIn(ExperimentalSabrApi::class)
 internal fun buildVideoMediaSource(
     context: Context,
     resource: PlaybackResource,
@@ -3902,16 +3943,16 @@ internal fun buildVideoDataSourceFactory(
             SabrInputStream(
                 mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
                 streamFactory = { initial, position ->
-                    SabrVideoStream(
+                    sabrVideoChunks(
                         httpClient = httpClient,
                         bootstrap = bootstrap,
+                        tokenSupplier = resource.sabrTokenSupplier,
                         playbackPositionMs = position,
+                        initialPlayerTimeMs = initial,
                         onResponse = { diagnostics ->
                             PlaybackBandwidthMeter.recordSample(diagnostics.responseBytes, diagnostics.networkReadMs)
                         },
-                        initialPlayerTimeMs = initial,
-                        logger = MetrolistInnerTubeLogger,
-                    ).chunks()
+                    )
                 },
                 tempDirectory = context.cacheDir,
                 seekPrerollMs = sabrSeekPrerollMs,

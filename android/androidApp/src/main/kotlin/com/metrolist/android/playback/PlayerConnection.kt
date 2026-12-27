@@ -1842,6 +1842,12 @@ class PlayerConnection(
         musicService?.setVideoMode(wantVideo)
     }
 
+    /** Routes playback to the output device with [id], or back to the system default for null. */
+    fun selectAudioDevice(id: Int?) {
+        if (deferUntilConnected { selectAudioDevice(id) }) return
+        musicService?.selectAudioDevice(id)
+    }
+
     fun stop() {
         cancelPlaylistRequest()
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.CLEAR))) return

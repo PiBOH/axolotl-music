@@ -73,6 +73,7 @@ fun V17AudioOutputSheet(
     onToggleCanvas: () -> Unit,
     canvasOnCellular: Boolean,
     onToggleCanvasCellular: () -> Unit,
+    canvasSettings: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     var pipelineOpen by remember { mutableStateOf(false) }
     AudioOutputSheet(
@@ -84,6 +85,7 @@ fun V17AudioOutputSheet(
         onToggleCanvas = onToggleCanvas,
         canvasOnCellular = canvasOnCellular,
         onToggleCanvasCellular = onToggleCanvasCellular,
+        canvasSettings = canvasSettings,
     )
     if (pipelineOpen) {
         AudioPipelineDialog(

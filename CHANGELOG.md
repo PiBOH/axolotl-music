@@ -1,3 +1,26 @@
+## [14.1.0.8_DE-2.0.0-beta20] - 2026-12-25
+
+### ✨ Added
+
+- [APK] **Convx Canvas is a canvas source.**
+- [APK] **Live output switching.**
+- [APK] **Canvas quick settings list every source.**
+
+### 🔧 Changed
+
+- [APK] **The v17 lyrics screen is back to the panel it had before the Convx clone.**
+- [APK] **Video mode frames the music video like the artwork.**
+- [APK] **Hero Blend keeps its blur with every background.**
+
+### 🐛 Fixed
+
+- [APK] **The output glyph now brightens with the volume like its caption.**
+- [APK] **Hiding the volume bar closes its row.**
+- [APK] **SABR video plays again.**
+- [APK] **Downloads use BitChord's download selector.**
+
+**Measured:** `cd android && ./gradlew :androidApp:assembleFossDebug --no-configuration-cache` builds `14.1.0.8` (BUILD SUCCESSFUL) and installs on the phone `320345404578`, with the media volume held at 0. On the phone: Hero Blend artwork fades and blurs into the default backdrop with no black gradient; the output sheet opens its canvas quick settings (switch per source, up/down arrows), reordering saved `canvasContentOrder=SPOTIFY_CANVAS,APPLE_MUSIC,VIVIMUSIC,CONVX,TIDAL,YOUTUBE_MUSIC_VIDEO` and the source switch saved `canvasEnabledSources`; the lyrics page draws `V17LyricsPanel`. Video mode plays: logcat shows `resource resolve success ... profile=WEB_REMIX_SABR__nopo ... hasVideo=true sabrVideo=true videoSize=984x720`, the zemer WebView minted its per-video token (`poToken generated successfully`), `first frame ... positionMs=27008`, and the screenshot shows the video filling the artwork slot cropped with the hero fade over the blurred backdrop. `python scripts/secret_scan.py` finds 0 credentials; `python android/scripts/icon_audit.py` reports 0 problems. Not verified on the phone: live output switching to a second device (only "This phone" is visible), the output glyph at volume above 0 (the volume stays 0), the hidden-volume-bar layout, and a completed download.
+
 ## [14.1.0.7_DE-2.0.0-beta20] - 2026-12-24
 
 ### 🔧 Changed

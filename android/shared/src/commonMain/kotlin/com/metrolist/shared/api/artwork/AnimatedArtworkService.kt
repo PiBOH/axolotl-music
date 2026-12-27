@@ -467,6 +467,13 @@ class AnimatedArtworkService internal constructor(
         album: String? = null,
     ): String? = motionCanvasSources.tidal(title, artist, album)
 
+    /** The canvas the Convx artwork reference returns for this track, or null. */
+    suspend fun convxCanvas(
+        title: String,
+        artist: String,
+        album: String? = null,
+    ): String? = motionCanvasSources.convx(title, artist, album)
+
     suspend fun fetchAnimatedCover(
         title: String,
         artist: String,

@@ -19,10 +19,14 @@ internal fun sabrStreamingTokenSupplier(
     val kinds =
         manifest.poTokens.gvs.providers
             .ifEmpty { setOf(PoTokenProviderKind.WEBPAGE_ATTESTATION) }
-    if (kinds.none { it in provider.capabilities.providers }) return null
+    // Web SABR manifests only list page-bound providers, but the Android WebView
+    // BotGuard minter produces per-video tokens for the same streaming-data role.
+    val providerKinds = provider.capabilities.providers
+    val supportsSabrToken = kinds.any { it in providerKinds } || PoTokenProviderKind.WEB_BOTGUARD in providerKinds
+    if (!supportsSabrToken) return null
     val session = innerTube.sessionSnapshot()
     return supplier@{
-        if (innerTube.sessionSnapshot().generation != session.generation || kinds.none { it in provider.capabilities.providers }) {
+        if (innerTube.sessionSnapshot().generation != session.generation || !supportsSabrToken) {
             return@supplier null
         }
         val visitor =

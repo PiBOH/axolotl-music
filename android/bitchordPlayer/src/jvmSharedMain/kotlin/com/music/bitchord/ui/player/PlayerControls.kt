@@ -1460,7 +1460,7 @@ private fun OutputDeviceItem(
         Icon(
             imageVector = output.icon,
             contentDescription = null,
-            tint = lerp(if (chrome) brightRowInk() else Color.White, Color.White, outputVolumeInk()),
+            tint = lerp(if (chrome) chromeWhite(0.55f) else Color.White.copy(alpha = 0.55f), Color.White, outputVolumeInk()),
             modifier = Modifier.size(output.size * OUTPUT_GLYPH_GROWTH).brightRowChrome(chrome),
         )
         caption()

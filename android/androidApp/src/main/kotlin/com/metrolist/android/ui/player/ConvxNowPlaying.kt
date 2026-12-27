@@ -99,12 +99,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -122,7 +125,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -135,7 +137,7 @@ import com.metrolist.android.ui.components.AnimatedCoverVideo
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.v17_audio_mode
 import com.metrolist.shared.generated.resources.v17_audio_output
-import com.metrolist.shared.generated.resources.v17_lyrics_escaped
+import com.metrolist.shared.generated.resources.v17_no_lyrics_available
 import com.metrolist.shared.generated.resources.v17_output_canvas
 import com.metrolist.shared.generated.resources.v17_output_canvas_wifi_only
 import com.metrolist.shared.generated.resources.v17_output_unknown
@@ -149,13 +151,16 @@ import com.metrolist.shared.settings.ConvxPlayerLook
 import com.metrolist.shared.settings.ConvxSliderStyle
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.settings.Settings as AppSettings
+import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.playback.PlaybackPosition
 import com.music.bitchord.ui.player.V17ActionRow
 import com.music.bitchord.ui.player.V17AudioOutputSheet
 import com.music.bitchord.ui.player.V17DeviceCaption
+import com.music.bitchord.ui.player.V17LyricsPanel
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
@@ -209,7 +214,7 @@ fun ConvxNowPlaying(
     val currentIndex = uiState.currentQueueIndex
 
     LaunchedEffect(song.id) { viewModel.loadLyrics(song) }
-    val lines = remember(uiState.lyrics) { uiState.lyrics }
+    val lines = remember(uiState.lyrics) { uiState.lyrics.map { LyricLine(timeMs = it.time, text = it.text) } }
     val playbackPosition = remember { PlaybackPosition() }
     playbackPosition.report(positionState, isPlaying = uiState.isPlaying)
     LaunchedEffect(song.id) { playbackPosition.seeks++ }
@@ -224,6 +229,7 @@ fun ConvxNowPlaying(
                     it.appleMusicTallAnimatedCoverUrl,
                     it.viviMusicAnimatedCoverUrl,
                     it.tidalAnimatedCoverUrl,
+                    it.convxAnimatedCoverUrl,
                     it.musicVideoCanvas?.url,
                 )
             }
@@ -233,7 +239,14 @@ fun ConvxNowPlaying(
         viewModel.setCanvasVisible(true, withMusicVideo = false)
         onDispose { viewModel.setCanvasVisible(false) }
     }
-    LaunchedEffect(song.id, canvasEnabled, resolvedCanvasKey) {
+    LaunchedEffect(
+        song.id,
+        canvasEnabled,
+        resolvedCanvasKey,
+        settings.canvasSource,
+        settings.canvasContentOrder,
+        settings.canvasEnabledSources,
+    ) {
         if (!canvasEnabled) {
             clip = null
             return@LaunchedEffect
@@ -370,6 +383,7 @@ fun ConvxNowPlaying(
                                                     settings = settings,
                                                     ink = ink,
                                                     clip = clip,
+                                                    videoMode = uiState.isVideoModeActive,
                                                     prevUrl = queueItems.getOrNull(currentIndex - 1)?.thumbnail,
                                                     nextUrl = nextItem?.thumbnail,
                                                     onSwipePrevious = { session?.skipToPrevious() },
@@ -427,28 +441,24 @@ fun ConvxNowPlaying(
                                                         CircularProgressIndicator(color = ink, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
                                                     } else {
                                                         Text(
-                                                            text = stringResource(Res.string.v17_lyrics_escaped),
-                                                            color = ink.copy(alpha = 0.6f),
-                                                            fontSize = 20.sp,
-                                                            fontWeight = FontWeight.Bold,
-                                                            textAlign = TextAlign.Center,
-                                                            modifier = Modifier.padding(horizontal = 32.dp),
+                                                            text = stringResource(Res.string.v17_no_lyrics_available),
+                                                            color = secondaryInk,
+                                                            fontSize = 15.sp,
                                                         )
                                                     }
                                                 }
                                             } else {
-                                                ConvxLyricsPane(
+                                                V17LyricsPanel(
                                                     lines = lines,
-                                                    playbackPosition = playbackPosition,
-                                                    isPlaying = uiState.isPlaying,
-                                                    ink = ink,
-                                                    clickToSeek = settings.lyricsClickToSeek,
+                                                    trackKey = "${song.id}#${uiState.currentQueueIndex}",
+                                                    position = playbackPosition,
+                                                    isPlaying = playing,
                                                     onSeekToLine = { target ->
                                                         viewModel.seekToPosition(target)
                                                         playbackPosition.report(target, isPlaying = uiState.isPlaying)
                                                         playbackPosition.seeks++
                                                     },
-                                                    modifier = Modifier.fillMaxWidth().weight(1f),
+                                                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 4.dp),
                                                 )
                                             }
                                         }
@@ -547,14 +557,18 @@ fun ConvxNowPlaying(
                                         onNext = { session?.skipToNext() },
                                         modifier = Modifier.fillMaxWidth(),
                                     )
-                                    Spacer(Modifier.height(23.dp))
-                                    ConvxVolumeBar(
-                                        volume = deviceVolume,
-                                        hidden = settings.v17HideVolumeBar,
-                                        ink = ink,
-                                        onVolume = { session?.setDeviceVolume(it) },
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
+                                    if (settings.v17HideVolumeBar) {
+                                        Spacer(Modifier.height(19.dp))
+                                    } else {
+                                        Spacer(Modifier.height(23.dp))
+                                        ConvxVolumeBar(
+                                            volume = deviceVolume,
+                                            hidden = false,
+                                            ink = ink,
+                                            onVolume = { session?.setDeviceVolume(it) },
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
                                 }
                                 Spacer(Modifier.height(8.dp))
                                 V17ActionRow(
@@ -629,6 +643,7 @@ fun ConvxNowPlaying(
                 onToggleCanvas = { AppSettings.shared.playerCanvasEnabled = !AppSettings.shared.isCanvasEnabled },
                 canvasOnCellular = !AppSettings.shared.canvasLoadOnlyWifi,
                 onToggleCanvasCellular = { AppSettings.shared.canvasLoadOnlyWifi = !AppSettings.shared.canvasLoadOnlyWifi },
+                canvasSettings = { dismiss -> ConvxCanvasSettingsDialog(onDismiss = dismiss) },
             )
         }
     }
@@ -714,6 +729,7 @@ private fun ConvxCoverArt(
     settings: AppSettings,
     ink: Color,
     clip: PlayerViewModel.CanvasClip?,
+    videoMode: Boolean,
     prevUrl: String?,
     nextUrl: String?,
     onSwipePrevious: () -> Unit,
@@ -724,10 +740,10 @@ private fun ConvxCoverArt(
     val shape = RoundedCornerShape(if (hero) 0.dp else 12.dp)
     val elevation = if (settings.v17ShowThumbnailShadow && !hero) settings.v17ThumbnailShadowElevation.dp else 0.dp
     val surface =
-        if (settings.v17PlayerBackgroundStyle == ConvxPlayerBackgroundStyle.DEFAULT) {
-            MaterialTheme.colorScheme.surfaceVariant
-        } else {
-            Color.White.copy(alpha = 0.08f)
+        when {
+            hero -> Color.Transparent
+            settings.v17PlayerBackgroundStyle == ConvxPlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.surfaceVariant
+            else -> Color.White.copy(alpha = 0.08f)
         }
     val restingScale by
         animateFloatAsState(
@@ -843,37 +859,76 @@ private fun ConvxCoverArt(
                     },
                 ),
         ) {
-            AsyncImage(
-                model = ImageRequest.Builder(context).data(artUrl).size(1200).build(),
-                contentDescription = "Cover art",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-            if (clip != null) {
-                AnimatedCoverVideo(
-                    url = clip.url,
+            val heroFadeBrush = remember { convxHeroFadeBrush() }
+            val heroVideoFrame = remember { mutableIntStateOf(0) }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (hero) {
+                            Modifier
+                                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                .drawWithContent {
+                                    drawContent()
+                                    drawRect(brush = heroFadeBrush, blendMode = BlendMode.DstIn)
+                                }
+                                .convxHeroFootBlur { heroVideoFrame.intValue }
+                        } else {
+                            Modifier
+                        },
+                    ),
+            ) {
+                AsyncImage(
+                    model = ImageRequest.Builder(context).data(artUrl).size(1200).build(),
+                    contentDescription = "Cover art",
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
-                    headers = clip.resource?.headers.orEmpty(),
-                    playbackResource = clip.resource,
-                    cacheKey = clip.cacheKey,
-                    clips = clip.clips,
-                    playing = isPlaying,
-                    pictureAlpha = clipReveal,
-                    onReadyChanged = { clipReady = it },
-                    onError = { clipReady = false },
                 )
-            }
-            if (hero) {
-                Box(
-                    Modifier.fillMaxSize().drawBehind {
-                        drawRect(
-                            Brush.verticalGradient(
-                                0.68f to Color.Transparent,
-                                1f to Color.Black.copy(alpha = 0.5f),
-                            ),
+                if (videoMode) {
+                    // The music video takes the artwork's own slot and framing: it fills
+                    // the cover box cropped like ContentScale.Crop, and sits inside the same
+                    // hero fade/foot-blur layer, so the blur boundary behaves as with artwork.
+                    val playerConnection = LocalPlayerConnection.current
+                    if (playerConnection != null) {
+                        val isConnected by playerConnection.isConnected.collectAsState()
+                        MusicVideoSurface(
+                            player = if (isConnected) playerConnection.videoPlayer else null,
+                            artworkUrl = artUrl,
+                            modifier = Modifier.fillMaxSize(),
+                            cornerRadius = 0.dp,
+                            fillContainer = true,
+                            cropVideoToFill = true,
+                            useSurfaceView = false,
+                            showControls = false,
+                            onFullscreenClick = null,
+                            onPiPClick = null,
                         )
-                    },
-                )
+                    } else {
+                        LocalPlayerPlatform.current.MusicVideoSurface(
+                            modifier = Modifier.fillMaxSize(),
+                            cornerRadius = 0.dp,
+                            fillContainer = true,
+                            showControls = false,
+                            useSurfaceView = false,
+                            onFullscreenClick = null,
+                            onPiPClick = null,
+                        )
+                    }
+                } else if (clip != null) {
+                    AnimatedCoverVideo(
+                        url = clip.url,
+                        modifier = Modifier.fillMaxSize(),
+                        headers = clip.resource?.headers.orEmpty(),
+                        playbackResource = clip.resource,
+                        cacheKey = clip.cacheKey,
+                        clips = clip.clips,
+                        playing = isPlaying,
+                        pictureAlpha = clipReveal,
+                        onReadyChanged = { clipReady = it },
+                        onError = { clipReady = false },
+                        onFrame = if (hero) ({ _ -> heroVideoFrame.intValue++ }) else null,
+                    )
+                }
             }
         }
     }

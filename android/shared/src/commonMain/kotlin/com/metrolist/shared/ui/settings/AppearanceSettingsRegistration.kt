@@ -1024,6 +1024,10 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         CanvasSource.TIDAL.name,
                         stringResource(Res.string.canvas_source_tidal),
                     ),
+                    SettingsChoice(
+                        CanvasSource.CONVX.name,
+                        stringResource(Res.string.canvas_source_convx),
+                    ),
                 )
             group("animatedCovers", stringResource(Res.string.settings_playback)) {
                 switch(

@@ -25,6 +25,7 @@ enum class CanvasContentSource {
     APPLE_MUSIC,
     VIVIMUSIC,
     TIDAL,
+    CONVX,
     ;
 
     companion object {
@@ -33,7 +34,7 @@ enum class CanvasContentSource {
          * music video last, because a video is the whole song's picture rather
          * than a loop and costs a stream of its own.
          */
-        val defaultOrder = listOf(SPOTIFY_CANVAS, APPLE_MUSIC, VIVIMUSIC, TIDAL, YOUTUBE_MUSIC_VIDEO)
+        val defaultOrder = listOf(SPOTIFY_CANVAS, APPLE_MUSIC, VIVIMUSIC, TIDAL, CONVX, YOUTUBE_MUSIC_VIDEO)
 
         /** The order earlier builds wrote, kept so it can be read as the new one. */
         private const val LEGACY_DEFAULT_ORDER = "YOUTUBE_MUSIC_VIDEO,SPOTIFY_CANVAS,APPLE_MUSIC"
@@ -49,6 +50,14 @@ enum class CanvasContentSource {
 
         fun parseEnabled(csv: String): Set<CanvasContentSource> =
             if (csv.isBlank()) entries.toSet() else csv.split(",").mapNotNull { token -> entries.find { it.name == token.trim() } }.toSet()
+
+        /** The enabled sources as a stored CSV; "" means every source and "NONE" means none. */
+        fun serializeEnabled(enabled: Set<CanvasContentSource>): String =
+            when {
+                enabled.containsAll(entries) -> ""
+                enabled.isEmpty() -> "NONE"
+                else -> entries.filter { it in enabled }.joinToString(",") { it.name }
+            }
     }
 }
 
@@ -60,16 +69,30 @@ fun CanvasContentSource.isEnabled(
 /** The sources a [CanvasSource] selection tries, in priority order. */
 fun CanvasSource.contentSourceOrder(): List<CanvasContentSource> =
     when (this) {
-        CanvasSource.AUTO ->
-            listOf(
-                CanvasContentSource.APPLE_MUSIC,
-                CanvasContentSource.TIDAL,
-                CanvasContentSource.VIVIMUSIC,
-            )
+        CanvasSource.AUTO -> CanvasContentSource.defaultOrder
         CanvasSource.APPLE_MUSIC -> listOf(CanvasContentSource.APPLE_MUSIC)
         CanvasSource.VIVIMUSIC -> listOf(CanvasContentSource.VIVIMUSIC)
         CanvasSource.TIDAL -> listOf(CanvasContentSource.TIDAL)
+        CanvasSource.CONVX -> listOf(CanvasContentSource.CONVX)
     }
+
+/**
+ * The sources in effective priority order, with the subset that may be tried.
+ *
+ * Auto uses the saved manual order and per-source switches the canvas quick
+ * settings edit; a single-source choice tries only that provider.
+ */
+fun effectiveCanvasContentSources(
+    source: CanvasSource,
+    orderCsv: String,
+    enabledCsv: String,
+): Pair<List<CanvasContentSource>, Set<CanvasContentSource>> {
+    if (source != CanvasSource.AUTO) {
+        val order = source.contentSourceOrder()
+        return order to order.toSet()
+    }
+    return CanvasContentSource.parseOrder(orderCsv) to CanvasContentSource.parseEnabled(enabledCsv)
+}
 
 fun animatedCoverCacheQuality(
     resolution: AnimatedCoverResolution,
@@ -152,6 +175,7 @@ fun selectAnimatedCoverUrl(
     animatedCoverUrl: String?,
     viviMusicUrl: String? = null,
     tidalUrl: String? = null,
+    convxUrl: String? = null,
     canvasState: CanvasArtworkState,
     canvasEnabled: Boolean,
     animatedCoversEnabled: Boolean,
@@ -169,6 +193,7 @@ fun selectAnimatedCoverUrl(
                 CanvasContentSource.APPLE_MUSIC -> animatedCoverUrl
                 CanvasContentSource.VIVIMUSIC -> viviMusicUrl
                 CanvasContentSource.TIDAL -> tidalUrl
+                CanvasContentSource.CONVX -> convxUrl
             }
         url?.takeUnless { it in failedUrls }?.let { return it }
         if (source in pendingSources) return null
@@ -184,11 +209,13 @@ fun animatedArtworkSource(
     musicVideoUrl: String?,
     viviMusicUrl: String? = null,
     tidalUrl: String? = null,
+    convxUrl: String? = null,
 ): CanvasContentSource =
-    when (url) {
-        spotifyUrl -> CanvasContentSource.SPOTIFY_CANVAS
-        musicVideoUrl -> CanvasContentSource.YOUTUBE_MUSIC_VIDEO
-        viviMusicUrl -> CanvasContentSource.VIVIMUSIC
-        tidalUrl -> CanvasContentSource.TIDAL
+    when {
+        url == spotifyUrl -> CanvasContentSource.SPOTIFY_CANVAS
+        url == musicVideoUrl -> CanvasContentSource.YOUTUBE_MUSIC_VIDEO
+        url == viviMusicUrl -> CanvasContentSource.VIVIMUSIC
+        url == tidalUrl -> CanvasContentSource.TIDAL
+        convxUrl != null && url == convxUrl -> CanvasContentSource.CONVX
         else -> CanvasContentSource.APPLE_MUSIC
     }
