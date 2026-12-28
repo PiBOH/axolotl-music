@@ -57,7 +57,10 @@ jobs:
   macos-retry:
     name: Rebuild macOS after a lost runner
     needs: [macos]
-    if: ${{ needs.macos.result == 'failure' }}
+    # A cancelled reusable workflow reports 'cancelled', not 'failure': when
+    # GitHub drops both macOS jobs before a runner is assigned, this retry
+    # must still run.
+    if: ${{ always() && (needs.macos.result == 'failure' || needs.macos.result == 'cancelled') }}
     uses: ./.github/workflows/build-desktop-macos.yml
     with:
       allow-arm64-failure: true
@@ -70,7 +73,10 @@ jobs:
     # or failed macOS build must not skip the nightly branch, because the
     # in-app updater reads it.
     needs: [windows, linux, macos, macos-retry]
-    if: ${{ always() && !cancelled() && needs.windows.result == 'success' && needs.linux.result == 'success' }}
+    # No `!cancelled()` here: a cancelled macOS job makes the run report
+    # cancellation, which used to skip this job. Windows and Linux succeeding
+    # is the real gate.
+    if: ${{ always() && needs.windows.result == 'success' && needs.linux.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out the desktop branch

@@ -45,7 +45,7 @@ jobs:
   build-macos-retry:
     name: macOS (retry after a lost runner)
     needs: [build-macos]
-    if: ${{ always() && needs.build-macos.result == 'failure' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'v'))) }}
+    if: ${{ always() && (needs.build-macos.result == 'failure' || needs.build-macos.result == 'cancelled') && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'v'))) }}
     uses: ./.github/workflows/build-desktop-macos.yml
     with:
       artifact-suffix: '-retry'
