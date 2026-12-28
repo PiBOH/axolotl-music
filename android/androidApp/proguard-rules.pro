@@ -10,6 +10,12 @@
 -dontwarn java.lang.management.ManagementFactory
 -dontwarn java.lang.management.RuntimeMXBean
 
+# Rhino's optional JavaBeans JSON converter and JSR-223 script-engine bridge
+# reference desktop-only JDK APIs that Android does not ship. The app only
+# compiles and runs JavaScript functions directly, never those bridges.
+-dontwarn java.beans.**
+-dontwarn javax.script.**
+
 # Ktor 3.6.0's unused named-module loader and receive(KClass) overload.
 # Keep this list narrow so new reflection helper classes fail the release build.
 -dontwarn kotlin.reflect.full.KCallables
