@@ -39,6 +39,18 @@ jobs:
     uses: ./.github/workflows/build-desktop-macos.yml
     secrets: inherit
 
+  # GitHub can cancel the hosted macOS jobs before a runner is assigned, which
+  # fails the reusable workflow. One automatic second attempt in the same run
+  # covers that case; the artifact suffix keeps the retry apart from attempt 1.
+  build-macos-retry:
+    name: macOS (retry after a lost runner)
+    needs: [build-macos]
+    if: ${{ always() && needs.build-macos.result == 'failure' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'v'))) }}
+    uses: ./.github/workflows/build-desktop-macos.yml
+    with:
+      artifact-suffix: '-retry'
+    secrets: inherit
+
   # The Android edition ships in the same release as the desktop installers, so
   # its build is a release job like the others: if the APKs do not build, the
   # release is not published and the run stays red.
@@ -50,10 +62,11 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    needs: [ build-windows, build-linux, build-macos, build-apk ]
-    # Every edition the release carries must have built: desktop installers and
+    needs: [ build-windows, build-linux, build-macos, build-macos-retry, build-apk ]
+    # Every edition the release carries must have built: the desktop installers
+    # (macOS counts when its first attempt or its single retry succeeded) and
     # the two APKs.
-    if: ${{ always() && needs.build-windows.result == 'success' && needs.build-linux.result == 'success' && needs.build-macos.result == 'success' && needs.build-apk.result == 'success' }}
+    if: ${{ always() && needs.build-windows.result == 'success' && needs.build-linux.result == 'success' && (needs.build-macos.result == 'success' || needs.build-macos-retry.result == 'success') && needs.build-apk.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

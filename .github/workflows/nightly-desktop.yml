@@ -48,9 +48,29 @@ jobs:
       allow-arm64-failure: true
     secrets: inherit
 
+  # GitHub sometimes cancels both macOS jobs before it assigns a hosted runner
+  # ("The job was not acquired by Runner of type hosted even after multiple
+  # attempts"), and `continue-on-error` does not cover a cancelled job, so the
+  # reusable workflow ends failed. One automatic second attempt in the same run
+  # usually finds a runner; its artifacts carry a suffix so they never collide
+  # with the first attempt's.
+  macos-retry:
+    name: Rebuild macOS after a lost runner
+    needs: [macos]
+    if: ${{ needs.macos.result == 'failure' }}
+    uses: ./.github/workflows/build-desktop-macos.yml
+    with:
+      allow-arm64-failure: true
+      artifact-suffix: '-retry'
+    secrets: inherit
+
   publish:
     name: Publish the de-nightly branch
-    needs: [windows, linux, macos]
+    # Windows and Linux must build; macOS is published when it arrives. A lost
+    # or failed macOS build must not skip the nightly branch, because the
+    # in-app updater reads it.
+    needs: [windows, linux, macos, macos-retry]
+    if: ${{ always() && !cancelled() && needs.windows.result == 'success' && needs.linux.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out the desktop branch
@@ -90,6 +110,12 @@ jobs:
           pattern: desktop-*
           merge-multiple: true
           path: nightly
+
+      - name: Note missing macOS packages
+        if: ${{ needs.macos.result != 'success' && needs.macos-retry.result != 'success' }}
+        shell: bash
+        run: |
+          echo "::warning::macOS packages are absent from this nightly - both macOS attempts failed (runner not acquired or build failure). Windows and Linux packages are published."
 
       - name: Write the nightly record
         shell: bash
