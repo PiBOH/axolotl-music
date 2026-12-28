@@ -44,7 +44,7 @@ jobs:
     name: Build macOS packages
     uses: ./.github/workflows/build-desktop-macos.yml
     with:
-      # A missing arm64 runner must not block the nightly branch.
+      # An arm64 build failure must not block the nightly branch.
       allow-arm64-failure: true
     secrets: inherit
 

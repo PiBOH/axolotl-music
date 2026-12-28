@@ -4,14 +4,14 @@ on:
   workflow_call:
     inputs:
       allow-arm64-failure:
-        description: 'Let a failed arm64 job finish green (nightly runner capacity)'
+        description: 'Let a failed arm64 build finish green (nightly only)'
         required: false
         type: boolean
         default: false
   workflow_dispatch:
     inputs:
       allow-arm64-failure:
-        description: 'Let a failed arm64 job finish green (nightly runner capacity)'
+        description: 'Let a failed arm64 build finish green (nightly only)'
         type: boolean
         default: false
 
@@ -27,10 +27,12 @@ jobs:
         include:
           - os: macos-15-intel
             arch: x64
-          - os: macos-latest
+          # Pin the arm64 image: macos-latest moves to new releases and its
+          # arm64 queue is frequently cancelled before a runner is assigned.
+          - os: macos-15
             arch: arm64
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ inputs.allow-arm64-failure && matrix.arch == 'arm64' }}
+    continue-on-error: ${{ inputs['allow-arm64-failure'] && matrix.arch == 'arm64' }}
     timeout-minutes: 45
     steps:
       - name: Checkout
