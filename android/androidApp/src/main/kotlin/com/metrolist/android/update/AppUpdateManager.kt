@@ -256,6 +256,9 @@ object AppUpdateManager {
             Settings.shared.cachedUpdateReleasesJson = ""
             Settings.shared.pendingUpdateReleaseJson = ""
         }
+        withContext(Dispatchers.IO) { installedApkDigest(context) }?.let {
+            Settings.shared.installedNightlyDigest = it
+        }
         val now = System.currentTimeMillis()
         val lastAttempt = Settings.shared.lastUpdateCheckAttemptTimestamp
         val checkIsDue = lastAttempt !in 1..now || now - lastAttempt >= CHECK_INTERVAL_MILLIS
@@ -296,6 +299,7 @@ object AppUpdateManager {
         withContext(Dispatchers.IO) {
             operationMutex.withLock {
                 if (!BuildConfig.UPDATER_ENABLED) return@withLock null
+                installedApkDigest(context)?.let { Settings.shared.installedNightlyDigest = it }
                 val active = mutableState.value
                 when (active) {
                     is AppUpdateState.Downloading -> {
@@ -977,14 +981,28 @@ object AppUpdateManager {
         release: GitHubRelease,
         confirm: Boolean,
     ): Boolean {
-        // A package at or below this build's own version is this build: the
-        // nightlies carry no commit suffix in their name, so the digest alone
-        // offered the same nightly for ever, even once it was installed.
-        if (compareVersions(release.version, currentVersion) <= 0) return false
+        // Nightlies do not bump version.apk.txt on every commit, so an equal
+        // version is the normal case; only an older one is never an update.
+        if (compareVersions(release.version, currentVersion) < 0) return false
         val result = checkNightly(currentVersion, release.targetCommit, release.apk?.digest, Settings.shared.installedNightlyDigest)
         if (confirm) Settings.shared.installedNightlyDigest = result.installedDigest
         return result.available
     }
+
+    /** SHA-256 of the installed base APK, the digest the nightly index publishes for its own files. */
+    private fun installedApkDigest(context: Context): String? =
+        runCatching {
+            val digest = MessageDigest.getInstance("SHA-256")
+            File(context.applicationInfo.sourceDir).inputStream().buffered().use { input ->
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        }.getOrNull()
 
     private fun cachedReleases(): List<GitHubRelease> =
         runCatching { json.decodeFromString<List<GitHubRelease>>(Settings.shared.cachedUpdateReleasesJson) }

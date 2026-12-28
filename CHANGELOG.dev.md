@@ -1,3 +1,21 @@
+## [14.1.0.9_DE-2.0.0-beta20] - 2026-12-28
+
+### ✨ Added
+
+- [APK] **The v17 lyrics page uses Metrolist's full lyrics view.** `ConvxNowPlaying` now hosts `LyricsViewWithPosition` instead of the old panel, so the lyrics page supports text size, alignment, romanization, AI translation and synced scrolling, with the header More button opening `platform.LyricsMenu` (edit, refetch, sources, AI translation, romanization, lyrics offset, copy) and the offset editor as a dialog. `V17LyricsPanel` is removed from `V17CompatExports`.
+
+### 🔧 Changed
+
+- [APK] **Wide layout for the v17 player, from Convx.** In landscape the player places the square artwork (or the full queue) in the left pane and the title row, seek bar, up-next, transport, volume bar and BitChord action row in a fitted right column; lyrics swap into the right column under the track header while the cover stays in the left pane, and the action row stays under the volume bar.
+- [APK] **Apple mini player rebuilt from BitChord v1.10.1 Hotfix.** The shared `AppleMiniPlayer` now follows BitChord's `MiniPlayer`: full-width pill in a 64 dp lane, 40 dp artwork, title/artist in `titleMedium`/`bodyMedium`, 32 dp play glyph and 25 dp skip glyph in 40 dp slots, hairline border, horizontal swipe to change track, and the app's mini-player background setting (themed, blurred artwork, artwork gradient, solid black).
+
+### 🐛 Fixed
+
+- [APK] **Nightly downloads are offered again.** Nightlies keep the same `versionName` between commits, so `isNewNightly` now rejects only a version lower than the installed one and compares the installed base APK's SHA-256 with the nightly asset digest, letting a newer nightly with the same version download and install while the installed one is not offered again.
+- [APK] **Squared artwork backgrounds hold their surface.** Static colour and custom gradient artwork slots use the flat ink tint; Glow animated draws drifting blobs over `#050505`; Live mesh uses three counter-rotating blurred copies with no diagonal seam; Fluid mesh uses BitChord's mesh gradient; Apple Music merges into the gradient background.
+
+**Measured:** `cd android && ./gradlew :androidApp:assembleFossDebug --no-configuration-cache` builds `14.1.0.9` (BUILD SUCCESSFUL) and installs on `com.piboh.axolotl.debug`; the media stream stays at volume 0 (`cmd media_session volume --stream 3 --get` reports `volume is 0 in range [0..150]`). On the phone: the BitChord-style Apple mini player shows the 40 dp artwork, title/artist, 32 dp play and 25 dp skip glyphs in the bordered pill, and a left swipe on the pill changes the track from *Moves like Jagger* to *Wake Me Up*; the landscape player shows the square cover on the left and the fitted controls on the right with the action row under the volume bar, and the lyrics and queue pages keep the left pane with lyrics/queue in the right column; the lyrics menu opens with the Metrolist actions and the offset editor dialog.
+
 ## [14.1.0.8_DE-2.0.0-beta20] - 2026-12-25
 
 ### ✨ Added

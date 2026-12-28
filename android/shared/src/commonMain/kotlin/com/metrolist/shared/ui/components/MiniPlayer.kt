@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.metrolist.shared.ui.glass.ContinuousCornerShape
 import com.metrolist.shared.ui.glass.SquirclePillShape
 import com.metrolist.shared.ui.glass.liquidGlass
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -181,8 +183,11 @@ fun MiniPlayer(
             durationMs = durationMs,
             onTogglePlay = onTogglePlay,
             onSkipNext = onSkipNext,
+            onSkipPrevious = onSkipPrevious,
+            canSkipNext = canSkipNext,
+            canSkipPrevious = canSkipPrevious,
             onExpand = onExpand,
-            modifier = modifier.padding(horizontal = 10.dp),
+            modifier = modifier,
         )
         return
     }
@@ -555,8 +560,12 @@ fun MiniPlayer(
 }
 
 /**
- * The Apple Music mini player: the artwork, the two lines and the two controls
- * the reference keeps there, on the app's own surface role.
+ * The Apple Music mini player, cloned from BitChord v1.10.1 Hotfix
+ * (`ui/components/MiniPlayer.kt`, authorized source) and adapted to this app's
+ * model and mini-player background setting: a full-width pill with 40 dp
+ * artwork, two lines of title and artist, the 32 dp play glyph and the skip
+ * glyph in 40 dp slots, a hairline border, and a sideways swipe that changes
+ * track on release.
  */
 @Composable
 fun AppleMiniPlayer(
@@ -569,111 +578,184 @@ fun AppleMiniPlayer(
     onSkipNext: () -> Unit,
     onExpand: () -> Unit,
     modifier: Modifier = Modifier,
+    onSkipPrevious: (() -> Unit)? = null,
+    canSkipNext: Boolean = true,
+    canSkipPrevious: Boolean = true,
 ) {
-    // The Apple mini player is the reference's pill: a dark, fully rounded bar
-    // over the page, artwork on the left, two lines of text, the bare pause and
-    // the rounded double skip on the right, and the thin progress line along the
-    // bottom edge that tells how far the track has come.
-    val progressFraction =
-        if (durationMs > 0L && !song.isLive) (positionMs().toFloat() / durationMs).coerceIn(0f, 1f) else 0f
+    val bgStyle = Settings.shared.miniPlayerBackgroundStyle
+    val useSolidBlack = bgStyle == "SOLID_BLACK"
+    val useBlur = bgStyle == "BLURRED_ARTWORK" && song.previewThumbnailUrl != null
+    val useGradient = bgStyle == "GRADIENT"
+    val isDynamicBackground = useBlur || useGradient
+    val baseSeedColor = MaterialTheme.colorScheme.primary
+    val artworkSeedColor = if (useGradient) rememberArtworkSeedColor(song.previewThumbnailUrl) else null
+    val effectiveSeedColor = artworkSeedColor ?: baseSeedColor
+    val gradientColors = remember(effectiveSeedColor) { getGradientColors(effectiveSeedColor) }
+    val backgroundColor = if (useSolidBlack) Color.Black else MaterialTheme.colorScheme.surface
+    val onSurfaceColor = if (isDynamicBackground || useSolidBlack) Color.White else MaterialTheme.colorScheme.onBackground
+    val secondaryColor = if (isDynamicBackground || useSolidBlack) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
+    val artBackground = if (isDynamicBackground || useSolidBlack) Color.White.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant
+    val shape = RoundedCornerShape(percent = 50)
+
+    val layoutDirection = LocalLayoutDirection.current
+    val swipeThreshold = with(LocalDensity.current) { 72.dp.toPx() }
+    var dragged by remember { mutableFloatStateOf(0f) }
+    val marqueeModifier = rememberTrackMarquee(song.id, true, 3_000L)
+    val playPauseLabel = stringResource(if (isPlaying) Res.string.pause else Res.string.play)
+    val nextLabel = stringResource(Res.string.next)
+    val artistNames = song.artists.joinToString(", ") { it.name }.takeIf { it.isNotBlank() } ?: ""
+
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(72.dp)
-                .clip(SquirclePillShape())
-                .liquidGlass(
-                    SquirclePillShape(),
-                    fallbackColor = Color.Black.copy(alpha = 0.9f),
-                    tint = Color.Black.copy(alpha = 0.62f),
-                )
-                .clickable(onClick = onExpand),
+                .height(MiniPlayerHeight)
+                .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            modifier = Modifier.fillMaxSize().padding(start = 7.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            AsyncImage(
-                url = song.previewThumbnailUrl,
-                contentDescription = null,
-                modifier = Modifier.size(52.dp).clip(ContinuousCornerShape(8.dp)),
-                contentScale = ContentScale.Crop,
-            )
-            Spacer(Modifier.width(13.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = song.title,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 17.sp),
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(1.dp))
-                Text(
-                    text = song.artists.joinToString(", ") { it.name },
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
-                    color = Color.White.copy(alpha = 0.66f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            IconButton(onClick = onTogglePlay, modifier = Modifier.size(44.dp)) {
-                if (isLoading) {
-                    LoadingIndicator(modifier = Modifier.size(20.dp), color = Color.White)
-                } else {
-                    Icon(
-                        imageVector = if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
-                        contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                        tint = Color.White,
-                        modifier = Modifier.size(30.dp),
-                    )
-                }
-            }
-            IconButton(onClick = onSkipNext, modifier = Modifier.size(46.dp)) {
-                AppleSkipNextGlyph(tint = Color.White)
-            }
-        }
-        Box(
+        PlayerSheetSurface(
             modifier =
                 Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 26.dp, vertical = 5.dp)
                     .fillMaxWidth()
-                    .height(2.dp)
-                    .clip(RoundedCornerShape(1.dp))
-                    .background(Color.White.copy(alpha = 0.16f)),
+                    .height(56.dp)
+                    .pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThreshold) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { dragged = 0f },
+                            onDragCancel = { dragged = 0f },
+                            onDragEnd = {
+                                val logical = if (layoutDirection == LayoutDirection.Rtl) -dragged else dragged
+                                when {
+                                    logical <= -swipeThreshold && canSkipNext -> onSkipNext()
+                                    logical >= swipeThreshold && canSkipPrevious && onSkipPrevious != null -> onSkipPrevious()
+                                }
+                                dragged = 0f
+                            },
+                            onHorizontalDrag = { change, dragAmount ->
+                                dragged += dragAmount
+                                change.consume()
+                            },
+                        )
+                    },
+            color = backgroundColor,
+            cornerRadius = 28.dp,
+            elevation = 0.dp,
+            onClick = onExpand,
         ) {
-            Box(
-                Modifier
-                    .fillMaxWidth(progressFraction)
-                    .fillMaxHeight()
-                    .background(Color.White.copy(alpha = 0.92f)),
-            )
-        }
-    }
-}
-
-/** The mini player's skip glyph: two chevrons with the reference's soft tips. */
-@Composable
-private fun AppleSkipNextGlyph(tint: Color) {
-    Canvas(Modifier.size(width = 30.dp, height = 22.dp)) {
-        val stroke = size.height * 0.32f
-        val half = size.height * 0.5f
-        val step = size.width * 0.42f
-        repeat(2) { index ->
-            val baseX = index * step
-            val path =
-                Path().apply {
-                    moveTo(baseX, 0f)
-                    lineTo(baseX + size.width * 0.34f, half)
-                    lineTo(baseX, size.height)
+            Box(Modifier.fillMaxSize()) {
+                if (useBlur) {
+                    if (!supportsNativeBlur()) {
+                        BlurredArtworkBackground(
+                            url = song.previewThumbnailUrl,
+                            modifier = Modifier.fillMaxSize(),
+                            blurRadiusPx = with(LocalDensity.current) { 24.dp.toPx() },
+                            crossfade = true,
+                        )
+                    } else {
+                        AsyncImage(
+                            url = song.previewThumbnailUrl,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize().artworkBlur(24.dp, backgroundColor),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
+                } else if (useGradient) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .background(Brush.horizontalGradient(gradientColors))
+                                .background(Color.Black.copy(alpha = 0.2f)),
+                    )
                 }
-            drawPath(
-                path = path,
-                color = tint,
-                style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
+
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier =
+                            Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(artBackground),
+                    ) {
+                        AsyncImage(
+                            url = song.previewThumbnailUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = song.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = onSurfaceColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = marqueeModifier,
+                        )
+                        Text(
+                            text = artistNames,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = secondaryColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = marqueeModifier,
+                        )
+                    }
+                    if (isLoading) {
+                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(
+                                color = onSurfaceColor,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    } else {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier =
+                                Modifier
+                                    .size(40.dp)
+                                    .clickable(role = Role.Button, onClick = onTogglePlay)
+                                    .semantics { contentDescription = playPauseLabel },
+                        ) {
+                            Icon(
+                                imageVector = if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                                contentDescription = null,
+                                tint = onSurfaceColor,
+                                modifier = Modifier.size(32.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier =
+                            Modifier
+                                .size(40.dp)
+                                .clickable(enabled = canSkipNext, role = Role.Button) { onSkipNext() }
+                                .semantics { contentDescription = nextLabel },
+                    ) {
+                        Icon(
+                            imageVector = MetrolistIcons.Filled.SkipNext,
+                            contentDescription = null,
+                            tint = if (canSkipNext) onSurfaceColor else onSurfaceColor.copy(alpha = 0.3f),
+                            modifier = Modifier.size(25.dp).graphicsLayer { scaleY = 0.85f },
+                        )
+                    }
+                }
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .border(0.5.dp, Color.White.copy(alpha = 0.10f), shape),
+                )
+            }
         }
     }
 }

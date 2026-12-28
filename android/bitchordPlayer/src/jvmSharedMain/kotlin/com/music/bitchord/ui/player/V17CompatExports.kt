@@ -5,15 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import com.music.bitchord.data.lyrics.LyricLine
-import com.music.bitchord.playback.PlaybackPosition
 import dev.chrisbanes.haze.HazeState
 
 /**
  * Public edge of the imported BitChord v17 parts that the Convx-shaped host
- * screen reuses: the bottom action row, its output caption and sheet, and the
- * animated lyrics panel.
+ * screen reuses: the bottom action row and its output caption and sheet.
  */
 @Composable
 fun V17ActionRow(
@@ -94,29 +90,4 @@ fun V17AudioOutputSheet(
             onDismiss = { pipelineOpen = false },
         )
     }
-}
-
-@Composable
-fun V17LyricsPanel(
-    lines: List<LyricLine>,
-    trackKey: String,
-    position: PlaybackPosition,
-    isPlaying: Boolean,
-    onSeekToLine: (Long) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val playhead = rememberLyricPlayhead(position)
-    LyricsPanel(
-        lines = lines,
-        trackKey = trackKey,
-        playhead = playhead,
-        looking = false,
-        isPlaying = isPlaying,
-        onSeekToLine = onSeekToLine,
-        controlsOpen = true,
-        onRevealControls = {},
-        onHideControls = {},
-        centerFocus = true,
-        modifier = modifier,
-    )
 }

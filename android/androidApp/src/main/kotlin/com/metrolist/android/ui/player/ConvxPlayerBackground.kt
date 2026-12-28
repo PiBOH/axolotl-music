@@ -8,12 +8,18 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
@@ -21,6 +27,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -32,10 +43,15 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.metrolist.shared.settings.ConvxPlayerBackgroundStyle
+import com.music.bitchord.ui.player.MeshGradientBackground
+import com.music.bitchord.ui.player.rememberArtworkColors
+import com.music.bitchord.ui.player.rememberFullArtworkBlurImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 
 /** Top and bottom of the Now Playing gradient, ARGB. */
@@ -178,17 +194,224 @@ private fun Modifier.tiltedGradient(
     )
 }
 
+/** Six drifting colour blobs over near-black, the Convx glow backdrop. */
 @Composable
-private fun rememberPhase(): Float {
-    val transition = rememberInfiniteTransition(label = "convxBackdrop")
-    val phase by
-        transition.animateFloat(
-            initialValue = 0f,
-            targetValue = (2f * Math.PI).toFloat(),
-            animationSpec = infiniteRepeatable(tween(16000, easing = LinearEasing), RepeatMode.Restart),
-            label = "convxPhase",
-        )
-    return phase
+private fun ConvxGlowBackdrop(
+    paletteColors: List<Color>,
+    animated: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors =
+        remember(paletteColors) {
+            paletteColors.ifEmpty { listOf(Color(0xFF2C2C2E), Color(0xFF1A1A1C), Color.Black) }
+        }
+    val progress: State<Float> =
+        if (animated) {
+            val transition = rememberInfiniteTransition(label = "convxGlow")
+            transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(20000, easing = LinearEasing), RepeatMode.Restart),
+                label = "convxGlowProgress",
+            )
+        } else {
+            remember { mutableFloatStateOf(0f) }
+        }
+    Box(
+        modifier.fillMaxSize().drawBehind {
+            val p = progress.value
+            val width = size.width
+            val height = size.height
+
+            fun rotatedColorAt(index: Int): Color {
+                val n = colors.size
+                val idx = index.toFloat() + p * n
+                val a = floor(idx).toInt() % n
+                val b = (a + 1) % n
+                val frac = idx - floor(idx)
+                return lerp(colors[a], colors[b], frac)
+            }
+
+            fun oscillate(min: Float, max: Float, phase: Float): Float {
+                val v = sin(2f * PI.toFloat() * (p + phase))
+                return min + (max - min) * ((v + 1f) * 0.5f)
+            }
+
+            fun blob(
+                color: Color,
+                cx: Float,
+                cy: Float,
+                radius: Float,
+                centerAlpha: Float,
+                midAlpha: Float,
+            ) = Brush.radialGradient(
+                colors = listOf(color.copy(alpha = centerAlpha), color.copy(alpha = midAlpha), Color.Transparent),
+                center = Offset(width * cx, height * cy),
+                radius = width * radius,
+            )
+
+            drawRect(color = Color(0xFF050505))
+            drawRect(
+                brush =
+                    blob(
+                        rotatedColorAt(0),
+                        oscillate(0.0f, 1.0f, 0.00f),
+                        oscillate(0.0f, 0.5f, 0.07f),
+                        oscillate(0.8f, 1.6f, 0.12f),
+                        0.85f,
+                        0.5f,
+                    ),
+            )
+            drawRect(
+                brush =
+                    blob(
+                        rotatedColorAt(1),
+                        oscillate(1.0f, 0.0f, 0.2f),
+                        oscillate(0.5f, 1.0f, 0.25f),
+                        oscillate(0.7f, 1.5f, 0.18f),
+                        0.8f,
+                        0.45f,
+                    ),
+            )
+            drawRect(
+                brush =
+                    blob(
+                        rotatedColorAt(2),
+                        oscillate(0.2f, 0.8f, 0.33f),
+                        oscillate(0.8f, 0.2f, 0.36f),
+                        oscillate(0.6f, 1.4f, 0.29f),
+                        0.75f,
+                        0.4f,
+                    ),
+            )
+            drawRect(
+                brush =
+                    blob(
+                        rotatedColorAt(3),
+                        oscillate(0.3f, 0.7f, 0.44f),
+                        oscillate(0.2f, 0.8f, 0.41f),
+                        oscillate(0.9f, 1.7f, 0.47f),
+                        0.7f,
+                        0.35f,
+                    ),
+            )
+            drawRect(
+                brush =
+                    blob(
+                        rotatedColorAt(4),
+                        oscillate(0.4f, 0.6f, 0.55f),
+                        oscillate(0.0f, 1.0f, 0.51f),
+                        oscillate(0.7f, 1.5f, 0.58f),
+                        0.65f,
+                        0.3f,
+                    ),
+            )
+            drawRect(
+                brush =
+                    blob(
+                        rotatedColorAt(5),
+                        oscillate(0.0f, 1.0f, 0.66f),
+                        oscillate(0.5f, 0.7f, 0.62f),
+                        oscillate(0.8f, 1.8f, 0.69f),
+                        0.6f,
+                        0.25f,
+                    ),
+            )
+        },
+    )
+}
+
+/** Three counter-rotating blurred copies of the cover, melted into a live mesh. */
+@Composable
+private fun ConvxLiveMeshBackdrop(
+    image: ImageBitmap?,
+    fallbackTop: Color,
+    fallbackBottom: Color,
+    animated: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val anchorRotation: State<Float>
+    val fastRotation: State<Float>
+    val slowRotation: State<Float>
+    if (animated) {
+        val transition = rememberInfiniteTransition(label = "convxLiveMesh")
+        anchorRotation =
+            transition.animateFloat(
+                initialValue = 0f,
+                targetValue = -360f,
+                animationSpec = infiniteRepeatable(tween(80000, easing = LinearEasing), RepeatMode.Restart),
+                label = "convxAnchorRotation",
+            )
+        fastRotation =
+            transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(tween(40000, easing = LinearEasing), RepeatMode.Restart),
+                label = "convxFastRotation",
+            )
+        slowRotation =
+            transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(tween(60000, easing = LinearEasing), RepeatMode.Restart),
+                label = "convxSlowRotation",
+            )
+    } else {
+        val zero = remember { mutableFloatStateOf(0f) }
+        anchorRotation = zero
+        fastRotation = zero
+        slowRotation = zero
+    }
+    val colorFilter = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.8f) }) }
+    Box(
+        modifier
+            .fillMaxSize()
+            .clipToBounds()
+            .graphicsLayer {
+                scaleX = 1.7f
+                scaleY = 1.7f
+            }
+            .blur(24.dp),
+    ) {
+        if (image != null) {
+            Image(
+                bitmap = image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center,
+                colorFilter = colorFilter,
+                modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = anchorRotation.value },
+            )
+            Image(
+                bitmap = image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.TopStart,
+                colorFilter = colorFilter,
+                modifier =
+                    Modifier.fillMaxSize().graphicsLayer {
+                        rotationZ = fastRotation.value
+                        alpha = 0.6f
+                    },
+            )
+            Image(
+                bitmap = image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.BottomEnd,
+                colorFilter = colorFilter,
+                modifier =
+                    Modifier.fillMaxSize().graphicsLayer {
+                        rotationZ = slowRotation.value
+                        alpha = 0.5f
+                    },
+            )
+        } else {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(fallbackTop, fallbackBottom))))
+        }
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.2f)))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.25f)))))
+    }
 }
 
 @Composable
@@ -222,8 +445,6 @@ internal fun ConvxBackdrop(
             tween(800),
             label = "convxBottom",
         )
-    val phase = if (animated) rememberPhase() else 0f
-
     Box(modifier.fillMaxSize().clipToBounds()) {
         when (style) {
             ConvxPlayerBackgroundStyle.DEFAULT -> {
@@ -264,60 +485,32 @@ internal fun ConvxBackdrop(
                 )
             }
             ConvxPlayerBackgroundStyle.GLOW_ANIMATED -> {
-                Box(
-                    Modifier.fillMaxSize().drawBehind {
-                        drawRect(Brush.verticalGradient(0f to top, 0.62f to top, 1f to bottom))
-                        val cx = size.width * (0.32f + 0.2f * cos(phase).toFloat())
-                        val cy = size.height * (0.22f + 0.08f * sin(phase).toFloat())
-                        drawCircle(
-                            Brush.radialGradient(
-                                listOf(top.copy(alpha = 0.55f), Color.Transparent),
-                                center = Offset(cx, cy),
-                                radius = size.width * 0.9f,
-                            ),
-                            radius = size.width * 0.9f,
-                            center = Offset(cx, cy),
-                        )
-                        val cx2 = size.width * (0.72f - 0.18f * cos(phase).toFloat())
-                        val cy2 = size.height * (0.75f + 0.1f * sin(phase).toFloat())
-                        drawCircle(
-                            Brush.radialGradient(
-                                listOf(bottom.copy(alpha = 0.65f), Color.Transparent),
-                                center = Offset(cx2, cy2),
-                                radius = size.width * 0.8f,
-                            ),
-                            radius = size.width * 0.8f,
-                            center = Offset(cx2, cy2),
-                        )
-                    },
+                val palette = rememberArtworkColors(artworkUrl)
+                ConvxGlowBackdrop(
+                    paletteColors = palette.colors,
+                    animated = animated,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
-            ConvxPlayerBackgroundStyle.LIVE_MESH, ConvxPlayerBackgroundStyle.FLUID_MESH -> {
-                val angle = (phase * 180f / Math.PI.toFloat()) + if (style == ConvxPlayerBackgroundStyle.FLUID_MESH) 45f else 0f
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .tiltedGradient(
-                            listOf(top, bottom, top.copy(alpha = 0.9f)),
-                            if (animated) angle else if (style == ConvxPlayerBackgroundStyle.FLUID_MESH) 45f else 0f,
-                        ),
+            ConvxPlayerBackgroundStyle.LIVE_MESH -> {
+                val blurredCover = rememberFullArtworkBlurImage(imageUrl = artworkUrl)
+                ConvxLiveMeshBackdrop(
+                    image = blurredCover,
+                    fallbackTop = top,
+                    fallbackBottom = bottom,
+                    animated = animated,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
-            ConvxPlayerBackgroundStyle.APPLE_MUSIC -> {
-                Box(
-                    Modifier.fillMaxSize().drawBehind {
-                        drawRect(Brush.verticalGradient(0f to top, 0.55f to top, 1f to bottom))
-                        drawRect(
-                            Brush.radialGradient(
-                                listOf(Color.White.copy(alpha = 0.10f), Color.Transparent),
-                                center = Offset(size.width * 0.5f, size.height * 0.08f),
-                                radius = size.width * 0.9f,
-                            ),
-                        )
-                    },
+            ConvxPlayerBackgroundStyle.FLUID_MESH -> {
+                val palette = rememberArtworkColors(artworkUrl)
+                MeshGradientBackground(
+                    palette = palette,
+                    modifier = Modifier.fillMaxSize(),
+                    trackKey = artworkUrl,
                 )
             }
-            ConvxPlayerBackgroundStyle.GRADIENT -> {
+            ConvxPlayerBackgroundStyle.GRADIENT, ConvxPlayerBackgroundStyle.APPLE_MUSIC -> {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -335,6 +528,15 @@ internal fun ConvxBackdrop(
         }
     }
 }
+
+/** Surface behind a cover or row thumbnail, adapted to the selected backdrop. */
+@Composable
+internal fun convxArtworkSurface(style: ConvxPlayerBackgroundStyle, ink: Color): Color =
+    when (style) {
+        ConvxPlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.surfaceVariant
+        ConvxPlayerBackgroundStyle.STATIC, ConvxPlayerBackgroundStyle.CUSTOM_GRADIENT -> ink.copy(alpha = 0.2f)
+        else -> Color.White.copy(alpha = 0.2f)
+    }
 
 /** Ink colour for flat backgrounds: black over light stops, white over dark ones. */
 internal fun flatInkColor(style: ConvxPlayerBackgroundStyle, staticColor: Int, gradientPreset: String): Color {

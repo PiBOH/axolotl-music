@@ -119,6 +119,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -130,6 +131,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.metrolist.android.R
@@ -137,7 +140,6 @@ import com.metrolist.android.ui.components.AnimatedCoverVideo
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.v17_audio_mode
 import com.metrolist.shared.generated.resources.v17_audio_output
-import com.metrolist.shared.generated.resources.v17_no_lyrics_available
 import com.metrolist.shared.generated.resources.v17_output_canvas
 import com.metrolist.shared.generated.resources.v17_output_canvas_wifi_only
 import com.metrolist.shared.generated.resources.v17_output_unknown
@@ -151,16 +153,16 @@ import com.metrolist.shared.settings.ConvxPlayerLook
 import com.metrolist.shared.settings.ConvxSliderStyle
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
+import com.metrolist.shared.ui.player.LyricsViewWithPosition
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.settings.Settings as AppSettings
-import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.playback.PlaybackPosition
 import com.music.bitchord.ui.player.V17ActionRow
 import com.music.bitchord.ui.player.V17AudioOutputSheet
 import com.music.bitchord.ui.player.V17DeviceCaption
-import com.music.bitchord.ui.player.V17LyricsPanel
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
@@ -188,6 +190,8 @@ fun ConvxNowPlaying(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
     BitchordPlayerBridge.install(context)
     val platform = LocalPlayerPlatform.current
     val session = LocalPlayerSession.current
@@ -214,7 +218,6 @@ fun ConvxNowPlaying(
     val currentIndex = uiState.currentQueueIndex
 
     LaunchedEffect(song.id) { viewModel.loadLyrics(song) }
-    val lines = remember(uiState.lyrics) { uiState.lyrics.map { LyricLine(timeMs = it.time, text = it.text) } }
     val playbackPosition = remember { PlaybackPosition() }
     playbackPosition.report(positionState, isPlaying = uiState.isPlaying)
     LaunchedEffect(song.id) { playbackPosition.seeks++ }
@@ -263,16 +266,18 @@ fun ConvxNowPlaying(
     var page by remember { mutableStateOf(ConvxPage.COVER) }
     var scrubPosition by remember { mutableStateOf<Long?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
+    var lyricsMenuOpen by remember { mutableStateOf(false) }
+    var lyricsOffsetOpen by remember { mutableStateOf(false) }
     var detailsOpen by remember { mutableStateOf(false) }
     var outputOpen by remember { mutableStateOf(false) }
     var controlsShown by remember { mutableStateOf(true) }
     var lastInteraction by remember { mutableLongStateOf(0L) }
     val playerHaze = remember { HazeState() }
 
-    BackHandler(enabled = page != ConvxPage.COVER) { page = ConvxPage.COVER }
+    BackHandler(enabled = page != ConvxPage.COVER && !lyricsOffsetOpen) { page = ConvxPage.COVER }
     BackHandler(enabled = outputOpen) { outputOpen = false }
-    LaunchedEffect(page, lastInteraction) {
-        if (page == ConvxPage.LYRICS) {
+    LaunchedEffect(page, lastInteraction, lyricsMenuOpen, lyricsOffsetOpen, isLandscape) {
+        if (!isLandscape && page == ConvxPage.LYRICS && !lyricsMenuOpen && !lyricsOffsetOpen) {
             controlsShown = true
             delay(3000)
             controlsShown = false
@@ -290,6 +295,7 @@ fun ConvxNowPlaying(
                 flatInkColor(style, settings.v17StaticColor, settings.v17GradientPreset)
             else -> Color.White
         }
+    val artworkSurface = convxArtworkSurface(style, ink)
     val secondaryInk =
         if (style == ConvxPlayerBackgroundStyle.DEFAULT) {
             MaterialTheme.colorScheme.onSurfaceVariant
@@ -304,6 +310,34 @@ fun ConvxNowPlaying(
     val nextIndex = currentIndex + 1
     val nextItem = queueItems.getOrNull(nextIndex)
     val nextKey = queueKeys.getOrNull(nextIndex)
+    val actions: @Composable (Boolean) -> Unit = { showDeviceCaption ->
+        V17ActionRow(
+            lyricsOpen = page == ConvxPage.LYRICS,
+            queueOpen = page == ConvxPage.QUEUE,
+            shuffleEnabled = uiState.isShuffleOn,
+            repeatMode = uiState.repeatMode,
+            autoplayEnabled = settings.autoLoadMore,
+            onToggleLyrics = { page = if (page == ConvxPage.LYRICS) ConvxPage.COVER else ConvxPage.LYRICS },
+            onToggleQueue = { page = if (page == ConvxPage.QUEUE) ConvxPage.COVER else ConvxPage.QUEUE },
+            onToggleShuffle = { viewModel.toggleShuffle() },
+            onCycleRepeat = { viewModel.toggleRepeat() },
+            onToggleAutoplay = { AppSettings.shared.autoLoadMore = !AppSettings.shared.autoLoadMore },
+            onOpenOutput = { outputOpen = true },
+            onListenTogether = onNavigateToListenTogether,
+            onOpenListenTogetherMembers = onNavigateToListenTogether,
+            deviceCaption = if (showDeviceCaption) {
+                {
+                    V17DeviceCaption(
+                        accountName = null,
+                        onOpenOutput = { outputOpen = true },
+                        onOpenMembers = onNavigateToListenTogether,
+                    )
+                }
+            } else {
+                null
+            },
+        )
+    }
 
     Box(modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().hazeSource(playerHaze)) {
@@ -318,7 +352,14 @@ fun ConvxNowPlaying(
             modifier = Modifier.fillMaxSize(),
         )
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val scale = min(maxWidth.value / 393f, maxHeight.value / 852f).coerceIn(0.45f, 1.35f)
+            val wideLayout = maxWidth > maxHeight
+            val boxWidth = maxWidth
+            val scale =
+                if (wideLayout) {
+                    ((maxHeight - 72.dp).value / 385f).coerceIn(0.62f, 1f)
+                } else {
+                    min(maxWidth.value / 393f, maxHeight.value / 852f).coerceIn(0.45f, 1.35f)
+                }
             val baseDensity = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(baseDensity.density * scale, baseDensity.fontScale)) {
                 Box(
@@ -336,6 +377,198 @@ fun ConvxNowPlaying(
                         },
                 ) {
                     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                        if (wideLayout) {
+                            // Wide layout from Convx PlayerV2Frame: square artwork or the queue in the left pane,
+                            // the whole control stack in a fitted right column, actions remain under the volume bar.
+                            val controlsWidth = (boxWidth * 0.49f).coerceAtMost(417.dp)
+                            if (!hero) {
+                                ConvxTopControl(
+                                    videoAvailable = settings.v17ShowVideoSwitch && uiState.isVideoAvailable,
+                                    videoActive = uiState.isVideoModeActive,
+                                    ink = ink,
+                                    onSelectMode = { video -> if (video != uiState.isVideoModeActive) viewModel.toggleVideoMode() },
+                                    onClose = onClose,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                            Box(Modifier.fillMaxWidth().weight(1f)) {
+                                if (hero) {
+                                    ConvxTopControl(
+                                        videoAvailable = settings.v17ShowVideoSwitch && uiState.isVideoAvailable,
+                                        videoActive = uiState.isVideoModeActive,
+                                        ink = ink,
+                                        onSelectMode = { video -> if (video != uiState.isVideoModeActive) viewModel.toggleVideoMode() },
+                                        onClose = onClose,
+                                        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxSize().padding(end = 21.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(13.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                                        contentAlignment = Alignment.CenterEnd,
+                                    ) {
+                                        if (page == ConvxPage.QUEUE) {
+                                            ConvxQueueList(
+                                                items = queueItems,
+                                                keys = queueKeys,
+                                                currentIndex = currentIndex,
+                                                isPlaying = playing,
+                                                queueTitle = uiState.queueTitle,
+                                                ink = ink,
+                                                secondaryInk = secondaryInk,
+                                                surface = artworkSurface,
+                                                locked = settings.isQueueLocked,
+                                                onToggleLock = { settings.isQueueLocked = !settings.isQueueLocked },
+                                                onPlay = { viewModel.playQueueEntry(it) },
+                                                onRemove = { viewModel.removeQueueEntry(it) },
+                                                onMove = { from, to ->
+                                                    if (from in queueKeys.indices && to in queueKeys.indices && from != to) {
+                                                        val reordered = queueKeys.toMutableList()
+                                                        val moved = reordered.removeAt(from)
+                                                        reordered.add(to, moved)
+                                                        viewModel.reorderQueueEntries(reordered)
+                                                    }
+                                                },
+                                                modifier = Modifier.fillMaxSize(),
+                                            )
+                                        } else {
+                                            ConvxCoverArt(
+                                                artUrl = artUrl,
+                                                songId = song.id,
+                                                hero = hero,
+                                                isPlaying = playing,
+                                                settings = settings,
+                                                ink = ink,
+                                                clip = clip,
+                                                videoMode = uiState.isVideoModeActive,
+                                                prevUrl = queueItems.getOrNull(currentIndex - 1)?.thumbnail,
+                                                nextUrl = nextItem?.thumbnail,
+                                                onSwipePrevious = { session?.skipToPrevious() },
+                                                onSwipeNext = { session?.skipToNext() },
+                                                modifier =
+                                                    if (hero) {
+                                                        Modifier.fillMaxSize()
+                                                    } else {
+                                                        Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true)
+                                                    },
+                                            )
+                                        }
+                                    }
+                                    Column(
+                                        modifier = Modifier.width(controlsWidth).fillMaxHeight(),
+                                        verticalArrangement = Arrangement.Center,
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        ConvxMetaRow(
+                                            songId = song.id,
+                                            title = song.title,
+                                            artist = artistNames,
+                                            isLiked = uiState.isLiked,
+                                            ink = ink,
+                                            secondaryInk = secondaryInk,
+                                            onTitleClick = song.albumId?.let { albumId -> { onNavigateToAlbum(albumId) } },
+                                            onArtistClick = song.artists.firstOrNull()?.id?.let { artistId -> { onNavigateToArtist(artistId) } },
+                                            onToggleLike = { viewModel.toggleLike() },
+                                            onOpenMenu = { menuOpen = true },
+                                            modifier =
+                                                Modifier.fillMaxWidth()
+                                                    .padding(horizontal = 12.dp)
+                                                    .padding(top = 6.dp, bottom = 8.dp),
+                                        )
+                                        if (page == ConvxPage.LYRICS) {
+                                            Box(Modifier.fillMaxWidth().weight(1f)) {
+                                                CompositionLocalProvider(LocalDensity provides baseDensity) {
+                                                    LyricsViewWithPosition(
+                                                        viewModel = viewModel,
+                                                        lyrics = uiState.lyrics,
+                                                        songwriters = uiState.lyricsSongwriters,
+                                                        agents = uiState.lyricsAgents,
+                                                        provider = uiState.lyricsProvider,
+                                                        timingOffsetMs = uiState.lyricsOffsetMs,
+                                                        onSeek = viewModel::seekToPosition,
+                                                        isLoading = uiState.isLyricsLoading,
+                                                        textColor = ink,
+                                                        isCasting = false,
+                                                        modifier = Modifier.fillMaxSize().padding(top = 4.dp),
+                                                    )
+                                                }
+                                            }
+                                            Spacer(Modifier.height(4.dp))
+                                            actions(true)
+                                        } else {
+                                            Column(Modifier.fillMaxWidth()) {
+                                                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                                                    ConvxSeekSection(
+                                                        position = shownPosition,
+                                                        duration = durationMs,
+                                                        style = settings.v17SliderStyle,
+                                                        activeColor = ink,
+                                                        timeColor = timeInk,
+                                                        animated = playing,
+                                                        enabled = true,
+                                                        onScrub = { scrubPosition = it },
+                                                        onScrubEnd = {
+                                                            val target = scrubPosition
+                                                            scrubPosition = null
+                                                            if (target != null) {
+                                                                viewModel.seekToPosition(target)
+                                                                playbackPosition.report(target, isPlaying = uiState.isPlaying)
+                                                                playbackPosition.seeks++
+                                                            }
+                                                        },
+                                                    )
+                                                    AnimatedVisibility(
+                                                        visible = settings.v17ShowUpNext && nextItem != null,
+                                                        enter = fadeIn(tween(200)) + expandVertically(tween(220)),
+                                                        exit = fadeOut(tween(150)) + shrinkVertically(tween(180)),
+                                                    ) {
+                                                        nextItem?.let { item ->
+                                                            ConvxUpNext(
+                                                                item = item,
+                                                                ink = ink,
+                                                                secondaryInk = secondaryInk,
+                                                                surface = artworkSurface,
+                                                                onClick = { nextKey?.let(viewModel::playQueueEntry) },
+                                                            )
+                                                        }
+                                                    }
+                                                    Spacer(Modifier.height(30.dp))
+                                                    ConvxTransport(
+                                                        isPlaying = glyphPlaying,
+                                                        isLoading = loading,
+                                                        canSkipPrevious = currentIndex > 0,
+                                                        canSkipNext = uiState.canSkipNext,
+                                                        ink = ink,
+                                                        onPrevious = { session?.skipToPrevious() },
+                                                        onPlayPause = { session?.togglePlayPause() },
+                                                        onNext = { session?.skipToNext() },
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                    )
+                                                    if (settings.v17HideVolumeBar) {
+                                                        Spacer(Modifier.height(19.dp))
+                                                    } else {
+                                                        Spacer(Modifier.height(23.dp))
+                                                        ConvxVolumeBar(
+                                                            volume = deviceVolume,
+                                                            hidden = false,
+                                                            ink = ink,
+                                                            onVolume = { session?.setDeviceVolume(it) },
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                        )
+                                                    }
+                                                }
+                                                Spacer(Modifier.height(8.dp))
+                                                actions(page != ConvxPage.QUEUE)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             AnimatedContent(
                                 targetState = page,
@@ -432,35 +665,22 @@ fun ConvxNowPlaying(
                                                     settings = settings,
                                                     onThumbClick = { page = ConvxPage.COVER },
                                                     onToggleLike = { viewModel.toggleLike() },
-                                                    onOpenMenu = { menuOpen = true },
+                                                    onOpenMenu = { lyricsMenuOpen = true },
                                                 )
                                             }
-                                            if (lines.isEmpty()) {
-                                                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                                                    if (uiState.isLyricsLoading) {
-                                                        CircularProgressIndicator(color = ink, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
-                                                    } else {
-                                                        Text(
-                                                            text = stringResource(Res.string.v17_no_lyrics_available),
-                                                            color = secondaryInk,
-                                                            fontSize = 15.sp,
-                                                        )
-                                                    }
-                                                }
-                                            } else {
-                                                V17LyricsPanel(
-                                                    lines = lines,
-                                                    trackKey = "${song.id}#${uiState.currentQueueIndex}",
-                                                    position = playbackPosition,
-                                                    isPlaying = playing,
-                                                    onSeekToLine = { target ->
-                                                        viewModel.seekToPosition(target)
-                                                        playbackPosition.report(target, isPlaying = uiState.isPlaying)
-                                                        playbackPosition.seeks++
-                                                    },
-                                                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 4.dp),
-                                                )
-                                            }
+                                            LyricsViewWithPosition(
+                                                viewModel = viewModel,
+                                                lyrics = uiState.lyrics,
+                                                songwriters = uiState.lyricsSongwriters,
+                                                agents = uiState.lyricsAgents,
+                                                provider = uiState.lyricsProvider,
+                                                timingOffsetMs = uiState.lyricsOffsetMs,
+                                                onSeek = viewModel::seekToPosition,
+                                                isLoading = uiState.isLyricsLoading,
+                                                textColor = ink,
+                                                isCasting = false,
+                                                modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 4.dp),
+                                            )
                                         }
                                     }
                                     ConvxPage.QUEUE -> {
@@ -486,6 +706,7 @@ fun ConvxNowPlaying(
                                                 queueTitle = uiState.queueTitle,
                                                 ink = ink,
                                                 secondaryInk = secondaryInk,
+                                                surface = artworkSurface,
                                                 locked = settings.isQueueLocked,
                                                 onToggleLock = { settings.isQueueLocked = !settings.isQueueLocked },
                                                 onPlay = { viewModel.playQueueEntry(it) },
@@ -541,6 +762,7 @@ fun ConvxNowPlaying(
                                                 item = item,
                                                 ink = ink,
                                                 secondaryInk = secondaryInk,
+                                                surface = artworkSurface,
                                                 onClick = { nextKey?.let(viewModel::playQueueEntry) },
                                             )
                                         }
@@ -571,34 +793,9 @@ fun ConvxNowPlaying(
                                     }
                                 }
                                 Spacer(Modifier.height(8.dp))
-                                V17ActionRow(
-                                    lyricsOpen = page == ConvxPage.LYRICS,
-                                    queueOpen = page == ConvxPage.QUEUE,
-                                    shuffleEnabled = uiState.isShuffleOn,
-                                    repeatMode = uiState.repeatMode,
-                                    autoplayEnabled = settings.autoLoadMore,
-                                    onToggleLyrics = { page = if (page == ConvxPage.LYRICS) ConvxPage.COVER else ConvxPage.LYRICS },
-                                    onToggleQueue = { page = if (page == ConvxPage.QUEUE) ConvxPage.COVER else ConvxPage.QUEUE },
-                                    onToggleShuffle = { viewModel.toggleShuffle() },
-                                    onCycleRepeat = { viewModel.toggleRepeat() },
-                                    onToggleAutoplay = { AppSettings.shared.autoLoadMore = !AppSettings.shared.autoLoadMore },
-                                    onOpenOutput = { outputOpen = true },
-                                    onListenTogether = onNavigateToListenTogether,
-                                    onOpenListenTogetherMembers = onNavigateToListenTogether,
-                                    deviceCaption =
-                                        if (page != ConvxPage.QUEUE) {
-                                            {
-                                                V17DeviceCaption(
-                                                    accountName = null,
-                                                    onOpenOutput = { outputOpen = true },
-                                                    onOpenMembers = onNavigateToListenTogether,
-                                                )
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                )
+                                actions(page != ConvxPage.QUEUE)
                             }
+                        }
                         }
                     }
                 }
@@ -633,6 +830,42 @@ fun ConvxNowPlaying(
         if (detailsOpen) {
             PopupVisibility(visible = detailsOpen) {
                 platform.SongDetailsSheet(viewModel = viewModel, onDismiss = { detailsOpen = false })
+            }
+        }
+        if (lyricsMenuOpen) {
+            PopupVisibility(visible = lyricsMenuOpen) {
+                platform.LyricsMenu(
+                    viewModel = viewModel,
+                    onDismiss = { lyricsMenuOpen = false },
+                    onShowLyricsOffset = {
+                        lyricsMenuOpen = false
+                        lyricsOffsetOpen = true
+                    },
+                )
+            }
+        }
+        if (lyricsOffsetOpen) {
+            Dialog(
+                onDismissRequest = { lyricsOffsetOpen = false },
+                properties = DialogProperties(usePlatformDefaultWidth = false),
+            ) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+                    Column(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(26.dp))
+                                .background(Color(0xFF141414))
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
+                    ) {
+                        LyricsOffsetEditor(
+                            offsetMs = uiState.lyricsOffsetMs,
+                            onOffsetChange = { offset -> viewModel.setLyricsOffset(song.id, offset) },
+                            onDone = { lyricsOffsetOpen = false },
+                            contentColor = Color.White,
+                        )
+                    }
+                }
             }
         }
         if (outputOpen) {
@@ -740,10 +973,10 @@ private fun ConvxCoverArt(
     val shape = RoundedCornerShape(if (hero) 0.dp else 12.dp)
     val elevation = if (settings.v17ShowThumbnailShadow && !hero) settings.v17ThumbnailShadowElevation.dp else 0.dp
     val surface =
-        when {
-            hero -> Color.Transparent
-            settings.v17PlayerBackgroundStyle == ConvxPlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.surfaceVariant
-            else -> Color.White.copy(alpha = 0.08f)
+        if (hero) {
+            Color.Transparent
+        } else {
+            convxArtworkSurface(settings.v17PlayerBackgroundStyle, ink)
         }
     val restingScale by
         animateFloatAsState(
@@ -1009,7 +1242,7 @@ private fun ConvxAuxHeader(
                     .size(60.dp)
                     .shadow(elevation, shape)
                     .clip(shape)
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .background(convxArtworkSurface(settings.v17PlayerBackgroundStyle, ink))
                     .clickable(onClick = onThumbClick),
         )
         Spacer(Modifier.width(12.dp))
@@ -1601,6 +1834,7 @@ private fun ConvxUpNext(
     item: PlayerViewModel.QueueItemUiModel,
     ink: Color,
     secondaryInk: Color,
+    surface: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1613,7 +1847,7 @@ private fun ConvxUpNext(
             model = ImageRequest.Builder(context).data(item.thumbnail).size(120).build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.08f)),
+            modifier = Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)).background(surface),
         )
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
@@ -1652,6 +1886,7 @@ private fun ConvxQueueList(
     queueTitle: String?,
     ink: Color,
     secondaryInk: Color,
+    surface: Color,
     locked: Boolean,
     onToggleLock: () -> Unit,
     onPlay: (Long) -> Unit,
@@ -1719,7 +1954,7 @@ private fun ConvxQueueList(
                     Modifier
                         .size(48.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color.White.copy(alpha = 0.08f)),
+                        .background(surface),
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(context).data(item.thumbnail).size(160).build(),

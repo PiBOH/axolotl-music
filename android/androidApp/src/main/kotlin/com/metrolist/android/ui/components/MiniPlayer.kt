@@ -296,8 +296,11 @@ fun MiniPlayer(
             durationMs = duration,
             onTogglePlay = { playerConnection.togglePlayPause() },
             onSkipNext = { playerConnection.skipToNext() },
+            onSkipPrevious = { playerConnection.skipToPrevious() },
+            canSkipNext = canSkipNext,
+            canSkipPrevious = canSkipPrevious,
             onExpand = onExpand,
-            modifier = modifier.padding(horizontal = 12.dp),
+            modifier = modifier,
         )
         return
     }

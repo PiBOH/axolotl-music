@@ -187,7 +187,14 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       `resolveForDownload`.
 - [x] Offer both owner logos (`logos/1`, `logos/2`) for the launcher icon and
       the in-app/About logo, leaving the library screen's category artwork alone.
-- [ ] Add inline lyrics to the Convx v17 player.
+- [x] Give the Convx v17 lyrics page Metrolist's full lyrics view (`LyricsViewWithPosition`),
+      with text size, alignment, romanization, AI translation, lyrics menu and offset editor.
+- [x] Add the Convx-style wide layout to the v17 player (artwork/queue left pane, fitted
+      controls right column, lyrics in the right column, action row under the volume bar).
+- [x] Rebuild the Apple mini player from BitChord v1.10.1 Hotfix's `MiniPlayer`
+      (40 dp artwork, 32 dp play and 25 dp skip glyphs, swipe to change track).
+- [x] Fix nightlies with an unchanged version: compare the installed base APK digest
+      and reject only an older nightly version.
 - [ ] Carry the peer's volume, repeat mode and shuffle with a device-sync
       snapshot instead of leaving the phone's own.
 - [ ] Repair the device-sync relay on Render from `render.yaml` and pair a phone

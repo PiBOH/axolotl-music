@@ -1,3 +1,21 @@
+## [14.1.0.9_DE-2.0.0-beta20] - 2026-12-28
+
+### ✨ Added
+
+- [APK] **The v17 lyrics page uses Metrolist's full lyrics view.**
+
+### 🔧 Changed
+
+- [APK] **Wide layout for the v17 player, from Convx.**
+- [APK] **Apple mini player rebuilt from BitChord v1.10.1 Hotfix.**
+
+### 🐛 Fixed
+
+- [APK] **Nightly downloads are offered again.**
+- [APK] **Squared artwork backgrounds hold their surface.**
+
+**Measured:** `cd android && ./gradlew :androidApp:assembleFossDebug --no-configuration-cache` builds `14.1.0.9` (BUILD SUCCESSFUL) and installs on `com.piboh.axolotl.debug`; the media stream stays at volume 0 (`cmd media_session volume --stream 3 --get` reports `volume is 0 in range [0..150]`). On the phone: the BitChord-style Apple mini player shows the 40 dp artwork, title/artist, 32 dp play and 25 dp skip glyphs in the bordered pill, and a left swipe on the pill changes the track from *Moves like Jagger* to *Wake Me Up*; the landscape player shows the square cover on the left and the fitted controls on the right with the action row under the volume bar, and the lyrics and queue pages keep the left pane with lyrics/queue in the right column; the lyrics menu opens with the Metrolist actions and the offset editor dialog.
+
 ## [14.1.0.8_DE-2.0.0-beta20] - 2026-12-25
 
 ### ✨ Added
