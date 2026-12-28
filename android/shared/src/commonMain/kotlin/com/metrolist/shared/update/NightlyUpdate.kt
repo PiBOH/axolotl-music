@@ -34,10 +34,12 @@ fun checkNightly(
     assetDigest: String?,
     installedDigest: String,
 ): NightlyCheck {
+    val asset = assetDigest?.trim()?.let { value -> value.substringAfter(':', value).lowercase() }
+    val installed = installedDigest.trim().lowercase()
     val commit = nightlyBuildCommit(currentVersion)
     return when {
-        assetDigest.isNullOrBlank() || assetDigest == installedDigest -> NightlyCheck(false, installedDigest)
-        commit != null && targetCommit?.startsWith(commit) == true -> NightlyCheck(false, assetDigest)
-        else -> NightlyCheck(true, installedDigest)
+        asset.isNullOrEmpty() || asset == installed -> NightlyCheck(false, installed)
+        commit != null && targetCommit?.startsWith(commit) == true -> NightlyCheck(false, asset)
+        else -> NightlyCheck(true, installed)
     }
 }

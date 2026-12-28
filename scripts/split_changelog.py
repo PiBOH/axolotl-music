@@ -98,6 +98,10 @@ def main():
             else:
                 stats["dropped_bullets"] += 1
             continue
+        # Measurements stay in CHANGELOG.dev.md and are left out of the public changelog.
+        if line.startswith("**Measured:**"):
+            stats["measured"] = stats.get("measured", 0) + 1
+            continue
         # a note at column 0
         if line.startswith(">") or line.startswith("**"):
             stats["notes"] += 1

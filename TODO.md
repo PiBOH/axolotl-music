@@ -197,6 +197,8 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       and reject only an older nightly version.
 - [x] Parse nightly APK names with more than one suffix segment (`-nightly-gms.apk`)
       so the nightly version is read as `x.y.z.w` and not as the tag name `nightly`.
+- [x] Compare normalised digests in `checkNightly` so an installed nightly does not
+      offer itself when the cached update is reloaded.
 - [ ] Carry the peer's volume, repeat mode and shuffle with a device-sync
       snapshot instead of leaving the phone's own.
 - [ ] Repair the device-sync relay on Render from `render.yaml` and pair a phone

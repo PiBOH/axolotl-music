@@ -1,3 +1,11 @@
+## [14.1.0.11_DE-2.0.0-beta20] - 2026-12-28
+
+### 🐛 Fixed
+
+- [APK] **A freshly installed nightly no longer offers itself.** `checkNightly` compared the index digest (`sha256:<hex>`) with the installed base APK digest (`<hex>`), so the two never matched and the cached nightly remained an available update after install. Both sides are now normalised to bare lowercase hex before the comparison; `download()` still verifies the prefixed digest as before. A `NightlyUpdateTest` covers the prefixed equality, a different digest and the same-commit confirmation.
+
+**Measured:** `:shared:testAndroidHostTest --tests com.metrolist.shared.update.NightlyUpdateTest` and `:androidApp:assembleFossDebug` pass; the phone media stream stays at volume 0.
+
 ## [14.1.0.10_DE-2.0.0-beta20] - 2026-12-28
 
 ### 🐛 Fixed
