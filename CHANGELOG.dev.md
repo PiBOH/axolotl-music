@@ -1,3 +1,11 @@
+## [14.1.0.10_DE-2.0.0-beta20] - 2026-12-28
+
+### 🐛 Fixed
+
+- [APK] **Nightly APK names are parsed again.** `APK_ASSET_VERSION` matched only one hyphenated suffix, so `AxolotlMusic-14.1.0.9-nightly-gms.apk` fell back to the tag name `nightly`, `ReleaseVersion.parse` failed and `compareVersions` returned 0, which made the old `<= 0` check reject every nightly as current. The pattern now accepts any number of hyphenated segments, so the nightly version (`14.1.0.10`) and its asset digest are read correctly and the same-version digest check can offer a fresh nightly.
+
+**Measured:** `cd android && ./gradlew :androidApp:assembleFossDebug --no-configuration-cache` builds `14.1.0.10` (BUILD SUCCESSFUL); the phone media stream stays at volume 0.
+
 ## [14.1.0.9_DE-2.0.0-beta20] - 2026-12-28
 
 ### ✨ Added

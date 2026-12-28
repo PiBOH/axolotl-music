@@ -1,3 +1,11 @@
+## [14.1.0.10_DE-2.0.0-beta20] - 2026-12-28
+
+### 🐛 Fixed
+
+- [APK] **Nightly APK names are parsed again.**
+
+**Measured:** `cd android && ./gradlew :androidApp:assembleFossDebug --no-configuration-cache` builds `14.1.0.10` (BUILD SUCCESSFUL); the phone media stream stays at volume 0.
+
 ## [14.1.0.9_DE-2.0.0-beta20] - 2026-12-28
 
 ### ✨ Added

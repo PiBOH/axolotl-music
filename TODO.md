@@ -195,6 +195,8 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       (40 dp artwork, 32 dp play and 25 dp skip glyphs, swipe to change track).
 - [x] Fix nightlies with an unchanged version: compare the installed base APK digest
       and reject only an older nightly version.
+- [x] Parse nightly APK names with more than one suffix segment (`-nightly-gms.apk`)
+      so the nightly version is read as `x.y.z.w` and not as the tag name `nightly`.
 - [ ] Carry the peer's volume, repeat mode and shuffle with a device-sync
       snapshot instead of leaving the phone's own.
 - [ ] Repair the device-sync relay on Render from `render.yaml` and pair a phone

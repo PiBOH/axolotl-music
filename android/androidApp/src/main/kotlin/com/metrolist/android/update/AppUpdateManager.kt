@@ -1135,7 +1135,7 @@ private const val CACHE_SOURCE = "github-releases-axolotl-v1"
 
 /** Reads the edition's version out of an APK asset name, e.g. `AxolotlMusic-14.1.0.1-gms.apk`. */
 private object APK_ASSET_VERSION {
-    private val pattern = Regex("(?i)axolotlmusic-(\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)(?:-[a-z]+)?\\.apk")
+    private val pattern = Regex("(?i)axolotlmusic-(\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)(?:-[a-z0-9]+)*\\.apk")
 
     fun find(assets: List<GitHubReleaseAsset>): String? =
         assets.firstNotNullOfOrNull { asset -> pattern.find(asset.name)?.groupValues?.get(1) }
