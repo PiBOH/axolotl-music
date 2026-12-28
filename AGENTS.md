@@ -321,10 +321,11 @@ generator reads these two files; nothing reads the removed file.
   file draws and scales them by one factor. The monochrome layer is that file's
   own alpha channel in a single colour, which is what a themed icon is.
 - **The mark sits in the adaptive icon's safe zone.** A launcher shows the middle
-  72 dp of the 108 dp canvas and masks it, so the artwork is scaled to 66 % of
-  the canvas and centred: it keeps the master's proportions and never reaches
-  past a mask. The tile behind it is this project's dark `#0B0B10`, because the
-  master carries no background of its own.
+  72 dp of the 108 dp canvas and masks it, and the platform's safe zone is a
+  66 dp circle. The artwork is scaled to 48 % of the canvas and centred, so its
+  furthest pixel stays inside that circle for both logos and never reaches past a
+  mask. The tile behind it is this project's dark `#0B0B10`, because the master
+  carries no background of its own.
 - **The icons and the About logos are generated, not hand-drawn**:
   `android/scripts/generate_app_icons.py` reads `logos/1/logo.png` (`MASTER`)
   and `logos/2/logo.png` (`ALT_MASTER`) and writes the layers — the raster mark
@@ -1064,8 +1065,8 @@ sends `/clean`:
    task), `android/.gradle` and `android/*/build`.
 3. Remove the caches those builds filled, because they are what actually takes
    the disk: `~/.gradle/caches` and `~/.gradle/daemon`, the npm cache and the
-   system temp directory. Measured once: about **9.5 GB** in `~/.gradle` from one
-   day of APK builds.
+   scratch files this work created under `.ignore/`. Measured once: about
+   **9.5 GB** in `~/.gradle` from one day of APK builds.
 4. `adb kill-server` — no adb server is left running.
 5. Check `git status` for stray files and remove them from the working tree.
 
@@ -1619,8 +1620,9 @@ the machine:
 `.ignore/` at the workspace root is where temporary and scratch files go:
 downloads, extracted archives, screenshots, logs, sample backups and one-off
 scripts written for a task. It is gitignored and never committed. Do not leave
-scratch files at the workspace root or inside source folders. `/clean` removes
-what the work put there; the rest of `.ignore/` belongs to the owner and is not
+scratch files at the workspace root or inside source folders. Never write
+scratch files to `/tmp` or the system temp directory. `/clean` removes what the
+work put in `.ignore/`; the rest of `.ignore/` belongs to the owner and is not
 touched without asking first.
 
 ### 11.7 Memory — decisions and why

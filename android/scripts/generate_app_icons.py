@@ -13,8 +13,8 @@ The artwork is not knocked out of its background and no light-theme twin is
 derived from it. Two technical layers are still needed because Android asks for
 them, and both are derived by reading the master's own pixels:
 
-* the launcher foreground is the master itself, full bleed, so a launcher mask
-  only ever crops the dark margin around the artwork;
+* the launcher foreground scales the master mark into the adaptive safe zone,
+  centred, so a launcher mask never crops it;
 * a monochrome layer (the adaptive icon's, and the themed icon the system
   draws) is the master's luminance as an alpha mask, which is what a
   single-colour layer is by definition.
@@ -45,10 +45,12 @@ ALT_MASTER = REPO_ROOT / "logos" / "2" / "logo.png"
 ICON_BACKGROUND = (11, 11, 16)
 RES = REPO_ROOT / "android" / "androidApp" / "src" / "main" / "res"
 
-# Adaptive icons draw a 108dp canvas and mask it; the artwork sits inside 66 %
-# of it, which is the platform's safe zone, so every mask keeps it whole.
+# Adaptive icons draw a 108dp canvas and mask the middle 72dp; the platform's
+# safe zone is a 66dp circle. Scaling the mark to 48 % of the canvas keeps its
+# furthest pixel inside that circle for both logos (measured radius <= 33 dp),
+# so every mask keeps it whole without cropping.
 CANVAS_DP = 108
-SAFE_FRACTION = 0.66
+SAFE_FRACTION = 0.48
 DENSITIES = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0, "xxhdpi": 3.0, "xxxhdpi": 4.0}
 
 NIGHT = "#FF0B0B10"
@@ -175,9 +177,9 @@ def write_mark() -> None:
     """The foreground, laid inside the adaptive icon's safe zone.
 
     A launcher only shows the middle 72 dp of the 108 dp canvas and masks it to
-    its own shape, so the artwork is scaled as one piece, by one factor, to 66 %
+    its own shape, so the artwork is scaled as one piece, by one factor, to 48 %
     of the canvas and centred: the mark keeps its proportions from `logo.png`
-    and can never reach past any mask.
+    and fits inside the 66 dp safe circle without reaching past any mask.
     """
     seen = set()
     for _, _, _, master, mark_name, mono_name, _ in VARIANTS.values():
