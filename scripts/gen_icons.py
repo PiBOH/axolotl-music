@@ -21,11 +21,14 @@ Outputs (written to desktopApp/src/desktopMain/resources/):
 
 Issue #4: the mark used to fill about 51% x 63% of the canvas and looked small
 in the macOS icon box and in the taskbar. The mark is cropped to its own pixels
-and scaled so it fills about 82% of the canvas height (30% larger), centred,
-keeping its proportions. The source files in logos/ are never modified.
+and scaled so it fills 90% of the canvas height (with a 94% width cap), centred,
+keeping its proportions. The runtime SVG copies get the same viewport so the
+window, taskbar and tray icons match the package icons. The source files in
+logos/ are never modified.
 """
 
 import argparse
+import re
 import shutil
 import struct
 from io import BytesIO
@@ -38,8 +41,8 @@ LOGOS_DIR = REPO_ROOT / "logos"
 RESOURCES = REPO_ROOT / "desktopApp" / "src" / "desktopMain" / "resources"
 
 # Fraction of the canvas the mark's longest constrained edge fills.
-TARGET_HEIGHT_RATIO = 0.82
-TARGET_WIDTH_RATIO = 0.92
+TARGET_HEIGHT_RATIO = 0.90
+TARGET_WIDTH_RATIO = 0.94
 
 ICO_SIZES = [16, 24, 32, 48, 64, 128, 256]
 
@@ -87,17 +90,53 @@ def write_runtime_logos() -> None:
     for number in numbers:
         folder = out_dir / str(number)
         folder.mkdir(parents=True, exist_ok=True)
-        mark = load_mark(number)
+        source = LOGOS_DIR / str(number) / "logo.png"
+        image = Image.open(source).convert("RGBA")
+        bbox = image.getchannel("A").getbbox()
+        if bbox is None:
+            raise SystemExit(f"Logo source has no visible pixels: {source}")
+        mark = image.crop(bbox)
         render_mark(mark, 512).save(folder / "logo.png", "PNG")
         print(f"  logos/{number}/logo.png -> {folder / 'logo.png'}")
         svg = LOGOS_DIR / str(number) / "logo.svg"
         if svg.is_file():
-            shutil.copyfile(svg, folder / "logo.svg")
+            normalize_svg(svg, folder / "logo.svg", bbox, image.size)
             print(f"  logos/{number}/logo.svg -> {folder / 'logo.svg'}")
         else:
             print(f"  note: logos/{number}/logo.svg is missing, the app will use logo.png")
     (out_dir / "logos.txt").write_text("".join(f"{number}\n" for number in numbers), encoding="utf-8")
     print(f"  logos/logos.txt -> {out_dir / 'logos.txt'}")
+
+def normalize_svg(svg_path: Path, out_path: Path, bbox, image_size) -> None:
+    """Gives the SVG copy the same enlarged viewport as render_mark."""
+    text = svg_path.read_text(encoding="utf-8")
+    match = re.search(r"<svg\b[^>]*>", text)
+    opening = match.group(0) if match else ""
+    width = re.search(r'\bwidth="([0-9.]+)"', opening)
+    height = re.search(r'\bheight="([0-9.]+)"', opening)
+    if not match or not width or not height:
+        shutil.copyfile(svg_path, out_path)
+        return
+    svg_w, svg_h = float(width.group(1)), float(height.group(1))
+    img_w, img_h = image_size
+    x0, y0, x1, y1 = bbox
+    bx0, bx1 = x0 * svg_w / img_w, x1 * svg_w / img_w
+    by0, by1 = y0 * svg_h / img_h, y1 * svg_h / img_h
+    bw, bh = bx1 - bx0, by1 - by0
+    side = max(bh / TARGET_HEIGHT_RATIO, bw / TARGET_WIDTH_RATIO)
+    cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2
+    top_left_x, top_left_y = cx - side / 2, cy - side / 2
+
+    def fmt(value: float) -> str:
+        return f"{value:.3f}".rstrip("0").rstrip(".")
+
+    cleaned = re.sub(r'\s+(?:width|height|viewBox)="[^"]*"', "", opening)
+    tag = (
+        f'{cleaned[:-1]} width="{fmt(side)}" height="{fmt(side)}" '
+        f'viewBox="{fmt(top_left_x)} {fmt(top_left_y)} {fmt(side)} {fmt(side)}">'
+    )
+    out_path.write_text(text[: match.start()] + tag + text[match.end() :], encoding="utf-8")
+
 
 def render_mark(mark: Image.Image, canvas: int) -> Image.Image:
     """Centres the cropped mark on a transparent square canvas, enlarged to target."""

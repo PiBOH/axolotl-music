@@ -128,6 +128,14 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
 - [x] Enlarge the desktop/package icons by 30 % from `logos/1/logo.png`, point
       the Windows installer icon at `desktopApp`, and add DE/APK issue templates
       using the existing labels.
+- [x] Resolve issue #4: enlarge the desktop package, window, taskbar and tray
+      icons to 90 % height (runtime SVG copies normalized to the same viewport)
+      and shrink both Android adaptive-icon marks to 48 % of the 108 dp canvas
+      so they fit the 66 dp safe circle.
+- [x] Resolve issue #5: verify the in-app updater's nightly channel against the
+      live `de-nightly` `nightly.json` (split chunks, size and SHA-256 checks).
+- [x] Give every branch a README: `de-nightly` and `apk-nightly` write their own
+      README in the nightly publish job, alongside the three source/site branches.
 - [x] Multi-logo: choose in-app logo N from `logos/N` in Settings → Appearance;
       `DesktopLogo` renders `logos/<N>/logo.svg` with SVG when present and
       `logo.png` as fallback, `gen_icons.py` publishes every folder under

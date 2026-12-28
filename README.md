@@ -92,8 +92,9 @@ It is a **Compose Multiplatform** application in **Kotlin**, playing through **l
 
 ### 🔄 Updates from GitHub
 - The Updates page lives in the Settings root: installed and latest version, release notes, download, install.
+- An opt-in *Nightly builds* switch follows the nightly channel from the `de-nightly` branch, including split downloads.
 - The installer is verified by SHA-256 before it runs.
-- A new build appears when a release is published, and the check never blocks the player.
+- A new build appears when a release or nightly is published, and the check never blocks the player.
 
 </td>
 <td width="50%">

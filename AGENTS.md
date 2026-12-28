@@ -330,10 +330,11 @@ file.
   file draws and scales them by one factor. The monochrome layer is that file's
   own alpha channel in a single colour, which is what a themed icon is.
 - **The mark sits in the adaptive icon's safe zone.** A launcher shows the middle
-  72 dp of the 108 dp canvas and masks it, so the artwork is scaled to 66 % of
-  the canvas and centred: it keeps the master's proportions and never reaches
-  past a mask. The tile behind it is this project's dark `#0B0B10`, because the
-  master carries no background of its own.
+  72 dp of the 108 dp canvas and masks it, and the platform's safe zone is a
+  66 dp circle. The artwork is scaled to 48 % of the canvas and centred, so its
+  furthest pixel stays inside that circle for both logos and never reaches past a
+  mask. The tile behind it is this project's dark `#0B0B10`, because the master
+  carries no background of its own.
 - **The icon and the About logo are generated, not hand-drawn**:
   `android/scripts/generate_app_icons.py` reads that one master and writes the
   layers — the raster mark per density
@@ -1076,10 +1077,17 @@ sends `/clean`:
    task), `android/.gradle` and `android/*/build`.
 3. Remove the caches those builds filled, because they are what actually takes
    the disk: `~/.gradle/caches` and `~/.gradle/daemon`, the npm cache and the
-   system temp directory. Measured once: about **9.5 GB** in `~/.gradle` from one
-   day of APK builds.
+   scratch files this work created under `.ignore/`. Measured once: about
+   **9.5 GB** in `~/.gradle` from one day of APK builds.
 4. `adb kill-server` — no adb server is left running.
 5. Check `git status` for stray files and remove them from the working tree.
+
+**Only `.ignore/` is scratch.** Temporary files, downloads, screenshots, logs and
+one-off scripts for a task go under `.ignore/` at the workspace root, which is
+gitignored. Never write scratch files to `/tmp` or the system temp directory.
+Clean up what the work put in `.ignore/` before finishing; `/clean` removes only
+those scratch files and leaves the rest of `.ignore/` (including the owner's
+`.ignore/portable-axl`) alone.
 
 Never remove the Android SDK, `.git`, a file the owner supplied (`logo.png` and
 the other brand masters), anything under `desktop/icons/`, or a directory the
