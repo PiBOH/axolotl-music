@@ -1078,15 +1078,32 @@ sends `/clean`:
    task), `android/.gradle` and `android/*/build`, and in a worktree
    `.worktrees/de/build`, `.worktrees/de/.gradle` and `.worktrees/de/.kotlin`.
 3. Remove the caches those builds filled, because they are what actually takes
-   the disk: `~/.gradle/caches` and `~/.gradle/daemon`, the Kotlin daemon cache
-   `~/.kotlin`, the adb cache `~/.android/cache` and `~/.android/build-cache`,
-   the npm cache (`%LOCALAPPDATA%/npm-cache`, `~/.npm`), any `*.tsbuildinfo` or
-   `node_modules/.cache` a TypeScript build wrote, `~/.cache/pkg`, and the
-   scratch files this work created under `.ignore/`. Measured once: about
-   **9.5 GB** in `~/.gradle` from one day of APK builds; `%LOCALAPPDATA%/npm-cache`
-   was 460 MB on 2026-12-29. Keep `~/.gradle/wrapper` (the Gradle download, not a
-   build output), `~/.android/avd`, `~/.android/adbkey` and the app caches
-   (`~/.cache/metrolist`, `~/.cache/bitchord`).
+   the disk. On this machine that is where the space of C: comes back:
+   - Gradle and JVM: `~/.gradle/caches`, `~/.gradle/daemon`, `~/.gradle/wrapper`,
+     `~/.gradle/compose-jb`, `~/.gradle/build-scan-data`, `~/.gradle/kotlin-profile`,
+     `~/.kotlin`, `~/.m2`, `~/.javacpp`, `~/.openjfx`, `~/.skiko`.
+   - adb and emulator: `~/.android/cache`, `~/.android/build-cache`, the AVD under
+     `~/.android/avd/` (`*.avd`), and from `%LOCALAPPDATA%/Android/Sdk` the parts the
+     build does not need: `emulator`, `system-images`, `sources`, and every
+     `build-tools/<v>` and `platforms/android-<v>` older than the ones
+     `android/gradle.properties` and `build.gradle.kts` name (37.0.0, android-37.1 on
+     2026-12-29). The current build-tools, NDK and CMake stay.
+   - Node and Python: the npm cache (`%LOCALAPPDATA%/npm-cache`, `~/.npm`), any
+     `*.tsbuildinfo` or `node_modules/.cache` a TypeScript build wrote, `~/.cache/pkg`,
+     `%LOCALAPPDATA%/pip`, `%LOCALAPPDATA%/ms-playwright`.
+   - The desktop app's own caches: `~/.axolotlmusic/cache`, `javafx-cache`,
+     `javacpp`, `image_cache`, `animated_artwork_cache`, `~/.cache/metrolist`,
+     `~/.cache/bitchord`.
+   - The agent's own caches: the leftover installer in
+     `%LOCALAPPDATA%/codebufffreebuff-desktop-updater` (renamed
+     `@codebufffreebuff-desktop-updater` since) and the Chromium caches under
+     `%APPDATA%/Freebuff` (`Cache`, `Code Cache`, `GPUCache`, and the like), which
+     are locked while the app runs and go on the next pass.
+   - The scratch files this work created under `.ignore/`.
+   Measured once: about **9.5 GB** in `~/.gradle` from one day of APK builds. On
+   2026-12-29 this list freed about **11 GB** on C: (20.5 GB free afterwards).
+   Keep `~/.android/adbkey`. Never the owner's own files (Downloads, Documents,
+   app data).
 4. `adb kill-server` (`%LOCALAPPDATA%/Android/Sdk/platform-tools/adb.exe` on this
    machine) — no adb server is left running.
 5. Remove the temporary folders the work created. Scratch goes under `.ignore/`
@@ -1106,10 +1123,13 @@ files into a tracked folder, a worktree or `/tmp`; never move the owner's files
 under `.ignore/` or `%TEMP%` into the repository, and never delete what belongs
 to the owner there.
 
-Never remove the Android SDK, `.git`, a file the owner supplied (`logo.png` and
-the other brand masters), anything under `desktop/icons/`, or a directory the
-owner made (`.ignore/`, `.worktrees/`) without asking first. Say what was removed
-and what was kept, with the gigabytes. The cost of the next build is the point of
+Never remove `.git`, a file the owner supplied (`logo.png` and the other brand
+masters), anything under `desktop/icons/`, an Android SDK part the build needs
+(current build-tools, NDK, CMake, platform-tools), the owner's data (Downloads,
+Documents, browser profiles, `Packages`, `%APPDATA%/Telegram Desktop`), the
+system files (`hiberfil.sys`, `pagefile.sys`) or a directory the owner made
+(`.ignore/`, `.worktrees/`) without asking first. Say what was removed and what
+was kept, with the gigabytes. The cost of the next build is the point of
 the step: caches are rebuilt, not shipped.
 
 ### Pre-commit checklist
