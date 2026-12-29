@@ -1071,23 +1071,40 @@ A release commit leaves no scratch behind on the machine. Do this **before** a
 commit that carries program code, and any time the owner asks for a cleanup or
 sends `/clean`:
 
-1. `cd android && ./gradlew --stop` — stop the Gradle daemons.
+1. `cd android && ./gradlew --stop` — stop the Gradle daemons, here and in
+   every worktree (`./gradlew --stop` at the root and in `.worktrees/de`).
 2. Remove the outputs the work produced, all regenerable: the root `build/`
    (screenshots, logs, extracted upstream trees, one-off scripts written for the
-   task), `android/.gradle` and `android/*/build`.
+   task), `android/.gradle` and `android/*/build`, and in a worktree
+   `.worktrees/de/build`, `.worktrees/de/.gradle` and `.worktrees/de/.kotlin`.
 3. Remove the caches those builds filled, because they are what actually takes
-   the disk: `~/.gradle/caches` and `~/.gradle/daemon`, the npm cache and the
+   the disk: `~/.gradle/caches` and `~/.gradle/daemon`, the Kotlin daemon cache
+   `~/.kotlin`, the adb cache `~/.android/cache` and `~/.android/build-cache`,
+   the npm cache (`%LOCALAPPDATA%/npm-cache`, `~/.npm`), any `*.tsbuildinfo` or
+   `node_modules/.cache` a TypeScript build wrote, `~/.cache/pkg`, and the
    scratch files this work created under `.ignore/`. Measured once: about
-   **9.5 GB** in `~/.gradle` from one day of APK builds.
-4. `adb kill-server` — no adb server is left running.
-5. Check `git status` for stray files and remove them from the working tree.
+   **9.5 GB** in `~/.gradle` from one day of APK builds; `%LOCALAPPDATA%/npm-cache`
+   was 460 MB on 2026-12-29. Keep `~/.gradle/wrapper` (the Gradle download, not a
+   build output), `~/.android/avd`, `~/.android/adbkey` and the app caches
+   (`~/.cache/metrolist`, `~/.cache/bitchord`).
+4. `adb kill-server` (`%LOCALAPPDATA%/Android/Sdk/platform-tools/adb.exe` on this
+   machine) — no adb server is left running.
+5. Remove the temporary folders the work created. Scratch goes under `.ignore/`
+   at the workspace root (gitignored) or under `%TEMP%`, and nowhere else: a
+   temporary folder left in the repository tree, a worktree or any other place
+   is a mistake and is deleted before finishing. Under `%TEMP%` remove only the
+   entries this work created, never the running tool's own live folders. Clean
+   up what the work put in `.ignore/`; `/clean` removes only those scratch files
+   and leaves the rest of `.ignore/` (including the owner's `.ignore/portable-axl`)
+   alone.
+6. Check `git status` for stray files and remove them from the working tree.
 
-**Only `.ignore/` is scratch.** Temporary files, downloads, screenshots, logs and
-one-off scripts for a task go under `.ignore/` at the workspace root, which is
-gitignored. Never write scratch files to `/tmp` or the system temp directory.
-Clean up what the work put in `.ignore/` before finishing; `/clean` removes only
-those scratch files and leaves the rest of `.ignore/` (including the owner's
-`.ignore/portable-axl`) alone.
+**Only `.ignore/` and `%TEMP%` are scratch.** Temporary files, downloads,
+screenshots, logs and one-off scripts for a task go under `.ignore/` at the
+workspace root, which is gitignored, or under `%TEMP%`. Never write scratch
+files into a tracked folder, a worktree or `/tmp`; never move the owner's files
+under `.ignore/` or `%TEMP%` into the repository, and never delete what belongs
+to the owner there.
 
 Never remove the Android SDK, `.git`, a file the owner supplied (`logo.png` and
 the other brand masters), anything under `desktop/icons/`, or a directory the
