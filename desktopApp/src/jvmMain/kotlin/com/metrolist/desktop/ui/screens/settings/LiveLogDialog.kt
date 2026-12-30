@@ -89,11 +89,7 @@ fun LiveLogDialog(onClose: () -> Unit) {
         if (entries.isNotEmpty()) scope.launch { listState.animateScrollToItem(entries.lastIndex) }
     }
 
-    Dialog(
-        onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
             Surface(
                 modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 1040.dp).heightIn(max = 720.dp),
                 shape = RoundedCornerShape(28.dp),
@@ -188,7 +184,6 @@ fun LiveLogDialog(onClose: () -> Unit) {
                 }
             }
         }
-    }
 }
 
 @Composable

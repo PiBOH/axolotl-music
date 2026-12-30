@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -19,14 +20,12 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.tan
-import kotlin.time.TimeSource
 
 /** The semantics tag the notes canvas carries, so a test can find it. */
 const val NOTES_TEST_TAG = "lyric-notes"
@@ -49,14 +48,13 @@ fun BouncingNotes(
 
     LaunchedEffect(isPlaying) {
         if (!isPlaying) return@LaunchedEffect
-        var last = TimeSource.Monotonic.markNow()
         val speed = 1f / 3.5f
+        var lastFrame = withFrameNanos { it }
         while (true) {
-            delay(33L)
-            val now = TimeSource.Monotonic.markNow()
-            val dt = (now - last).inWholeMicroseconds / 1_000_000f
+            val frame = withFrameNanos { it }
+            val dt = ((frame - lastFrame) / 1_000_000_000f).coerceAtMost(0.1f)
             bubbleProgress = (bubbleProgress + dt * speed) % 1f
-            last = now
+            lastFrame = frame
         }
     }
 

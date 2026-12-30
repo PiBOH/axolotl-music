@@ -1,3 +1,101 @@
+
+
+## [14.1.0.11_DE-2.0.0-beta20] - 2026-12-30
+
+### ✨ Added
+
+- [DE] **Per-track tempo and pitch.** `Settings` stores a `songTempoPitch` map keyed by song ID, the Axolotl player's tempo/pitch dialog adds *Remember for this track*, and `PlayerState.updateCurrentTrack` applies the saved override (or the session setting) on every track change.
+- [DE] **beta9 keyboard shortcuts are restored.** The global dispatcher handles Mod+S shuffle, Mod+R repeat, Mod+Q/Alt+Q queue, Mod+L go to current song, Mod+Period stop, Mod+Shift+M mini player, Mod+Up/Down volume, Mod+Shift+Up/Down min/max volume, F11 fullscreen and F1 shortcuts.
+- [APK] **Bouncing notes replace the circular lyrics indicator.** `android/shared/.../lyrics/BouncingNotes.kt` is ported from DE and used by `IntervalIndicator` and the empty-lyrics state.
+
+### 🐛 Fixed
+
+- [DE] **The updater only accepts desktop releases.** `DesktopUpdateManager.parseReleases` keeps `_DE-` tags and nightlies only, skips APK/nightly metadata assets, and never treats an APK tag as a newer desktop version.
+- [DE] **OBS opening and a flat EQ no longer degrade desktop audio.** The Java Sound line buffer is 350 ms, and `ParametricEqualizer`/`AudioRenderer` bypass the DSP path bit-exactly when the EQ is off or identity.
+- [DE] **Bouncing notes stay animated.** `BouncingNotes` advances with `withFrameNanos` instead of a 33 ms delay loop, and `IntervalIndicator` no longer freezes `isActiveGap` in an unkeyed derived state.
+- [DE] **Queue durations use milliseconds.** `AxolotlQueuePanel` and the `AxolotlHeroPlayer` fallback convert `SongItem.duration` seconds to milliseconds before `formatDuration`.
+- [DE] **Performance Monitor and Live logs stay inside the main window.** `DevToolsFloatingWindow` and `LiveLogDialog` render as in-window overlays instead of platform `Dialog` windows.
+- [APK] **Playback no longer stops when the task is cleared or the screen sleeps.** `stopMusicOnTaskClear` defaults to off, the audio buffer target is 4 MB, and `MusicService` holds a partial wake lock while playing.
+
+### 🐛 Fixed
+
+- [APK] **A freshly installed nightly no longer offers itself.** `checkNightly` compared the index digest (`sha256:<hex>`) with the installed base APK digest (`<hex>`), so the two never matched and the cached nightly remained an available update after install. Both sides are now normalised to bare lowercase hex before the comparison; `download()` still verifies the prefixed digest as before. A `NightlyUpdateTest` covers the prefixed equality, a different digest and the same-commit confirmation.
+
+**Measured:** `:shared:testAndroidHostTest --tests com.metrolist.shared.update.NightlyUpdateTest` and `:androidApp:assembleFossDebug` pass; the phone media stream stays at volume 0.
+
+**Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain --no-daemon` and `:desktopApp:createDistributable` pass (BUILD SUCCESSFUL); `cd android && ./gradlew :androidApp:compileFossDebugKotlin --no-configuration-cache --no-daemon --console=plain` passes (BUILD SUCCESSFUL). Audio, lyrics, shortcuts, updater, Device Sync and playback behavior were not run on hardware.
+
+## [14.1.0.10_DE-2.0.0-beta20] - 2026-12-28
+
+### 🐛 Fixed
+
+- [APK] **Nightly APK names are parsed again.** `APK_ASSET_VERSION` matched only one hyphenated suffix, so `AxolotlMusic-14.1.0.9-nightly-gms.apk` fell back to the tag name `nightly`, `ReleaseVersion.parse` failed and `compareVersions` returned 0, which made the old `<= 0` check reject every nightly as current. The pattern now accepts any number of hyphenated segments, so the nightly version (`14.1.0.10`) and its asset digest are read correctly and the same-version digest check can offer a fresh nightly.
+
+**Measured:** `cd android && ./gradlew :androidApp:assembleFossDebug --no-configuration-cache` builds `14.1.0.10` (BUILD SUCCESSFUL); the phone media stream stays at volume 0.
+
+## [14.1.0.9_DE-2.0.0-beta20] - 2026-12-28
+
+### ✨ Added
+
+- [APK] **The v17 lyrics page uses Metrolist's full lyrics view.** `ConvxNowPlaying` now hosts `LyricsViewWithPosition` instead of the old panel, so the lyrics page supports text size, alignment, romanization, AI translation and synced scrolling, with the header More button opening `platform.LyricsMenu` (edit, refetch, sources, AI translation, romanization, lyrics offset, copy) and the offset editor as a dialog. `V17LyricsPanel` is removed from `V17CompatExports`.
+
+### 🔧 Changed
+
+- [APK] **Wide layout for the v17 player, from Convx.** In landscape the player places the square artwork (or the full queue) in the left pane and the title row, seek bar, up-next, transport, volume bar and BitChord action row in a fitted right column; lyrics swap into the right column under the track header while the cover stays in the left pane, and the action row stays under the volume bar.
+- [APK] **Apple mini player rebuilt from BitChord v1.10.1 Hotfix.** The shared `AppleMiniPlayer` now follows BitChord's `MiniPlayer`: full-width pill in a 64 dp lane, 40 dp artwork, title/artist in `titleMedium`/`bodyMedium`, 32 dp play glyph and 25 dp skip glyph in 40 dp slots, hairline border, horizontal swipe to change track, and the app's mini-player background setting (themed, blurred artwork, artwork gradient, solid black).
+
+### 🐛 Fixed
+
+- [APK] **Nightly downloads are offered again.** Nightlies keep the same `versionName` between commits, so `isNewNightly` now rejects only a version lower than the installed one and compares the installed base APK's SHA-256 with the nightly asset digest, letting a newer nightly with the same version download and install while the installed one is not offered again.
+- [APK] **Squared artwork backgrounds hold their surface.** Static colour and custom gradient artwork slots use the flat ink tint; Glow animated draws drifting blobs over `#050505`; Live mesh uses three counter-rotating blurred copies with no diagonal seam; Fluid mesh uses BitChord's mesh gradient; Apple Music merges into the gradient background.
+
+**Measured:** `cd android && ./gradlew :androidApp:assembleFossDebug --no-configuration-cache` builds `14.1.0.9` (BUILD SUCCESSFUL) and installs on `com.piboh.axolotl.debug`; the media stream stays at volume 0 (`cmd media_session volume --stream 3 --get` reports `volume is 0 in range [0..150]`). On the phone: the BitChord-style Apple mini player shows the 40 dp artwork, title/artist, 32 dp play and 25 dp skip glyphs in the bordered pill, and a left swipe on the pill changes the track from *Moves like Jagger* to *Wake Me Up*; the landscape player shows the square cover on the left and the fitted controls on the right with the action row under the volume bar, and the lyrics and queue pages keep the left pane with lyrics/queue in the right column; the lyrics menu opens with the Metrolist actions and the offset editor dialog.
+
+## [14.1.0.8_DE-2.0.0-beta20] - 2026-12-25
+
+### ✨ Added
+
+- [APK] **Convx Canvas is a canvas source.** `CanvasContentSource.CONVX` and `CanvasSource.CONVX` join `MotionCanvasSources.convx` (the `artwork-reference.koiiverse.cloud` endpoint with its `s`/`a`/`al` query shape, `animated ?: videoUrl`) and `AnimatedArtworkService.convxCanvas`; the source is cached in `PlayerViewModel` and the canvas layers, and it is selectable in Appearance and in the canvas quick settings.
+- [APK] **Live output switching.** The output row in the audio output sheet now routes playback for real: `BitchordAudioOutputs.select` marks the picked device active and calls `PlayerConnection.selectAudioDevice`, which reaches `MusicService` and sets ExoPlayer's preferred audio device, with the system default restored for null.
+- [APK] **Canvas quick settings list every source.** The dialog opened from the output sheet's canvas row (`ConvxCanvasSettingsDialog`) keeps the master switch and the Wi-Fi-only switch and adds one switch per source plus up/down arrows to reorder them. Editing a switch or the order saves `canvasEnabledSources` / `canvasContentOrder` and switches `canvasSource` to Auto; `activeCanvasSources`, `currentCanvasClip` and `CanvasLayers` now honour that saved order and set. The default active set is every source except `YOUTUBE_MUSIC_VIDEO` (`CanvasContentSource.defaultEnabled`): the Music video canvas switch starts off, because pressing Video already shows the picture; `serializeEnabled` stores `""` for that default, `"NONE"` for none, and the full list when all six are on.
+
+### 🔧 Changed
+
+- [APK] **The v17 lyrics screen is back to the panel it had before the Convx clone.** `V17LyricsPanel` replaces `ConvxLyricsPane`, with the old empty state (`v17_no_lyrics_available`); the Convx lyrics screen, its render test, its strings and the Flamingo attribution are removed.
+- [APK] **Video mode frames the music video like the artwork.** In `ConvxNowPlaying` the COVER page draws the Android `MusicVideoSurface` with `cropVideoToFill = true` (`RESIZE_MODE_ZOOM`) in the artwork's own slot, so the video fills the cover box with the same crop as the artwork (square in non-hero, full-bleed in hero) and sits inside the same hero fade and foot-blur layer instead of a centred 16:9 box.
+- [APK] **Hero Blend keeps its blur with every background.** `ConvxHeroBlur.kt` ports Convx's progressive foot blur (`heroFootLiveBlur` / `HeroBlurShader`) and fade; hero artwork is wrapped in a translucent fade over the real backdrop, the old black gradient is gone and the cover surface is transparent in hero, so the artwork fades into whichever background is selected. Canvas clips feed their frames to the blur so the moving picture stays blurred too.
+
+### 🐛 Fixed
+
+- [APK] **The output glyph now brightens with the volume like its caption.** `OutputDeviceItem` starts from the same 55 % ink as `OutputCaption` and lerps to white with the device volume.
+- [APK] **Hiding the volume bar closes its row.** `ConvxNowPlaying` removes the volume bar and its spacers when `v17HideVolumeBar` is on instead of leaving an invisible bar and a gap, so the action row sits under the transport.
+- [APK] **SABR video plays again.** Three things kept video mode from playing: the stale `androidApp/src/main/assets/po_token.html` was overriding `zemerCipher`'s own asset in the APK, so the token provider threw `PoTokenBridge is not defined`; `sabrStreamingTokenSupplier` rejected the Android WebView BotGuard provider because the web SABR manifest only lists page-bound kinds; and `SabrVideoStream` (unlike the audio stream) takes no token supplier, so video requests went out without a token and YouTube answered `SABR stream protection requires attestation (status 2)`. Deleted the stale asset, accepted `WEB_BOTGUARD` for the SABR token supplier, and wrapped both video stream factories in `sabrVideoChunks`, which mints the per-video token once and attaches it to the bootstrap before the video stream starts.
+- [APK] **Downloads use BitChord's download selector.** `resolveWithBitChord` calls `BitChordResolver.resolveForDownload(videoId, 320, requireM4a)` for download requests (`allowSabr`), and requires an MP4/AAC rung whenever `downloadLocation` is not internal, so a shared or custom destination gets a file MediaStore and system players accept; app-private downloads keep the best Opus/WebM.
+
+**Measured:** `cd android && ./gradlew :androidApp:assembleFossDebug --no-configuration-cache` builds `14.1.0.8` (BUILD SUCCESSFUL) and installs on the phone `320345404578`, with the media volume held at 0. On the phone: Hero Blend artwork fades and blurs into the default backdrop with no black gradient; the output sheet opens its canvas quick settings (switch per source, up/down arrows), reordering saved `canvasContentOrder=SPOTIFY_CANVAS,APPLE_MUSIC,VIVIMUSIC,CONVX,TIDAL,YOUTUBE_MUSIC_VIDEO`; with `canvasEnabledSources` at its default empty value the dialog shows Spotify Canvas, Apple Music, ViviMusic, Tidal and Convx Canvas on and YouTube Music video off, and the master Animated canvas switch was set on; the lyrics page draws `V17LyricsPanel`. Video mode plays: logcat shows `resource resolve success ... profile=WEB_REMIX_SABR__nopo ... hasVideo=true sabrVideo=true videoSize=984x720`, the zemer WebView minted its per-video token (`poToken generated successfully`), `first frame ... positionMs=27008`, and the screenshot shows the video filling the artwork slot cropped with the hero fade over the blurred backdrop. `python scripts/secret_scan.py` finds 0 credentials; `python android/scripts/icon_audit.py` reports 0 problems. Not verified on the phone: live output switching to a second device (only "This phone" is visible), the output glyph at volume above 0 (the volume stays 0), the hidden-volume-bar layout, and a completed download.
+
+## [14.1.0.7_DE-2.0.0-beta20] - 2026-12-24
+
+### 🔧 Changed
+
+- [APK] **The v17 lyrics screen is rebuilt to clone Convx's lyrics page.** `ConvxLyricsPane` replaces the BitChord lyrics panel in `ConvxNowPlaying`: the full-pane list fades its top and bottom edges by 64 dp and keeps the active line centred; lines are set at 30 sp ExtraBold on a 39 sp line height, left aligned with a 29 dp inset; the active line is white with a word-by-word gradient sweep, a small word swell, a 4 dp lift and a halo when the lyrics carry word timings, while plain lines light up whole; sung words end at full white, unsung words sit at 18 % and the other lines at 14 %; a tap seeks to the line and re-centres it, the list follows the playhead with a 550 ms cubic ease, a user drag pauses the follow and shows the *Recenter lyrics* pill, and the list ends with the *The end :)* note; an empty loaded track shows the escaped-lyrics note and a loading one the spinner. Convx's FLAMINGO renderer is adapted from Yos-X's Flamingo, credited in `Licences_attributions.md` and `THIRD_PARTY_NOTICES.md`.
+
+**Measured:** `cd android && ./gradlew :androidApp:assembleFossDebug --no-configuration-cache` passes and installs on the phone `320345404578` (APK `14.1.0.7`). `ConvxLyricsPaneRenderTest` (Robolectric) passes: at 600 ms on a word-timed line *Hello* is full white while *world* sits at 18 %, and the plain line and end note paint; the image is `android/androidApp/build/reports/convx-lyrics-pane.png`. On the phone, with the media volume at 0 all the time and Spectre loaded: the lyrics page opens with the active line centred both while the controls are visible and after they hide (the first build had the line below centre because the initial scroll used a negative offset; `centerConvxLine` now scrolls to the item and then corrects by its measured distance); tapping *There's a ghost inside me* seeks to 1:59 and centres it, tapping *(We live, we love, we lie)* seeks to 2:14; a drag pauses the follow and shows the *Recenter lyrics* pill, and the pill returns to the active line without moving the seek position; resuming playback from 1:59 advanced the active line through *It all belongs to the other side*, *We live, we love, we lie* and *(We live, we love, we lie)*, each centred with the 550 ms follow; logcat has no fatal exception.
+
+## [14.1.0.6_DE-2.0.0-beta18] - 2026-12-24
+
+### ✨ Added
+
+- [APK] **BitChord's stream resolver is the primary playback source, as on DE.** `:bitchordPlayer` now carries InnerTubeX and NewPipeExtractor v0.26.3 (plus OkHttp/Ktor/JSoup), `StreamResolverDecorator` wraps the shared resolver, and the Android wrapper syncs the YouTube session cookie and keeps Metrolist's `DefaultStreamResolver` as the fallback. ExoPlayer/Media3 stays the audio engine, so Device Sync keeps reading the same playback state.
+- [APK] **The v17 player is rebuilt in Convx's shape.** `ConvxNowPlaying` replaces the imported BitChord screen behind `V17PlayerSlot`: uniform 393×852 layout, Squared and Hero Blend looks, artwork-gradient, blur, glow, Apple Music, live/fluid mesh, glass, static and custom-gradient backdrops, pause shrink, horizontal swipe thumbnail with neighbour peek, thumbnail shadow and elevation, Up Next row, four seek styles (default, wavy, slim, waveform), transport, system volume stream bar, and the cover, lyrics and queue pages with the Convx queue (tap to play, remove, drag reorder when unlocked, lock toggle). The transport, star like, more dots and volume bar use Convx's own glyphs and metrics (mute slash, waves lighting with the volume level). The BitChord action row stays at the bottom with the output-device caption that brightens with the device volume; its output button opens the real `AudioOutputSheet`, and the 3-dot `PlayerMenu` and BitChord lyrics panel (so the current lyric animations stay) are kept as they were.
+- [APK] **The v17 player's settings are integrated under Appearance → Player style.** Artwork layout, player background, static colour, gradient preset and angle, thumbnail shadow and elevation, Up Next, hide volume bar, song/video switch, and the four slider styles are stored in `Settings` and rendered while the Apple v17 player is selected; the existing swipe thumbnail and swipe sensitivity rows are reused. The DIY sticker editor is the one part left out.
+- [APK] **Two selectable logos.** `generate_app_icons.py` reads `logos/1/logo.png` and `logos/2/logo.png`, writes both launcher families (`MainActivityOriginal` / `MainActivityNew`) and `Res.drawable.logo` / `logo2`; `appLogoPainter()` swaps the in-app/About logo with `Settings.shared.appIcon` while the library screen's Downloaded/Cached artwork is untouched.
+- [APK] **Convx is recorded as an authorized UI/code reference** in `AGENTS.md` (exception 8), `Licences_attributions.md` and the in-app `THIRD_PARTY_NOTICES.md`.
+
+### 🔧 Changed
+
+- [APK] **One logo picker for launcher and app.** Appearance → *App icon* selects between logo 1 and logo 2; the same choice drives the launcher alias and every in-app logo mark, and the old single-icon rule is updated to the two-master rule.
+
 ## [14.1.0.5_DE-2.0.0-beta20] - 2026-12-24
 
 ### 🔧 Changed
@@ -6,10 +104,10 @@
 
 ### 🐛 Fixed
 
-- [DE] **Auto Release refreshes the site and survives a lost macOS arm64 runner.** A `refresh-site` job dispatches `deploy.yml` on `gh-pages` after the release is published, because a release created with `GITHUB_TOKEN` does not emit the `release` event that `site-refresh.yml` listens to; the manual workflow and the hourly schedule remain. `auto-release-retry.yml` watches finished Auto Release runs and, when the only failure of the first attempt is the hosted `macOS (arm64)` job cancelled before it got a runner, reruns the failed jobs once so the arm64 build reruns and the release job publishes with every asset. The guard is `run_attempt == 1`: a second lost arm64 runner turns the retry workflow red with an explicit error and summary, starts no further rerun and keeps the release unpublished without arm64. `build-apk.yml` fetches Temurin 25.0.5.1+2 from the official Adoptium GitHub release with its SHA-256, because `api.adoptium.net` answers 403 to GitHub runners.
 - [DE] **The packaged runtime carries the module DevToolsMonitor needs.** `desktopApp/build.gradle.kts` adds `jdk.management` to the runtime modules, `DevToolsMonitor` resolves `gpuDevice` before its flows and turns a blank device name into `—`, and `.gitignore` covers the fetched `desktopOld/app-resources/windows/mpv/libmpv-2.dll` so the legacy folder no longer leaves the worktree dirty. `scripts/generate_library_covers.py` is tracked.
 
 **Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain` passes. The beta19 portable log recorded `Logo 1 loaded from logos/1/logo.svg (vector)` and `Logo 2 loaded from logos/2/logo.svg (vector)` when the logo was switched in About without a restart. In that portable app on `.ignore/portable-axl/profile` (volume `0.0`, playback paused), the beta18 points were checked again: clicking `Ziki Hexum` in the bottom mini bar opened the artist page (`Ziki Hexum`, 519 subscribers); in the 760×720 window the full player had no docked queue and the Queue button opened the full-panel slide-over with the 9 tracks; Aspetto → Stile lettore showed one *Tipo lettore* dropdown (Moderno, Vintage, Full Player selected) and no per-surface player dropdowns; the 420×160 "Mini lettore" windowed player opened from the full-player header and from the mini bar PiP, the pin switched always-on-top off and on, its title closed it and restored the full player, and its artist name restored the main window on the artist page. The test profile was restored to 1080×720 and the original playback state after the checks.
+- [DE] **Auto Release refreshes the site and survives a lost macOS arm64 runner.** A `refresh-site` job dispatches `deploy.yml` on `gh-pages` after the release is published, because a release created with `GITHUB_TOKEN` does not emit the `release` event that `site-refresh.yml` listens to; the manual workflow and the hourly schedule remain. `auto-release-retry.yml` watches finished Auto Release runs and, when the only failure of the first attempt is the hosted `macOS (arm64)` job cancelled before it got a runner, reruns the failed jobs once so the arm64 build reruns and the release job publishes with every asset. The guard is `run_attempt == 1`: a second lost arm64 runner turns the retry workflow red with an explicit error and summary, starts no further rerun and keeps the release unpublished without arm64. `build-apk.yml` fetches Temurin 25.0.5.1+2 from the official Adoptium GitHub release with its SHA-256, because `api.adoptium.net` answers 403 to GitHub runners.
 
 ## [14.1.0.5_DE-2.0.0-beta19] - 2026-12-23
 

@@ -52,7 +52,8 @@ class AudioRenderer internal constructor(
     private val audioFormat = AudioFormat(sampleRate.toFloat(), 16, channelCount, true, false)
     private var line: SourceDataLine
     private var masterGainControl: FloatControl? = null
-    private val lineBufferSize = (0.15 * audioFormat.sampleRate * audioFormat.frameSize).toInt()
+    // 350 ms absorbs Windows/Bluetooth route changes and OBS opening its audio session.
+    private val lineBufferSize = (0.35 * audioFormat.sampleRate * audioFormat.frameSize).toInt()
 
     @Volatile
     private var hardwareVolumeApplied = false
@@ -452,6 +453,16 @@ class AudioRenderer internal constructor(
         outputBoostDb: Double,
     ): ByteArray {
         val count = data.size / 2
+        if (equalizer.isIdentity(outputBoostDb)) {
+            if (AudioSpectrumMeter.hasConsumers.value) {
+                if (equalizerSamples.size < count) equalizerSamples = ShortArray(count)
+                for (i in 0 until count) {
+                    equalizerSamples[i] = ((data[2 * i].toInt() and 0xff) or (data[2 * i + 1].toInt() shl 8)).toShort()
+                }
+                AudioSpectrumMeter.accept(equalizerSamples, count, channelCount, sampleRate, 0f)
+            }
+            return data
+        }
         if (equalizerSamples.size < count) equalizerSamples = ShortArray(count)
         if (equalizerOutput.size != data.size) equalizerOutput = ByteArray(data.size)
         for (i in 0 until count) {

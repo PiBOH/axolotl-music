@@ -1318,13 +1318,19 @@ object PlayerState {
         startArtworkFetch: Boolean = true,
     ) {
         val nextTrack = newTrack?.let(SongMetadataState::apply)
-        if (currentTrack?.id != nextTrack?.id) {
+        val trackChanged = currentTrack?.id != nextTrack?.id
+        if (trackChanged) {
             playbackDuration.value =
                 if (!castManager.state.value.isConnected && player.currentSong.value?.id == nextTrack?.id) {
                     player.duration.value.takeIf { it > 0L } ?: ((nextTrack?.duration ?: 0L) * 1000L)
                 } else {
                     (nextTrack?.duration ?: 0L) * 1000L
                 }
+            val saved = nextTrack?.id?.let { Settings.shared.songTempoPitch[it] }
+            val speed = (saved?.speed ?: Settings.shared.playbackSpeed).coerceIn(0.5f, 2f)
+            val pitch = (saved?.pitch ?: Settings.shared.playbackPitch).coerceIn(0.5f, 2f)
+            applyPlaybackSpeed(speed)
+            player.setPlaybackPitch(pitch)
         }
         currentTrack = nextTrack
         artworkPreview = artworkPreview.forTrack(currentTrack?.id, currentArtworkUrl)
@@ -2748,6 +2754,9 @@ object PlayerState {
         if (ListenTogetherState.listenTogetherManager.isInRoom.value) return
         Settings.shared.playbackSpeed = normalizedSpeed
         applyPlaybackSpeed(normalizedSpeed)
+        currentTrack?.id?.takeIf { it in Settings.shared.songTempoPitch }?.let { id ->
+            Settings.shared.setSongTempoPitch(id, normalizedSpeed, Settings.shared.playbackPitch)
+        }
     }
 
     internal fun applyPlaybackSpeed(speed: Float) {
@@ -2762,6 +2771,9 @@ object PlayerState {
         if (deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PITCH, pitch = normalizedPitch))) return
         Settings.shared.playbackPitch = normalizedPitch
         player.setPlaybackPitch(normalizedPitch)
+        currentTrack?.id?.takeIf { it in Settings.shared.songTempoPitch }?.let { id ->
+            Settings.shared.setSongTempoPitch(id, Settings.shared.playbackSpeed, normalizedPitch)
+        }
     }
 
     fun setVideoTargetSize(

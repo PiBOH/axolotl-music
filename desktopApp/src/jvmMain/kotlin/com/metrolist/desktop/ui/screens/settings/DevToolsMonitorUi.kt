@@ -227,11 +227,7 @@ fun BoxScope.DevToolsOverlay() {
 fun DevToolsFloatingWindow(onClose: () -> Unit) {
     val stats by DevToolsMonitor.stats.collectAsState()
     val fps by rememberFrameRate()
-    Dialog(
-        onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.TopEnd) {
+    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.TopEnd) {
             Surface(
                 modifier = Modifier.padding(top = 64.dp, end = 8.dp).width(380.dp),
                 shape = RoundedCornerShape(28.dp),
@@ -256,7 +252,6 @@ fun DevToolsFloatingWindow(onClose: () -> Unit) {
                 }
             }
         }
-    }
 }
 
 /** The Monitor sub-page in Developer options. */

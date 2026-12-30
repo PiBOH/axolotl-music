@@ -124,11 +124,16 @@ class ParametricEqualizer(
         return db
     }
 
+    fun isIdentity(outputGainDb: Double = 0.0): Boolean =
+        activeFilters.isEmpty() && preampGain == 1.0 &&
+            outputGainDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB) == 0.0
+
     fun processPcm16(
         samples: ShortArray,
         count: Int = samples.size,
         outputGainDb: Double = 0.0,
     ) {
+        if (isIdentity(outputGainDb)) return
         val outputGain = 10.0.pow(outputGainDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB) / 20.0)
         val identityConfig = activeFilters.isEmpty() && preampGain == 1.0 && outputGain == 1.0
         if (processingBuffer.size < count) processingBuffer = DoubleArray(count)
@@ -146,6 +151,7 @@ class ParametricEqualizer(
         count: Int = samples.size,
         outputGainDb: Double = 0.0,
     ) {
+        if (isIdentity(outputGainDb)) return
         val outputGain = 10.0.pow(outputGainDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB) / 20.0)
         val identityConfig = activeFilters.isEmpty() && preampGain == 1.0 && outputGain == 1.0
         if (processingBuffer.size < count) processingBuffer = DoubleArray(count)

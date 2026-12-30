@@ -142,7 +142,7 @@ fun AxolotlHeroPlayer(modifier: Modifier = Modifier) {
                 HeroProgressTrack(
                     position = position,
                     duration = duration,
-                    effectiveDuration = if (duration > 0) duration else song.duration ?: 0L,
+                    effectiveDuration = if (duration > 0) duration else (song.duration ?: 0L) * 1000L,
                     isPlaying = isPlaying,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -220,7 +220,7 @@ fun AxolotlHeroPlayer(modifier: Modifier = Modifier) {
                         HeroProgressTrack(
                             position = position,
                             duration = duration,
-                            effectiveDuration = if (duration > 0) duration else song.duration ?: 0L,
+                            effectiveDuration = if (duration > 0) duration else (song.duration ?: 0L) * 1000L,
                             isPlaying = isPlaying,
                             modifier = Modifier.fillMaxWidth(),
                         )

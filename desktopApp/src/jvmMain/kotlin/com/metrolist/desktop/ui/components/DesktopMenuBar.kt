@@ -256,7 +256,7 @@ fun FrameWindowScope.DesktopMenuBar(
                 text = stringResource(Res.string.menu_reload),
                 icon = menuIcon(reloadPainter),
                 onClick = onRefresh,
-                shortcut = KeyShortcut(Key.R, meta = true),
+                shortcut = KeyShortcut(Key.F5),
             )
             Separator()
             Item(

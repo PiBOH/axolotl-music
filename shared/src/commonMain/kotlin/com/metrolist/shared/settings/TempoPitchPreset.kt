@@ -6,6 +6,12 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
 
 @Serializable
+data class TrackTempoPitch(
+    val speed: Float = 1f,
+    val pitch: Float = 1f,
+)
+
+@Serializable
 data class TempoPitchPreset(
     val id: String,
     val name: String,

@@ -35,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -113,6 +114,7 @@ fun AxolotlPlayerScreen(
     val pitch by PlayerState.player.playbackPitch.collectAsState()
     val varispeed = Settings.shared.varispeed
     val equalizerEnabled = Settings.shared.equalizerEnabled
+    var rememberForTrack by remember(song.id) { mutableStateOf(song.id in Settings.shared.songTempoPitch) }
 
     LaunchedEffect(song.id) { focusRequester.requestFocus() }
 
@@ -346,6 +348,24 @@ fun AxolotlPlayerScreen(
                         varispeed = varispeed,
                         onDone = { showSpeed = false },
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text("Remember for this track", style = MaterialTheme.typography.bodyMedium)
+                        Switch(
+                            checked = rememberForTrack,
+                            onCheckedChange = { checked ->
+                                rememberForTrack = checked
+                                if (checked) {
+                                    Settings.shared.setSongTempoPitch(song.id, speed, pitch)
+                                } else {
+                                    Settings.shared.clearSongTempoPitch(song.id)
+                                }
+                            },
+                        )
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = { showSpeed = false }) { Text("Done") } },

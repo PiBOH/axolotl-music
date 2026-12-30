@@ -1,3 +1,88 @@
+
+## [14.1.0.11_DE-2.0.0-beta20] - 2026-12-30
+
+### ✨ Added
+
+- [DE] **Per-track tempo and pitch.**
+- [DE] **beta9 keyboard shortcuts are restored.**
+- [APK] **Bouncing notes replace the circular lyrics indicator.**
+
+### 🐛 Fixed
+
+- [DE] **The updater only accepts desktop releases.**
+- [DE] **OBS opening and a flat EQ no longer degrade desktop audio.**
+- [DE] **Bouncing notes stay animated.**
+- [DE] **Queue durations use milliseconds.**
+- [DE] **Performance Monitor and Live logs stay inside the main window.**
+- [APK] **Playback no longer stops when the task is cleared or the screen sleeps.**
+
+### 🐛 Fixed
+
+- [APK] **A freshly installed nightly no longer offers itself.**
+
+## [14.1.0.10_DE-2.0.0-beta20] - 2026-12-28
+
+### 🐛 Fixed
+
+- [APK] **Nightly APK names are parsed again.**
+
+## [14.1.0.9_DE-2.0.0-beta20] - 2026-12-28
+
+### ✨ Added
+
+- [APK] **The v17 lyrics page uses Metrolist's full lyrics view.**
+
+### 🔧 Changed
+
+- [APK] **Wide layout for the v17 player, from Convx.**
+- [APK] **Apple mini player rebuilt from BitChord v1.10.1 Hotfix.**
+
+### 🐛 Fixed
+
+- [APK] **Nightly downloads are offered again.**
+- [APK] **Squared artwork backgrounds hold their surface.**
+
+## [14.1.0.8_DE-2.0.0-beta20] - 2026-12-25
+
+### ✨ Added
+
+- [APK] **Convx Canvas is a canvas source.**
+- [APK] **Live output switching.**
+- [APK] **Canvas quick settings list every source.**
+
+### 🔧 Changed
+
+- [APK] **The v17 lyrics screen is back to the panel it had before the Convx clone.**
+- [APK] **Video mode frames the music video like the artwork.**
+- [APK] **Hero Blend keeps its blur with every background.**
+
+### 🐛 Fixed
+
+- [APK] **The output glyph now brightens with the volume like its caption.**
+- [APK] **Hiding the volume bar closes its row.**
+- [APK] **SABR video plays again.**
+- [APK] **Downloads use BitChord's download selector.**
+
+## [14.1.0.7_DE-2.0.0-beta20] - 2026-12-24
+
+### 🔧 Changed
+
+- [APK] **The v17 lyrics screen is rebuilt to clone Convx's lyrics page.**
+
+## [14.1.0.6_DE-2.0.0-beta18] - 2026-12-24
+
+### ✨ Added
+
+- [APK] **BitChord's stream resolver is the primary playback source, as on DE.**
+- [APK] **The v17 player is rebuilt in Convx's shape.**
+- [APK] **The v17 player's settings are integrated under Appearance → Player style.**
+- [APK] **Two selectable logos.**
+- [APK] **Convx is recorded as an authorized UI/code reference.**
+
+### 🔧 Changed
+
+- [APK] **One logo picker for launcher and app.**
+
 ## [14.1.0.5_DE-2.0.0-beta20] - 2026-12-24
 
 ### 🔧 Changed
@@ -6,10 +91,9 @@
 
 ### 🐛 Fixed
 
-- [DE] **Auto Release refreshes the site and survives a lost macOS arm64 runner.**
 - [DE] **The packaged runtime carries the module DevToolsMonitor needs.**
 
-**Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain` passes. The beta19 portable log recorded `Logo 1 loaded from logos/1/logo.svg (vector)` and `Logo 2 loaded from logos/2/logo.svg (vector)` when the logo was switched in About without a restart. In that portable app on `.ignore/portable-axl/profile` (volume `0.0`, playback paused), the beta18 points were checked again: clicking `Ziki Hexum` in the bottom mini bar opened the artist page (`Ziki Hexum`, 519 subscribers); in the 760×720 window the full player had no docked queue and the Queue button opened the full-panel slide-over with the 9 tracks; Aspetto → Stile lettore showed one *Tipo lettore* dropdown (Moderno, Vintage, Full Player selected) and no per-surface player dropdowns; the 420×160 "Mini lettore" windowed player opened from the full-player header and from the mini bar PiP, the pin switched always-on-top off and on, its title closed it and restored the full player, and its artist name restored the main window on the artist page. The test profile was restored to 1080×720 and the original playback state after the checks.
+- [DE] **Auto Release refreshes the site and survives a lost macOS arm64 runner.**
 
 ## [14.1.0.5_DE-2.0.0-beta19] - 2026-12-23
 
@@ -28,8 +112,6 @@
 - [DE] **The shared screens read one logo helper.**
 - [DE] **`desktopApp` ships the runtime logos as resources.**
 
-**Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain` passes after the multi-logo changes. `python scripts/gen_icons.py --logo 1` regenerates `logo.png`, `logo_dark.png`, `logo.ico` and `logo.icns`, publishes `desktopApp/src/desktopMain/resources/logos/1/logo.png`, `logos/2/logo.png` and `logos/logos.txt` (`1`, `2`), and reports that `logos/1/logo.svg` and `logos/2/logo.svg` are missing: both folders currently ship only the PNG, so `DesktopLogo` takes the PNG fallback until the SVG sources are added and the script is rerun. The app was not started for this batch, so the logo picker, the runtime icon swap and the other UI changes were not checked in a running window.
-
 ## [14.1.0.5_DE-2.0.0-beta18] - 2026-12-20
 
 ### ✨ Added
@@ -45,8 +127,6 @@
 - [DE] **Mini players and the windowed player open the artist and the player.**
 - [DE] **Compose hot paths allocate less.**
 
-**Measured:** `./gradlew :desktopApp:compileKotlinJvm :desktopApp:compileTestKotlinJvm` passes; `DesktopDeviceSyncTest` 2/2 (LAN pairing and real playback sync, 5.5 s) and `DesktopScreensPerfProbeTest` 2/2 pass. `DesktopScreensPerfProbeTest` reports lyrics render median 1186.2 → 1161.5 ms and library opening 161.6 → 156.7 ms after the Compose changes; the lyrics probe is animation-bound (~1072 ms of virtual frame time comes from the entrance and line animations), so composition-only edits move it only a few percent, and `fast-anything` reported no measured hotspot (`opportunities: []`). The beta18 app ran from `.worktrees/de` on the `.ignore/portable-axl/profile` profile: Settings → Device Sync showed the desktop identity, switched to LAN, generated QR code `148083` with `ws://192.168.3.52:50367`, the Ktor relay logged `Responding at http://<redacted-ip>:50367`, Cancel cleared the code, and the app closed with `BUILD SUCCESSFUL`.
-
 ## [14.1.0.5_DE-2.0.0-beta17] - 2026-12-19
 
 ### ✨ Added
@@ -54,8 +134,6 @@
 - [DE] **The full player is cloned from the beta9 freeze release.**
 - [DE] **The right-hand queue panel is rebuilt from the beta9 `QueueSidePanel`.**
 - [DE] **Tracks without words show the three bouncing notes in every DE player.**
-
-**Measured:** `:shared:compileKotlinDesktop` and `:desktopApp:compileKotlinJvm` pass, and `DesktopPlayersUiTest` 9/9 passes. The regenerated `desktopApp/build/reports/axolotl-players/full-player.png` shows the header actions, the hero card with 0:00/3:00, the docked *A seguire* queue panel with the active row highlighted, and the three bouncing notes above "Nessun testo per questo brano" in the lyrics panel.
 
 ## [14.1.0.5_DE-2.0.0-beta16] - 2026-12-18
 
@@ -71,8 +149,6 @@
 
 - [DE] **Nightly desktop assets stay under GitHub's 100 MB file limit.**
 - [DE] **A missing macOS arm64 runner no longer blocks the nightly branch.**
-
-**Measured:** On the beta15 portable app in `.ignore/portable-axl/AxolotlMusic`, Settings → Aspetto → Stile lettore → Tipo lettore showed Full Player and switching to it wrote `desktopPlayerDesign=0`, `playerType=3`; Libreria showed the mobile icons for Piaciuti, Scaricati, La mia top 100, Cache and Caricati; playback of "Raya (Slowed)" advanced to 0:14/2:19 and created `profile-e2e/bitchord/innertubex_players`. The beta15 Nightly Desktop run `50356204365` failed only because GitHub cancelled the `macos-latest` arm64 job for runner capacity ("not acquired by Runner of type hosted"); Windows, Linux and macOS x64 jobs succeeded, and the downloaded assets measured 196–213 MB each, all over GitHub's 100 MB limit. On the rebuilt beta16 portable app: `:bitchordBackend:compileKotlinJvm`, `:desktopApp:compileKotlinJvm`, `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2, `VideoDecoderConfigurationTest` 1/1 and `:desktopApp:createDistributable` pass (318 MB); the Stile lettore dropdown shows Moderno, Vintage and Full Player (selected); Libreria shows the five mobile icons; playback of "Cool for the Summer" logs `BitChord backend initialized for desktop audio streams` and then `Started playback` (FFmpeg opus, 3:24); with `AXOLOTL_FORCE_METROLIST_FALLBACK=1` the log records `using Metrolist fallback`, playback starts, and `profile-e2e/bitchord` is not created.
 
 ## [14.1.0.5_DE-2.0.0-beta15] - 2026-12-18
 
@@ -96,8 +172,6 @@
 - [DE] **macOS DMG styling no longer fails the build.**
 - [DE] **Secret-scanning alert #1 resolved.**
 
-**Measured:** `:bitchordBackend:compileKotlinJvm` and `:desktopApp:compileKotlinJvm` pass; `DesktopPlayersUiTest` 9/9, `ViviCanvasMatchTest` 2/2 and `VideoDecoderConfigurationTest` 1/1 pass; all workflow YAML files parse; `python scripts/secret_scan.py` scans 3942 tracked files and reports 0 credentials. `:desktopApp:createDistributable` builds the 318 MB portable folder, and the copy in `.ignore/portable-axl/AxolotlMusic` starts with `AXOLOTL_CONFIG_DIR=.ignore/portable-axl/profile`, creates its SQLite database, settings, logs and temp files inside that profile, and loads the YouTube home feed (HTTP 200).
-
 ## [14.0.1.19_DE-2.0.0-beta14] - 2026-12-18
 
 ### 🔧 Changed
@@ -111,8 +185,6 @@
 - [DE] **The taskbar button of the running window shows the new logo.**
 - [DE] **The sign-in window no longer writes `.openjfx` in the user home.**
 
-**Measured:** the rebuilt beta14 installer (`AxolotlMusic-14.0.1.19_DE-2.0.0-beta14-setup.exe`, installed silently to `C:\Program Files\AxolotlMusic`, Start Menu shortcut `Axolotl Music\Axolotl Music.lnk`) matches the packaged image by SHA-256 for the exe, the config and both app jars. On the installed app with sandbox profiles: a fresh `.vivimusic` fixture was imported (`legacyViviProfileImported=true`, the old files copied to `.axolotlmusic/legacy-vivi`, the `.vivimusic` tree digest unchanged); `--youtube-webview-check` opened `Axolotl Music - YouTube Music sign-in` with `java-webview` and `javafx-cache` under `.axolotlmusic` and no `.openjfx` in the user home; no files were written outside `.axolotlmusic`/`.vivimusic` (only empty OS directories); the mini player default rests on the bottom edge, the three players switch individually from Settings and survive a restart, and the library shows the new-logo collection covers. No optimization was in scope: the beta13 baseline (7420/8022 ms startup, 112.3 ms library opening, 1052.1 ms synced lyrics) is unchanged.
-
 ## [14.0.1.19_DE-2.0.0-beta13] - 2026-12-15
 
 ### ✨ Added
@@ -125,8 +197,6 @@
 - [DE] **The Start Menu shortcut survives the upgrade cleanup.**
 - [DE] **Stale old-logo vectors are gone.**
 
-**Measured:** 9 `DesktopPlayersUiTest` cases pass, and `DesktopScreensPerfProbeTest` reports the baseline before any optimization: library opening median 112.3 ms (redraws 156.7 / 110.3 / 100.9 / 112.6 / 112.3) and synced lyrics render median 1052.1 ms (1199.5 / 1082.1 / 1052.1 / 1005.0 / 983.0) in the headless Compose scene. The real app's `[Startup]` trace reaches `shell-frame` at 4702 ms and `app-frame` at 7420 ms of JVM uptime with `:desktopApp:run`, and `app-frame` at 8022 ms when started from the packaged classpath. `fast-anything` v3.0.0 measured the Gradle run wrapper as 23.98 s over 7 runs (whole-workload only: its Java function profiler does not accept classpath apps). The JavaFX sign-in window opened with the title `Axolotl Music - YouTube Music sign-in`.
-
 ## [14.0.1.19_DE-2.0.0-beta12] - 2026-12-14
 
 ### ✨ Added
@@ -134,8 +204,6 @@
 - [DE] **The lyrics menu carries alignment and size inline.**
 - [DE] **A device change moves the live output.**
 - [DE] **The speed dialog has the frozen presets.**
-
-**Measured:** 9 `DesktopPlayersUiTest` cases pass, including a click on *Speed* → *1.5x* that asserts `playbackSpeed == 1.5f`, a click through the lyrics menu that changes alignment and text size, and a persistence case that rebuilds `Settings` from the same store. `AudioOutputSwitchTest` passes both cases: opening the line again reaches the new mixer and falls back to the default for a missing one, and `AudioRenderer.switchAudioOutput` creates a second line. The four PNG shots are regenerated, the mini bar still rests on the bottom edge of the content.
 
 ## [14.0.1.19_DE-2.0.0-beta11] - 2026-12-14
 
@@ -149,8 +217,6 @@
 
 - [DE] **The header lost its "VolumeUp" icon path once, not the function.**
 
-**Measured:** `DesktopPlayersUiTest` renders the full player, the mini bar and the windowed player at 420x160 and 1100x220, asserts all five header controls, opens the audio-device dialog and the pin button, and writes `desktopApp/build/reports/axolotl-players/{full-player,mini-player-v2,mini-player-resting-bottom,windowed-player}.png` with `captureToImage`. The mini bar rests on the bottom edge of the content area in `mini-player-resting-bottom.png`. `LegacyViviProfileRuntimeTest` and `LegacyViviLibraryImportTest` pass.
-
 ## [14.0.1.19_DE-2.0.0-beta10] - 2026-12-13
 
 ### ✨ Added
@@ -163,8 +229,6 @@
 ### 🐛 Fixed
 
 - [DE] **The logo is the new one everywhere.**
-
-**Measured:** the seeded profile at `~/.vivimusic` was imported by a real run of the app (volume 0.41, theme DARK, scale 1.15, ListenBrainz, `legacyViviProfileImported=true`); the old local song and playlist were in `~/.axolotlmusic/axolotlmusic.db`; the copied files were byte-identical to the old ones; a file-timestamp diff of `~/.local`, `~/.config`, `~/.cache`, `%LOCALAPPDATA%`, `%APPDATA%` and the install folder showed no new app file. The five desktop-player UI tests pass, and Inno Setup 7 compiled `dist/AxolotlMusic-14.0.1.19_DE-2.0.0-beta10-setup.exe` from `desktopApp/build/compose/binaries/main/app/AxolotlMusic`.
 
 ## [14.0.1.19_DE-2.0.0-beta9] - 2026-12-08
 

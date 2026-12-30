@@ -497,6 +497,84 @@ internal fun handleShortcut(
         return true
     }
 
+    if (primary && ctrl && meta && keyCodeMatches(keyCode, Key.F, AwtKeyEvent.VK_F)) {
+        toggleWindowFullscreen()
+        return true
+    }
+
+    if (primary && shift && keyCodeMatches(keyCode, Key.M, AwtKeyEvent.VK_M)) {
+        PlayerState.showMiniplayer = !PlayerState.showMiniplayer
+        return true
+    }
+
+    if (alt && !primary && !shift && keyCodeMatches(keyCode, Key.Q, AwtKeyEvent.VK_Q)) {
+        UiState.togglePersistentPlayerDrawer()
+        return true
+    }
+
+    if (primary && !shift && !alt) {
+        when {
+            keyCodeMatches(keyCode, Key.S, AwtKeyEvent.VK_S) -> {
+                PlayerState.toggleShuffle()
+                return true
+            }
+
+            keyCodeMatches(keyCode, Key.R, AwtKeyEvent.VK_R) -> {
+                PlayerState.cycleRepeatMode()
+                return true
+            }
+
+            keyCodeMatches(keyCode, Key.Q, AwtKeyEvent.VK_Q) -> {
+                if (UiState.showVideoFullscreen) {
+                    UiState.showVideoFullscreenQueue = !UiState.showVideoFullscreenQueue
+                } else {
+                    UiState.togglePersistentPlayerDrawer()
+                }
+                return true
+            }
+
+            keyCodeMatches(keyCode, Key.Period, AwtKeyEvent.VK_PERIOD) -> {
+                PlayerState.stop()
+                return true
+            }
+
+            keyCodeMatches(keyCode, Key.L, AwtKeyEvent.VK_L) -> {
+                if (PlayerState.currentTrack != null) PlayerState.enterExpanded()
+                return true
+            }
+
+            keyCodeMatches(keyCode, Key.DirectionUp, AwtKeyEvent.VK_UP) -> {
+                PlayerState.setVolumeLevel((PlayerState.volume + 0.1f).coerceIn(0f, 1f))
+                return true
+            }
+
+            keyCodeMatches(keyCode, Key.DirectionDown, AwtKeyEvent.VK_DOWN) -> {
+                PlayerState.setVolumeLevel((PlayerState.volume - 0.1f).coerceIn(0f, 1f))
+                return true
+            }
+        }
+    }
+
+    if (primary && shift && keyCodeMatches(keyCode, Key.DirectionUp, AwtKeyEvent.VK_UP)) {
+        PlayerState.setVolumeLevel(1f)
+        return true
+    }
+
+    if (primary && shift && keyCodeMatches(keyCode, Key.DirectionDown, AwtKeyEvent.VK_DOWN)) {
+        PlayerState.setVolumeLevel(0f)
+        return true
+    }
+
+    if (!ctrl && !meta && !alt && !shift && keyCodeMatches(keyCode, Key.F11, AwtKeyEvent.VK_F11)) {
+        toggleWindowFullscreen()
+        return true
+    }
+
+    if (!ctrl && !meta && !alt && !shift && keyCodeMatches(keyCode, Key.F1, AwtKeyEvent.VK_F1)) {
+        UiState.showShortcutsDialog = true
+        return true
+    }
+
     if (primary &&
         (keyCodeMatches(keyCode, Key.Grave, AwtKeyEvent.VK_BACK_QUOTE) || keyCode.isAwtCode(AwtKeyEvent.VK_DEAD_GRAVE))
     ) {

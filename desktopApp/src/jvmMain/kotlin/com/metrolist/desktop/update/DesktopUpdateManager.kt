@@ -150,7 +150,9 @@ object DesktopUpdateManager {
         withContext(Dispatchers.IO) {
             runCatching {
                 val releases = fetchAllReleases()
-                (releases.firstOrNull { !it.isNightly && isNewerDesktopVersion(it.version, BuildConfig.APP_VERSION) }
+                (releases.firstOrNull {
+                    !it.isNightly && isDesktopReleaseTag(it.tagName) && isNewerDesktopVersion(it.version, BuildConfig.APP_VERSION)
+                }
                     ?: newNightly(releases, confirm = false))
                     ?.let {
                         RecoveryRelease(
@@ -190,7 +192,11 @@ object DesktopUpdateManager {
     internal fun parseReleases(releasesJson: String): List<GitHubDesktopRelease> =
         json
             .decodeFromString<List<GitHubDesktopRelease>>(releasesJson)
-            .filter { !it.draft && (ReleaseVersion.parse(it.version) != null || it.isNightly) }
+            .filter {
+                !it.draft &&
+                    (it.isNightly || isDesktopReleaseTag(it.tagName)) &&
+                    (ReleaseVersion.parse(it.version) != null || it.isNightly)
+            }
             .sortedByDescending { ReleaseVersion.parse(it.version) }
 
     private fun fetchAllReleases(): List<GitHubDesktopRelease> {
@@ -615,7 +621,13 @@ data class GitHubDesktopAsset(
 
 /** Picks the best package for the current OS/arch and distro. */
 internal fun selectInstallerAsset(assets: List<GitHubDesktopAsset>): GitHubDesktopAsset? {
-    val usable = assets.filter { it.state == "uploaded" && it.size > 0 }
+    // Never let an Android APK or updater metadata be picked as a desktop installer.
+    val usable =
+        assets.filter {
+            it.state == "uploaded" && it.size > 0 &&
+                !it.name.endsWith(".apk", ignoreCase = true) &&
+                !it.name.endsWith(".json", ignoreCase = true)
+        }
     if (usable.isEmpty()) return null
     val arch = desktopArchitecture()
     fun matchesArch(name: String): Boolean {
@@ -660,6 +672,9 @@ internal fun parseGitHubSHA256(value: String?): ByteArray {
     }
     return digest.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 }
+
+internal fun isDesktopReleaseTag(tagName: String): Boolean =
+    tagName.trim().removePrefix("v").contains("_DE-", ignoreCase = true)
 
 internal fun isNewerDesktopVersion(
     candidate: String,

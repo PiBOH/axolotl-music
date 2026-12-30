@@ -213,6 +213,7 @@ import com.metrolist.shared.constants.SupportPromptLaunchesKey
 import com.metrolist.shared.constants.SwipeToRemoveFromQueueKey
 import com.metrolist.shared.constants.SwipeToRemoveSongKey
 import com.metrolist.shared.constants.SwipeToSongKey
+import com.metrolist.shared.constants.SongTempoPitchJsonKey
 import com.metrolist.shared.constants.TempoPitchPresetsJsonKey
 import com.metrolist.shared.constants.TokenLoginWarningDismissedKey
 import com.metrolist.shared.constants.UpdateInstallMethodKey
@@ -236,6 +237,7 @@ import com.russhwolf.settings.set
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -426,6 +428,30 @@ class Settings(
 
     fun deleteTempoPitchPreset(id: String) {
         tempoPitchPresetsJson = Json.encodeToString(tempoPitchPresets.filterNot { it.id == id })
+    }
+
+    private var songTempoPitchJson by preference(SongTempoPitchJsonKey, "{}")
+
+    val songTempoPitch: Map<String, TrackTempoPitch> by derivedStateOf {
+        runCatching { Json.decodeFromString<Map<String, TrackTempoPitch>>(songTempoPitchJson) }.getOrDefault(emptyMap())
+    }
+
+    fun setSongTempoPitch(songId: String, speed: Float, pitch: Float) {
+        if (songId.isBlank()) return
+        val speedValue = speed.takeIf { it.isFinite() }?.coerceIn(0.5f, 2f) ?: 1f
+        val pitchValue = pitch.takeIf { it.isFinite() }?.coerceIn(0.5f, 2f) ?: 1f
+        val current = songTempoPitch
+        songTempoPitchJson =
+            if (speedValue == 1f && pitchValue == 1f) {
+                Json.encodeToString(current - songId)
+            } else {
+                Json.encodeToString(current + (songId to TrackTempoPitch(speedValue, pitchValue)))
+            }
+    }
+
+    fun clearSongTempoPitch(songId: String) {
+        val current = songTempoPitch
+        if (songId in current) songTempoPitchJson = Json.encodeToString(current - songId)
     }
 
     var varispeed by preference(VarispeedKey, false)

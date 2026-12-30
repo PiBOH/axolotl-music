@@ -504,7 +504,7 @@ private fun AxolotlQueueRow(
                     modifier = Modifier.padding(horizontal = 6.dp).size(18.dp),
                 )
             }
-            val durationMs = song.duration
+            val durationMs = song.duration?.times(1000L)
             if (durationMs != null && durationMs > 0) {
                 Text(
                     text = formatDuration(durationMs),
