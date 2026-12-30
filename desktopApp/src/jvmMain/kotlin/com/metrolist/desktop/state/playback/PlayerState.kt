@@ -2146,7 +2146,13 @@ object PlayerState {
 
         scope.launch {
             player.onEOFPlaybackInstance.collect { completedPlaybackInstanceId ->
-                if (!transitions.acceptsPlaybackEvent(completedPlaybackInstanceId)) return@collect
+                if (!desktopShouldAcceptPlaybackEof(
+                        acceptedPlaybackEvent = transitions.acceptsPlaybackEvent(completedPlaybackInstanceId),
+                        transitionPending = playbackTransitions.pending,
+                    )
+                ) {
+                    return@collect
+                }
                 flushPodcastProgress()
                 completedCachePlaybackInstanceId.value = completedPlaybackInstanceId
                 if (deviceConnect.isActive) {
@@ -3671,13 +3677,19 @@ object PlayerState {
         desiredPlayback.value = startPlaying
         playbackTransitionJob =
             scope.launch {
-                val previous = if (isLive || currentPos <= 3_000L) previousIndex?.let(queue::skipTo) else null
+                val previous =
+                    desktopPreviousQueueTargetIndex(
+                        isLive = isLive,
+                        positionMs = currentPos,
+                        previousIndex = previousIndex,
+                        transitionCurrent = isCurrentPlaybackTransition(generation),
+                    )?.let(queue::skipTo)
                 if (previous != null) {
                     val resource = withContext(Dispatchers.IO) { fetchSelectedPlaybackResource(previous, generation) }
                     if (resource != null && isCurrentPlaybackTransition(generation)) {
                         playQueueTrack(previous, resource, generation, startPlaying)
                     }
-                } else if (!isLive) {
+                } else if (!isLive && isCurrentPlaybackTransition(generation)) {
                     seekToPositionInternal(0)
                 }
             }

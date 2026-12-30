@@ -180,12 +180,16 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       render check draws its previews, but no phone has installed this build.
 - [ ] Carry the peer's volume, repeat mode and shuffle with a device-sync
       snapshot instead of leaving the phone's own.
+- [x] Keep active playback alive when the task is cleared for users whose saved
+      `stopMusicOnTaskClear` is still `true`, with `PlaybackServiceLifetimeTest`.
 - [ ] Repair the device-sync relay on Render from `render.yaml` and pair a phone
       against it.
 
 ## Verification
 
 - [x] `:desktop:test`, `:sync:test` and `:lyricsProvider:test` pass.
+- [x] DE `DesktopPreviousTransitionTest` and APK `PlaybackServiceLifetimeTest` pass.
+- [ ] Verify DE Previous Track and APK task-clear playback on real devices.
 - [x] `fast-anything` baseline measured before any optimization: startup,
       library opening and lyrics rendering.
 - [ ] `scripts/verify-release.ps1` on the next Windows installer.

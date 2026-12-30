@@ -25,7 +25,7 @@ Only the following external sources and tools are permitted within their strictl
 2. **BitChord (`kushagrasinghx/BitChord`, release `v1.10.1` Hotfix) — UI, backend and desktop UI branch**
    * **Scope:** Verbatim import of BitChord `v1.10.1` Hotfix (commit `f4170ce`, on top of the earlier `06b6585` import) for the player UI module (`android/bitchordPlayer/` and the desktop `bitchordPlayer/` module, wired via `PlayerHost`), the Apple Wrapped style, and the BitChord desktop (UI) branch surface. Also verbatim import of BitChord's shared data, network and playback core into `desktopApp/src/jvmMain/kotlin/com/music/bitchord/` (moved verbatim from the retired `bitchordBackend/` module in beta18), which is the primary desktop audio stream resolver (InnerTubeX catalog, NewPipe failsafe) with Metrolist's latest video engine kept for music videos.
    * **Restrictions:** Do **not** import BitChord's general Android app, unrelated screens, telemetry, branding or general assets beyond the authorized UI module and shared backend core.
-   * **Binding Conditions:** Keep license, provenance, and credit intact in `Licences_attributions.md` (the single reference) and in `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`.
+   * **Binding Conditions:** Keep license, provenance, and credit intact in `Licences_attributions.md` (the single reference) and in the in-app About licences screen.
    * **Authorization Record:** Requested by owner on `2026-12-09`; extended by the owner on `2026-12-18` to the full BitChord `v1.10.1` Hotfix UI and backend, including the BitChord desktop (UI) branch (GPL-3.0).
 
 3. **Vivi Music Canvas Engine (`vivizzz007/vivi-music`)**
@@ -64,7 +64,7 @@ This repository maintains two editions published under the same release (`versio
 
 Axolotl Music DE is a Compose Multiplatform music player for Windows, Linux and
 macOS: a local library plus YouTube Music, Jellyfin, Navidrome and Subsonic
-sources, synced lyrics, a JSON library store, device sync and an installer per
+sources, synced lyrics, a Room library database, device sync and an installer per
 platform.
 
 - **License**: GNU GPL v3.0 only (`GPL-3.0-only`, `LICENSE`). Reuse of this code
@@ -141,7 +141,7 @@ Android-only dependencies into the shared modules or the desktop breaks.
     with `npx skills add EL4CTEO/fast-anything --skill fast-anything --yes`) —
     profile before claiming a speed-up. `fast-anything scan -- android` ranks the
     app's own methods with simpleperf over adb; on the desktop it profiles the
-    real command (`fast-anything scan -- ./gradlew :desktop:run`). A performance
+    real command (`fast-anything scan -- ./gradlew :desktopApp:run`). A performance
     claim comes from its numbers, never from a guess.
   Neither skill overrides the HARD RULE, the version scheme or the attribution
   rules, and no skill is committed into the tree.
@@ -401,8 +401,8 @@ file.
   each under its small heading, and Back closes the page in one step. That is
   the shape the reference shows (Appearance: Theme, then Mini-player, on the
   same scroll); the render check reaches every row of every section by
-  scrolling the page. The desktop settings keep their own v1.55 sub-menu
-  screens in `presentation/screens/settings/`.
+  scrolling the page. The desktop settings keep their own sub-menu screens in
+  `desktopApp/src/jvmMain/kotlin/com/metrolist/desktop/ui/screens/settings/`.
 - **No credential reaches a push.** `python scripts/secret_scan.py` reads the
   tracked files and exits 1 on a key, token or webhook; the one allowlisted
   value is the public YouTube web client key of the imported Android tree,
@@ -415,13 +415,10 @@ file.
   publishes its own session a second after a track or play-state change,
   with the real queue and index, only while paired. The wire format and the
   three rules are the desktop's; this pass changed no desktop behaviour.
-- **The in-app glyphs are the desktop's symbols.** `MetrolistIcons` and its
-  Outlined, Filled, Rounded and Brand sets in
-  `android/shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/` are
-  960-unit Material Symbols built into 24 dp `ImageVector`s, the same set the
-  desktop ships as `ic_rounded_*` in
-  `desktop/src/main/composeResources/drawable/`; a new glyph is added there
-  and here, never drawn twice.
+- **The in-app glyphs are shared.** `MetrolistIcons` and its Outlined, Filled,
+  Rounded and Brand sets in `shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/`
+  are 960-unit Material Symbols built into 24 dp `ImageVector`s, used by both
+  editions; a new glyph is added there once, never drawn twice.
 
 ### Icons — one source of truth, one audit
 
@@ -433,11 +430,10 @@ file.
   `ImageVector`, so it scales to any size without a density folder. Everything the
   launcher, the notification, the widget and the splash draw is a resource in
   `androidApp/src/main/res/{drawable*,mipmap*,raw}`.
-- **The visual set is the desktop edition's.** The same Material Symbols the
-  desktop ships as `ic_rounded_*` in `desktop/src/main/composeResources/drawable/`,
-  and the same mark: the resource layer is generated from
-  `desktop/icons/logo_axolotl.png`. A new glyph is the desktop's glyph added here,
-  never a second, unrelated drawing.
+- **The visual set is shared.** Both editions use the same Material Symbols in
+  `shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/`, and the mark is
+  generated from `desktop/icons/logo_axolotl.png`. A new glyph is added to that
+  shared set, never a second, unrelated drawing.
 - **Every reference is checked**: `python android/scripts/icon_audit.py` from the
   repository root, no Gradle needed. It reads every `R.drawable|mipmap|raw.<name>`,
   every `@drawable/…`/`@mipmap/…` in the manifest and the resource XML, and every
@@ -615,8 +611,7 @@ hand-written**, and these rules are part of the project, not advice:
   Versions and channels from `version.apk.txt` (APK lines 1-3) and
   `version.de.txt` (desktop lines 1-3), release notes from `CHANGELOG.dev.md` and `CHANGELOG.md`, features
   from the `README.md` feature table, install steps from `INSTALL-GUIDE.md`,
-  credits from `contributorsde.json` and
-  `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`, and
+  credits from `contributorsde.json` and `Licences_attributions.md`, and
   the download list from the latest published release through the Releases API.
   A version number typed into an HTML file, a hardcoded asset list or a size
   copied by hand is a defect: fix the generator, not the page.
@@ -750,18 +745,17 @@ is the **single reference** for every third-party and other licence or
 attribution in the repository. The same file is replicated verbatim on
 `axolotl-music-apk`. Update the desktop copy first and mirror it on the APK
 branch in the same change. No other file keeps a competing licence list: the
-in-app About data (`THIRD_PARTY_NOTICES.md`, `contributorsde.json`), README
-notes, source headers and `rules.md` may point to it or carry the in-app slice,
-but any licence or credit they mention must already be in
-`Licences_attributions.md`, and new entries are added there first.
+in-app About data (`contributorsde.json`), README notes, source headers and
+`rules.md` may point to it or carry the in-app slice, but any licence or credit
+they mention must already be in `Licences_attributions.md`, and new entries are
+added there first.
 
 **Every credit in the app lives inside `Settings > About > Licenses &
-attribution`** (`LicensesDetailScreen`) and nowhere else: a third-party library,
+attribution`** (`AboutScreen`) and nowhere else: a third-party library,
 a font, a bundled binary, a data set, an upstream project, a code contributor and
 a person the mobile side credits are one of
 
-- a row in `desktop/src/main/resources/licenses/THIRD_PARTY_NOTICES.md`, with its
-  name, source and license name; or
+- a row in `Licences_attributions.md`, with its name, source and license name; or
 - an entry in `contributorsde.json`, with `group` one of `developer`,
   `supporter`, `contributor` or `thirdparty`.
 
@@ -772,8 +766,8 @@ own credits list.
 
 **A citation is filed there by default.** When a change needs to credit a
 library, a font, a binary, a data set, an upstream project or a person, the
-agent adds it to `THIRD_PARTY_NOTICES.md` or `contributorsde.json` in the same
-change, without being asked and without opening a new credits screen, a README
+agent adds it to `Licences_attributions.md` and, for a person, `contributorsde.json`
+in the same change, without being asked and without opening a new credits screen, a README
 section or an About paragraph for it. A citation that exists only in a commit
 message, a release note or the chat is a citation that does not exist.
 
@@ -1065,14 +1059,15 @@ ignored.
   scanning alert #1 was reviewed and resolved as `false_positive` on
   2026-12-18; `python scripts/secret_scan.py` reports no credentials.
 
-### Cleanup — before every release commit, and when asked
+### Cleanup — before every release commit and on `/clean`
 
 A release commit leaves no scratch behind on the machine. Do this **before** a
 commit that carries program code, and any time the owner asks for a cleanup or
 sends `/clean`:
 
-1. `cd android && ./gradlew --stop` — stop the Gradle daemons, here and in
-   every worktree (`./gradlew --stop` at the root and in `.worktrees/de`).
+1. `cd android && ./gradlew --stop` — stop every producer in this workspace:
+   dev servers, file watchers, background jobs and the Gradle daemons here and
+   in every worktree (`./gradlew --stop` at the root and in `.worktrees/de`).
 2. Remove the outputs the work produced, all regenerable: the root `build/`
    (screenshots, logs, extracted upstream trees, one-off scripts written for the
    task), `android/.gradle` and `android/*/build`, and in a worktree
@@ -1121,7 +1116,8 @@ screenshots, logs and one-off scripts for a task go under `.ignore/` at the
 workspace root, which is gitignored, or under `%TEMP%`. Never write scratch
 files into a tracked folder, a worktree or `/tmp`; never move the owner's files
 under `.ignore/` or `%TEMP%` into the repository, and never delete what belongs
-to the owner there.
+to the owner there. Never wipe the whole system temp directory: remove only what
+the work put there, and skip entries a running app holds open.
 
 Never remove `.git`, a file the owner supplied (`logo.png` and the other brand
 masters), anything under `desktop/icons/`, an Android SDK part the build needs
@@ -1130,14 +1126,17 @@ Documents, browser profiles, `Packages`, `%APPDATA%/Telegram Desktop`), the
 system files (`hiberfil.sys`, `pagefile.sys`) or a directory the owner made
 (`.ignore/`, `.worktrees/`) without asking first. Say what was removed and what
 was kept, with the gigabytes. The cost of the next build is the point of
-the step: caches are rebuilt, not shipped.
+the step: caches are rebuilt, not shipped. When the owner calls `/clean`
+because a disk filled up, measure the free space before and after (`df -h`, or
+`(Get-PSDrive C).Free / 1GB` on Windows) and report the number that came back.
 
 ### Pre-commit checklist
 
-Before any code commit: `version.de.txt` bumped (and `version.apk.txt` synced when
-it changed on the APK branch), `CHANGELOG.md` entry written,
-`TODO.md` updated, the affected module compiled, and the change pushed with the
-`v` prefix when it reaches program code.
+Before any code commit: `version.de.txt` bumped (and mirrored on
+`axolotl-music-apk`), the entry added to `CHANGELOG.dev.md` and regenerated with
+`python scripts/split_changelog.py`, `TODO.md` updated, the affected module
+compiled and tested, and the change pushed with the `v` prefix when it reaches
+program code.
 
 ### Documentation language
 
@@ -1157,120 +1156,83 @@ verbatim.
   the call site: raw colours live in `ui/theme/Color.kt` alone. A corner comes
   from `MaterialTheme.shapes`; a bare `14.dp` is a defect. A text style derives
   from `MaterialTheme.typography`.
-- **Tooltips on every button.** An icon or button is wrapped in
-  `AppTooltip(text) { … }` with the short English name of the action; it draws
-  nothing for a blank string, so a placeholder is not a tooltip.
-- **A truncated text says the whole of itself on hover**, through `AppTooltip` as
-  well. An ellipsis with nothing behind it is a defect.
-- **Scrollbars**: the window has exactly one of its own, `ExpressiveScrollBar`,
-  used by the long lists it was built for. Do not add a bar to a short list.
+- **Tooltips on every button.** An icon-only button has a tooltip with the short
+  English name of the action; a blank placeholder is not a tooltip.
+- **A truncated text says the whole of itself on hover.** An ellipsis with
+  nothing behind it is a defect.
 - **Distinct icons for distinct actions**: queue `queue_music`, playlist
   `playlist_play`, add-to-playlist `playlist_add`, right panel `vertical_split`,
-  library `library_music`, menu `more_vert`, settings `settings`. Icons are vector
-  drawables named `ic_<style>_<material_symbol_name>.xml` in
-  `desktop/src/main/composeResources/drawable/`, taken from Material Symbols by
-  name; there is no `Icons.Default.*` call in this module. An Apple Music surface
-  uses the Apple glyphs.
+  library `library_music`, menu `more_vert`, settings `settings`. Use the shared
+  Material Symbols (`MetrolistIcons`, `MetrolistIconsRounded` and the other sets
+  in `shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/`), never a
+  duplicate hand-drawn glyph. An Apple Music surface uses the Apple glyphs.
 - **Button emphasis**: the main action is a filled `Button`; a peer action with
   no primary next to it is a tonal one; the second action beside a filled one, a
   dismiss and a standalone destructive action are `TextButton`. Never an
   `OutlinedButton` unless the owner asks for one.
 - **Motion** is written at the call site in the band the neighbouring screen
   uses: panels and overlays `AnimatedVisibility` at 180-350 ms, a hover/press a
-  spring (`FastOutSlowInEasing` at 160 ms in `AppTooltip`), and no infinite
-  animation that does not stop with playback and a minimized window.
-- Dialogs are `AlertDialog`; one with a field calls `TrackDialogInput()` so the
-  window shortcuts do not fire while it is focused.
-- The module has no string resources: user-facing text is an English literal at
-  the call site, sentence case.
+  short spring, and no infinite animation that does not stop with playback and a
+  minimized window.
+- Dialogs are `AlertDialog`; a dialog with a text field must not let window
+  shortcuts fire while it is focused.
+- User-facing text uses the shared string resources (`stringResource(Res.string.…)`)
+  when a key exists, otherwise an English literal at the call site in sentence case.
 
-### Desktop interaction — the two invariants
+### Desktop playback invariants
 
-- **One playback state, and it follows the sound.** Every player surface
-  (`MiniPlayerBar`, the mini window, `ExpandedPlayerScreen`) reads
-  `PlayerViewModel.playerInfo`, and `PlaybackStateHolder` copies it from
-  `AudioEngine.playbackState`, so there is one source and nothing derives a
-  second one. A moving `time-pos` is proof that audio runs, so
-  `playbackStateOnProgress` (`data/player/mpv/MpvAudioEngine.kt`) turns
-  `BUFFERING`/`PAUSED` into `PLAYING` when the playhead advances and leaves the
-  state alone while mpv reports `pause=yes`. **Proven:** removing that line makes
-  `PlaybackStateOnProgressTest > aMovingPlayheadMeansTheTrackIsPlaying` fail
-  (`org.opentest4j.AssertionFailedError`, exit 1) and it passes with the line.
-  `PlaybackBarStateTest` plays a real track through `MainAppScaffold`, reads the
-  bar's own control ("Pause") and clicks it back.
-- **The intro is the screen, not a scrim over the shell.** `AppRoot`
-  (`presentation/screens/AppRoot.kt`) owns the one decision the window root
-  makes between `IntroSplash` and the shell; `Main.kt` hands it the collected
-  settings and the scaffold as its slot, so a test drives the real root with
-  injected state and no window. `AppRootFirstClickTest` composes it with the
-  intro up, asserts the shell's control does not exist (`assertDoesNotExist` on
-  `mini-bar-play-pause`), dismisses the intro with "Click to skip", then asserts
-  the first press on the bar performs its action. **Proven:** restoring the old
-  composition (shell composed under the intro) makes it fail with `Reason: Did
-  not expect any node but found '1' node that satisfies: (TestTag =
-  'mini-bar-play-pause')`, exit 1.
-- **No other layer fills the window and takes presses.** An audit of the shell
-  (`clickable` next to `fillMaxSize` across `presentation/screens` and
-  `presentation/components`) finds only `IntroSplash`; the two other hits are
-  thumbnail overlays inside dialogs. A new full-window layer is a sibling of
-  `AppRoot`, never a `clickable` surface above the shell.
-- **What stays untestable:** the AWT/OS layer. A window that is not focused can
-  take the activating click before Compose sees it, and no Compose test drives
-  real window activation. The manual check for that half is: start the app, put
-  another window in front, then click a control on the return — it must act on
-  that first click.
-- Run the invariants with `./gradlew :desktop:test --tests
-  "com.piboh.axolotl.desktop.compose.*" --tests
-  "com.piboh.axolotl.desktop.data.player.mpv.PlaybackStateOnProgressTest"`.
+- **One playback state, owned by `PlayerState`.** `DesktopPlaybackController`
+  delegates playback commands to it, and every player surface
+  (`AxolotlHeroPlayer`, `AxolotlMiniPlayerBar`, `AxolotlWindowedPlayer`) reads
+  the same state instead of keeping a second play/pause or queue index.
+- **A manual track change wins over the old track's events.** While
+  `DesktopPlaybackTransitions.pending` is set, the EOF collector ignores the
+  outgoing track, and a superseded `skipPrevious` coroutine must not move the
+  queue or seek the new track to zero. `DesktopPreviousTransitionTest` covers
+  both guards; keep them if you touch `skipPrevious`.
+- **What stays untestable:** the AWT/OS window layer. A window that is not
+  focused can take the activating click before Compose sees it; check that
+  manually.
 
 ### Performance
 
-- 120 FPS or it is not finished: the renderer is forced (`-Dskiko.renderApi`,
-  Direct3D on Windows, Metal on macOS, OpenGL elsewhere) and vsync stays on.
-- A resize is a layout, not a repaint storm: `Main.kt` debounces `WM_SIZE` by
-  180 ms. `--fps-log=<file>` records the frames actually produced, and a
-  performance claim is made with that log, not by feel.
+- The renderer stays hardware-accelerated (`-Dskiko.renderApi`: Direct3D on
+  Windows, Metal on macOS, OpenGL elsewhere) with vsync on; 120 FPS is the bar.
 - UI models are `@Immutable`/`@Stable`; the playhead, seek bar and synced lyrics
   read their value inside the leaf that draws them (`graphicsLayer`, `Canvas`,
   `derivedStateOf`); every `LazyColumn`/`LazyRow` carries a `key` and a
   `contentType`; JSON, network calls and colour extraction run off the main
   thread; no `Modifier.blur` on anything that redraws with the playhead.
+- A performance claim comes from a measurement, never from a guess.
 
 ### Storage and privacy
 
-- One JSON store: `LocalLibraryState` in `data/store/`, written under the
-  `localLibrary` key of `~/.axolotlmusic/device-sync.json`. A write is a synced
-  temporary file plus a rename, the previous file is kept as `.bak`, and an
-  unparseable file is moved aside and the backup tried before starting empty.
-  Never add a database dependency, driver, ORM or a database-backed cache.
-- `settings.json` mirrors options only, keyed with the app's camelCase field
-  names, and is watched so a hand edit is applied immediately. A new option is
-  classified as an option (mirrored) or data (excluded): credentials, API keys,
-  histories, queue/library/playlists, pairing bookkeeping and window geometry are
-  data and never go in that file.
-- The YouTube session is sealed at rest (`SessionVault`: DPAPI on Windows,
-  AES-256-GCM under the keychain/Secret Service elsewhere). `YtLog` and the debug
-  log pass every line through `SecretRedactor`. Neither a full backup nor a
-  section export contains the session.
+- Library data lives in the shared Room database (`MusicDatabase`,
+  `shared/src/commonMain/kotlin/com/metrolist/shared/db/`), not in a second
+  desktop-only store.
+- `Settings.shared` (`shared/src/commonMain/kotlin/com/metrolist/shared/settings/Settings.kt`)
+  is the single settings model for both editions. Keep desktop-only options in
+  the same model instead of adding a parallel preferences file.
+- The Device Sync pairing identity lives in `~/.axolotlmusic/device-sync.json`
+  (`SyncIdentityStore`: `deviceId`, `deviceName`, `pairId`, `serverUrl`). Never
+  put credentials, API keys, histories, queue/library data or window geometry
+  in a synced settings payload.
+- Keep credentials and session data out of logs and backups; redact secrets
+  before logging.
 
 ### Verification
 
-- `./gradlew :desktop:compileKotlin` after a desktop change;
-  `./gradlew :desktop:test` for the store and view-model tests.
-- `./gradlew :desktop:run` or the packaged app in
-  `build/compose/binaries/main/app/AxolotlMusic/` when the change reaches the
-  shell or playback.
-- Headless harnesses that exit non-zero on failure: `--verify-backend-playback`
-  (catalogue, stream, libmpv playback, lyrics, both screens composed),
-  `--verify-app-flow` (the same through the running app), `--verify-store-write`
-  and `--store-state`, `--verify-update-checksum`, `--session-vault-check`,
-  `--youtube-accounts-check`, `--webview-self-test`, `--cards-render-check`,
-  `--benchmark-first-frame`.
-- A lyrics change is verified on the packaged app: `--verify-backend-playback` (a real
-  remote fetch, the synced line count and the active line at a known playhead) plus
-  `:lyricsProvider:test`. Compiling is not evidence that lyrics still work.
-- On branch `axolotl-music-apk`, `cd android && ./gradlew :androidApp:assembleDebug`
-  must end with exit 0 and write `android/androidApp/build/outputs/apk/debug/`;
+- `./gradlew :desktopApp:compileKotlinJvm` after a desktop change;
+  `./gradlew :desktopApp:jvmTest` for the desktop and view-model tests;
+  `./gradlew :shared:desktopTest` for the shared lyrics and database tests.
+- Run a focused test with `--tests`, for example
+  `./gradlew :desktopApp:jvmTest --tests "com.metrolist.desktop.state.playback.DesktopPreviousTransitionTest"`.
+- `./gradlew :desktopApp:run` or the packaged app under
+  `desktopApp/build/compose/binaries/main/app/AxolotlMusic/` when the change
+  reaches the shell or playback. Launching the app is not proof: check the
+  behaviour you changed.
+- On branch `axolotl-music-apk`, `cd android && ./gradlew :androidApp:assembleFossDebug`
+  must end with exit 0 and write `android/androidApp/build/outputs/apk/foss/debug/`;
   check the built APK's version with `aapt2 dump badging` (or the build log) —
   `versionName` must be Metrolist's `x.y.z` plus the digit from `version.apk.txt`.
 - `scripts/verify-release.ps1` verifies a built installer end to end: version
@@ -1287,10 +1249,11 @@ alone.
 
 ## 5. Localization
 
-The desktop module has no Android string resources and no localization keys:
-user-facing text is English at the call site. `scripts/` carries the generators
-and audits used when translations were produced; they are optional tooling, not
-part of the build, and a change to them must not change the app.
+Shared UI strings live in `shared/src/commonMain/composeResources/values*` and
+are used through `stringResource(Res.string.…)`; desktop-only call sites without
+a shared key use English literals at the call site. `scripts/` carries the
+generators and audits used when translations were produced; they are optional
+tooling, not part of the build, and a change to them must not change the app.
 
 ## 6. GitHub Issues
 

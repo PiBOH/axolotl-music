@@ -34,3 +34,15 @@ internal fun desktopPreviousQueueIndex(
         currentIndex == 0 && lastIndex > 0 && repeatMode == RepeatMode.ALL && !isLive -> lastIndex
         else -> null
     }
+
+internal fun desktopShouldAcceptPlaybackEof(
+    acceptedPlaybackEvent: Boolean,
+    transitionPending: Boolean,
+): Boolean = acceptedPlaybackEvent && !transitionPending
+
+internal fun desktopPreviousQueueTargetIndex(
+    isLive: Boolean,
+    positionMs: Long,
+    previousIndex: Int?,
+    transitionCurrent: Boolean,
+): Int? = previousIndex.takeIf { transitionCurrent && (isLive || positionMs <= 3_000L) }
