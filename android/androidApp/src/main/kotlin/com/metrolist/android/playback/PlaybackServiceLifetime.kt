@@ -58,7 +58,9 @@ internal suspend fun observePlaybackServiceLifetime(
     stop: suspend () -> Unit,
 ) {
     combine(taskRemoved, playbackRequired, stopOnTaskClear) { removed, required, stopOnClear ->
-        (removed && (stopOnClear || !required)) to stopOnClear
+        // Active playback keeps the service alive even when an old saved value still has
+        // stopMusicOnTaskClear enabled. The setting only governs an inactive service.
+        (removed && !required) to stopOnClear
     }.distinctUntilChanged().collectLatest { (shouldStop, stopOnClear) ->
         if (shouldStop) {
             // Allow focus recovery or a notification command to resume before releasing the player.
