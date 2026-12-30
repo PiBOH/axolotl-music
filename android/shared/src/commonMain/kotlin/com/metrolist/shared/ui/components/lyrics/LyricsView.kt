@@ -1191,12 +1191,18 @@ fun LyricsView(
                 }
 
                 lyrics.isEmpty() -> {
-                    Text(
-                        text = noLyricsText,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = secondaryTextColor,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        BouncingNotes(color = secondaryTextColor, isPlaying = isPlaying)
+                        Text(
+                            text = noLyricsText,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = secondaryTextColor,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
                 }
 
                 else -> {

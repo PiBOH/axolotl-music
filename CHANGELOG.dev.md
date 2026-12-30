@@ -1,10 +1,29 @@
-## [14.1.0.11_DE-2.0.0-beta20] - 2026-12-28
+
+
+## [14.1.0.11_DE-2.0.0-beta20] - 2026-12-30
+
+### ✨ Added
+
+- [DE] **Per-track tempo and pitch.** `Settings` stores a `songTempoPitch` map keyed by song ID, the Axolotl player's tempo/pitch dialog adds *Remember for this track*, and `PlayerState.updateCurrentTrack` applies the saved override (or the session setting) on every track change.
+- [DE] **beta9 keyboard shortcuts are restored.** The global dispatcher handles Mod+S shuffle, Mod+R repeat, Mod+Q/Alt+Q queue, Mod+L go to current song, Mod+Period stop, Mod+Shift+M mini player, Mod+Up/Down volume, Mod+Shift+Up/Down min/max volume, F11 fullscreen and F1 shortcuts.
+- [APK] **Bouncing notes replace the circular lyrics indicator.** `android/shared/.../lyrics/BouncingNotes.kt` is ported from DE and used by `IntervalIndicator` and the empty-lyrics state.
+
+### 🐛 Fixed
+
+- [DE] **The updater only accepts desktop releases.** `DesktopUpdateManager.parseReleases` keeps `_DE-` tags and nightlies only, skips APK/nightly metadata assets, and never treats an APK tag as a newer desktop version.
+- [DE] **OBS opening and a flat EQ no longer degrade desktop audio.** The Java Sound line buffer is 350 ms, and `ParametricEqualizer`/`AudioRenderer` bypass the DSP path bit-exactly when the EQ is off or identity.
+- [DE] **Bouncing notes stay animated.** `BouncingNotes` advances with `withFrameNanos` instead of a 33 ms delay loop, and `IntervalIndicator` no longer freezes `isActiveGap` in an unkeyed derived state.
+- [DE] **Queue durations use milliseconds.** `AxolotlQueuePanel` and the `AxolotlHeroPlayer` fallback convert `SongItem.duration` seconds to milliseconds before `formatDuration`.
+- [DE] **Performance Monitor and Live logs stay inside the main window.** `DevToolsFloatingWindow` and `LiveLogDialog` render as in-window overlays instead of platform `Dialog` windows.
+- [APK] **Playback no longer stops when the task is cleared or the screen sleeps.** `stopMusicOnTaskClear` defaults to off, the audio buffer target is 4 MB, and `MusicService` holds a partial wake lock while playing.
 
 ### 🐛 Fixed
 
 - [APK] **A freshly installed nightly no longer offers itself.** `checkNightly` compared the index digest (`sha256:<hex>`) with the installed base APK digest (`<hex>`), so the two never matched and the cached nightly remained an available update after install. Both sides are now normalised to bare lowercase hex before the comparison; `download()` still verifies the prefixed digest as before. A `NightlyUpdateTest` covers the prefixed equality, a different digest and the same-commit confirmation.
 
 **Measured:** `:shared:testAndroidHostTest --tests com.metrolist.shared.update.NightlyUpdateTest` and `:androidApp:assembleFossDebug` pass; the phone media stream stays at volume 0.
+
+**Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain --no-daemon` and `:desktopApp:createDistributable` pass (BUILD SUCCESSFUL); `cd android && ./gradlew :androidApp:compileFossDebugKotlin --no-configuration-cache --no-daemon --console=plain` passes (BUILD SUCCESSFUL). Audio, lyrics, shortcuts, updater, Device Sync and playback behavior were not run on hardware.
 
 ## [14.1.0.10_DE-2.0.0-beta20] - 2026-12-28
 
@@ -88,6 +107,7 @@
 - [DE] **The packaged runtime carries the module DevToolsMonitor needs.** `desktopApp/build.gradle.kts` adds `jdk.management` to the runtime modules, `DevToolsMonitor` resolves `gpuDevice` before its flows and turns a blank device name into `—`, and `.gitignore` covers the fetched `desktopOld/app-resources/windows/mpv/libmpv-2.dll` so the legacy folder no longer leaves the worktree dirty. `scripts/generate_library_covers.py` is tracked.
 
 **Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain` passes. The beta19 portable log recorded `Logo 1 loaded from logos/1/logo.svg (vector)` and `Logo 2 loaded from logos/2/logo.svg (vector)` when the logo was switched in About without a restart. In that portable app on `.ignore/portable-axl/profile` (volume `0.0`, playback paused), the beta18 points were checked again: clicking `Ziki Hexum` in the bottom mini bar opened the artist page (`Ziki Hexum`, 519 subscribers); in the 760×720 window the full player had no docked queue and the Queue button opened the full-panel slide-over with the 9 tracks; Aspetto → Stile lettore showed one *Tipo lettore* dropdown (Moderno, Vintage, Full Player selected) and no per-surface player dropdowns; the 420×160 "Mini lettore" windowed player opened from the full-player header and from the mini bar PiP, the pin switched always-on-top off and on, its title closed it and restored the full player, and its artist name restored the main window on the artist page. The test profile was restored to 1080×720 and the original playback state after the checks.
+- [DE] **Auto Release refreshes the site and survives a lost macOS arm64 runner.** A `refresh-site` job dispatches `deploy.yml` on `gh-pages` after the release is published, because a release created with `GITHUB_TOKEN` does not emit the `release` event that `site-refresh.yml` listens to; the manual workflow and the hourly schedule remain. `auto-release-retry.yml` watches finished Auto Release runs and, when the only failure of the first attempt is the hosted `macOS (arm64)` job cancelled before it got a runner, reruns the failed jobs once so the arm64 build reruns and the release job publishes with every asset. The guard is `run_attempt == 1`: a second lost arm64 runner turns the retry workflow red with an explicit error and summary, starts no further rerun and keeps the release unpublished without arm64. `build-apk.yml` fetches Temurin 25.0.5.1+2 from the official Adoptium GitHub release with its SHA-256, because `api.adoptium.net` answers 403 to GitHub runners.
 
 ## [14.1.0.5_DE-2.0.0-beta19] - 2026-12-23
 

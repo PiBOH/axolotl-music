@@ -314,6 +314,7 @@ class MusicService :
     lateinit var castManager: JvmCastManager
         private set
     private var castWakeLock: PowerManager.WakeLock? = null
+    private var playbackWakeLock: PowerManager.WakeLock? = null
     private var castWifiLock: WifiManager.WifiLock? = null
     var media3Player: Player? = null
         private set
@@ -809,6 +810,11 @@ class MusicService :
             }
         }
         serviceScope.launch {
+            player.isPlaying.collect { playing ->
+                updatePlaybackWakeLock(playing)
+            }
+        }
+        serviceScope.launch {
             if (!isAndroidTv()) return@launch
             ProcessLifecycleOwner
                 .get()
@@ -1016,6 +1022,21 @@ class MusicService :
     private fun shouldHoldCastWakeLocks(): Boolean {
         val state = castManager.state.value
         return state.isConnected && (state.isPlaying || state.isBuffering || player.playbackTransitionPending.value)
+    }
+
+    @SuppressLint("Wakelock", "WakelockTimeout")
+    private fun updatePlaybackWakeLock(shouldHold: Boolean) {
+        if (shouldHold) {
+            val wakeLock =
+                playbackWakeLock
+                    ?: getSystemService(PowerManager::class.java)
+                        ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Metrolist:Playback")
+                        ?.apply { setReferenceCounted(false) }
+                        ?.also { playbackWakeLock = it }
+            if (wakeLock != null && !wakeLock.isHeld) wakeLock.acquire()
+        } else {
+            playbackWakeLock?.takeIf { it.isHeld }?.release()
+        }
     }
 
     // Cast locks span callbacks; playback state changes and onDestroy release them.
@@ -3487,6 +3508,7 @@ class MusicService :
             releasePlaybackState()
         } finally {
             updateCastWakeLocks(false)
+            updatePlaybackWakeLock(false)
             mediaSession?.release()
             MediaArtworkProvider.currentArtwork = null
             player.release()

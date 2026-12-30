@@ -1,4 +1,20 @@
-## [14.1.0.11_DE-2.0.0-beta20] - 2026-12-28
+
+## [14.1.0.11_DE-2.0.0-beta20] - 2026-12-30
+
+### ✨ Added
+
+- [DE] **Per-track tempo and pitch.**
+- [DE] **beta9 keyboard shortcuts are restored.**
+- [APK] **Bouncing notes replace the circular lyrics indicator.**
+
+### 🐛 Fixed
+
+- [DE] **The updater only accepts desktop releases.**
+- [DE] **OBS opening and a flat EQ no longer degrade desktop audio.**
+- [DE] **Bouncing notes stay animated.**
+- [DE] **Queue durations use milliseconds.**
+- [DE] **Performance Monitor and Live logs stay inside the main window.**
+- [APK] **Playback no longer stops when the task is cleared or the screen sleeps.**
 
 ### 🐛 Fixed
 
@@ -76,6 +92,8 @@
 ### 🐛 Fixed
 
 - [DE] **The packaged runtime carries the module DevToolsMonitor needs.**
+
+- [DE] **Auto Release refreshes the site and survives a lost macOS arm64 runner.**
 
 ## [14.1.0.5_DE-2.0.0-beta19] - 2026-12-23
 
