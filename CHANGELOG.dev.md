@@ -1,11 +1,12 @@
 
 
-## [14.1.0.11_DE-2.0.0-beta21] - 2026-12-30
+## [14.1.0.12_DE-2.0.0-beta21] - 2026-12-30
 
 ### 🐛 Fixed
 
 - [DE] **Previous Track no longer jumps to the next song.** A pending manual selection now ignores the old track's end-of-file event, and a Previous action that has already been superseded cannot move the queue or restart the new track from zero. `DesktopPreviousTransitionTest` covers both cases.
 - [APK] **Active playback survives clearing the task for existing users too.** `observePlaybackServiceLifetime` keeps the service while playback is required even when the saved `stopMusicOnTaskClear` is still `true`; the setting stops only an inactive service, immediately when on and after 60 seconds when off. `PlaybackServiceLifetimeTest` covers all three paths.
+- [APK] **Outdated installs are offered the new build again.** The release check compares the installed APK digest when the version is unchanged, so a rebuilt release with the same `version.apk.txt` line 1 is still an update. Nightly builds put `+<commit>` in `versionName` so they follow the nightly channel from the first launch, and opening Updates re-checks instead of reusing a cached result. `NightlyUpdateTest` covers the release comparisons.
 
 ## [14.1.0.11_DE-2.0.0-beta20] - 2026-12-30
 

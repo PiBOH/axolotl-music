@@ -25,6 +25,27 @@ data class NightlyCheck(
 )
 
 /**
+ * A stable release is an update when its version is newer. When the version is equal, a rebuilt
+ * release APK with a different digest is still an update for a non-nightly install.
+ */
+fun isReleaseUpdate(
+    currentVersion: String,
+    releaseVersion: String,
+    releaseDigest: String?,
+    installedDigest: String,
+    allowSameVersionDigest: Boolean,
+): Boolean {
+    val current = ReleaseVersion.parse(currentVersion) ?: return false
+    val release = ReleaseVersion.parse(releaseVersion) ?: return false
+    val order = release.compareTo(current)
+    if (order != 0) return order > 0
+    if (!allowSameVersionDigest) return false
+    val asset = releaseDigest?.trim()?.let { value -> value.substringAfter(':', value).lowercase() }.orEmpty()
+    val installed = installedDigest.trim().lowercase()
+    return asset.isNotEmpty() && installed.isNotEmpty() && asset != installed
+}
+
+/**
  * The nightly tag moves on every build, so the package digest tells whether the published package changed since the
  * one this install last confirmed. A nightly built from the running commit confirms its digest as installed.
  */

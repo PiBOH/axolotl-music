@@ -135,7 +135,9 @@ jobs:
           export KEYSTORE_PATH
           test -s "$KEYSTORE_PATH" || { echo "the decoded keystore is empty" >&2; exit 1; }
           chmod +x gradlew
+          COMMIT="${GITHUB_SHA:0:7}"
           ./gradlew ":androidApp:assemble${FLAVOR_CAPITALIZED}Release" \
+            -PaxolotlNightlyCommit="$COMMIT" \
             --console=plain --no-configuration-cache --stacktrace
 
       - name: Check the built APK
@@ -158,8 +160,9 @@ jobs:
           cp "$src" "$out"
           badge="$("$AAPT2" dump badging "$out" 2>/dev/null | head -1)"
           echo "$FLAVOR: $badge"
+          EXPECTED_NAME="$NAME+${GITHUB_SHA:0:7}"
           grep -q "name='com.piboh.axolotl'" <<< "$badge" || { echo "$FLAVOR: wrong package" >&2; exit 1; }
-          grep -q "versionName='$NAME'" <<< "$badge" || { echo "$FLAVOR: versionName is not $NAME" >&2; exit 1; }
+          grep -q "versionName='$EXPECTED_NAME'" <<< "$badge" || { echo "$FLAVOR: versionName is not $EXPECTED_NAME" >&2; exit 1; }
           grep -q "versionCode='$CODE'" <<< "$badge" || { echo "$FLAVOR: versionCode is not $CODE" >&2; exit 1; }
           "$APKSIGNER" verify --print-certs "$out" | head -3
           ls -l "$out"

@@ -215,6 +215,15 @@ val axolotlApk: ApkVersion =
         }
         ApkVersion(name = name, code = code)
     }
+// Nightly builds carry their short commit so the app follows the nightly channel by default.
+val nightlyCommit =
+    providers
+        .gradleProperty("axolotlNightlyCommit")
+        .orNull
+        ?.trim()
+        ?.lowercase()
+        ?.takeIf { commit -> Regex("[0-9a-f]{7,40}").matches(commit) }
+val axolotlVersionName = axolotlApk.name + nightlyCommit?.let { "+$it" }.orEmpty()
 val bundledLanguageParser =
     DocumentBuilderFactory
         .newInstance()
@@ -297,7 +306,7 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = axolotlApk.code
-        versionName = axolotlApk.name
+        versionName = axolotlVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

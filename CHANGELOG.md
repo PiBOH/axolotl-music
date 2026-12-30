@@ -1,10 +1,11 @@
 
-## [14.1.0.11_DE-2.0.0-beta21] - 2026-12-30
+## [14.1.0.12_DE-2.0.0-beta21] - 2026-12-30
 
 ### 🐛 Fixed
 
 - [DE] **Previous Track no longer jumps to the next song.**
 - [APK] **Active playback survives clearing the task for existing users too.**
+- [APK] **Outdated installs are offered the new build again.**
 
 ## [14.1.0.11_DE-2.0.0-beta20] - 2026-12-30
 

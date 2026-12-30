@@ -28,4 +28,36 @@ class NightlyUpdateTest {
         assertFalse(result.available)
         assertEquals("a".repeat(64), result.installedDigest)
     }
+
+    @Test
+    fun newerReleaseVersionIsAnUpdate() {
+        assertTrue(isReleaseUpdate("14.1.0.5", "14.1.0.11", "sha256:$digest", digest, allowSameVersionDigest = true))
+        assertTrue(isReleaseUpdate("14.1.0.10", "14.1.0.11", null, "", allowSameVersionDigest = true))
+    }
+
+    @Test
+    fun rebuiltReleaseWithSameVersionIsAnUpdateForStableInstalls() {
+        assertTrue(
+            isReleaseUpdate("14.1.0.11", "14.1.0.11", "sha256:${"a".repeat(64)}", digest, allowSameVersionDigest = true),
+        )
+        assertFalse(
+            isReleaseUpdate("14.1.0.11", "14.1.0.11", "sha256:${digest.uppercase()}", digest, allowSameVersionDigest = true),
+        )
+    }
+
+    @Test
+    fun nightlyBuildIsNotOfferedAnEqualVersionRelease() {
+        assertFalse(
+            isReleaseUpdate(
+                "14.1.0.11+59a4d86",
+                "14.1.0.11",
+                "sha256:${"a".repeat(64)}",
+                digest,
+                allowSameVersionDigest = false,
+            ),
+        )
+        assertFalse(
+            isReleaseUpdate("14.1.0.12", "14.1.0.11", "sha256:${"a".repeat(64)}", digest, allowSameVersionDigest = true),
+        )
+    }
 }

@@ -29,6 +29,7 @@ import com.metrolist.shared.update.NIGHTLY_TAG
 import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.update.checkNightly
 import com.metrolist.shared.update.followsNightlyUpdates
+import com.metrolist.shared.update.isReleaseUpdate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -300,6 +301,8 @@ object AppUpdateManager {
             operationMutex.withLock {
                 if (!BuildConfig.UPDATER_ENABLED) return@withLock null
                 installedApkDigest(context)?.let { Settings.shared.installedNightlyDigest = it }
+                val installedDigest = Settings.shared.installedNightlyDigest
+                val followsNightly = followsNightlyUpdates(Settings.shared.updateChannel, currentVersion)
                 val active = mutableState.value
                 when (active) {
                     is AppUpdateState.Downloading -> {
@@ -353,10 +356,16 @@ object AppUpdateManager {
                     val update =
                         publicReleases.firstOrNull { release ->
                             (crashRecovery || release.isPublishedStable) &&
-                                compareVersions(release.version, currentVersion) > 0
+                                isReleaseUpdate(
+                                    currentVersion = currentVersion,
+                                    releaseVersion = release.version,
+                                    releaseDigest = release.apk?.digest,
+                                    installedDigest = installedDigest,
+                                    allowSameVersionDigest = !followsNightly,
+                                )
                         } ?: runCatching { fetchNightlyRelease() }.getOrNull()?.takeIf { nightly ->
                             // A crash offers the nightly even on the stable channel, since it may already carry the fix.
-                            (crashRecovery || followsNightlyUpdates(Settings.shared.updateChannel, currentVersion)) &&
+                            (crashRecovery || followsNightly) &&
                                 isNewNightly(nightly, confirm = !crashRecovery)
                         }
                     if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = update?.let { json.encodeToString(it) }.orEmpty()
@@ -960,22 +969,33 @@ object AppUpdateManager {
     fun pendingReleaseForInstalledVersion(): GitHubRelease? =
         runCatching { json.decodeFromString<GitHubRelease>(Settings.shared.pendingUpdateReleaseJson) }
             .getOrNull()
-            ?.takeIf { it.version == BuildConfig.VERSION_NAME.removePrefix("v") }
+            ?.takeIf { it.version == baseVersionName() }
 
     fun clearPendingRelease() {
         Settings.shared.pendingUpdateReleaseJson = ""
     }
 
-    private fun cachedAvailableRelease(): GitHubRelease? =
-        runCatching { json.decodeFromString<GitHubRelease>(Settings.shared.cachedAvailableUpdateJson) }
+    private fun cachedAvailableRelease(): GitHubRelease? {
+        val followsNightly = followsNightlyUpdates(Settings.shared.updateChannel, currentVersion)
+        return runCatching { json.decodeFromString<GitHubRelease>(Settings.shared.cachedAvailableUpdateJson) }
             .getOrNull()
             ?.takeIf {
                 if (it.isNightly) {
-                    followsNightlyUpdates(Settings.shared.updateChannel, currentVersion) && isNewNightly(it, confirm = true)
+                    followsNightly && isNewNightly(it, confirm = true)
                 } else {
-                    it.isPublishedStable && compareVersions(it.version, currentVersion) > 0
+                    it.isPublishedStable &&
+                        isReleaseUpdate(
+                            currentVersion = currentVersion,
+                            releaseVersion = it.version,
+                            releaseDigest = it.apk?.digest,
+                            installedDigest = Settings.shared.installedNightlyDigest,
+                            allowSameVersionDigest = !followsNightly,
+                        )
                 }
             }
+    }
+
+    private fun baseVersionName(): String = BuildConfig.VERSION_NAME.substringBefore('+').removePrefix("v")
 
     private fun isNewNightly(
         release: GitHubRelease,
@@ -1009,7 +1029,7 @@ object AppUpdateManager {
             .getOrDefault(emptyList())
 
     fun releaseForInstalledVersion(): GitHubRelease? =
-        mutableReleases.value.firstOrNull { it.version == BuildConfig.VERSION_NAME.removePrefix("v") }
+        mutableReleases.value.firstOrNull { it.version == baseVersionName() }
 
     private suspend fun notifyAvailable(
         context: Context,

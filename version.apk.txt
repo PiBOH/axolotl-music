@@ -1,5 +1,5 @@
-14.1.0.11
-155031
+14.1.0.12
+155032
 dev
 # version.apk.txt - the Android release metadata, read by the workflows and by
 # android/androidApp/build.gradle.kts.
