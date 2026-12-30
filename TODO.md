@@ -182,6 +182,8 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       snapshot instead of leaving the phone's own.
 - [x] Keep active playback alive when the task is cleared for users whose saved
       `stopMusicOnTaskClear` is still `true`, with `PlaybackServiceLifetimeTest`.
+- [x] Detect rebuilt releases by APK digest and mark nightly builds with `+<commit>`
+      so an outdated APK is offered the update on both channels.
 - [ ] Repair the device-sync relay on Render from `render.yaml` and pair a phone
       against it.
 
