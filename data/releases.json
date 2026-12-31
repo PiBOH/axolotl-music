@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31T11:07:10+00:00",
+ "generated_at": "2026-12-31T18:51:08+00:00",
  "source": "GitHub Releases API",
  "repo": "PiBOH/axolotl-music",
  "version": {
@@ -77,7 +77,7 @@
     "size": 225540600,
     "sha256": "5319ed12dfe9ba3a05182817e2254b7e753f1d9de81c576597f64e30e12c4cf8",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.12_DE-2.0.0-beta21/AxolotlMusic-14.1.0.12_DE-2.0.0-beta21.AppImage",
-    "downloads": 3,
+    "downloads": 4,
     "platform": "linux",
     "label": "AppImage"
    },
@@ -86,7 +86,7 @@
     "size": 212923954,
     "sha256": "b119f6674696d659e4ed4c13984ee15be5f775744f210a97f7459e43ed59eea5",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.12_DE-2.0.0-beta21/AxolotlMusic-14.1.0.12_DE-2.0.0-beta21.deb",
-    "downloads": 2,
+    "downloads": 3,
     "platform": "linux",
     "label": "Debian/Ubuntu"
    },
@@ -214,7 +214,7 @@
      "size": 225540600,
      "sha256": "5319ed12dfe9ba3a05182817e2254b7e753f1d9de81c576597f64e30e12c4cf8",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.12_DE-2.0.0-beta21/AxolotlMusic-14.1.0.12_DE-2.0.0-beta21.AppImage",
-     "downloads": 3,
+     "downloads": 4,
      "platform": "linux",
      "label": "AppImage"
     },
@@ -223,7 +223,7 @@
      "size": 212923954,
      "sha256": "b119f6674696d659e4ed4c13984ee15be5f775744f210a97f7459e43ed59eea5",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.12_DE-2.0.0-beta21/AxolotlMusic-14.1.0.12_DE-2.0.0-beta21.deb",
-     "downloads": 2,
+     "downloads": 3,
      "platform": "linux",
      "label": "Debian/Ubuntu"
     },
