@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-01T17:30:33+00:00",
+ "generated_at": "2027-01-01T23:46:10+00:00",
  "source": "GitHub Releases API",
  "repo": "PiBOH/axolotl-music",
  "version": {
@@ -23,7 +23,7 @@
     "size": 211100215,
     "sha256": "94dc3a83b931de9e8f504978d7528af6775859cb787891994899202dc64ae2a1",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.12_DE-2.0.0-beta23/AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-setup.exe",
-    "downloads": 1,
+    "downloads": 3,
     "platform": "windows",
     "label": "Installer (Inno Setup)"
    },
@@ -113,7 +113,7 @@
     "size": 16972511,
     "sha256": "c4326c2373661990063cb67b89a99f5beb5ee03cdc16dce6a8b3bf96193be9d7",
     "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.12_DE-2.0.0-beta23/AxolotlMusic-14.1.0.12-gms.apk",
-    "downloads": 3,
+    "downloads": 4,
     "platform": "android",
     "label": "GMS build"
    },
@@ -160,7 +160,7 @@
      "size": 211100215,
      "sha256": "94dc3a83b931de9e8f504978d7528af6775859cb787891994899202dc64ae2a1",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.12_DE-2.0.0-beta23/AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-setup.exe",
-     "downloads": 1,
+     "downloads": 3,
      "platform": "windows",
      "label": "Installer (Inno Setup)"
     },
@@ -250,7 +250,7 @@
      "size": 16972511,
      "sha256": "c4326c2373661990063cb67b89a99f5beb5ee03cdc16dce6a8b3bf96193be9d7",
      "url": "https://github.com/PiBOH/axolotl-music/releases/download/14.1.0.12_DE-2.0.0-beta23/AxolotlMusic-14.1.0.12-gms.apk",
-     "downloads": 3,
+     "downloads": 4,
      "platform": "android",
      "label": "GMS build"
     },
