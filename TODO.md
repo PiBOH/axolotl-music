@@ -63,6 +63,12 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       it.
 - [x] Open the performance monitor's Floating window mode and Live log in separate
       native desktop windows instead of an in-window overlay or dialog.
+- [x] Bring an open Live log window to the front when *Live log* is clicked again
+      in Developer options, including when it is behind the main window.
+- [x] Show a downloaded update as ready only after its installer is verified, so an
+      interrupted download never looks complete (#82).
+- [x] Support mouse back/forward side buttons across AWT and Wayland, including
+      browser navigation keys and the X11 buttons 8/9.
 - [x] Inline lyrics search/change and alignment/size/romanization in the full
       player's lyrics panel, on the same settings Settings > Lyrics edits.
 - [x] Move the audio output on a live device change, with fallback to the

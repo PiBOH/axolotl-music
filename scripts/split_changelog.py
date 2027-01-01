@@ -10,7 +10,8 @@ Rules, per line of the dev file:
   * a heading is copied as it is (a `### ... Commits` subsection is dropped
     with its list, because a commit list is history, not a change);
   * a blank line is copied as it is;
-  * a note at column 0 (`> ...` or a `**bold**` paragraph) is copied as it is;
+  * a note at column 0 (`> ...` or a `**bold**` paragraph) is copied as it is,
+    except a `**Measured:**` line, which stays only in CHANGELOG.dev.md;
   * a bullet carrying a tag (`- [DE] ...`) or a bold head is reduced to its
     head: the bold span that starts it, or its first sentence when it has no
     bold span;

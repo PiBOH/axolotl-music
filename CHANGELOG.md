@@ -1,3 +1,11 @@
+## [14.1.0.12_DE-2.0.0-beta23] - 2027-01-01
+
+### 🐛 Fixed
+
+- [DE] **Live log comes to the front when opened again.**
+- [DE] **A downloaded update is shown as ready only after it is verified (#82).**
+- [DE] **More mouse side buttons navigate back and forward.**
+
 ## [14.1.0.12_DE-2.0.0-beta22] - 2026-12-31
 
 ### 🔧 Changed

@@ -1,3 +1,13 @@
+## [14.1.0.12_DE-2.0.0-beta23] - 2027-01-01
+
+### 🐛 Fixed
+
+- [DE] **Live log comes to the front when opened again.** Clicking *Live log* in Developer options while the Live log window is already open now brings that window in front of the main window and focuses it, restoring it if minimized, instead of doing nothing. The change covers the standard desktop window and the native Wayland window.
+- [DE] **A downloaded update is shown as ready only after it is verified (#82).** An installer is reused from disk only when its size and verification stamp match the release; partial or unverified files are deleted and downloaded again, and the old 1.51.2 interrupted-download case no longer appears complete. A download already continues in the background when the updates page is closed.
+- [DE] **More mouse side buttons navigate back and forward.** The AWT handler accepts the extra X11 side-button pair (buttons 8/9) next to 6/7, browser Back/Forward key events from vendor mouse drivers are handled, and the Back button works on the native Wayland window too. The handler falls back to the active window when no component holds focus.
+
+**Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain --no-daemon` passes (BUILD SUCCESSFUL). The app was not opened, so the window raise, the download UI and the mouse buttons were not viewed on screen.
+
 ## [14.1.0.12_DE-2.0.0-beta22] - 2026-12-31
 
 ### 🔧 Changed
