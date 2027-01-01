@@ -1,3 +1,8 @@
+## [14.1.0.12_DE-2.0.0-beta22] - 2026-12-31
+
+### 🔧 Changed
+
+- [DE] **Performance Monitor and Live logs open in separate native windows.**
 
 ## [14.1.0.12_DE-2.0.0-beta21] - 2026-12-30
 

@@ -1,4 +1,10 @@
+## [14.1.0.12_DE-2.0.0-beta22] - 2026-12-31
 
+### 🔧 Changed
+
+- [DE] **Performance Monitor and Live logs open in separate native windows.** The monitor's *Floating window* mode and the *Live log* row now open real top-level desktop windows with a system title bar, resize support and the app icon, instead of an in-window overlay or a Compose dialog. The monitor window stays on top and closes back to Overlay; Live log keeps its own window when the settings page is closed. The in-window Overlay and Title bar monitor modes are unchanged.
+
+**Measured:** `./gradlew :desktopApp:compileKotlinJvm --console=plain --no-daemon` passes (BUILD SUCCESSFUL). The app was not opened, so the native windows were not viewed on screen.
 
 ## [14.1.0.12_DE-2.0.0-beta21] - 2026-12-30
 
