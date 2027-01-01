@@ -24,6 +24,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isBackPressed
 import androidx.compose.ui.input.pointer.isForwardPressed
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -54,6 +55,10 @@ import java.awt.event.MouseEvent
 import java.beans.PropertyChangeListener
 import javax.swing.text.JTextComponent
 import java.awt.event.KeyEvent as AwtKeyEvent
+
+// Windows browser-navigation keys (not declared as AWT KeyEvent constants).
+private const val VK_BROWSER_BACK = 0xA6
+private const val VK_BROWSER_FORWARD = 0xA7
 
 internal fun triggerSearchShortcut() {
     if (Settings.shared.floatingSearch) {
@@ -146,15 +151,22 @@ fun DesktopShortcutLayer(
             modifier
                 .pointerInput(keyFocus) {
                     awaitPointerEventScope {
+                        var backHeld = false
                         var forwardHeld = false
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
-                            // buttons is the held state, so only the transition to held counts as a forward press.
+                            // buttons is the held state, so only the transition to held counts as a press.
+                            val backPressed = event.buttons.isBackPressed && !backHeld
                             val forwardPressed = event.buttons.isForwardPressed && !forwardHeld
+                            backHeld = event.buttons.isBackPressed
                             forwardHeld = event.buttons.isForwardPressed
                             if (event.type != PointerEventType.Press) continue
                             if (event.buttons.isPrimaryPressed) keyFocus.keyboardNavigation = false
-                            // The AWT forward-button handler is not installed on Tao.
+                            // The AWT side-button handlers are not installed on Tao.
+                            if (backPressed) {
+                                event.changes.forEach { it.consume() }
+                                handleDesktopBack({ refresh() }, { toggleFullscreen() })
+                            }
                             if (forwardPressed && !isComposeModalActive()) {
                                 event.changes.forEach { it.consume() }
                                 forward()
@@ -239,8 +251,31 @@ private fun installGlobalShortcutDispatcher(
             updatePhysicalKeyCapture()
             EventQueue.invokeLater { restorePointerFocus() }
         }
+    var browserBackHeld = false
+    var browserForwardHeld = false
     val dispatcher =
         KeyEventDispatcher { event ->
+            if (event.keyCode == VK_BROWSER_BACK || event.keyCode == VK_BROWSER_FORWARD) {
+                val backKey = event.keyCode == VK_BROWSER_BACK
+                if (event.id == AwtKeyEvent.KEY_RELEASED) {
+                    if (backKey) browserBackHeld = false else browserForwardHeld = false
+                    return@KeyEventDispatcher true
+                }
+                if (event.id != AwtKeyEvent.KEY_PRESSED) return@KeyEventDispatcher false
+                if (backKey) {
+                    if (!browserBackHeld) {
+                        browserBackHeld = true
+                        val owner = keyboardFocusManager.focusOwner ?: keyboardFocusManager.activeWindow
+                        if (owner != null) {
+                            dispatchBackKey(owner, event.`when`) { toolkit.systemEventQueue.postEvent(it) }
+                        }
+                    }
+                } else if (!browserForwardHeld) {
+                    browserForwardHeld = true
+                    if (keyboardFocusManager.activeWindow !is Dialog && !isComposeModalActive()) onForward()
+                }
+                return@KeyEventDispatcher true
+            }
             if (event.id == AwtKeyEvent.KEY_PRESSED && (
                     event.keyCode == AwtKeyEvent.VK_TAB ||
                         (event.keyCode in setOf(AwtKeyEvent.VK_UP, AwtKeyEvent.VK_DOWN) && !isPlaybackBackgroundFocused())
@@ -271,8 +306,8 @@ private fun installGlobalShortcutDispatcher(
                 )
             }
         }
-    val backButton = backMouseButton(toolkit.javaClass.name)
-    val forwardButton = forwardMouseButton(toolkit.javaClass.name)
+    val backButtons = backMouseButtons(toolkit.javaClass.name)
+    val forwardButtons = forwardMouseButtons(toolkit.javaClass.name)
     val mouseEventQueue =
         object : EventQueue() {
             override fun dispatchEvent(event: AWTEvent) {
@@ -287,16 +322,17 @@ private fun installGlobalShortcutDispatcher(
                     }
                 }
                 // Compose handles consumed AWT events; replace Back before it can also dismiss a popup.
+                val focusOwner = keyboardFocusManager.focusOwner ?: keyboardFocusManager.activeWindow
                 if (event is MouseEvent &&
-                    handleBackMouseEvent(event, keyboardFocusManager.focusOwner, backButton) { postEvent(it) }
+                    handleBackMouseEvent(event, focusOwner, backButtons) { postEvent(it) }
                 ) {
                     return
                 }
                 if (event is MouseEvent &&
                     handleForwardMouseEvent(
                         event,
-                        keyboardFocusManager.focusOwner,
-                        forwardButton,
+                        focusOwner,
+                        forwardButtons,
                         isModalActive = { keyboardFocusManager.activeWindow is Dialog || isComposeModalActive() },
                         onForward = onForward,
                     )
@@ -330,18 +366,21 @@ private fun installGlobalShortcutDispatcher(
 }
 
 // X11 reserves buttons 4-7 for scrolling; AWT removes only vertical wheel buttons 4/5.
-internal fun backMouseButton(toolkitClassName: String): Int = if (toolkitClassName == "sun.awt.X11.XToolkit") 6 else 4
+// Buttons 8/9 are the standard X11 side buttons, so both pairs navigate.
+internal fun backMouseButtons(toolkitClassName: String): Set<Int> =
+    if (toolkitClassName == "sun.awt.X11.XToolkit") setOf(6, 8) else setOf(4)
 
-internal fun forwardMouseButton(toolkitClassName: String): Int = if (toolkitClassName == "sun.awt.X11.XToolkit") 7 else 5
+internal fun forwardMouseButtons(toolkitClassName: String): Set<Int> =
+    if (toolkitClassName == "sun.awt.X11.XToolkit") setOf(7, 9) else setOf(5)
 
 internal fun handleForwardMouseEvent(
     event: MouseEvent,
     focusOwner: Component?,
-    forwardButton: Int,
+    forwardButtons: Set<Int>,
     isModalActive: () -> Boolean,
     onForward: () -> Unit,
 ): Boolean {
-    if (event.isConsumed || event.button != forwardButton || focusOwner == null) return false
+    if (event.isConsumed || event.button !in forwardButtons || focusOwner == null) return false
     if (event.id !in listOf(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) return false
     event.consume()
     if (event.id == MouseEvent.MOUSE_PRESSED && !isModalActive()) onForward()
@@ -351,18 +390,44 @@ internal fun handleForwardMouseEvent(
 internal fun handleBackMouseEvent(
     event: MouseEvent,
     focusOwner: Component?,
-    backButton: Int = 4,
+    backButtons: Set<Int> = setOf(4),
     dispatchKeyEvent: (AwtKeyEvent) -> Unit,
 ): Boolean {
-    if (event.isConsumed || event.button != backButton || focusOwner == null) return false
+    if (event.isConsumed || event.button !in backButtons || focusOwner == null) return false
     if (event.id !in listOf(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) return false
     event.consume()
-    if (event.id == MouseEvent.MOUSE_PRESSED) {
-        for (id in listOf(AwtKeyEvent.KEY_PRESSED, AwtKeyEvent.KEY_RELEASED)) {
-            dispatchKeyEvent(AwtKeyEvent(focusOwner, id, event.`when`, 0, AwtKeyEvent.VK_ESCAPE, AwtKeyEvent.CHAR_UNDEFINED))
-        }
-    }
+    if (event.id == MouseEvent.MOUSE_PRESSED) dispatchBackKey(focusOwner, event.`when`, dispatchKeyEvent)
     return true
+}
+
+private fun dispatchBackKey(
+    owner: Component,
+    whenMillis: Long,
+    dispatchKeyEvent: (AwtKeyEvent) -> Unit,
+) {
+    for (id in listOf(AwtKeyEvent.KEY_PRESSED, AwtKeyEvent.KEY_RELEASED)) {
+        dispatchKeyEvent(AwtKeyEvent(owner, id, whenMillis, 0, AwtKeyEvent.VK_ESCAPE, AwtKeyEvent.CHAR_UNDEFINED))
+    }
+}
+
+private fun handleDesktopBack(
+    onRefresh: () -> Unit,
+    toggleWindowFullscreen: () -> Unit,
+) {
+    val modalActive = isComposeModalActive()
+    handleShortcut(
+        ctrl = false,
+        meta = false,
+        shift = false,
+        keyCode = ShortcutKeyCode.Compose(Key.Escape),
+        suppressUnmodified = false,
+        onRefresh = onRefresh,
+        toggleWindowFullscreen = toggleWindowFullscreen,
+        pairingApprovalPending =
+            DesktopDeviceConnect.manager.state.value.pairingRequests.any { it.requiresApproval },
+        modalActive = modalActive,
+        cancelLyricsSelection = LyricsState.cancelSelection.takeUnless { modalActive },
+    )
 }
 
 internal fun shouldDispatchGlobalShortcut(event: AwtKeyEvent): Boolean =

@@ -1761,7 +1761,10 @@ private fun runDesktopApp(args: Array<String>) {
             DevToolsFloatingWindow(onClose = { DevToolsMonitor.setMode(DevToolsMode.OVERLAY) })
         }
         if (integrationsReady && UiState.showLiveLog) {
-            LiveLogWindow(onClose = { UiState.showLiveLog = false })
+            LiveLogWindow(
+                onClose = { UiState.showLiveLog = false },
+                focusRequest = UiState.liveLogFocusRequest,
+            )
         }
 
         // System tray icon (stock Compose Tray on macOS, ComposeNativeTray on Linux/Windows)

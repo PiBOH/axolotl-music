@@ -6,6 +6,7 @@
 package com.metrolist.desktop.state.app
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
@@ -103,6 +104,7 @@ object UiState {
     var showAboutSettings by mutableStateOf(false)
     var showLogViewer by mutableStateOf(false)
     var showLiveLog by mutableStateOf(false)
+    var liveLogFocusRequest by mutableIntStateOf(0)
     var showCrashLogs by mutableStateOf(false)
     var showShortcutsDialog by mutableStateOf(false)
 

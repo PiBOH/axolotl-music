@@ -42,11 +42,13 @@ import com.metrolist.desktop.ui.theme.MetrolistTheme
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.rememberDesktopLogoPainter
 import com.metrolist.desktop.window.DesktopWindow
+import com.metrolist.desktop.window.runOnDesktopUiThread
 import androidx.compose.ui.window.rememberWindowState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.awt.Frame
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -57,7 +59,7 @@ import java.time.format.DateTimeFormatter
  * session and exports the support archive.
  */
 @Composable
-fun LiveLogWindow(onClose: () -> Unit) {
+fun LiveLogWindow(onClose: () -> Unit, focusRequest: Int = 0) {
     val entries by AppLogger.entries.collectAsState()
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -96,6 +98,25 @@ fun LiveLogWindow(onClose: () -> Unit) {
         icon = rememberDesktopLogoPainter(),
         minimumSize = DpSize(640.dp, 400.dp),
     ) {
+        LaunchedEffect(focusRequest) {
+            if (focusRequest <= 0) return@LaunchedEffect
+            val tao = taoWindow
+            if (tao != null) {
+                runOnDesktopUiThread {
+                    if (tao.isMinimized) tao.setMinimized(false)
+                    tao.focus()
+                }
+            } else {
+                val frame = awtWindow
+                runOnDesktopUiThread {
+                    if (frame is Frame && (frame.extendedState and Frame.ICONIFIED) != 0) {
+                        frame.extendedState = frame.extendedState and Frame.ICONIFIED.inv()
+                    }
+                    frame?.toFront()
+                    frame?.requestFocus()
+                }
+            }
+        }
         DesktopDensityProvider {
             MetrolistTheme {
                 val colors = MaterialTheme.colorScheme

@@ -107,7 +107,10 @@ fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
             DevToolsDiagnostics(
                 colorScheme = colorScheme,
                 onBack = { section = null },
-                onOpenLiveLog = { UiState.showLiveLog = true },
+                onOpenLiveLog = {
+                    UiState.showLiveLog = true
+                    UiState.liveLogFocusRequest++
+                },
                 onOpenCrashLogs = { showCrashLogs = true },
             )
         }

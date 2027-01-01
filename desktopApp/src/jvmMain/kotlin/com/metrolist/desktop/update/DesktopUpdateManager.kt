@@ -63,6 +63,7 @@ object DesktopUpdateManager {
     private const val CACHE_SOURCE = "desktop-github-releases-axolotl-v2"
     private const val INSTALLER_MAX_AGE_MS = 7L * 24L * 60L * 60L * 1000L
     private const val PARTIAL_SUFFIX = ".part"
+    private const val VERIFIED_SUFFIX = ".verified"
 
     private val client = sharedOkHttpClient
     private val json = Json { ignoreUnknownKeys = true }
@@ -102,8 +103,12 @@ object DesktopUpdateManager {
         val cutoff = now - INSTALLER_MAX_AGE_MS
         val partialCutoff = now - 60L * 60L * 1000L
         updatesDir
-            .listFiles { file -> file.isFile && file.lastModified() < cutoff }
-            ?.forEach { it.delete() }
+            .listFiles { file ->
+                file.isFile && !file.name.endsWith(VERIFIED_SUFFIX) && file.lastModified() < cutoff
+            }?.forEach { file ->
+                file.delete()
+                verificationStamp(file).delete()
+            }
         updatesDir
             .listFiles { file ->
                 file.isFile && file.name.endsWith(PARTIAL_SUFFIX) && file.lastModified() < partialCutoff
@@ -114,7 +119,9 @@ object DesktopUpdateManager {
     fun downloadedInstallers(): List<File> {
         cleanupExpiredInstallers()
         return updatesDir
-            .listFiles { file -> file.isFile && !file.name.endsWith(PARTIAL_SUFFIX) }
+            .listFiles { file ->
+                file.isFile && !file.name.endsWith(PARTIAL_SUFFIX) && !file.name.endsWith(VERIFIED_SUFFIX)
+            }
             ?.sortedByDescending { it.lastModified() }
             .orEmpty()
     }
@@ -124,20 +131,41 @@ object DesktopUpdateManager {
         downloadedInstallers().filter { it.name.contains(version) }
 
     fun deleteInstalledInstallers() {
-        installedInstallers(BuildConfig.APP_VERSION).forEach { it.delete() }
+        installedInstallers(BuildConfig.APP_VERSION).forEach(::deleteInstallerFiles)
         _installerCount.value = installedInstallers(BuildConfig.APP_VERSION).size
     }
 
     fun deleteInstaller(file: File) {
-        runCatching { file.delete() }
+        deleteInstallerFiles(file)
         if (_downloadedInstaller.value == file) _downloadedInstaller.value = null
         _installerCount.value = installedInstallers(BuildConfig.APP_VERSION).size
     }
 
-    /** The complete, already-downloaded installer for this release, if present. */
+    /** The complete, verified installer for this release, if present. */
     fun downloadedInstallerFor(release: GitHubDesktopRelease?): File? {
         val asset = release?.installer ?: return null
-        return File(updatesDir, asset.name).takeIf { it.isFile && it.length() == asset.size }
+        return File(updatesDir, asset.name).takeIf { isVerifiedInstaller(it, release) }
+    }
+
+    private fun verificationStamp(installer: File): File =
+        File(installer.parentFile, installer.name + VERIFIED_SUFFIX)
+
+    private fun markInstallerVerified(installer: File, release: GitHubDesktopRelease) {
+        runCatching { verificationStamp(installer).writeText("${release.updateKey}\n${installer.length()}") }
+    }
+
+    private fun isVerifiedInstaller(file: File, release: GitHubDesktopRelease?): Boolean {
+        val asset = release?.installer ?: return false
+        if (!file.isFile || file.name != asset.name || file.length() != asset.size) return false
+        val stamp = verificationStamp(file)
+        if (!stamp.isFile) return false
+        val lines = runCatching { stamp.readLines() }.getOrNull() ?: return false
+        return lines.getOrNull(0) == release.updateKey && lines.getOrNull(1)?.toLongOrNull() == file.length()
+    }
+
+    private fun deleteInstallerFiles(file: File) {
+        runCatching { file.delete() }
+        runCatching { verificationStamp(file).delete() }
     }
 
     /** Re-derives the on-disk installer for [release] and refreshes the count. */
@@ -308,13 +336,16 @@ object DesktopUpdateManager {
                 cleanupExpiredInstallers()
                 val plan = buildDownloadPlan(release)
                 val destination = File(updatesDir, plan.fileName)
-                if (destination.isFile && destination.length() == plan.totalSize) {
+                if (destination.isFile && destination.length() == plan.totalSize && verifyPlanFile(destination, plan)) {
+                    markInstallerVerified(destination, release)
                     _downloadedInstaller.value = destination
                     _installerCount.value = installedInstallers(BuildConfig.APP_VERSION).size
                     return@withContext Result.success(destination)
                 }
+                deleteInstallerFiles(destination)
                 _downloadProgress.value = DownloadProgress(0, plan.totalSize, 0)
                 val file = downloadPlan(plan, destination)
+                markInstallerVerified(file, release)
                 _downloadedInstaller.value = file
                 _installerCount.value = installedInstallers(BuildConfig.APP_VERSION).size
                 AppLogger.log("cache", "update installer ready: ${file.name} (${file.length()} bytes)")
@@ -444,6 +475,29 @@ object DesktopUpdateManager {
         } finally {
             activeDownload = null
         }
+    }
+
+    /** Verifies an existing final file chunk by chunk before reusing it after a restart. */
+    private fun verifyPlanFile(file: File, plan: DownloadPlan): Boolean {
+        if (file.length() != plan.totalSize) return false
+        return runCatching {
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                for (chunk in plan.chunks) {
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    var remaining = chunk.size
+                    while (remaining > 0) {
+                        val read = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+                        if (read < 0) return@use false
+                        digest.update(buffer, 0, read)
+                        remaining -= read
+                    }
+                    val expected = chunk.sha256 ?: return@use false
+                    if (!MessageDigest.isEqual(digest.digest(), parseHex(expected))) return@use false
+                }
+                input.read() < 0
+            }
+        }.getOrDefault(false)
     }
 
     private fun parseHex(hex: String): ByteArray {

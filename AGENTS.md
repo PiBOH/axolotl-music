@@ -728,7 +728,8 @@ Two files, one record:
   and no word limit. Sub-headings are `### ✨ Added`, `### 🔧 Changed` and
   `### 🐛 Fixed`; each bullet starts with its tag: `[DE]` for the desktop
   edition, `[APK]` for the Metrolist-based app, `[BOT]` and `[SITE]` for the
-  tooling.
+  tooling. `**Measured:**` lines belong only in `CHANGELOG.dev.md`; the split
+  script drops them from the generated `CHANGELOG.md`.
 - `CHANGELOG.md` is **generated** from it: `python scripts/split_changelog.py`.
   Never edit it by hand; regenerate it in the same commit as the entry it comes
   from, so the two never drift.
