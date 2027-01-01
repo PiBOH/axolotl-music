@@ -64,6 +64,8 @@ Open work for Axolotl Music DE. `[x]` done, `[~]` in progress, `[ ]` open.
       `audioOutputDevice` setting consumed by the FFmpeg renderer.
 - [x] Pin the windowed player (always-on-top) and restore the main window from
       it.
+- [x] Open the performance monitor's Floating window mode and Live log in separate
+      native desktop windows instead of an in-window overlay or dialog.
 - [x] Inline lyrics search/change and alignment/size/romanization in the full
       player's lyrics panel, on the same settings Settings > Lyrics edits.
 - [x] Move the audio output on a live device change, with fallback to the

@@ -12,11 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -41,9 +39,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
+import com.metrolist.desktop.ui.DesktopDensityProvider
+import com.metrolist.desktop.ui.theme.MetrolistTheme
 import com.metrolist.desktop.utils.DevToolsMode
 import com.metrolist.desktop.utils.DevToolsMonitor
 import com.metrolist.desktop.utils.StartupMetrics
@@ -53,7 +53,9 @@ import com.metrolist.desktop.utils.formatMonitorPercent
 import com.metrolist.desktop.utils.formatMonitorSpeed
 import com.metrolist.desktop.utils.formatMonitorUptime
 import com.metrolist.desktop.utils.monitorTitleBarText
-import com.metrolist.shared.ui.components.Dialog
+import com.metrolist.desktop.utils.rememberDesktopLogoPainter
+import com.metrolist.desktop.window.DesktopWindow
+import androidx.compose.ui.window.rememberWindowState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import java.util.Locale
@@ -222,36 +224,41 @@ fun BoxScope.DevToolsOverlay() {
     }
 }
 
-/** Floating monitor pane shown in WINDOW mode. */
+/** Standalone always-on-top monitor window shown in WINDOW mode. */
 @Composable
 fun DevToolsFloatingWindow(onClose: () -> Unit) {
     val stats by DevToolsMonitor.stats.collectAsState()
     val fps by rememberFrameRate()
-    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.TopEnd) {
-            Surface(
-                modifier = Modifier.padding(top = 64.dp, end = 8.dp).width(380.dp),
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 6.dp,
-                shadowElevation = 10.dp,
-            ) {
-                Column(Modifier.padding(top = 8.dp)) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            "Performance monitor",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f),
-                        )
-                        TextButton(onClick = onClose) { Text("Close") }
+    DesktopWindow(
+        onCloseRequest = onClose,
+        title = "Performance monitor",
+        state = rememberWindowState(size = DpSize(400.dp, 640.dp)),
+        icon = rememberDesktopLogoPainter(),
+        alwaysOnTop = true,
+        minimumSize = DpSize(320.dp, 420.dp),
+    ) {
+        DesktopDensityProvider {
+            MetrolistTheme {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                    Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "Performance monitor",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = onClose) { Text("Close") }
+                        }
+                        DevToolsPanel(stats, fps, Modifier.fillMaxWidth())
                     }
-                    DevToolsPanel(stats, fps, Modifier.fillMaxWidth())
                 }
             }
         }
+    }
 }
 
 /** The Monitor sub-page in Developer options. */
@@ -300,7 +307,7 @@ fun PerformanceMonitorSection(colorScheme: ColorScheme) {
                             Text(
                                 when (option) {
                                     DevToolsMode.OVERLAY -> "Draggable pill in the bottom-right corner"
-                                    DevToolsMode.WINDOW -> "Floating panel inside the window"
+                                    DevToolsMode.WINDOW -> "Separate always-on-top window"
                                     DevToolsMode.TITLE_BAR -> "CPU and RAM appended to the window title"
                                 },
                             )

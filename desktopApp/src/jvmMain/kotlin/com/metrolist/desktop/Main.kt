@@ -124,6 +124,7 @@ import com.metrolist.desktop.ui.screens.LastFmArtistBrowserHost
 import com.metrolist.desktop.ui.screens.settings.ApplicationLogsDialog
 import com.metrolist.desktop.ui.screens.settings.DevToolsFloatingWindow
 import com.metrolist.desktop.ui.screens.settings.DevToolsOverlay
+import com.metrolist.desktop.ui.screens.settings.LiveLogWindow
 import com.metrolist.desktop.ui.screens.settings.IntegrationsOverlay
 import com.metrolist.desktop.ui.screens.settings.SettingsOverlay
 import com.metrolist.desktop.ui.theme.MetrolistTheme
@@ -699,9 +700,7 @@ private fun DesktopWindowScope.AppContentBody(
                         DevToolsOverlay()
                     }
 
-                    DevToolsMode.WINDOW -> {
-                        DevToolsFloatingWindow(onClose = { DevToolsMonitor.setMode(DevToolsMode.OVERLAY) })
-                    }
+                    DevToolsMode.WINDOW -> {}
 
                     DevToolsMode.TITLE_BAR -> {}
                 }
@@ -1754,6 +1753,15 @@ private fun runDesktopApp(args: Array<String>) {
 
         if (integrationsReady && Settings.shared.desktopOnboardingComplete) {
             MiniplayerWindow()
+        }
+
+        val devToolsEnabled by DevToolsMonitor.enabled.collectAsState()
+        val devToolsMode by DevToolsMonitor.mode.collectAsState()
+        if (devToolsEnabled && devToolsMode == DevToolsMode.WINDOW) {
+            DevToolsFloatingWindow(onClose = { DevToolsMonitor.setMode(DevToolsMode.OVERLAY) })
+        }
+        if (integrationsReady && UiState.showLiveLog) {
+            LiveLogWindow(onClose = { UiState.showLiveLog = false })
         }
 
         // System tray icon (stock Compose Tray on macOS, ComposeNativeTray on Linux/Windows)

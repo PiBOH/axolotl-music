@@ -88,7 +88,6 @@ private enum class DevToolsSection(
 @Composable
 fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
     var showCrashLogs by remember { mutableStateOf(false) }
-    var showLiveLog by remember { mutableStateOf(false) }
     var section by remember { mutableStateOf<DevToolsSection?>(null) }
     var overridesRevision by remember { mutableIntStateOf(0) }
 
@@ -96,10 +95,6 @@ fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
         CrashLogsScreen(DesktopCrashRecovery.store, onClose = { showCrashLogs = false }, onShare = DesktopCrashRecovery::share)
         return
     }
-    if (showLiveLog) {
-        LiveLogDialog(onClose = { showLiveLog = false })
-    }
-
     when (section) {
         null -> {
             DevToolsHome(
@@ -112,7 +107,7 @@ fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
             DevToolsDiagnostics(
                 colorScheme = colorScheme,
                 onBack = { section = null },
-                onOpenLiveLog = { showLiveLog = true },
+                onOpenLiveLog = { UiState.showLiveLog = true },
                 onOpenCrashLogs = { showCrashLogs = true },
             )
         }

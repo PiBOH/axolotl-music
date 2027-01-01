@@ -11,14 +11,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,10 +35,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
+import com.metrolist.desktop.ui.DesktopDensityProvider
+import com.metrolist.desktop.ui.theme.MetrolistTheme
 import com.metrolist.desktop.utils.AppLogger
-import com.metrolist.shared.ui.components.Dialog
+import com.metrolist.desktop.utils.rememberDesktopLogoPainter
+import com.metrolist.desktop.window.DesktopWindow
+import androidx.compose.ui.window.rememberWindowState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -56,14 +57,13 @@ import java.time.format.DateTimeFormatter
  * session and exports the support archive.
  */
 @Composable
-fun LiveLogDialog(onClose: () -> Unit) {
+fun LiveLogWindow(onClose: () -> Unit) {
     val entries by AppLogger.entries.collectAsState()
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var followNewest by remember { mutableStateOf(true) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var exporting by remember { mutableStateOf(false) }
-    val colors = MaterialTheme.colorScheme
 
     LaunchedEffect(entries.size, followNewest) {
         if (followNewest && entries.isNotEmpty()) listState.scrollToItem(entries.lastIndex)
@@ -89,15 +89,18 @@ fun LiveLogDialog(onClose: () -> Unit) {
         if (entries.isNotEmpty()) scope.launch { listState.animateScrollToItem(entries.lastIndex) }
     }
 
-    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 1040.dp).heightIn(max = 720.dp),
-                shape = RoundedCornerShape(28.dp),
-                color = colors.surfaceContainerHigh,
-                tonalElevation = 6.dp,
-                shadowElevation = 12.dp,
-            ) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+    DesktopWindow(
+        onCloseRequest = onClose,
+        title = "Live log",
+        state = rememberWindowState(size = DpSize(940.dp, 620.dp)),
+        icon = rememberDesktopLogoPainter(),
+        minimumSize = DpSize(640.dp, 400.dp),
+    ) {
+        DesktopDensityProvider {
+            MetrolistTheme {
+                val colors = MaterialTheme.colorScheme
+                Surface(Modifier.fillMaxSize(), color = colors.surface) {
+                Column(Modifier.fillMaxSize().padding(16.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -182,8 +185,10 @@ fun LiveLogDialog(onClose: () -> Unit) {
                         }
                     }
                 }
+                }
             }
         }
+    }
 }
 
 @Composable
