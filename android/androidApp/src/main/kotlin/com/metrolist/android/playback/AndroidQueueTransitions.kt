@@ -8,6 +8,7 @@ import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canSwitchToAudioTrack
+import com.metrolist.shared.model.canSwitchToMusicVideo
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.playback.PlaybackCrossfadeController
@@ -48,6 +49,9 @@ internal class AndroidQueueTransitions(
     private val musicVideoResolver: MusicVideoResolver,
     private val queue: AndroidQueueCoordinator,
     private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
+    private val fetchQueueAudioResource: suspend (SongItem) -> PlaybackResource?,
+    private val prefetchArtwork: suspend (SongItem) -> Unit,
+    private val prefetchCanvas: suspend (SongItem) -> Unit,
     private val onPreloadFailure: suspend (PlaybackResource, SongItem, Boolean, Throwable) -> Unit,
     private val onAdvance: suspend () -> Unit,
     private val episodeResumePosition: suspend (SongItem, Long) -> Long,
@@ -188,6 +192,73 @@ internal class AndroidQueueTransitions(
             snapshotFlow { Triple(Settings.shared.videoViewerVisible, Settings.shared.crossfadeEnabled, Settings.shared.crossfadeGapless) }
                 .distinctUntilChanged()
                 .collect { cancelNextTrackPreload() }
+        }
+
+        scope.launch {
+            val playbackState =
+                combine(
+                    player.songQueue,
+                    player.currentMediaItemIndex,
+                    player.currentSong,
+                    player.isPlaying,
+                ) { songs, index, currentSong, playing ->
+                    val queueSong = songs.getOrNull(index)
+                    QueueCachePlayback(
+                        currentSongId = currentSong?.id?.takeIf { it == queueSong?.id },
+                        targets = queueCacheTargets(songs, index),
+                        playing = playing && currentSong?.id == queueSong?.id,
+                    )
+                }
+            val playbackWithRepeat =
+                combine(playbackState, queue.repeatMode) { playback, repeat ->
+                    playback to (repeat == Player.REPEAT_MODE_ONE)
+                }
+            combine(
+                playbackWithRepeat,
+                snapshotFlow {
+                    QueueCacheSettings(
+                        audioEnabled = Settings.shared.maxSongCacheSize != 0,
+                        videoEnabled = Settings.shared.musicVideoPlaybackEnabled,
+                        artworkEnabled = Settings.shared.maxImageCacheSize > 0,
+                        canvasEnabled = Settings.shared.isCanvasEnabled && Settings.shared.animatedArtworkCacheSize > 0,
+                    )
+                },
+                PlaybackNetworkStateStore.state,
+            ) { (playback, repeatOne), settings, network ->
+                QueueCacheTrigger(
+                    currentSongId = playback.currentSongId,
+                    targets = playback.targets,
+                    playing = playback.playing && !repeatOne,
+                    settings =
+                        settings.copy(
+                            audioEnabled = settings.audioEnabled && network.connected,
+                            videoEnabled = settings.videoEnabled && network.connected,
+                            artworkEnabled = settings.artworkEnabled && network.connected,
+                            canvasEnabled =
+                                settings.canvasEnabled && network.connected &&
+                                    Settings.shared.isAnimatedArtworkAllowedOnNetwork(network),
+                        ),
+                )
+            }.distinctUntilChanged().collectLatest { trigger ->
+                if (!trigger.playing || trigger.currentSongId == null || trigger.targets.isEmpty() ||
+                    !trigger.settings.anyEnabled
+                ) {
+                    return@collectLatest
+                }
+                withContext(Dispatchers.IO) {
+                    runQueueCachePipeline(
+                        targets = trigger.targets,
+                        settings = trigger.settings,
+                        cacheAudio = { song -> prefetchQueueAudio(song) },
+                        cacheVideo = { song -> prefetchQueueVideo(song) },
+                        cacheArtwork = { song -> prefetchArtwork(song) },
+                        cacheCanvas = { song -> prefetchCanvas(song) },
+                        onStageError = { stage, song, error ->
+                            Timber.tag(QUEUE_CACHE_TAG).w(error, "stage=%s songId=%s failed", stage, song.id)
+                        },
+                    )
+                }
+            }
         }
 
         scope.launch {
@@ -359,6 +430,37 @@ internal class AndroidQueueTransitions(
                         audioCacheManager.prefetchPlayback(resource)
                     }
             }
+    }
+
+    private suspend fun prefetchQueueAudio(song: SongItem) {
+        if (song.isLocal || song.id.startsWith("local_")) return
+        if (audioCacheManager.isCached(song.id)) {
+            Timber.tag(QUEUE_CACHE_TAG).d("audio skip cached songId=%s", song.id)
+            return
+        }
+        val resource = fetchQueueAudioResource(song)
+        if (resource == null) {
+            Timber.tag(QUEUE_CACHE_TAG).w("audio resolve failed songId=%s", song.id)
+            return
+        }
+        val targetId = resource.musicVideoId ?: song.id
+        if (audioCacheManager.isCached(targetId)) {
+            Timber.tag(QUEUE_CACHE_TAG).d("audio skip cached targetId=%s songId=%s", targetId, song.id)
+            return
+        }
+        val cached = audioCacheManager.cacheQueueSong(song, resource)
+        Timber.tag(QUEUE_CACHE_TAG).d("audio songId=%s cached=%s itag=%s", song.id, cached, resource.itag)
+    }
+
+    private suspend fun prefetchQueueVideo(song: SongItem) {
+        if (song.isLocal || song.id.startsWith("local_")) return
+        val result: Any? =
+            when {
+                song.canSwitchToMusicVideo -> musicVideoResolver.resolveMusicVideo(song)
+                song.canSwitchToAudioTrack -> musicVideoResolver.resolveMusicTrack(song)
+                else -> null
+            }
+        Timber.tag(QUEUE_CACHE_TAG).d("video songId=%s result=%s", song.id, result?.let { it::class.simpleName })
     }
 
     private fun preloadFailureHandler(

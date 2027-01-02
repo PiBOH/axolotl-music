@@ -100,6 +100,10 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.playback_unable_to_play_queued_track
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.model.RadioQueueChip
+import coil3.ImageLoader
+import com.metrolist.innertubex.extraction.AudioQuality
+import com.metrolist.shared.api.artwork.AnimatedArtworkService
+import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canSwitchToAudioTrack
 import com.metrolist.shared.model.isLive
@@ -308,6 +312,12 @@ class MusicService :
     private val musicVideoResolver: MusicVideoResolver by inject()
     private val database: MusicDatabase by inject()
     private val widgetManager: MetrolistWidgetManager by inject()
+    private val imageLoader: ImageLoader by inject()
+    private val animatedArtworkService: AnimatedArtworkService by inject()
+    private val directCanvasProvider: DirectCanvasProvider by inject()
+    private val queueCachePlatformServices by lazy {
+        AndroidPlayerPlatformServices(applicationContext, imageLoader, directCanvasProvider)
+    }
 
     lateinit var player: AndroidPlaybackPlayer
         private set
@@ -642,6 +652,9 @@ class MusicService :
                 musicVideoResolver = musicVideoResolver,
                 queue = queueCoordinator,
                 fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
+                fetchQueueAudioResource = ::resolveQueueCacheAudioResource,
+                prefetchArtwork = { song -> prefetchQueueArtwork(imageLoader, applicationContext, song) },
+                prefetchCanvas = { song -> prefetchQueueCanvas(queueCachePlatformServices, animatedArtworkService, song) },
                 episodeResumePosition = { song, duration ->
                     withContext(Dispatchers.IO) { PodcastLibrary.resumePosition(database, song, durationMs = duration) }
                 },
@@ -3288,6 +3301,31 @@ class MusicService :
         isPlaybackLoading: Boolean = false,
         block: suspend () -> T,
     ): T = queueCoordinator.withQueueLoading(isPlaybackLoading, block)
+
+    private suspend fun resolveQueueCacheAudioResource(song: SongItem): PlaybackResource? =
+        withContext(Dispatchers.IO) {
+            if (song.isLocal || song.id.startsWith("local_") || !PlaybackNetworkStateStore.current.connected) {
+                return@withContext null
+            }
+            val hints = song.toAndroidContentHints(wantVideo = false)
+            var failure: Exception? = null
+            for (quality in listOf(AudioQuality.HIGH, AudioQuality.AUTO).distinct()) {
+                try {
+                    return@withContext streamResolver.resolve(
+                        videoId = song.id,
+                        hints = hints,
+                        audioQuality = quality,
+                        sourceSong = song,
+                    )
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    failure = error
+                }
+            }
+            Timber.tag(QUEUE_CACHE_TAG).w(failure, "Queue audio resource resolve failed videoId=%s", song.id)
+            null
+        }
 
     private suspend fun fetchPlaybackResource(
         song: SongItem,
