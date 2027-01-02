@@ -649,6 +649,138 @@ object SongCacheManager {
         if (jobs.putIfAbsent(targetSong.id, job) == null) job.start() else job.cancel()
     }
 
+    suspend fun prefetchQueueSong(
+        song: SongItem,
+        resource: PlaybackResource,
+    ): Boolean =
+        withContext(Dispatchers.IO) {
+            if (!automaticCachingEnabled() || getMaxCacheSizeMB() == 0L) return@withContext false
+            if ((!resource.isDirectFile && !resource.isSabr) || resource.isMuxedProgressive || resource.clientName == "local") {
+                return@withContext false
+            }
+            if (resource.expiresAt?.let { it <= Clock.System.now() + 60.seconds } == true) return@withContext false
+            val mvId = resource.musicVideoId
+            val targetSong =
+                if (mvId != null && mvId != song.id) {
+                    song.copy(id = mvId)
+                } else {
+                    song
+                }
+            if (!DownloadManager.isValidSongId(targetSong.id) || cachedEntry(targetSong.id) != null) {
+                return@withContext false
+            }
+            var audio: File? = null
+            try {
+                var cached = false
+                downloadMutex.withLock {
+                    if (cachedEntry(targetSong.id) != null) {
+                        cached = true
+                        return@withLock
+                    }
+                    val maximumCacheBytes = getMaxCacheSizeMB() * 1024 * 1024
+                    val cacheBudget =
+                        if (maximumCacheBytes < 0L) {
+                            MAX_AUDIO_BYTES
+                        } else {
+                            minOf(MAX_AUDIO_BYTES, maximumCacheBytes)
+                        }
+                    if (cacheBudget < 1024L) throw IOException("Audio cache is disabled")
+                    val downloaded =
+                        if (resource.isSabr) {
+                            fetchSabr(resource, targetSong.id, cacheBudget, awaitReady = {})
+                        } else {
+                            val range =
+                                resource.contentLengthBytes
+                                    ?.takeIf { it > 0L && resource.headers.keys.none { key -> key.equals("Range", ignoreCase = true) } }
+                                    ?.let { "bytes=0-${it - 1}" }
+                            val headers =
+                                if (range != null) {
+                                    resource.headers + ("Range" to range)
+                                } else {
+                                    resource.headers
+                                }
+                            fetch(resource.url, targetSong.id, false, headers, cacheBudget)
+                                ?: throw IOException("Audio cache download failed")
+                        }
+                    audio = downloaded
+                    database?.let { db -> db.withDatabaseTransaction { db.dao().upsertHistorySong(targetSong) } }
+                    val unknownArtistLabel = getString(Res.string.unknown_artist)
+                    synchronized(indexLock) {
+                        mutateIndex { entries ->
+                            entries.removeAll { it.songId == targetSong.id }
+                            entries.add(
+                                CachedSongEntry(
+                                    targetSong.id,
+                                    targetSong.title,
+                                    targetSong.artists.firstOrNull()?.name ?: unknownArtistLabel,
+                                    downloaded.absolutePath,
+                                    null,
+                                    downloaded.length(),
+                                    System.currentTimeMillis(),
+                                    targetSong.artworkExplicitness,
+                                    loudnessDb = resource.loudnessDb,
+                                    perceptualLoudnessDb = resource.perceptualLoudnessDb,
+                                    itag = resource.itag,
+                                    mimeType = resource.mimeType,
+                                    codecs = resource.codecs,
+                                ),
+                            )
+                        }
+                        evictIfNeeded()
+                    }
+                    cached = true
+                }
+                cached
+            } catch (cancelled: CancellationException) {
+                audio?.delete()
+                throw cancelled
+            } catch (error: Exception) {
+                audio?.delete()
+                AppLogger.warning("SongCacheManager", "Queue cache download failed songId=${targetSong.id}", error)
+                false
+            }
+        }
+
+    suspend fun attachThumbnail(
+        songId: String,
+        url: String,
+    ) = withContext(Dispatchers.IO) {
+        if (url.isBlank()) return@withContext
+        val existing = cachedEntry(songId) ?: return@withContext
+        if (existing.thumbnailPath?.let(::safeFile)?.isFile == true) return@withContext
+        val maximumCacheBytes = getMaxCacheSizeMB() * 1024 * 1024
+        val thumbnailBudget =
+            if (maximumCacheBytes < 0L) {
+                MAX_THUMBNAIL_BYTES
+            } else {
+                minOf(MAX_THUMBNAIL_BYTES, (maximumCacheBytes - getCacheSizeBytes()).coerceAtLeast(0L))
+            }
+        if (thumbnailBudget < 256L) return@withContext
+        val thumbnail =
+            try {
+                fetch(url, "$songId-thumb", true, maxBytes = thumbnailBudget)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            } ?: return@withContext
+        var attached = false
+        synchronized(indexLock) {
+            mutateIndex { entries ->
+                val index = entries.indexOfFirst { it.songId == songId }
+                if (index >= 0) {
+                    entries[index] = entries[index].copy(thumbnailPath = thumbnail.absolutePath)
+                    attached = true
+                }
+            }
+        }
+        if (!attached) {
+            thumbnail.delete()
+            return@withContext
+        }
+        evictIfNeeded()
+    }
+
     fun removeSongFromCache(songId: String) = removeSongsFromCache(setOf(songId))
 
     fun removeSongsFromCache(songIds: Set<String>) {

@@ -5,11 +5,13 @@ package com.metrolist.desktop.utils
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.annotation.ExperimentalCoilApi
+import coil3.decode.BlackholeDecoder
 import coil3.intercept.Interceptor
 import coil3.memory.MemoryCache
 import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import coil3.request.ImageResult
 import coil3.request.SuccessResult
 import coil3.size.Dimension
@@ -23,6 +25,7 @@ import com.metrolist.shared.utils.bucketedArtworkUrl
 import com.metrolist.shared.utils.canonicalArtworkUrl
 import com.metrolist.shared.utils.evictArtworkCache
 import com.metrolist.shared.utils.withVideoArtworkFallback
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.ResponseBody.Companion.asResponseBody
@@ -39,13 +42,33 @@ private const val MEMORY_CACHE_BYTES = 16L * 1024 * 1024
 
 object DesktopImageLoader {
     private var imageLoader: ImageLoader? = null
+    private var platformContext: PlatformContext? = null
 
     @Synchronized
     fun create(context: PlatformContext): ImageLoader {
+        platformContext = context
         imageLoader?.let { return it }
         val cacheDir = File(XdgUtils.getXdgCacheHome(), "image_cache").also { check(it.mkdirs() || it.isDirectory) }
 
         return build(context, cacheDir).also { imageLoader = it }
+    }
+
+    suspend fun prefetch(url: String) {
+        val loader = synchronized(this) { imageLoader } ?: return
+        val context = synchronized(this) { platformContext } ?: return
+        try {
+            loader.execute(
+                ImageRequest.Builder(context)
+                    .data(url)
+                    .size(544)
+                    .memoryCachePolicy(CachePolicy.DISABLED)
+                    .decoderFactory(BlackholeDecoder.Factory())
+                    .build(),
+            )
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+        }
     }
 
     internal fun build(

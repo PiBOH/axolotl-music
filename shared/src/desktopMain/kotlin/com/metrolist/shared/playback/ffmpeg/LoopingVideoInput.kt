@@ -55,6 +55,8 @@ internal class LoopingVideoInput(
 
     fun prepare(): Boolean = runBlocking { prepareArtwork() }
 
+    suspend fun prefetch(): Boolean = prepareArtwork()
+
     fun checkStartupDeadline() {
         val deadline = startupDeadlineNs ?: return
         if (deadline - System.nanoTime() <= 0L) throw IOException("Artwork startup deadline reached")

@@ -18,7 +18,9 @@ import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.SongCacheManager
+import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.ComposeTrayManager
+import com.metrolist.desktop.utils.DesktopImageLoader
 import com.metrolist.desktop.window.playbackWindowVisibility
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
@@ -64,6 +66,8 @@ import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_VIDEO
 import com.metrolist.shared.model.RadioRecommendationHistory
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.canSwitchToAudioTrack
+import com.metrolist.shared.model.canSwitchToMusicVideo
 import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
@@ -75,7 +79,7 @@ import com.metrolist.shared.playback.DESKTOP_PRELOAD_MIN_POSITION_MS
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
-import com.metrolist.shared.playback.PLAYBACK_PRE_CACHE_DELAY_MS
+import com.metrolist.shared.playback.prefetchAnimatedArtworkMedia
 import com.metrolist.shared.playback.PlaybackErrorContext
 import com.metrolist.shared.playback.PlaybackFailure
 import com.metrolist.shared.playback.PlaybackFailureCategory
@@ -483,13 +487,6 @@ object PlayerState {
         val failure: Throwable? = null,
     )
 
-    private data class PlaybackPreCacheSelection(
-        val currentSongId: String?,
-        val nextSongId: String?,
-        val reached: Boolean,
-        val enabled: Boolean,
-    )
-
     private val playbackTransitions = DesktopPlaybackTransitions(scope)
     internal val playbackTransitionGeneration: Long get() = playbackTransitions.generation
     private var playbackTransitionJob: Job?
@@ -504,7 +501,6 @@ object PlayerState {
             }
         }
     private var automaticCacheJob: Job? = null
-    private var preCacheJob: Job? = null
 
     private val completedCachePlaybackInstanceId = MutableStateFlow(0L)
     private var automaticCacheAllowedForCurrentTrack = true
@@ -1366,7 +1362,6 @@ object PlayerState {
             snapshotFlow { Settings.shared.songCacheEnabled }.distinctUntilChanged().collect { enabled ->
                 if (!enabled) {
                     automaticCacheJob?.cancel()
-                    preCacheJob?.cancel()
                     withContext(Dispatchers.IO) { SongCacheManager.cancelPendingCache() }
                 }
             }
@@ -2081,37 +2076,59 @@ object PlayerState {
             }
         }
         scope.launch {
+            val playbackState =
+                combine(
+                    player.currentSong,
+                    player.isPlaying,
+                    queue.state,
+                    snapshotFlow { repeatMode },
+                ) { song, playing, state, repeat ->
+                    QueueCachePlayback(
+                        currentSongId = song?.id,
+                        targets = queueCacheTargets(state),
+                        playing = playing,
+                        repeatOne = repeat == RepeatMode.ONE,
+                    )
+                }
             combine(
-                player.currentPosition,
-                player.currentSong,
-                queue.state,
-                snapshotFlow { automaticCachingEnabled() },
-            ) { position, song, state, enabled ->
-                PlaybackPreCacheSelection(
-                    currentSongId = song?.id,
-                    nextSongId =
-                        state.entries
-                            .getOrNull(state.currentIndex + 1)
-                            ?.song
-                            ?.id,
-                    reached = position >= PLAYBACK_PRE_CACHE_DELAY_MS,
-                    enabled = enabled,
-                )
-            }.distinctUntilChanged().collectLatest { selection ->
-                preCacheJob?.cancel()
-                preCacheJob = null
-                val next = queue.peekNext()?.takeIf { it.id == selection.nextSongId }
-                if (!selection.reached || !selection.enabled || next == null ||
-                    next.id == selection.currentSongId || repeatMode == RepeatMode.ONE
+                playbackState,
+                snapshotFlow {
+                    QueueCacheSettings(
+                        audioEnabled = automaticCachingEnabled() && Settings.shared.maxSongCacheSize != 0,
+                        videoEnabled = Settings.shared.musicVideoPlaybackEnabled,
+                        artworkEnabled = Settings.shared.maxImageCacheSize > 0,
+                        canvasEnabled =
+                            Settings.shared.enableAnimatedCovers && Settings.shared.animatedArtworkCacheSize > 0,
+                    )
+                },
+                PlaybackNetworkStateStore.state,
+            ) { playback, settings, network ->
+                playback to
+                    settings.copy(
+                        audioEnabled = settings.audioEnabled && network.connected,
+                        videoEnabled = settings.videoEnabled && network.connected,
+                        artworkEnabled = settings.artworkEnabled && network.connected,
+                        canvasEnabled =
+                            settings.canvasEnabled && network.connected &&
+                                Settings.shared.isAnimatedArtworkAllowedOnNetwork(network),
+                    )
+            }.distinctUntilChanged().collectLatest { (playback, settings) ->
+                if (!playback.playing || playback.repeatOne || playback.currentSongId == null ||
+                    playback.targets.isEmpty() || !settings.anyEnabled
                 ) {
                     return@collectLatest
                 }
-                preCacheJob =
-                    scope.launch {
-                        val resource = fetchPlaybackResource(next) ?: return@launch
-                        if (currentTrack?.id != selection.currentSongId || queue.peekNext()?.id != next.id) return@launch
-                        withContext(Dispatchers.IO) { SongCacheManager.prefetchPlayback(resource) }
-                    }
+                if (currentTrack?.id != playback.currentSongId) return@collectLatest
+                withContext(Dispatchers.IO) {
+                    runQueueCachePipeline(
+                        targets = playback.targets,
+                        settings = settings,
+                        cacheAudio = { song -> prefetchQueueAudio(song) },
+                        cacheVideo = { song -> prefetchQueueVideo(song) },
+                        cacheArtwork = { song -> prefetchQueueArtwork(song) },
+                        cacheCanvas = { song -> prefetchQueueCanvas(song) },
+                    )
+                }
             }
         }
         scope.launch {
@@ -4681,6 +4698,83 @@ object PlayerState {
 
     private fun automaticCachingEnabled(): Boolean =
         Settings.shared.songCacheEnabled && Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID
+
+    private suspend fun prefetchQueueAudio(song: SongItem) {
+        if (song.isLocal || song.id.startsWith("local_")) return
+        if (SongCacheManager.isSongCached(song.id) || DownloadManager.isDownloaded(song.id)) {
+            AppLogger.info(QUEUE_CACHE_TAG, "audio skip cached songId=${song.id}")
+            return
+        }
+        val resource = resolveQueueAudioResource(song)
+        if (resource == null) {
+            AppLogger.warning(QUEUE_CACHE_TAG, "audio resolve failed songId=${song.id}")
+            return
+        }
+        val targetId = resource.musicVideoId ?: song.id
+        if (SongCacheManager.isSongCached(targetId) || DownloadManager.isDownloaded(targetId)) {
+            AppLogger.info(QUEUE_CACHE_TAG, "audio skip cached targetId=$targetId songId=${song.id}")
+            return
+        }
+        val cached = SongCacheManager.prefetchQueueSong(song, resource)
+        AppLogger.info(
+            QUEUE_CACHE_TAG,
+            "audio songId=${song.id} cached=$cached itag=${resource.itag} bitrate=${resource.bitrate} quality=${Settings.shared.audioQuality}",
+        )
+    }
+
+    private suspend fun resolveQueueAudioResource(song: SongItem): PlaybackResource? {
+        if (song.isLocal || song.id.startsWith("local_")) return null
+        if (!PlaybackNetworkStateStore.current.connected) return null
+        val hints = song.toContentHints(wantVideo = false)
+        var failure: Throwable? = null
+        for (quality in listOf(AudioQuality.HIGH, AudioQuality.AUTO).distinct()) {
+            val resource =
+                fetchPlaybackResource(
+                    videoId = song.id,
+                    hints = hints,
+                    song = song,
+                    audioQuality = quality,
+                    onFailure = { failure = it },
+                )
+            if (resource != null) return resource
+        }
+        AppLogger.warning(QUEUE_CACHE_TAG, "audio resolve failed songId=${song.id} error=${failure?.message}")
+        return null
+    }
+
+    private suspend fun prefetchQueueVideo(song: SongItem) {
+        if (song.isLocal || song.id.startsWith("local_")) return
+        val result: Any? =
+            when {
+                song.canSwitchToMusicVideo -> musicVideoResolver.resolveMusicVideo(song)
+                song.canSwitchToAudioTrack -> musicVideoResolver.resolveMusicTrack(song)
+                else -> null
+            }
+        AppLogger.info(QUEUE_CACHE_TAG, "video songId=${song.id} result=${result?.let { it::class.simpleName }}")
+    }
+
+    private suspend fun prefetchQueueArtwork(song: SongItem) {
+        if (song.isLocal || song.id.startsWith("local_")) return
+        val url =
+            song.thumbnail?.takeIf {
+                it.isNotBlank() && (it.startsWith("http://", ignoreCase = true) || it.startsWith("https://", ignoreCase = true))
+            } ?: return
+        DesktopImageLoader.prefetch(url)
+        SongCacheManager.attachThumbnail(song.id, url)
+        AppLogger.info(QUEUE_CACHE_TAG, "artwork songId=${song.id}")
+    }
+
+    private suspend fun prefetchQueueCanvas(song: SongItem) {
+        if (song.isLocal || song.id.startsWith("local_")) return
+        if (!Settings.shared.enableAnimatedCovers || !Settings.shared.isAnimatedArtworkAllowedOnNetwork() ||
+            Settings.shared.animatedArtworkCacheSize <= 0
+        ) {
+            return
+        }
+        val url = resolveDesktopAnimatedCoverUrl(song) ?: return
+        val cached = prefetchAnimatedArtworkMedia(url)
+        AppLogger.info(QUEUE_CACHE_TAG, "canvas songId=${song.id} cached=$cached")
+    }
 
     private suspend fun finalizeHistory(
         nextSong: SongItem? = null,
