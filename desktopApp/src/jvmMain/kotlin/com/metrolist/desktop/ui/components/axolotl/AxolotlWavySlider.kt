@@ -9,8 +9,11 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,9 +26,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.components.LocalVisualWorkActive
+import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -37,6 +44,7 @@ import kotlin.math.sin
 @Composable
 fun AxolotlWavySlider(
     value: Float,
+    valueProvider: (() -> Float)? = null,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     onValueChangeFinished: (() -> Unit)? = null,
@@ -80,11 +88,17 @@ fun AxolotlWavySlider(
     var phase by remember { mutableFloatStateOf(0f) }
     val fullRotation = (2f * PI).toFloat()
 
-    LaunchedEffect(isPhaseRunning) {
+    val visualWork = LocalVisualWorkActive.current
+    LaunchedEffect(isPhaseRunning, visualWork) {
         if (!isPhaseRunning) return@LaunchedEffect
         var lastTime = System.nanoTime()
         val speed = fullRotation / 1.4f
-        while (true) {
+        while (isActive) {
+            if (!visualWork.value) {
+                delay(100L)
+                lastTime = System.nanoTime()
+                continue
+            }
             delay(33L)
             val now = System.nanoTime()
             val dt = (now - lastTime) / 1_000_000_000f
@@ -154,8 +168,10 @@ fun AxolotlWavySlider(
         val trackEnd = width - edgePaddingPx
         val trackWidth = (trackEnd - trackStart).coerceAtLeast(0f)
 
-        val displayValue = dragFraction ?: value
-        val progressX = (trackStart + displayValue.coerceIn(0f, 1f) * trackWidth).coerceIn(trackStart, trackEnd)
+        // Read the playhead inside the draw lambda so only this canvas redraws
+        // when it advances; the surrounding player does not recompose.
+        val displayValue = (valueProvider?.invoke() ?: dragFraction ?: value).coerceIn(0f, 1f)
+        val progressX = (trackStart + displayValue * trackWidth).coerceIn(trackStart, trackEnd)
 
         if (progressX < trackEnd) {
             val inactiveStart = (progressX + 4.dp.toPx() * (1f - thumbInteractionFraction)).coerceAtMost(trackEnd)
@@ -211,4 +227,36 @@ fun AxolotlWavySlider(
             center = Offset(progressX, centerY),
         )
     }
+}
+
+/**
+ * Position label that reads the playhead only in this leaf, so the surrounding
+ * player does not recompose on every position sample.
+ */
+@Composable
+internal fun AxolotlSeekPositionText(
+    positionState: State<Long>,
+    scrubFraction: Float?,
+    duration: Long,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    val shownSecond by remember(positionState, scrubFraction, duration) {
+        derivedStateOf {
+            val fraction = scrubFraction
+            val ms =
+                when {
+                    fraction != null -> if (duration > 0L) (fraction * duration).toLong() else 0L
+                    else -> positionState.value
+                }
+            ms.coerceAtLeast(0L) / 1000L
+        }
+    }
+    Text(
+        text = formatDuration(shownSecond * 1000L),
+        style = style,
+        color = color,
+        modifier = modifier,
+    )
 }

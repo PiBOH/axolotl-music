@@ -14,6 +14,11 @@
 
 package com.metrolist.desktop
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,6 +59,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -64,6 +71,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
@@ -267,6 +275,7 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import sun.misc.Signal
 import sun.misc.SignalHandler
+import androidx.compose.animation.core.RepeatMode as AnimationRepeatMode
 import java.awt.Desktop
 import java.awt.Frame
 import java.awt.GraphicsEnvironment
@@ -980,6 +989,10 @@ private fun runDesktopApp(args: Array<String>) {
         exitWithStartupMessage(runBlocking { getString(Res.string.desktop_platform_unsupported) })
     }
     val isLinux = OsUtil.isLinux
+    val fpsLogPath =
+        args.firstOrNull { it.startsWith("--fps-log=") }
+            ?.substringAfter('=')
+            ?.takeIf { it.isNotBlank() }
     if (OsUtil.isWindows) {
         WindowsAppIdentity.setProcessIdentity()
     }
@@ -1052,6 +1065,9 @@ private fun runDesktopApp(args: Array<String>) {
             "update=${javaVersion.update()} patch=${javaVersion.patch()}",
     )
     AppLogger.info("Main", "App Version: ${BuildConfig.APP_VERSION}")
+    if (OsUtil.isWindows && settings.desktopRenderBackend == "AUTO" && System.getProperty("skiko.renderApi") == "SOFTWARE") {
+        AppLogger.info("Main", "No Direct3D 12 adapter; using the software renderer")
+    }
     if (settings.enableLogging && System.getProperty("skiko.hardwareInfo.enabled") == null) {
         System.setProperty("skiko.hardwareInfo.enabled", "true")
     }
@@ -1721,6 +1737,7 @@ private fun runDesktopApp(args: Array<String>) {
                         startup.frameDrawn(backendReady = true)
                     },
                 ) {
+                    if (fpsLogPath != null) FrameRateProbe(fpsLogPath)
                     WindowVisibility(this@DesktopWindow, windowState, windowShown = ComposeTrayManager.windowVisible) {
                         val mainWindowVisibility = LocalVisualWorkActive.current
                         LaunchedEffect(mainWindowVisibility) {
@@ -1771,6 +1788,48 @@ private fun runDesktopApp(args: Array<String>) {
         if (integrationsReady) {
             with(ComposeTrayManager) {
                 TrayIcon()
+            }
+        }
+    }
+}
+
+/**
+ * Writes one line per second with the frames the window produced, for
+ * `--fps-log=<file>`. It is the measurement tool behind the desktop frame
+ * rate claims; the pulse keeps the frame clock running on an idle window.
+ */
+@Composable
+private fun FrameRateProbe(path: String) {
+    val pulse =
+        rememberInfiniteTransition(label = "fps-probe").animateFloat(
+            initialValue = 0.01f,
+            targetValue = 0.02f,
+            animationSpec =
+                infiniteRepeatable(
+                    animation = tween(durationMillis = 1000, easing = LinearEasing),
+                    repeatMode = AnimationRepeatMode.Restart,
+                ),
+            label = "fps-probe-pulse",
+        )
+    Box(
+        Modifier
+            .size(1.dp)
+            .graphicsLayer { alpha = pulse.value },
+    )
+
+    LaunchedEffect(path) {
+        val file = File(path)
+        var frames = 0
+        var windowStart = System.nanoTime()
+        while (true) {
+            withFrameNanos { frames++ }
+            val now = System.nanoTime()
+            val elapsed = now - windowStart
+            if (elapsed >= 1_000_000_000L) {
+                val line = "frames=$frames over=${elapsed / 1_000_000}ms\n"
+                frames = 0
+                windowStart = now
+                withContext(Dispatchers.IO) { file.appendText(line) }
             }
         }
     }

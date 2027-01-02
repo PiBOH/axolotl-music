@@ -58,7 +58,7 @@ fun AxolotlWindowedPlayer(
 ) {
     val song = PlayerState.currentTrack ?: return
     val colors = MaterialTheme.colorScheme
-    val position by PlayerState.playbackPosition.collectAsState()
+    val positionState = PlayerState.playbackPosition.collectAsState()
     val duration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
     val isBuffering = PlayerState.isPlaybackLoading
@@ -169,7 +169,14 @@ fun AxolotlWindowedPlayer(
 
             Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 AxolotlWavySlider(
-                    value = if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f,
+                    value = 0f,
+                    valueProvider = {
+                        if (duration > 0L) {
+                            (positionState.value.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+                        } else {
+                            0f
+                        }
+                    },
                     onValueChange = { fraction -> PlayerState.seekToPosition((fraction * duration).toLong()) },
                     isPlaying = isPlaying,
                     modifier = Modifier.fillMaxWidth(),
@@ -179,8 +186,10 @@ fun AxolotlWindowedPlayer(
                     strokeWidth = 3.dp,
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        text = formatDuration(position),
+                    AxolotlSeekPositionText(
+                        positionState = positionState,
+                        scrubFraction = null,
+                        duration = duration,
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onPrimaryContainer.copy(alpha = 0.75f),
                     )

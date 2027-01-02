@@ -70,7 +70,7 @@ import com.metrolist.shared.utils.formatDuration
 fun AxolotlMiniPlayerBar(modifier: Modifier = Modifier) {
     val song = PlayerState.currentTrack ?: return
     val colors = MaterialTheme.colorScheme
-    val position by PlayerState.playbackPosition.collectAsState()
+    val positionState = PlayerState.playbackPosition.collectAsState()
     val duration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
     val isBuffering = PlayerState.isPlaybackLoading
@@ -82,9 +82,6 @@ fun AxolotlMiniPlayerBar(modifier: Modifier = Modifier) {
     val artistId = song.artists.firstNotNullOfOrNull { it.id }
 
     var scrubFraction by remember { mutableStateOf<Float?>(null) }
-    val fraction = (if (duration > 0) position.toFloat() / duration else 0f).coerceIn(0f, 1f)
-    val shownFraction = scrubFraction ?: fraction
-    val shownPosition = if (scrubFraction != null && duration > 0) (scrubFraction!! * duration).toLong() else position
 
     val shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
     val playPauseCorner by animateDpAsState(
@@ -300,14 +297,24 @@ fun AxolotlMiniPlayerBar(modifier: Modifier = Modifier) {
                         Spacer(Modifier.height(2.dp))
 
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = formatDuration(shownPosition),
+                            AxolotlSeekPositionText(
+                                positionState = positionState,
+                                scrubFraction = scrubFraction,
+                                duration = duration,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.onPrimaryContainer.copy(alpha = 0.75f),
                             )
                             Spacer(Modifier.width(if (isMedium) 4.dp else 8.dp))
                             AxolotlWavySlider(
-                                value = shownFraction,
+                                value = 0f,
+                                valueProvider = {
+                                    scrubFraction?.coerceIn(0f, 1f)
+                                        ?: if (duration > 0L) {
+                                            (positionState.value.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+                                        } else {
+                                            0f
+                                        }
+                                },
                                 onValueChange = { scrubFraction = it },
                                 onValueChangeFinished = {
                                     val target = scrubFraction

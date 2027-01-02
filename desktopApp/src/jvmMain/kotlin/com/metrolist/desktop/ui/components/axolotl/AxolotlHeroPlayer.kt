@@ -68,7 +68,6 @@ import kotlinx.coroutines.delay
 fun AxolotlHeroPlayer(modifier: Modifier = Modifier) {
     val song = PlayerState.currentTrack ?: return
     val colors = MaterialTheme.colorScheme
-    val position by PlayerState.playbackPosition.collectAsState()
     val duration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
     val isBuffering = PlayerState.isPlaybackLoading
@@ -140,8 +139,6 @@ fun AxolotlHeroPlayer(modifier: Modifier = Modifier) {
                 }
 
                 HeroProgressTrack(
-                    position = position,
-                    duration = duration,
                     effectiveDuration = if (duration > 0) duration else (song.duration ?: 0L) * 1000L,
                     isPlaying = isPlaying,
                     modifier = Modifier.fillMaxWidth(),
@@ -218,8 +215,6 @@ fun AxolotlHeroPlayer(modifier: Modifier = Modifier) {
                         Spacer(modifier = Modifier.height(if (isCompact) 8.dp else 14.dp))
 
                         HeroProgressTrack(
-                            position = position,
-                            duration = duration,
                             effectiveDuration = if (duration > 0) duration else (song.duration ?: 0L) * 1000L,
                             isPlaying = isPlaying,
                             modifier = Modifier.fillMaxWidth(),
@@ -291,23 +286,25 @@ private fun FavoriteButton(
 
 @Composable
 private fun HeroProgressTrack(
-    position: Long,
-    duration: Long,
     effectiveDuration: Long,
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     var scrubFraction by remember { mutableStateOf<Float?>(null) }
-    val progress = if (effectiveDuration > 0) (position.toFloat() / effectiveDuration.toFloat()).coerceIn(0f, 1f) else 0f
-    val shownPosition =
-        scrubFraction?.let { fraction ->
-            if (effectiveDuration > 0) (fraction * effectiveDuration).toLong() else 0L
-        } ?: position
+    val positionState = PlayerState.playbackPosition.collectAsState()
 
     Column(modifier = modifier) {
         AxolotlWavySlider(
-            value = scrubFraction ?: progress,
+            value = 0f,
+            valueProvider = {
+                scrubFraction?.coerceIn(0f, 1f)
+                    ?: if (effectiveDuration > 0L) {
+                        (positionState.value.toFloat() / effectiveDuration.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    }
+            },
             onValueChange = { scrubFraction = it },
             onValueChangeFinished = {
                 val fraction = scrubFraction
@@ -328,10 +325,11 @@ private fun HeroProgressTrack(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = formatDuration(shownPosition),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.5.sp),
-                fontWeight = FontWeight.SemiBold,
+            AxolotlSeekPositionText(
+                positionState = positionState,
+                scrubFraction = scrubFraction,
+                duration = effectiveDuration,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold),
                 color = colors.onPrimaryContainer.copy(alpha = 0.85f),
             )
             Text(
