@@ -259,3 +259,9 @@ enum class ConvxSliderStyle {
     SLIM,
     WAVEFORM,
 }
+
+/** What the v17 quality badge names: the stream's tier or its measured codec and bitrate. */
+enum class QualityBadgeStyle {
+    TIER,
+    DETAILS,
+}

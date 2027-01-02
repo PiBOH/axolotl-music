@@ -11,6 +11,7 @@ import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AudioQuality
+import com.music.bitchord.data.settings.QualityBadgeStyle
 import com.music.bitchord.data.settings.LastPlayerScreen
 import com.music.bitchord.data.settings.PlayerTheme
 import com.music.bitchord.data.settings.SmartAnalysis
@@ -267,6 +268,8 @@ interface PlayerSettingsSource {
     val audioQualityWifi: StateFlow<AudioQuality>
     val canvasOverCellular: StateFlow<Boolean>
     val fullBleedArtwork: StateFlow<Boolean>
+    /** False shows the whole square cover letterboxed instead of cropped to fill. */
+    val cropAlbumArt: StateFlow<Boolean>
     val showTotalDuration: StateFlow<Boolean>
     val hideSongStatus: StateFlow<Boolean>
     /** Hides the lyrics preview strip on the main and mini player screens. */
@@ -291,6 +294,9 @@ interface PlayerSettingsSource {
     /** Turns [LocalPlayerChrome] off: glyphs and text over the artwork in plain white. */
     val disableBlendEffects: StateFlow<Boolean>
     val showNerdStats: StateFlow<Boolean>
+    /** Whether the quality badge between the timestamps is drawn at all. */
+    val showQualityBadge: StateFlow<Boolean>
+    val qualityBadgeStyle: StateFlow<QualityBadgeStyle>
     /** Whether the "Best Part" button is offered on the artwork. */
     val showBestPart: StateFlow<Boolean>
     /** Whether the output / Listen Together pill sits under the transport. */

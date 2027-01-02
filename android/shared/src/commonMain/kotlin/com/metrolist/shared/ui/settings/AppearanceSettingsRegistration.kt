@@ -31,6 +31,7 @@ import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
+import com.metrolist.shared.settings.QualityBadgeStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.WrappedStyle
 import com.metrolist.shared.settings.AppleSliderStyle
@@ -841,6 +842,11 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         SettingsChoice(ConvxPlayerLook.SQUARED.name, stringResource(Res.string.v17_player_look_squared)),
                         SettingsChoice(ConvxPlayerLook.HERO.name, stringResource(Res.string.v17_player_look_hero)),
                     )
+                val qualityBadgeChoices =
+                    listOf(
+                        SettingsChoice(QualityBadgeStyle.TIER.name, stringResource(Res.string.v17_quality_badge_tier)),
+                        SettingsChoice(QualityBadgeStyle.DETAILS.name, stringResource(Res.string.v17_quality_badge_details)),
+                    )
                 val selectedV17Look =
                     settings.v17PlayerLook.takeIf { look -> v17LookChoices.any { it.id == look.name } }
                         ?: ConvxPlayerLook.SQUARED
@@ -904,6 +910,29 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         choices = v17LookChoices,
                         selectedChoiceId = selectedV17Look.name,
                     ) { settings.v17PlayerLook = ConvxPlayerLook.valueOf(it) }
+                    switch(
+                        id = "cropAlbumArt",
+                        title = stringResource(Res.string.settings_crop_album_art),
+                        description = stringResource(Res.string.settings_crop_album_art_description),
+                        checked = settings.cropAlbumArt,
+                        visible = selectedV17Look == ConvxPlayerLook.SQUARED,
+                    ) { settings.cropAlbumArt = it }
+                    switch(
+                        id = "showQualityBadge",
+                        title = stringResource(Res.string.v17_quality_badge),
+                        description = stringResource(Res.string.v17_quality_badge_description),
+                        checked = settings.showQualityBadge,
+                    ) { settings.showQualityBadge = it }
+                    choice(
+                        id = "qualityBadgeStyle",
+                        title = stringResource(Res.string.v17_quality_badge_style),
+                        visible = settings.showQualityBadge,
+                        valueLabel =
+                            qualityBadgeChoices.firstOrNull { it.id == settings.qualityBadgeStyle.name }?.label
+                                ?: qualityBadgeChoices.first().label,
+                        choices = qualityBadgeChoices,
+                        selectedChoiceId = settings.qualityBadgeStyle.name,
+                    ) { settings.qualityBadgeStyle = QualityBadgeStyle.valueOf(it) }
                     choice(
                         id = "v17PlayerBackground",
                         title = stringResource(Res.string.v17_player_background),

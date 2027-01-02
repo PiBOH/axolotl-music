@@ -442,6 +442,10 @@ class Settings(
     var v17ShowUpNext by preference(false)
     var v17HideVolumeBar by preference(false)
     var v17ShowVideoSwitch by preference(true)
+    // The v17 quality badge (tier label or measured codec + bitrate) and the
+    // artwork fit: `cropAlbumArt` off shows the whole square cover letterboxed.
+    var showQualityBadge by preference(true)
+    var qualityBadgeStyle by preference(QualityBadgeStyle.TIER)
     var v17StaticColor by preference(0xFF1A1A1A.toInt())
     var v17GradientPreset by preference("DEFAULT")
     var v17GradientAngle by preference(90f)

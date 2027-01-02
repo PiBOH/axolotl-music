@@ -134,6 +134,7 @@ import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.listentogether.PartyMember
 import com.music.bitchord.data.settings.TrackAnalysisState
 import com.music.bitchord.data.settings.AudioQuality
+import com.music.bitchord.data.settings.QualityBadgeStyle
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.playback.AutoMixVisualPhase
 import java.util.Locale
@@ -2196,6 +2197,9 @@ private fun LosslessOrStats(
     nerdStats: NerdStats.Snapshot?,
     modifier: Modifier = Modifier,
 ) {
+    val showBadge by PlayerSettings.showQualityBadge.collectAsStateWithLifecycle()
+    val badgeStyle by PlayerSettings.qualityBadgeStyle.collectAsStateWithLifecycle()
+    if (!showBadge) return
     when {
         // Still resolving — either the player itself is buffering, or a
         // module is still racing YouTube for this track in the background
@@ -2245,20 +2249,33 @@ private fun LosslessOrStats(
             iconPainter = painterResource(Res.drawable.ic_dolby_atmos),
             modifier = modifier,
         )
-        // Lossy, but the good end of lossy — a module's 320kbps tier, which
-        // for a great many tracks is the best copy that exists anywhere the
-        // app can reach. See [NerdStats.Snapshot.isHiQuality].
-        nerdStats?.isHiQuality == true -> LosslessLabel(
-            text = stringResource(Res.string.high_quality),
-            animated = false,
-            iconPainter = rememberVectorPainter(Icons.Rounded.Headphones),
-            // A Material glyph's own size is 24dp; the badge's are drawn small.
-            iconSize = 13.dp,
-            modifier = modifier,
-        )
-        // Below that, no badge: "Medium Quality" and "Data Saver" are gone.
-        // The space under the bar is kept for what is worth announcing.
-        else -> {}
+        else -> {
+            // Lossy streams: the badge names what is actually being decoded,
+            // as its quality tier or as the measured codec and bitrate.
+            val tier = when {
+                nerdStats?.isHiQuality == true -> stringResource(Res.string.high_quality)
+                nerdStats?.isMediumQuality == true -> stringResource(Res.string.medium_quality)
+                nerdStats?.isLowQuality == true -> stringResource(Res.string.low_quality)
+                else -> null
+            }
+            val detailed = nerdStats?.let { stats ->
+                listOfNotNull(
+                    NerdStats.codecLabel(stats.mimeType),
+                    stats.bitrateKbps?.takeIf { it > 0 }?.let { "$it kbps" },
+                ).joinToString(" ").takeIf { it.isNotBlank() }
+            }
+            val text = if (badgeStyle == QualityBadgeStyle.DETAILS) detailed ?: tier else tier
+            if (text != null) {
+                LosslessLabel(
+                    text = text,
+                    animated = false,
+                    iconPainter = rememberVectorPainter(Icons.Rounded.Headphones),
+                    // A Material glyph's own size is 24dp; the badge's are drawn small.
+                    iconSize = 13.dp,
+                    modifier = modifier,
+                )
+            }
+        }
     }
 }
 

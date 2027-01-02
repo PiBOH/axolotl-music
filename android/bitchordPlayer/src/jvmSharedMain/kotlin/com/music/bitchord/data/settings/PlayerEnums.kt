@@ -27,6 +27,12 @@ enum class AudioQuality(
     ;
 }
 
+/** What the player's audio quality badge names: the stream's tier or its codec and bitrate. */
+enum class QualityBadgeStyle {
+    TIER,
+    DETAILS,
+}
+
 /** What the phone's main player stands on, below the artwork. */
 enum class PlayerTheme {
     /** The artwork's own colours hung off its bottom edge, as a mesh. */

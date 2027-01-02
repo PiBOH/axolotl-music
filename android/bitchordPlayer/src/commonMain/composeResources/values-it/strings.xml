@@ -93,7 +93,8 @@
     <string name="lyrics_share_pick_limit">La scheda è piena</string>
     <string name="lyrics_translated_to">Tradotto in %1$s</string>
     <string name="lyrics_translation_unavailable">La traduzione non è disponibile al momento</string>
-    <string name="medium_quality">Medium Quality</string>
+    <string name="medium_quality">Media qualità</string>
+    <string name="low_quality">Bassa qualità</string>
     <string name="mono">Mono</string>
     <string name="more">Altro</string>
     <string name="next_from">Prossimo da: %1$s</string>

@@ -54,6 +54,7 @@ import com.music.bitchord.data.settings.LibrarySort
 import com.music.bitchord.data.settings.MixBlend
 import com.music.bitchord.data.settings.MixTransitionView
 import com.music.bitchord.data.settings.PlayerTheme
+import com.music.bitchord.data.settings.QualityBadgeStyle
 import com.music.bitchord.data.settings.SmartAnalysis
 import com.music.bitchord.data.settings.TransitionWindow
 import com.music.bitchord.playback.PlaybackPosition
@@ -83,6 +84,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.mp.KoinPlatform
@@ -514,6 +516,13 @@ private object BitchordSettings : PlayerSettingsSource {
     // runs edge to edge under the status bar, with the credits over its lower
     // edge, as in Apple Music.
     override val fullBleedArtwork: StateFlow<Boolean> = MutableStateFlow(true)
+    override val cropAlbumArt: StateFlow<Boolean> =
+        snapshotFlow { AppSettings.shared.cropAlbumArt }
+            .stateIn(
+                playerSettingsScope,
+                SharingStarted.Eagerly,
+                AppSettings.shared.cropAlbumArt,
+            )
     override val showTotalDuration: StateFlow<Boolean> = MutableStateFlow(false)
     // The reference has no "Playing from …" line above the sleeve.
     override val hideSongStatus: StateFlow<Boolean> = MutableStateFlow(true)
@@ -535,6 +544,22 @@ private object BitchordSettings : PlayerSettingsSource {
     override val reduceDynamicBlur: StateFlow<Boolean> = MutableStateFlow(false)
     override val disableBlendEffects: StateFlow<Boolean> = MutableStateFlow(false)
     override val showNerdStats: StateFlow<Boolean> = MutableStateFlow(false)
+    override val showQualityBadge: StateFlow<Boolean> =
+        snapshotFlow { AppSettings.shared.showQualityBadge }
+            .stateIn(
+                playerSettingsScope,
+                SharingStarted.Eagerly,
+                AppSettings.shared.showQualityBadge,
+            )
+    override val qualityBadgeStyle: StateFlow<QualityBadgeStyle> =
+        snapshotFlow { AppSettings.shared.qualityBadgeStyle.name }
+            .map { name -> QualityBadgeStyle.entries.firstOrNull { it.name == name } ?: QualityBadgeStyle.TIER }
+            .stateIn(
+                playerSettingsScope,
+                SharingStarted.Eagerly,
+                QualityBadgeStyle.entries.firstOrNull { it.name == AppSettings.shared.qualityBadgeStyle.name }
+                    ?: QualityBadgeStyle.TIER,
+            )
     override val showBestPart: StateFlow<Boolean> = MutableStateFlow(false)
     override val showListenTogetherButton: StateFlow<Boolean> = MutableStateFlow(false)
     override val smartAnalysis: StateFlow<SmartAnalysis> = MutableStateFlow(SmartAnalysis())

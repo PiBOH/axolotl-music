@@ -5984,6 +5984,11 @@
 <string name="v17_show_up_next">Show up next</string>
 <string name="v17_hide_volume_bar">Hide volume bar</string>
 <string name="v17_show_video_switch">Song / video switch</string>
+<string name="v17_quality_badge">Show quality badge</string>
+<string name="v17_quality_badge_description">Shows the audio quality of the stream between the timestamps</string>
+<string name="v17_quality_badge_style">Badge style</string>
+<string name="v17_quality_badge_tier">Quality level (Low, Medium, High…)</string>
+<string name="v17_quality_badge_details">Codec and bitrate (Opus 160 kbps)</string>
 <string name="v17_static_color">Static color</string>
 <string name="v17_color_charcoal">Charcoal</string>
 <string name="v17_color_navy">Navy</string>

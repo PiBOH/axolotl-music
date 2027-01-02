@@ -2837,4 +2837,9 @@
     <string name="car_lights_vivid_description">Aumenta la saturazione per mantenere vividi i colori tenui del tema sui LED</string>
     <string name="car_lights_send_now">Invia colori ora</string>
     <string name="car_lights_send_now_description">Invia i colori del tema alle luci</string>
+    <string name="v17_quality_badge">Mostra badge qualità</string>
+    <string name="v17_quality_badge_description">Mostra la qualità audio del brano tra i due tempi</string>
+    <string name="v17_quality_badge_style">Stile badge</string>
+    <string name="v17_quality_badge_tier">Livello qualità (Bassa, Media, Alta…)</string>
+    <string name="v17_quality_badge_details">Codec e bitrate (Opus 160 kbps)</string>
 </resources>
