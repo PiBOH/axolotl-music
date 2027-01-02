@@ -1,0 +1,179 @@
+{
+  "version": "14.1.0.12",
+  "deVersion": "2.0.0",
+  "deVersionCode": 488,
+  "channel": "beta23",
+  "release": "14.1.0.12_DE-2.0.0-beta23",
+  "commit": "6c987c03e7236a5427804790d907d10e76818c47",
+  "builtAt": "2027-01-02T17:01:55Z",
+  "assets": [
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.dmg.part-001",
+      "size": 94371840,
+      "sha256": "c863d42c3736044b5e72600f719815285fcb6e13c29347116a90b899a1dbca16",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.dmg",
+      "part": 1
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.dmg.part-002",
+      "size": 94371840,
+      "sha256": "6130ea16514042b490ffe00955da4e67dade4ea4fdc372a653ca494e386edc2a",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.dmg",
+      "part": 2
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.dmg.part-003",
+      "size": 13475660,
+      "sha256": "32f4dd3bb1edb45011270e1622a3dc5f0854ba6e3c01f4a75613c1df8c1acfcb",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.dmg",
+      "part": 3
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.pkg.part-001",
+      "size": 94371840,
+      "sha256": "169bddb3b9fda87006fb0685fde8ac7321ee22f58e2572548ce1a51dc83550b5",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.pkg",
+      "part": 1
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.pkg.part-002",
+      "size": 94371840,
+      "sha256": "0487c7eae7a8cd1686ef221bb448992afc6f10fd3d68c49bb44c0528c302bfa4",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.pkg",
+      "part": 2
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.pkg.part-003",
+      "size": 28432623,
+      "sha256": "9e28bf129594124056bd1ded22e5cc81cfd85ae1d567de5b15fdac2e71c696f3",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-arm64.pkg",
+      "part": 3
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-setup.exe.part-001",
+      "size": 94371840,
+      "sha256": "843acde3458d1ae66ca143dd00140861693565e7a88c85bc714f3fc8aad1d78f",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-setup.exe",
+      "part": 1
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-setup.exe.part-002",
+      "size": 94371840,
+      "sha256": "f4a8fdff06907c9eef63ad37c6c8543744b8338630f7c756e24af70bc2633c6f",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-setup.exe",
+      "part": 2
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-setup.exe.part-003",
+      "size": 22403416,
+      "sha256": "1eebc86a431a3338393291a70563073369402b886a11fe38ad27f73bd34525f7",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-setup.exe",
+      "part": 3
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.dmg.part-001",
+      "size": 94371840,
+      "sha256": "446a28d0fc0c740576edd20601f5e84cd0d806ac038934ef34c8148959e8975e",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.dmg",
+      "part": 1
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.dmg.part-002",
+      "size": 94371840,
+      "sha256": "9b2aeff4309a0cdc4bb9cdba7ec524af81f3cd9d01c6155a018fb3e93a271752",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.dmg",
+      "part": 2
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.dmg.part-003",
+      "size": 19259073,
+      "sha256": "b388bdf0f1fe2a1146ed6e3ed9785c49fd72c1e9110f64ade2b3591ba4251f4c",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.dmg",
+      "part": 3
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.pkg.part-001",
+      "size": 94371840,
+      "sha256": "d46bd5946056b09a6ed5e152f33097945ed2549b1f38f08bff576405ab5562b1",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.pkg",
+      "part": 1
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.pkg.part-002",
+      "size": 94371840,
+      "sha256": "82190391eef2e2eeea050185116a8519ac06955f3d392ba3bcfb9740f321b334",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.pkg",
+      "part": 2
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.pkg.part-003",
+      "size": 33604425,
+      "sha256": "49265f6cc16b85adfee46a21cfa3d0eae68f04033ef3224d08d3554d23a972e9",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23-x64.pkg",
+      "part": 3
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.AppImage.part-001",
+      "size": 94371840,
+      "sha256": "fe642f0c130707808911f9c8f2af25cef863c3370eb6174bd5bf42a07e772153",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.AppImage",
+      "part": 1
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.AppImage.part-002",
+      "size": 94371840,
+      "sha256": "986b6cea47eb004ae4101a72b0f052dca35da4d2f07e6fb835d707e249169531",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.AppImage",
+      "part": 2
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.AppImage.part-003",
+      "size": 36850168,
+      "sha256": "bb9840339f33094fc74d1f219f73e391b9addc77eca99974be829453d428b9d8",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.AppImage",
+      "part": 3
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.deb.part-001",
+      "size": 94371840,
+      "sha256": "42f181915135999e1eb098c0f4d0ea9b299dc674dfa0e0ce19e151410f790613",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.deb",
+      "part": 1
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.deb.part-002",
+      "size": 94371840,
+      "sha256": "69bc6efde8d85193b0d173bd90ddd25afbac2dd6c262ef1c490dabfaa3ecbd0c",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.deb",
+      "part": 2
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.deb.part-003",
+      "size": 24211520,
+      "sha256": "fd1a7b09ea6e5b1094690ab53d1512a10b81af1589f9a4208a461c0e290890d2",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.deb",
+      "part": 3
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.rpm.part-001",
+      "size": 94371840,
+      "sha256": "8a5c461b0c56b2a068550d0de40c6a28b782869f88616f3eb853f1ca34ebc837",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.rpm",
+      "part": 1
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.rpm.part-002",
+      "size": 94371840,
+      "sha256": "017863b9ce47ae06e97eca1914a771b6fdf13ee28cd32145154d2e47ff322dc1",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.rpm",
+      "part": 2
+    },
+    {
+      "name": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.rpm.part-003",
+      "size": 24402196,
+      "sha256": "af50551ea4b11eed5efb24132b27d62d52ed32e2095ad87414abd16f24072974",
+      "splitFrom": "AxolotlMusic-14.1.0.12_DE-2.0.0-beta23.rpm",
+      "part": 3
+    }
+  ]
+}
