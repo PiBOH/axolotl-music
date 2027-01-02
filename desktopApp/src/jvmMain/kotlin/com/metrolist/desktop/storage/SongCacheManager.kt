@@ -20,7 +20,6 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
-import com.metrolist.shared.playback.PlaybackPreCache
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
@@ -453,21 +452,6 @@ object SongCacheManager {
         val size = resource.contentLengthBytes ?: return null
         if (size > budget || reserveCacheBytes(size, size) < size) return null
         return DirectPlaybackCache.begin(resource, playbackCaptureDirectory(), budget)
-    }
-
-    suspend fun prefetchPlayback(resource: PlaybackResource) {
-        try {
-            if (!automaticCachingEnabled()) return
-            if (cachedEntry(resource.musicVideoId ?: resource.videoId) != null) return
-            val budget = playbackCacheBudget()
-            if (budget < 1024L) return
-            val size = resource.contentLengthBytes ?: return
-            if (size > budget || reserveCacheBytes(size, size) < size) return
-            PlaybackPreCache.prefetch(resource, playbackCaptureDirectory(), budget)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-        }
     }
 
     private fun automaticCachingEnabled(): Boolean =
