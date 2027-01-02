@@ -35,7 +35,6 @@ import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.network.sharedOkHttpClient
-import com.metrolist.shared.playback.PlaybackPreCache
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
@@ -368,24 +367,6 @@ class AudioCacheManager(
             requireBoundedRange = false,
             allowPlaybackTrackingFallback = !song.isLocal && !song.isUploaded && !song.isPodcast && !song.id.startsWith("local_"),
         ).withCachedFormat(database.dao().format(song.id).first())
-
-    suspend fun prefetchPlayback(resource: PlaybackResource) {
-        try {
-            if (Settings.shared.maxSongCacheSize == 0) return
-            val cacheResource = cacheableAudioResource(resource)?.takeIf { it.isDirectFile } ?: return
-            if (isCached(cacheResource.musicVideoId ?: cacheResource.videoId)) return
-            val configured = Settings.shared.maxSongCacheSize.toLong() * 1024L * 1024L
-            val budget = if (configured < 0L) MAX_AUDIO_BYTES else minOf(MAX_AUDIO_BYTES, configured)
-            val incoming = cacheResource.contentLengthBytes ?: return
-            if (incoming > budget) return
-            evictIfNeeded(incoming, incoming)
-            PlaybackPreCache.prefetch(cacheResource, playbackCaptureDirectory(context), budget)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (e: Exception) {
-            Timber.tag(TAG).w(e, "Playback pre-cache failed")
-        }
-    }
 
     suspend fun cacheSong(
         song: SongItem,

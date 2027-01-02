@@ -85,7 +85,6 @@ internal class AndroidQueueTransitions(
     private val pendingAutomaticCacheSongs = linkedMapOf<String, SongItem>()
     private val cacheRetryPolicy = CacheRetryPolicy(SystemClock::elapsedRealtime)
     private var cacheQueueSessionId: Long? = null
-    private var preCacheJob: Job? = null
 
     fun observe(sleepTimer: SleepTimerController) {
         player.consumePreloadedNext = { consumePreloadedNext(player.currentPlaybackInstanceId) }
@@ -281,20 +280,11 @@ internal class AndroidQueueTransitions(
                     }
                     audioCacheManager.sabrPlaybackCache.clear()
                     if (cacheSize == 0) {
-                        preCacheJob?.cancel()
-                        preCacheJob = null
                         deferredSabrCacheSongs.clear()
                         pendingAutomaticCacheSongs.clear()
                         cancelSongCache()
                     } else {
                         scheduleQueuePreCache(queue.queueSessionId)
-                        nextTrackPreloadResource?.let { resource ->
-                            preCacheJob?.cancel()
-                            preCacheJob =
-                                scope.launch(Dispatchers.IO) {
-                                    audioCacheManager.prefetchPlayback(resource)
-                                }
-                        }
                     }
                 }
         }
@@ -430,11 +420,6 @@ internal class AndroidQueueTransitions(
                 nextTrackPreloadSong = playbackSong
                 nextTrackPreloadSourceSong = sourceSong
                 nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
-                preCacheJob?.cancel()
-                preCacheJob =
-                    scope.launch(Dispatchers.IO) {
-                        audioCacheManager.prefetchPlayback(resource)
-                    }
             }
     }
 
@@ -479,8 +464,6 @@ internal class AndroidQueueTransitions(
         }
 
     fun cancelNextTrackPreload(resetAttempt: Boolean = true) {
-        preCacheJob?.cancel()
-        preCacheJob = null
         nextTrackPreloadJob?.cancel()
         nextTrackPreloadJob = null
         nextTrackPreloadToken = null
