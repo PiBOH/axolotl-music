@@ -28,9 +28,16 @@ import kotlinx.coroutines.withContext
 internal suspend fun resolveDesktopAnimatedCoverUrl(song: SongItem): String? {
     if (!Settings.shared.enableAnimatedCovers || !Settings.shared.isAnimatedArtworkAllowedOnNetwork()) return null
     val enabledSources = CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources)
-    if (CanvasContentSource.SPOTIFY_CANVAS !in enabledSources && CanvasContentSource.APPLE_MUSIC !in enabledSources) {
-        return null
-    }
+    val activeSources =
+        enabledSources.intersect(
+            setOf(
+                CanvasContentSource.SPOTIFY_CANVAS,
+                CanvasContentSource.APPLE_MUSIC,
+                CanvasContentSource.VIVIMUSIC,
+                CanvasContentSource.TIDAL,
+            ),
+        )
+    if (activeSources.isEmpty()) return null
     val artist = song.artists.joinToString(", ") { it.name }
     if (artist.isBlank()) return null
     val result =
@@ -39,7 +46,7 @@ internal suspend fun resolveDesktopAnimatedCoverUrl(song: SongItem): String? {
                 coroutineScope {
                     val spotify =
                         async {
-                            if (CanvasContentSource.SPOTIFY_CANVAS !in enabledSources) return@async null
+                            if (CanvasContentSource.SPOTIFY_CANVAS !in activeSources) return@async null
                             AppState.directCanvasProvider.getSpotifyCanvas(
                                 title = song.title,
                                 artist = artist,
@@ -50,7 +57,7 @@ internal suspend fun resolveDesktopAnimatedCoverUrl(song: SongItem): String? {
                         }
                     val appleMusic =
                         async {
-                            if (CanvasContentSource.APPLE_MUSIC !in enabledSources) return@async null
+                            if (CanvasContentSource.APPLE_MUSIC !in activeSources) return@async null
                             AppState.animatedArtworkService
                                 .fetchAnimatedCover(
                                     song.title,
@@ -59,7 +66,30 @@ internal suspend fun resolveDesktopAnimatedCoverUrl(song: SongItem): String? {
                                     song.artworkExplicitness,
                                 )?.url
                         }
-                    spotify.await() to appleMusic.await()
+                    val viviMusic =
+                        async {
+                            if (CanvasContentSource.VIVIMUSIC !in activeSources) return@async null
+                            AppState.animatedArtworkService.viviMusicCanvas(
+                                title = song.title,
+                                artist = artist,
+                                album = song.album?.name,
+                            )
+                        }
+                    val tidal =
+                        async {
+                            if (CanvasContentSource.TIDAL !in activeSources) return@async null
+                            AppState.animatedArtworkService.tidalCanvas(
+                                title = song.title,
+                                artist = artist,
+                                album = song.album?.name,
+                            )
+                        }
+                    CanvasLookupResult(
+                        spotify = spotify.await(),
+                        appleMusic = appleMusic.await(),
+                        viviMusic = viviMusic.await(),
+                        tidal = tidal.await(),
+                    )
                 }
             }
         } catch (error: CancellationException) {
@@ -67,19 +97,28 @@ internal suspend fun resolveDesktopAnimatedCoverUrl(song: SongItem): String? {
         } catch (_: Exception) {
             null
         }
-    return result?.let { (spotify, appleMusic) ->
+    return result?.let { urls ->
         CanvasContentSource
             .parseOrder(Settings.shared.canvasContentOrder)
-            .filter { it in enabledSources }
+            .filter { it in activeSources }
             .firstNotNullOfOrNull { source ->
                 when (source) {
-                    CanvasContentSource.SPOTIFY_CANVAS -> spotify
-                    CanvasContentSource.APPLE_MUSIC -> appleMusic
+                    CanvasContentSource.SPOTIFY_CANVAS -> urls.spotify
+                    CanvasContentSource.APPLE_MUSIC -> urls.appleMusic
+                    CanvasContentSource.VIVIMUSIC -> urls.viviMusic
+                    CanvasContentSource.TIDAL -> urls.tidal
                     else -> null
                 }
             }
     }
 }
+
+private class CanvasLookupResult(
+    val spotify: String?,
+    val appleMusic: String?,
+    val viviMusic: String?,
+    val tidal: String?
+)
 
 internal class DesktopAnimatedArtwork(
     private val scope: CoroutineScope,
