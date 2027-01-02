@@ -359,7 +359,7 @@ private const val BADGE_SIZE_BUMP = 0.5f
  * shimmer while a lossless source is still being looked for.
  */
 @Composable
-internal fun PlaybackQualityLabel(
+fun PlaybackQualityLabel(
     song: Song,
     isLoading: Boolean,
     modifier: Modifier = Modifier,
@@ -2199,6 +2199,7 @@ private fun LosslessOrStats(
 ) {
     val showBadge by PlayerSettings.showQualityBadge.collectAsStateWithLifecycle()
     val badgeStyle by PlayerSettings.qualityBadgeStyle.collectAsStateWithLifecycle()
+    val autoQuality by PlayerSettings.autoQuality.collectAsStateWithLifecycle()
     if (!showBadge) return
     when {
         // Still resolving — either the player itself is buffering, or a
@@ -2253,9 +2254,12 @@ private fun LosslessOrStats(
             // Lossy streams: the badge names what is actually being decoded,
             // as its quality tier or as the measured codec and bitrate.
             val tier = when {
-                nerdStats?.isHiQuality == true -> stringResource(Res.string.high_quality)
-                nerdStats?.isMediumQuality == true -> stringResource(Res.string.medium_quality)
-                nerdStats?.isLowQuality == true -> stringResource(Res.string.low_quality)
+                nerdStats?.isHiQuality == true ->
+                    stringResource(if (autoQuality) Res.string.auto_quality_high else Res.string.high_quality)
+                nerdStats?.isMediumQuality == true ->
+                    stringResource(if (autoQuality) Res.string.auto_quality_medium else Res.string.medium_quality)
+                nerdStats?.isLowQuality == true ->
+                    stringResource(if (autoQuality) Res.string.auto_quality_low else Res.string.low_quality)
                 else -> null
             }
             val detailed = nerdStats?.let { stats ->

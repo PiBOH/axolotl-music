@@ -297,6 +297,8 @@ interface PlayerSettingsSource {
     /** Whether the quality badge between the timestamps is drawn at all. */
     val showQualityBadge: StateFlow<Boolean>
     val qualityBadgeStyle: StateFlow<QualityBadgeStyle>
+    /** True while the audio quality setting is Automatic, so the badge says "Auto (…)". */
+    val autoQuality: StateFlow<Boolean>
     /** Whether the "Best Part" button is offered on the artwork. */
     val showBestPart: StateFlow<Boolean>
     /** Whether the output / Listen Together pill sits under the transport. */

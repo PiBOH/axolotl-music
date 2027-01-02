@@ -560,6 +560,13 @@ private object BitchordSettings : PlayerSettingsSource {
                 QualityBadgeStyle.entries.firstOrNull { it.name == AppSettings.shared.qualityBadgeStyle.name }
                     ?: QualityBadgeStyle.TIER,
             )
+    override val autoQuality: StateFlow<Boolean> =
+        snapshotFlow { AppSettings.shared.audioQuality.equals("AUTO", ignoreCase = true) }
+            .stateIn(
+                playerSettingsScope,
+                SharingStarted.Eagerly,
+                AppSettings.shared.audioQuality.equals("AUTO", ignoreCase = true),
+            )
     override val showBestPart: StateFlow<Boolean> = MutableStateFlow(false)
     override val showListenTogetherButton: StateFlow<Boolean> = MutableStateFlow(false)
     override val smartAnalysis: StateFlow<SmartAnalysis> = MutableStateFlow(SmartAnalysis())
@@ -610,7 +617,7 @@ private fun PlayerViewModel.CanvasClip.toCanvasArtwork(song: Song): CanvasArtwor
     )
 
 /** BitChord's `Song` for one of this app's tracks. */
-private fun PlayerViewModel.SongUiModel.toBitchordSong(): Song =
+internal fun PlayerViewModel.SongUiModel.toBitchordSong(): Song =
     Song(
         videoId = id,
         title = title,

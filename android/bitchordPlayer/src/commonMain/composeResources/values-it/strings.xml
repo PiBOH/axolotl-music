@@ -30,6 +30,9 @@
     <string name="drag_to_reorder">Trascina per riordinare</string>
     <string name="failed">Non riuscito</string>
     <string name="hi_res_lossless">Hi-Res Lossless</string>
+    <string name="auto_quality_high">Auto (alta)</string>
+    <string name="auto_quality_medium">Auto (media)</string>
+    <string name="auto_quality_low">Auto (bassa)</string>
     <string name="high_quality">Alta qualità</string>
     <string name="high_quality_upgrading">Alta qualità, aggiornamento in corso</string>
     <string name="increase_lyrics_offset">Increase lyrics offset</string>

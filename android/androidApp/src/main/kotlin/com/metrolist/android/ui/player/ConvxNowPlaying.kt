@@ -95,6 +95,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -159,7 +160,9 @@ import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.LyricsViewWithPosition
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.settings.Settings as AppSettings
+import com.music.bitchord.data.NerdStats
 import com.music.bitchord.playback.PlaybackPosition
+import com.music.bitchord.ui.player.PlaybackQualityLabel
 import com.music.bitchord.ui.player.V17ActionRow
 import com.music.bitchord.ui.player.V17AudioOutputSheet
 import com.music.bitchord.ui.player.V17DeviceCaption
@@ -204,6 +207,25 @@ fun ConvxNowPlaying(
     val loading by (session?.isPlaybackLoading ?: falseFlow).collectAsState()
     val deviceVolume by (session?.deviceVolume ?: zeroVolume).collectAsState()
     val song = uiState.currentSong ?: return
+    val bitchordSong = remember(song) { song.toBitchordSong() }
+    val noResourceFlow = remember { MutableStateFlow<com.metrolist.shared.youtube.playback.PlaybackResource?>(null) }
+    val playbackResource by (session?.currentPlaybackResource ?: noResourceFlow).collectAsState()
+    LaunchedEffect(song.id) {
+        NerdStats.onTrackTransition(song.id)
+        snapshotFlow { playbackResource }.collect { resource ->
+            val active = resource?.takeIf { it.videoId == song.id } ?: return@collect
+            NerdStats.publish(
+                NerdStats.Snapshot(
+                    mimeType = active.mimeType,
+                    bitrateKbps = active.bitrate?.let { it / 1000 }?.takeIf { it > 0 },
+                    sampleRateHz = active.sampleRate,
+                    sourceName = active.clientName,
+                    mediaId = song.id,
+                ),
+                NerdStats.currentGeneration,
+            )
+        }
+    }
     val playing = uiState.isPlaying || wantsPlayback
     // Delay pause transitions so a transient state change does not flash the play glyph.
     var glyphPlaying by remember { mutableStateOf(playing) }
@@ -520,6 +542,13 @@ fun ConvxNowPlaying(
                                                                 playbackPosition.seeks++
                                                             }
                                                         },
+                                                        badge = {
+                                                            PlaybackQualityLabel(
+                                                                song = bitchordSong,
+                                                                isLoading = loading,
+                                                                modifier = Modifier.padding(horizontal = 8.dp),
+                                                            )
+                                                        },
                                                     )
                                                     AnimatedVisibility(
                                                         visible = settings.v17ShowUpNext && nextItem != null,
@@ -750,6 +779,13 @@ fun ConvxNowPlaying(
                                                 playbackPosition.report(target, isPlaying = uiState.isPlaying)
                                                 playbackPosition.seeks++
                                             }
+                                        },
+                                        badge = {
+                                            PlaybackQualityLabel(
+                                                song = bitchordSong,
+                                                isLoading = loading,
+                                                modifier = Modifier.padding(horizontal = 8.dp),
+                                            )
                                         },
                                     )
                                     AnimatedVisibility(
@@ -1114,7 +1150,7 @@ private fun ConvxCoverArt(
                 AsyncImage(
                     model = ImageRequest.Builder(context).data(artUrl).size(1200).build(),
                     contentDescription = "Cover art",
-                    contentScale = ContentScale.Crop,
+                    contentScale = if (hero || settings.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
                 )
                 if (videoMode) {
@@ -1359,6 +1395,7 @@ private fun ConvxSeekSection(
     enabled: Boolean,
     onScrub: (Long) -> Unit,
     onScrubEnd: () -> Unit,
+    badge: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val safeDuration = duration.coerceAtLeast(1L)
@@ -1385,10 +1422,12 @@ private fun ConvxSeekSection(
         )
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(text = formatTime(position), color = timeColor, style = timeStyle)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                badge()
+            }
             Text(text = "-" + formatTime((duration - position).coerceAtLeast(0L)), color = timeColor, style = timeStyle)
         }
     }
