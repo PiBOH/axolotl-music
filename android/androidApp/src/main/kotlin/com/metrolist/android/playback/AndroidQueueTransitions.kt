@@ -240,6 +240,12 @@ internal class AndroidQueueTransitions(
                         ),
                 )
             }.distinctUntilChanged().collectLatest { trigger ->
+                Timber.tag(QUEUE_CACHE_TAG).d(
+                    "trigger song=%s playing=%s targets=%d",
+                    trigger.currentSongId,
+                    trigger.playing,
+                    trigger.targets.size,
+                )
                 if (!trigger.playing || trigger.currentSongId == null || trigger.targets.isEmpty() ||
                     !trigger.settings.anyEnabled
                 ) {
